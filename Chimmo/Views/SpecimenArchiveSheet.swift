@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Single-NavigationStack destination listing all 28 curated public-domain & original specimens.
+/// Single-NavigationStack destination listing all 28 curated public-domain & original specimens
+/// in an Apple-native inset-grouped list with single-row horizontal era filter ribbon.
 public struct SpecimenArchiveSheet: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -51,9 +52,9 @@ public struct SpecimenArchiveSheet: View {
         ZStack {
             AmbientPaperBackdrop(palette: palette, tint: accent)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    categoryFilterStrip(accent: accent)
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    categoryFilterRibbon(accent: accent)
 
                     if filteredSpecimens.isEmpty {
                         Text(String(localized: "archive_empty_search", defaultValue: "没有匹配该关键词的曲目范例"))
@@ -63,98 +64,100 @@ public struct SpecimenArchiveSheet: View {
                             .padding(16)
                             .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
                     } else {
-                        LazyVStack(spacing: 12) {
-                            ForEach(filteredSpecimens) { doc in
-                                specimenCard(doc, accent: accent)
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(filteredSpecimens.enumerated()), id: \.element.id) { idx, doc in
+                                specimenRow(doc, accent: accent)
+                                if idx < filteredSpecimens.count - 1 {
+                                    Divider()
+                                        .overlay(palette.divider)
+                                        .padding(.leading, 64)
+                                }
                             }
                         }
+                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .padding(.horizontal, 18)
+                .padding(.top, 10)
+                .padding(.bottom, 28)
             }
         }
         .navigationTitle(String(localized: "archive_nav_title", defaultValue: "古典与原创室乐全集"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(
             text: $searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
+            placement: .navigationBarDrawer(displayMode: .automatic),
             prompt: String(localized: "archive_search_prompt", defaultValue: "搜索曲名、作曲家或意象")
         )
     }
 
-    private func categoryFilterStrip(accent: Color) -> some View {
+    private func categoryFilterRibbon(accent: Color) -> some View {
         let categories: [(filter: EraFilter, title: String)] = [
             (.all, String(localized: "filter_all", defaultValue: "全部 28 首")),
             (.classical, String(localized: "archive_cat_classical", defaultValue: "古典公版")),
             (.romantic, String(localized: "archive_cat_romantic", defaultValue: "浪漫印象")),
             (.original, String(localized: "archive_cat_original", defaultValue: "原创舒缓"))
         ]
-        return ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
-            ForEach(categories, id: \.filter) { cat in
-                let active = (selectedEra == cat.filter)
-                Button {
-                    selectedEra = cat.filter
-                } label: {
-                    Text(cat.title)
-                        .font(.system(.caption, design: .rounded).weight(.bold))
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(categories, id: \.filter) { cat in
+                    let active = (selectedEra == cat.filter)
+                    Button {
+                        selectedEra = cat.filter
+                    } label: {
+                        Text(cat.title)
+                            .font(.system(.caption, design: .rounded).weight(.bold))
+                            .foregroundStyle(active ? palette.contrastInkOnAccent : palette.primaryInk)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: ChimmoAffordance.minHitTarget)
+                            .background(Capsule().fill(active ? accent : palette.insetStageSurface))
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                    .accessibilityAddTraits(active ? .isSelected : [])
                 }
-                .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: active))
-                .accessibilityAddTraits(active ? .isSelected : [])
             }
         }
     }
 
-    private func specimenCard(_ doc: MelodyDocument, accent: Color) -> some View {
+    private func specimenRow(_ doc: MelodyDocument, accent: Color) -> some View {
         let isPlayingThis = (vm.activeSpecimen?.id == doc.id && vm.isSpecimenPlaying)
         let modeColor = doc.scaleMode.skyAuroraColor(isNight: palette.isNight)
 
         return Button {
             vm.toggleSpecimenPlayback(doc)
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center, spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                ZStack {
                     Circle()
-                        .fill(isPlayingThis ? accent : modeColor)
-                        .frame(width: 10, height: 10)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(doc.title)
-                            .font(.system(.headline, design: .rounded).weight(.bold))
-                            .foregroundStyle(palette.primaryInk)
-                            .lineLimit(type.isAccessibilitySize ? 3 : 2)
-                            .multilineTextAlignment(.leading)
-                        Text(doc.subtitle)
-                            .font(.caption)
-                            .foregroundStyle(palette.secondaryInk)
-                            .lineLimit(type.isAccessibilitySize ? 4 : 2)
-                            .multilineTextAlignment(.leading)
-                    }
-
-                    Spacer()
-
-                    ZStack {
-                        Circle()
-                            .fill(isPlayingThis ? accent : palette.insetStageSurface)
-                            .frame(width: 44, height: 44)
-                        Image(systemName: isPlayingThis ? "pause.fill" : "play.fill")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(isPlayingThis ? palette.contrastInkOnAccent : palette.primaryInk)
-                    }
+                        .fill(isPlayingThis ? accent : palette.insetStageSurface)
+                        .frame(width: 38, height: 38)
+                    Image(systemName: isPlayingThis ? "pause.fill" : "play.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(isPlayingThis ? palette.contrastInkOnAccent : modeColor)
                 }
 
-                if let insight = doc.composerInsight, !insight.isEmpty {
-                    Text(insight)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(doc.title)
+                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .foregroundStyle(isPlayingThis ? accent : palette.primaryInk)
+                        .lineLimit(type.isAccessibilitySize ? 3 : 1)
+                        .multilineTextAlignment(.leading)
+
+                    Text(doc.composerInsight?.isEmpty == false ? (doc.composerInsight ?? doc.subtitle) : doc.subtitle)
                         .font(.caption)
                         .foregroundStyle(palette.secondaryInk)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .lineLimit(type.isAccessibilitySize ? 4 : 2)
                         .multilineTextAlignment(.leading)
                 }
+
+                Spacer(minLength: 4)
             }
-            .padding(14)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: isPlayingThis ? accent : nil)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
         .accessibilityLabel(String(format: String(localized: "vo_pair_fmt", defaultValue: "%@ · %@"), doc.title, doc.subtitle))
         .accessibilityValue(isPlayingThis ? String(localized: "state_playing", defaultValue: "正在播放") : "")
         .accessibilityHint(isPlayingThis

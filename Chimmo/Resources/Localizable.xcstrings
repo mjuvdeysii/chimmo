@@ -2010,16 +2010,16 @@
     "guild_header_sub": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap any member to hear their felt-piano timbre: 1, 3, 5 ground home; 4 & 7 lean forward."
-          }
-        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点任意成员试听毛毡琴声：1·3·5 是归属基石，4·7 是温柔推进张力。"
+            "value": "轻点任意一位听它的毛毡琴声，连点几位就能自己弹出一段舒缓旋律。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap any friend to hear its felt-piano voice, or tap several to play a gentle melody."
           }
         }
       }
@@ -2027,16 +2027,16 @@
     "guild_header_title": {
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seven Scale Ceramic Voices"
-          }
-        },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "七位音高小伙伴的窑陶声色"
+            "value": "Otto 来时的声波山谷 · 七位音符朋友"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otto's Sound Valley · Seven Note Friends"
           }
         }
       }
@@ -7358,6 +7358,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Start any session and your daily rhythm footprint will appear here."
+          }
+        }
+      }
+    },
+    "guild_play_triad": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合奏一段温柔和弦（Do · Mi · Sol）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a Gentle Triad (Do · Mi · Sol)"
           }
         }
       }

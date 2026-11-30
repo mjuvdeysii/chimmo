@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// Interactive 7-member kiln ceramic sound & voice audition studio.
+/// Interactive 7-member note friends room (Otto's Acoustic Valley):
+/// Plain-language welcome, one-tap triad harmony audition, and clean 2-column sculptural tiles.
 public struct CharacterSoundTestView: View {
     public let palette: ChimmoPalette
     public var onAuditionMember: (ChimmoMember) -> Void
 
     @State private var activeSingingDegree: Int? = nil
     @State private var resetTask: Task<Void, Never>? = nil
+    @State private var chordTask: Task<Void, Never>? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.scenePhase) private var scenePhase
@@ -23,22 +25,38 @@ public struct CharacterSoundTestView: View {
         ZStack {
             AmbientPaperBackdrop(palette: palette)
 
-            ScrollView {
-                VStack(spacing: 14) {
-                    VStack(spacing: 8) {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 10) {
-                            KilnDuoBrandCrestView(palette: palette, size: 32)
+                            KilnDuoBrandCrestView(palette: palette, size: 30)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(String(localized: "guild_header_title", defaultValue: "七位音高小伙伴的窑陶声色"))
-                                    .font(.system(.headline, design: .rounded).weight(.bold))
+                                Text(String(localized: "guild_header_title", defaultValue: "Otto 来时的声波山谷 · 七位音符朋友"))
+                                    .font(.system(.subheadline, design: .rounded).weight(.bold))
                                     .foregroundStyle(palette.primaryInk)
-                                Text(String(localized: "guild_header_sub", defaultValue: "轻点任意成员试听毛毡琴声：1·3·5 是归属基石，4·7 是温柔推进张力。"))
+                                Text(String(localized: "guild_header_sub", defaultValue: "轻点任意一位听它的毛毡琴声，连点几位就能自己弹出一段舒缓旋律。"))
                                     .font(.caption)
                                     .foregroundStyle(palette.secondaryInk)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+
+                        Button {
+                            auditionWelcomeTriad()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "play.fill")
+                                    .font(.caption.weight(.bold))
+                                Text(String(localized: "guild_play_triad", defaultValue: "合奏一段温柔和弦（Do · Mi · Sol）"))
+                                    .font(.system(.caption, design: .rounded).weight(.bold))
+                            }
+                            .foregroundStyle(palette.contrastInkOnAccent)
+                            .frame(maxWidth: .infinity)
+                            .frame(minHeight: ChimmoAffordance.minHitTarget)
+                            .background(Capsule().fill(palette.homeAnchor))
+                        }
+                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
                     }
                     .padding(16)
                     .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: palette.homeAnchor)
@@ -56,8 +74,9 @@ public struct CharacterSoundTestView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 16)
+                .padding(.horizontal, 18)
+                .padding(.top, 12)
+                .padding(.bottom, 28)
             }
         }
         .navigationTitle(String(localized: "guild_nav_title", defaultValue: "咩哞七小只图鉴"))
@@ -65,6 +84,22 @@ public struct CharacterSoundTestView: View {
         .onDisappear {
             resetTask?.cancel()
             resetTask = nil
+            chordTask?.cancel()
+            chordTask = nil
+        }
+    }
+
+    private func auditionWelcomeTriad() {
+        chordTask?.cancel()
+        let triad: [ChimmoMember] = [.taono, .plokko, .corllo]
+        chordTask = Task { @MainActor in
+            for (idx, member) in triad.enumerated() {
+                guard !Task.isCancelled else { return }
+                triggerMember(member)
+                if idx < triad.count - 1 {
+                    try? await Task.sleep(nanoseconds: 220_000_000)
+                }
+            }
         }
     }
 
