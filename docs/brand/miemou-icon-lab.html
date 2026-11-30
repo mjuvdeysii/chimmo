@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>咩哞 · Mie &amp; Mou 图标工艺检验室（方向 B）</title>
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --surface: #ECEFF6;
+      --ink: #141821;
+      --muted: #4B5568;
+      --border: rgba(15, 23, 42, 0.12);
+    }
+    html[data-theme="dark"] {
+      --bg: #080B12;
+      --card: #121826;
+      --surface: #0E1422;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --border: rgba(241, 245, 249, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", sans-serif;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    button {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 24px; }
+    @media (max-width: 760px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      text-align: center;
+    }
+    .squircle {
+      width: 180px;
+      height: 180px;
+      border-radius: 22.37%;
+      overflow: hidden;
+      margin: 0 auto 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+    }
+    .squircle img { width: 100%; height: 100%; display: block; }
+    .label { font-weight: 700; font-size: 1rem; }
+    .meta { color: var(--muted); font-size: 0.84rem; margin-top: 4px; }
+    .ladder {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+    }
+    .ladder-row {
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-top: 16px;
+    }
+    .scale-item { text-align: center; }
+    .scale-item img { display: block; margin: 0 auto 8px; border-radius: 22.37%; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16); }
+    .scale-item span { font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>咩哞 · Mie &amp; Mou 图标工艺检验室（方向 B · 冷白瓷窑陶驻波调谐盘）</h1>
+        <div class="sub">1024×1024 8-bit 不透明 RGB · 日间冷白瓷 / 夜间深靛黑瓷 / 无彩色 Tinted 三态实装验收</div>
+      </div>
+      <button id="toggleBtn" type="button">切换深色画布</button>
+    </header>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="squircle"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" alt="Light Icon" /></div>
+        <div class="label">Light · 冷白瓷盘</div>
+        <div class="meta">#F5F7FA 建筑冷白瓷 · 钴蓝赤陶釉珠</div>
+      </div>
+      <div class="card">
+        <div class="squircle"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Dark.png" alt="Dark Icon" /></div>
+        <div class="label">Dark · 深夜黑瓷盘</div>
+        <div class="meta">#080B12 深夜黑瓷 · 亮钴青瓷釉珠</div>
+      </div>
+      <div class="card">
+        <div class="squircle"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Tinted.png" alt="Tinted Icon" /></div>
+        <div class="label">Tinted · 无彩色浮雕</div>
+        <div class="meta">纯灰阶浮雕 · 适配 iOS 主屏染色</div>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <div class="label">Apple HIG 全尺寸识别度阶梯（16px – 180px）</div>
+      <div class="ladder-row">
+        <div class="scale-item"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="16" height="16" alt="16px" /><span>16px</span></div>
+        <div class="scale-item"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="29" height="29" alt="29px" /><span>29px</span></div>
+        <div class="scale-item"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="40" height="40" alt="40px" /><span>40px</span></div>
+        <div class="scale-item"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="60" height="60" alt="60px" /><span>60px</span></div>
+        <div class="scale-item"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="120" height="120" alt="120px" /><span>120px</span></div>
+        <div class="scale-item"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="180" height="180" alt="180px" /><span>180px</span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const btn = document.getElementById("toggleBtn");
+    let dark = false;
+    btn.addEventListener("click", () => {
+      dark = !dark;
+      if (dark) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        btn.textContent = "切换浅色画布";
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        btn.textContent = "切换深色画布";
+      }
+    });
+  </script>
+</body>
+</html>

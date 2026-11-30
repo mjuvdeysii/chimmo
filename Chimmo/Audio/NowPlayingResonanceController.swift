@@ -186,13 +186,17 @@ public final class NowPlayingResonanceController {
         format.opaque = true
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
         return renderer.image { ctx in
+            let cg = ctx.cgContext
             let rect = CGRect(origin: .zero, size: size)
             let bgColor = isNight
-                ? UIColor(red: 14 / 255.0, green: 19 / 255.0, blue: 38 / 255.0, alpha: 1.0)
-                : UIColor(red: 251 / 255.0, green: 247 / 255.0, blue: 240 / 255.0, alpha: 1.0)
-            let inkColor = isNight
-                ? UIColor(red: 216 / 255.0, green: 223 / 255.0, blue: 244 / 255.0, alpha: 0.72)
-                : UIColor(red: 35 / 255.0, green: 27 / 255.0, blue: 21 / 255.0, alpha: 0.78)
+                ? UIColor(red: 8 / 255.0, green: 11 / 255.0, blue: 18 / 255.0, alpha: 1.0)
+                : UIColor(red: 245 / 255.0, green: 247 / 255.0, blue: 250 / 255.0, alpha: 1.0)
+            let dishColor = isNight
+                ? UIColor(red: 18 / 255.0, green: 24 / 255.0, blue: 38 / 255.0, alpha: 1.0)
+                : UIColor(red: 236 / 255.0, green: 239 / 255.0, blue: 246 / 255.0, alpha: 1.0)
+            let grooveInk = isNight
+                ? UIColor(red: 241 / 255.0, green: 245 / 255.0, blue: 249 / 255.0, alpha: 0.16)
+                : UIColor(red: 15 / 255.0, green: 23 / 255.0, blue: 42 / 255.0, alpha: 0.12)
             bgColor.setFill()
             ctx.fill(rect)
 
@@ -204,92 +208,40 @@ public final class NowPlayingResonanceController {
             let center = CGPoint(x: rect.midX, y: rect.midY)
             let minSide = min(size.width, size.height)
 
-            // 6-lobe Chladni standing-wave mandala rings matching primary Resonance Field
-            for idx in 0..<3 {
-                let rad = minSide * (0.28 + CGFloat(idx) * 0.085)
-                let amp = minSide * (0.018 - CGFloat(idx) * 0.004)
-                let p = UIBezierPath()
-                let steps = 72
-                for s in 0...steps {
-                    let theta = CGFloat(s) / CGFloat(steps) * CGFloat.pi * 2.0
-                    let rWave = rad + sin(theta * 6.0 + CGFloat(idx) * 0.6) * amp
-                    let pt = CGPoint(x: center.x + cos(theta) * rWave, y: center.y + sin(theta) * rWave)
-                    if s == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
-                }
-                p.close()
-                accent.withAlphaComponent(0.38 - CGFloat(idx) * 0.09).setStroke()
-                p.lineWidth = max(1.8, minSide * 0.015)
-                p.stroke()
+            // Recessed porcelain acoustic resonance chamber (matching Direction B icon)
+            let dishR = minSide * 0.37
+            dishColor.setFill()
+            UIBezierPath(ovalIn: CGRect(x: center.x - dishR, y: center.y - dishR, width: dishR * 2, height: dishR * 2)).fill()
+
+            // Precision concentric standing-wave grooves
+            for idx in 0..<5 {
+                let rad = minSide * (0.14 + CGFloat(idx) * 0.052)
+                let ring = UIBezierPath(ovalIn: CGRect(x: center.x - rad, y: center.y - rad, width: rad * 2, height: rad * 2))
+                (idx == 0 ? accent.withAlphaComponent(0.45) : grooveInk).setStroke()
+                ring.lineWidth = max(1.2, minSide * (idx == 0 ? 0.012 : 0.007))
+                ring.stroke()
             }
 
-            // Sculptural Mie & Mou miniature duo silhouette inside central kiln vessel
-            let s = minSide * 0.34
-            let sheepWool = isNight
-                ? UIColor(red: 237 / 255.0, green: 228 / 255.0, blue: 213 / 255.0, alpha: 1.0)
-                : UIColor(red: 255 / 255.0, green: 253 / 255.0, blue: 247 / 255.0, alpha: 1.0)
-            let sheepFace = isNight
-                ? UIColor(red: 217 / 255.0, green: 200 / 255.0, blue: 180 / 255.0, alpha: 1.0)
-                : UIColor(red: 243 / 255.0, green: 230 / 255.0, blue: 212 / 255.0, alpha: 1.0)
-            let cowFill = isNight
-                ? UIColor(red: 86 / 255.0, green: 74 / 255.0, blue: 118 / 255.0, alpha: 1.0)
-                : UIColor(red: 143 / 255.0, green: 95 / 255.0, blue: 78 / 255.0, alpha: 1.0)
-            let cowSnout = isNight
-                ? UIColor(red: 223 / 255.0, green: 208 / 255.0, blue: 190 / 255.0, alpha: 1.0)
-                : UIColor(red: 255 / 255.0, green: 243 / 255.0, blue: 226 / 255.0, alpha: 1.0)
-            let hornCol = isNight
-                ? UIColor(red: 255 / 255.0, green: 196 / 255.0, blue: 92 / 255.0, alpha: 1.0)
-                : UIColor(red: 232 / 255.0, green: 162 / 255.0, blue: 28 / 255.0, alpha: 1.0)
-
-            let cowRect = CGRect(x: center.x + s * 0.04, y: center.y - s * 0.30, width: s * 0.62, height: s * 0.58)
-            for side in [-1.0, 1.0] {
-                let sx = CGFloat(side)
-                let horn = UIBezierPath()
-                horn.move(to: CGPoint(x: cowRect.midX + sx * s * 0.08, y: cowRect.minY + s * 0.04))
-                horn.addQuadCurve(
-                    to: CGPoint(x: cowRect.midX + sx * s * 0.25, y: cowRect.minY - s * 0.14),
-                    controlPoint: CGPoint(x: cowRect.midX + sx * s * 0.22, y: cowRect.minY)
-                )
-                hornCol.setStroke()
-                horn.lineWidth = max(1.8, minSide * 0.016)
-                horn.lineCapStyle = .round
-                horn.stroke()
+            // 12 radial calibration ticks around the porcelain dial perimeter
+            let tickOuter = minSide * 0.445
+            let tickInner = minSide * 0.405
+            cg.setStrokeColor(grooveInk.cgColor)
+            cg.setLineWidth(max(1.2, minSide * 0.008))
+            cg.setLineCap(.round)
+            for i in 0..<12 {
+                let angle = CGFloat(i) * (CGFloat.pi * 2.0 / 12.0) - CGFloat.pi * 0.5
+                cg.move(to: CGPoint(x: center.x + cos(angle) * tickInner, y: center.y + sin(angle) * tickInner))
+                cg.addLine(to: CGPoint(x: center.x + cos(angle) * tickOuter, y: center.y + sin(angle) * tickOuter))
             }
-            let cowPath = UIBezierPath(roundedRect: cowRect, cornerRadius: s * 0.24)
-            cowFill.setFill()
-            cowPath.fill()
-            inkColor.setStroke()
-            cowPath.lineWidth = max(1.4, minSide * 0.012)
-            cowPath.stroke()
-            cowSnout.setFill()
-            UIBezierPath(ovalIn: CGRect(x: cowRect.minX + s * 0.12, y: cowRect.maxY - s * 0.24, width: s * 0.38, height: s * 0.19)).fill()
+            cg.strokePath()
 
-            let sheepRect = CGRect(x: center.x - s * 0.66, y: center.y - s * 0.28, width: s * 0.60, height: s * 0.56)
-            for side in [-1.0, 1.0] {
-                let sx = CGFloat(side)
-                let h = UIBezierPath()
-                h.move(to: CGPoint(x: sheepRect.midX + sx * s * 0.08, y: sheepRect.minY + s * 0.02))
-                h.addQuadCurve(
-                    to: CGPoint(x: sheepRect.midX + sx * s * 0.24, y: sheepRect.minY - s * 0.08),
-                    controlPoint: CGPoint(x: sheepRect.midX + sx * s * 0.24, y: sheepRect.minY - s * 0.16)
-                )
-                hornCol.setStroke()
-                h.lineWidth = max(2.0, minSide * 0.018)
-                h.lineCapStyle = .round
-                h.stroke()
-            }
-            let sheepPath = UIBezierPath(ovalIn: sheepRect)
-            sheepWool.setFill()
-            sheepPath.fill()
-            inkColor.setStroke()
-            sheepPath.lineWidth = max(1.4, minSide * 0.012)
-            sheepPath.stroke()
-            sheepFace.setFill()
-            UIBezierPath(ovalIn: CGRect(x: sheepRect.midX - s * 0.17, y: sheepRect.midY - s * 0.13, width: s * 0.34, height: s * 0.26)).fill()
-
-            // Center acoustic resonance seal below duo
-            let beadRad = minSide * 0.032
+            // Center glazed ceramic resonance bead
+            let beadR = minSide * 0.095
             accent.setFill()
-            UIBezierPath(ovalIn: CGRect(x: center.x - beadRad, y: center.y + s * 0.40, width: beadRad * 2, height: beadRad * 2)).fill()
+            UIBezierPath(ovalIn: CGRect(x: center.x - beadR, y: center.y - beadR, width: beadR * 2, height: beadR * 2)).fill()
+            let innerBeadR = beadR * 0.58
+            UIColor(red: 20 / 255.0, green: 36 / 255.0, blue: 92 / 255.0, alpha: isNight ? 0.45 : 0.65).setFill()
+            UIBezierPath(ovalIn: CGRect(x: center.x - innerBeadR, y: center.y - innerBeadR, width: innerBeadR * 2, height: innerBeadR * 2)).fill()
         }
     }
     #endif

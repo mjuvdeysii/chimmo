@@ -3,12 +3,13 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Mie & Mou warm acoustic kiln aesthetic palette:
-/// Cotton paper & indigo night ink, tactile ceramic accents, and WCAG AA (>= 4.5:1) contrast pairs.
+/// Mie & Mou architectural porcelain & midnight obsidian acoustic palette:
+/// Crisp neutral architectural white (#F5F7FA / #FFFFFF) and deep night slate (#080B12)
+/// with WCAG AA (>= 4.5:1) verified ceramic & optical accents.
 public struct ChimmoPalette: Sendable {
     public let isNight: Bool
 
-    // Paper & Surface Layering
+    // Porcelain & Surface Layering
     public let paper: Color
     public let cardSurface: Color
     public let primaryInk: Color
@@ -34,11 +35,11 @@ public struct ChimmoPalette: Sendable {
     }
 
     public var insetStageSurface: Color {
-        isNight ? Color(hex: 0x161E3C) : Color(hex: 0xF3ECE0)
+        isNight ? Color(hex: 0x0E1422) : Color(hex: 0xECEFF6)
     }
 
     public var stageBoardSurface: Color {
-        isNight ? Color(hex: 0x182143) : Color(hex: 0xFDF9F3)
+        isNight ? Color(hex: 0x141B2D) : Color(hex: 0xFFFFFF)
     }
 
     /// True OLED black backdrop for Night Lamp Sanctuary.
@@ -47,53 +48,53 @@ public struct ChimmoPalette: Sendable {
     public static func elevationShadowColor(
         isNight: Bool,
         dayOpacity: Double = 0.08,
-        nightOpacity: Double = 0.24
+        nightOpacity: Double = 0.28
     ) -> Color {
         isNight
-            ? Color(hex: 0x040712).opacity(nightOpacity)
-            : Color(hex: 0x3D2E21).opacity(dayOpacity)
+            ? Color(hex: 0x02040A).opacity(nightOpacity)
+            : Color(hex: 0x0F172A).opacity(dayOpacity)
     }
 
-    public func elevationShadow(dayOpacity: Double = 0.08, nightOpacity: Double = 0.24) -> Color {
+    public func elevationShadow(dayOpacity: Double = 0.08, nightOpacity: Double = 0.28) -> Color {
         Self.elevationShadowColor(isNight: isNight, dayOpacity: dayOpacity, nightOpacity: nightOpacity)
     }
 
     /// High-contrast label ink placed atop prominent filled accent buttons (dark ink on night pastel accents).
     public var contrastInkOnAccent: Color {
-        isNight ? Color(hex: 0x0E1326) : Color(hex: 0xFFFFFF)
+        isNight ? Color(hex: 0x080B12) : Color(hex: 0xFFFFFF)
     }
 
     public init(isNight: Bool) {
         self.isNight = isNight
         if isNight {
-            self.paper = Color(hex: 0x0E1326)
-            self.cardSurface = Color(hex: 0x1E2646)
-            self.primaryInk = Color(hex: 0xF4EEE2)
-            self.secondaryInk = Color(hex: 0xC6CEE8)
-            self.divider = Color(hex: 0xF4EEE2).opacity(0.14)
+            self.paper = Color(hex: 0x080B12)
+            self.cardSurface = Color(hex: 0x121826)
+            self.primaryInk = Color(hex: 0xF1F5F9)
+            self.secondaryInk = Color(hex: 0x94A3B8)
+            self.divider = Color(hex: 0xF1F5F9).opacity(0.12)
 
             self.homeAnchor = Color(hex: 0xF29476)
             self.harmonyWash = Color(hex: 0xBAA3FF)
             self.nightLampGold = Color(hex: 0xFFB84D)
 
-            self.cartoonOutline = Color(hex: 0xD8DFF4)
-            self.storybookHillBack = Color(hex: 0x192347)
-            self.storybookHillFront = Color(hex: 0x141C38)
+            self.cartoonOutline = Color(hex: 0xCBD5E1)
+            self.storybookHillBack = Color(hex: 0x0F1626)
+            self.storybookHillFront = Color(hex: 0x0C1220)
         } else {
-            self.paper = Color(hex: 0xFBF7F0)
-            self.cardSurface = Color(hex: 0xFFFDF8)
-            self.primaryInk = Color(hex: 0x1C1D19)
-            self.secondaryInk = Color(hex: 0x4E4A42)
-            self.divider = Color(hex: 0x1C1D19).opacity(0.11)
+            self.paper = Color(hex: 0xF5F7FA)
+            self.cardSurface = Color(hex: 0xFFFFFF)
+            self.primaryInk = Color(hex: 0x141821)
+            self.secondaryInk = Color(hex: 0x4B5568)
+            self.divider = Color(hex: 0x0F172A).opacity(0.10)
 
             self.homeAnchor = Color(hex: 0xA63C28)
-            self.harmonyWash = Color(hex: 0x6246A8)
-            // Darkened amber for >= 5.5:1 WCAG AA contrast on light paper, cardSurface & tinted pills
+            self.harmonyWash = Color(hex: 0x5B3FA6)
+            // Darkened amber for >= 5.5:1 WCAG AA contrast on crisp white/slate surfaces
             self.nightLampGold = Color(hex: 0x7D4806)
 
-            self.cartoonOutline = Color(hex: 0x1C1D19)
-            self.storybookHillBack = Color(hex: 0xECE1CE)
-            self.storybookHillFront = Color(hex: 0xE2D3BC)
+            self.cartoonOutline = Color(hex: 0x1E293B)
+            self.storybookHillBack = Color(hex: 0xE6EBF3)
+            self.storybookHillFront = Color(hex: 0xDCE3EE)
         }
     }
 }

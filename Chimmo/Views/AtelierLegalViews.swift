@@ -38,6 +38,10 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
                 (
                     String(localized: "legal_p_h3", defaultValue: "三、数据清理控制权"),
                     String(localized: "legal_p_b3", defaultValue: "您可以随时关闭系统权限、重置本地统计偏好或直接卸载应用，本应用在云端或外部均不留存任何痕迹。")
+                ),
+                (
+                    String(localized: "legal_p_h4", defaultValue: "四、隐私合规与联系我们"),
+                    String(localized: "legal_p_b4", defaultValue: "开发者：温树垚（磨石工坊 · Mosto Works）。如对本声明或数据合规有任何疑问，请发送邮件至 privacy@mostoworks.com；日常使用反馈请联系 support@mostoworks.com，官方网站：https://mostoworks.com 。")
                 )
             ]
         case .terms:

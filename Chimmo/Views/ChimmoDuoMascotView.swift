@@ -198,15 +198,15 @@ public struct ChimmoSheepView: View {
         let cx = w * 0.5
         let cy = h * 0.54
         let lw = max(1.1, s * 0.055)
-        let inkContour = isNight ? Color(hex: 0xD8DFF4).opacity(0.62) : Color(hex: 0x231B15)
-        let contourWidth = max(1.2, lw * 0.85)
-        let comicStroke = StrokeStyle(lineWidth: contourWidth, lineCap: .round, lineJoin: .round)
+        let inkContour = isNight ? Color(hex: 0xCBD5E1).opacity(0.55) : Color(hex: 0x1E293B).opacity(0.72)
+        let contourWidth = max(1.0, lw * 0.68)
+        let ceramicStroke = StrokeStyle(lineWidth: contourWidth, lineCap: .round, lineJoin: .round)
 
-        // 扁平接地接触投影
+        // 极简接地接触投影
         let shadowRect = CGRect(x: cx - s * 0.28, y: cy + s * 0.34, width: s * 0.56, height: s * 0.11)
         ctx.fill(
             Path(ellipseIn: shadowRect),
-            with: .color(isNight ? Color(hex: 0x0A0F24).opacity(0.42) : Color(hex: 0x231B15).opacity(0.14))
+            with: .color(isNight ? Color(hex: 0x02040A).opacity(0.42) : Color(hex: 0x0F172A).opacity(0.10))
         )
 
         // 唱响外环微光
@@ -219,8 +219,8 @@ public struct ChimmoSheepView: View {
             )
         }
 
-        // 柔垂双耳（扁平卡通暖墨闭合描边）
-        let earColor = isNight ? Color(hex: 0xD8CCB8) : Color(hex: 0xE7DDD0)
+        // 哑光白瓷双耳
+        let earColor = isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xE2E8F0)
         let wiggleRad: Double = state.sheepEarWiggleDeg * (Double.pi / 180.0) * 0.35
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
@@ -233,11 +233,11 @@ public struct ChimmoSheepView: View {
                 .translatedBy(x: -ex, y: -ey)
             let earPath = Path(ellipseIn: earRect).applying(earRot)
             ctx.fill(earPath, with: .color(earColor))
-            ctx.stroke(earPath, with: .color(inkContour), style: comicStroke)
+            ctx.stroke(earPath, with: .color(inkContour), style: ceramicStroke)
         }
 
-        // 云朵瓷小羊身体（外圈先描墨线再平涂填充，形成连续无内缝童书外轮廓）
-        let woolFill = isNight ? Color(hex: 0xEDE4D5) : Color(hex: 0xFFFDF7)
+        // 冷白瓷云朵轮廓
+        let woolFill = isNight ? Color(hex: 0xE2E8F0) : Color(hex: 0xFFFFFF)
         let cloudPuffs: [CGRect] = [
             CGRect(x: cx - s * 0.31, y: cy - s * 0.16, width: s * 0.38, height: s * 0.38),
             CGRect(x: cx - s * 0.07, y: cy - s * 0.16, width: s * 0.38, height: s * 0.38),
@@ -248,15 +248,15 @@ public struct ChimmoSheepView: View {
             ctx.stroke(
                 Path(ellipseIn: puff),
                 with: .color(inkContour),
-                style: StrokeStyle(lineWidth: contourWidth * 2.0, lineCap: .round, lineJoin: .round)
+                style: StrokeStyle(lineWidth: contourWidth * 1.8, lineCap: .round, lineJoin: .round)
             )
         }
         for puff in cloudPuffs {
             ctx.fill(Path(ellipseIn: puff), with: .color(woolFill))
         }
 
-        // 暖杏陶面部椭圆（清晰暖墨外框）
-        let faceFill = isNight ? Color(hex: 0xD9C8B4) : Color(hex: 0xF3E6D4)
+        // 素瓷面部椭圆（无暖黄、零腮红）
+        let faceFill = isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xECEFF6)
         let faceRect = CGRect(x: cx - s * 0.19, y: cy - s * 0.16, width: s * 0.38, height: s * 0.31)
         ctx.fill(Path(ellipseIn: faceRect), with: .color(faceFill))
         ctx.stroke(
@@ -357,23 +357,17 @@ public struct ChimmoSheepView: View {
             }
         }
 
-        // 腮红与精致踏脚小蹄
-        let cheekColor = isSinging ? accentColor.opacity(0.45) : Color(hex: 0xE87A82).opacity(0.32)
+        // 极简釉陶底座小蹄（严守零腮红工艺规范）
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
-            let chx = cx + sx * s * 0.135
-            let chy = cy + s * 0.045
-            let cr = s * 0.035
-            ctx.fill(Path(ellipseIn: CGRect(x: chx - cr, y: chy - cr, width: cr * 2, height: cr * 2)), with: .color(cheekColor))
-
             let fx = cx + sx * s * 0.115
             let fy = cy + s * 0.30
             let hoofRect = CGRect(x: fx - s * 0.055, y: fy - s * 0.035, width: s * 0.11, height: s * 0.07)
-            ctx.fill(Path(ellipseIn: hoofRect), with: .color(Color(hex: 0x5B4A42)))
+            ctx.fill(Path(ellipseIn: hoofRect), with: .color(isNight ? Color(hex: 0x475569) : Color(hex: 0x334155)))
             ctx.stroke(
                 Path(ellipseIn: hoofRect),
                 with: .color(inkContour),
-                style: StrokeStyle(lineWidth: max(0.9, contourWidth * 0.8), lineCap: .round)
+                style: StrokeStyle(lineWidth: max(0.8, contourWidth * 0.75), lineCap: .round)
             )
         }
     }
@@ -444,14 +438,14 @@ public struct ChimmoCowView: View {
         let cx = w * 0.5
         let cy = h * 0.56
         let lw = max(1.1, s * 0.055)
-        let inkContour = isNight ? Color(hex: 0xD8DFF4).opacity(0.62) : Color(hex: 0x231B15)
-        let contourWidth = max(1.2, lw * 0.85)
-        let comicStroke = StrokeStyle(lineWidth: contourWidth, lineCap: .round, lineJoin: .round)
+        let inkContour = isNight ? Color(hex: 0xCBD5E1).opacity(0.55) : Color(hex: 0x1E293B).opacity(0.72)
+        let contourWidth = max(1.0, lw * 0.68)
+        let ceramicStroke = StrokeStyle(lineWidth: contourWidth, lineCap: .round, lineJoin: .round)
 
-        // 扁平接地接触投影
+        // 极简接地接触投影
         ctx.fill(
             Path(ellipseIn: CGRect(x: cx - s * 0.32, y: cy + s * 0.32, width: s * 0.64, height: s * 0.11)),
-            with: .color(isNight ? Color(hex: 0x0A0F24).opacity(0.42) : Color(hex: 0x231B15).opacity(0.14))
+            with: .color(isNight ? Color(hex: 0x02040A).opacity(0.42) : Color(hex: 0x0F172A).opacity(0.10))
         )
 
         // 发声 / 伴奏唤醒微光环
@@ -464,24 +458,24 @@ public struct ChimmoCowView: View {
             )
         }
 
-        // 两侧圆润牛耳（清晰暖墨外轮廓）
-        let bodyColor = isNight ? Color(hex: 0x4E426E) : Color(hex: 0x8F5F4E)
+        // 深靛板岩釉双耳
+        let bodyColor = isNight ? Color(hex: 0x334155) : Color(hex: 0x475569)
         for side in [-1.0, 1.0] {
             let ex = cx + CGFloat(side) * s * 0.34
             let ey = cy - s * 0.12
             let earRect = CGRect(x: ex - s * 0.095, y: ey - s * 0.055, width: s * 0.19, height: s * 0.11)
             ctx.fill(Path(ellipseIn: earRect), with: .color(bodyColor))
-            ctx.stroke(Path(ellipseIn: earRect), with: .color(inkContour), style: comicStroke)
+            ctx.stroke(Path(ellipseIn: earRect), with: .color(inkContour), style: ceramicStroke)
         }
 
-        // 敦厚可可窑陶身躯（水粉平涂 + 粗暖墨闭合轮廓）
+        // 深靛釉陶身躯
         let bodyRect = CGRect(x: cx - s * 0.33, y: cy - s * 0.25, width: s * 0.66, height: s * 0.57)
         let bodyPath = RoundedRectangle(cornerRadius: s * 0.28, style: .continuous).path(in: bodyRect)
         ctx.fill(bodyPath, with: .color(bodyColor))
-        ctx.stroke(bodyPath, with: .color(inkContour), style: comicStroke)
+        ctx.stroke(bodyPath, with: .color(inkContour), style: ceramicStroke)
 
-        // 象牙黄新月弯牛角（平涂暖彩 + 暖墨描边）
-        let hornFill = isAwake ? (isNight ? Color(hex: 0xFFD275) : Color(hex: 0xFFE49E)) : Color(hex: 0xC6BCAC)
+        // 雾银新月弯角
+        let hornFill = isAwake ? (isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xE2E8F0)) : Color(hex: 0x94A3B8)
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
             var horn = Path()
@@ -496,11 +490,11 @@ public struct ChimmoCowView: View {
             )
             horn.closeSubpath()
             ctx.fill(horn, with: .color(hornFill))
-            ctx.stroke(horn, with: .color(inkContour), style: StrokeStyle(lineWidth: max(1.0, contourWidth * 0.85), lineCap: .round, lineJoin: .round))
+            ctx.stroke(horn, with: .color(inkContour), style: StrokeStyle(lineWidth: max(0.9, contourWidth * 0.8), lineCap: .round, lineJoin: .round))
         }
 
-        // 宽厚奶油鼻吻椭圆与鼻点（墨线轮廓）
-        let snoutFill = isNight ? Color(hex: 0xDFD0BE) : Color(hex: 0xFFF3E2)
+        // 素白瓷鼻吻椭圆与鼻点
+        let snoutFill = isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xF1F5F9)
         let snoutRect = CGRect(x: cx - s * 0.22, y: cy + s * 0.01, width: s * 0.44, height: s * 0.23)
         ctx.fill(Path(ellipseIn: snoutRect), with: .color(snoutFill))
         ctx.stroke(

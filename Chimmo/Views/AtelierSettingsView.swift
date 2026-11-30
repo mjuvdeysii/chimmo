@@ -194,7 +194,7 @@ public struct AtelierSettingsView: View {
             )
 
             VStack(alignment: .leading, spacing: 14) {
-                Text(String(localized: "atelier_theme_label", defaultValue: "昼夜纸墨主题"))
+                Text(String(localized: "atelier_theme_label", defaultValue: "昼夜外观主题"))
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                     .foregroundStyle(palette.primaryInk)
 
@@ -384,13 +384,71 @@ public struct AtelierSettingsView: View {
     }
 
     private var footerCrest: some View {
-        VStack(spacing: 8) {
-            KilnDuoBrandCrestView(palette: palette, size: 30)
-            Text(appVersionLabel)
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(palette.secondaryInk)
+        VStack(spacing: 12) {
+            VStack(spacing: 10) {
+                HStack(alignment: .center, spacing: 8) {
+                    Image("MostoWorksLockup")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 30, alignment: .leading)
+                        .accessibilityLabel("磨石工坊 · Mosto Works")
+                    Spacer(minLength: 0)
+                    Text(String(localized: "atelier_studio_badge", defaultValue: "出品厂牌"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(palette.secondaryInk)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(
+                            Capsule().fill(palette.insetStageSurface)
+                        )
+                }
+
+                Text(String(localized: "atelier_studio_desc", defaultValue: "独立离线软件工坊，专注纯本地计算、零追踪边界与物理级声光交互。同门作品包括《摸索台灯》与《Mosto 键盘》。"))
+                    .font(.caption)
+                    .foregroundStyle(palette.secondaryInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 14) {
+                    if let studioURL = URL(string: "https://mostoworks.com/") {
+                        Link(destination: studioURL) {
+                            HStack(spacing: 4) {
+                                Text(String(localized: "atelier_studio_site", defaultValue: "官方网站"))
+                                Image(systemName: "arrow.up.right").imageScale(.small)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(palette.celadonAccent)
+                        }
+                    }
+                    if let supportURL = URL(string: "mailto:support@mostoworks.com") {
+                        Link(destination: supportURL) {
+                            HStack(spacing: 4) {
+                                Text(String(localized: "atelier_studio_support", defaultValue: "用户支持"))
+                                Image(systemName: "envelope").imageScale(.small)
+                            }
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(palette.celadonAccent)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .padding(14)
+            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
+
+            VStack(spacing: 6) {
+                KilnDuoBrandCrestView(palette: palette, size: 28)
+                Text(appVersionLabel)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(palette.secondaryInk)
+                Text("© 2026 磨石工坊 · Mosto Works")
+                    .font(.caption2)
+                    .foregroundStyle(palette.secondaryInk.opacity(0.7))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 4)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 10)
+        .padding(.top, 8)
     }
 }

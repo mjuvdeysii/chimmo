@@ -160,13 +160,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm Cotton Day"
+            "value": "Crisp Porcelain Day"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暖昼陶纸"
+            "value": "净白昼瓷"
           }
         }
       }
@@ -183,7 +183,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暖昼"
+            "value": "昼瓷"
           }
         }
       }
@@ -596,6 +596,74 @@
         }
       }
     },
+    "atelier_studio_badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出品厂牌"
+          }
+        }
+      }
+    },
+    "atelier_studio_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Independent offline software studio focused on on-device computing, zero-tracking boundaries, and tactile acoustic-visual craft. Sibling works include Moss & Otto and Mosto Keyboard."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独立离线软件工坊，专注纯本地计算、零追踪边界与物理级声光交互。同门作品包括《摸索台灯》与《Mosto 键盘》。"
+          }
+        }
+      }
+    },
+    "atelier_studio_site": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Official Website"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "官方网站"
+          }
+        }
+      }
+    },
+    "atelier_studio_support": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "User Support"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用户支持"
+          }
+        }
+      }
+    },
     "atelier_summary_title": {
       "extractionState": "manual",
       "localizations": {
@@ -636,13 +704,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Day & Night Paper Theme"
+            "value": "Day & Night Appearance"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "昼夜纸墨主题"
+            "value": "昼夜外观主题"
           }
         }
       }
@@ -2432,6 +2500,23 @@
         }
       }
     },
+    "legal_p_b4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Developer: Shuyao Wen (Mosto Works). For privacy or data compliance inquiries, email privacy@mostoworks.com; for general support, email support@mostoworks.com. Official site: https://mostoworks.com"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开发者：温树垚（磨石工坊 · Mosto Works）。如对本声明或数据合规有任何疑问，请发送邮件至 privacy@mostoworks.com；日常使用反馈请联系 support@mostoworks.com，官方网站：https://mostoworks.com 。"
+          }
+        }
+      }
+    },
     "legal_p_h1": {
       "extractionState": "manual",
       "localizations": {
@@ -2479,6 +2564,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "三、数据清理控制权"
+          }
+        }
+      }
+    },
+    "legal_p_h4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Privacy Compliance & Contact"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四、隐私合规与联系我们"
           }
         }
       }

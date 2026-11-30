@@ -451,7 +451,7 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
                         shape.strokeBorder(
                             (tint != nil && increased)
                                 ? tint!.opacity(0.75)
-                                : (dark ? palette.primaryInk.opacity(borderOpacity) : Color(hex: 0x3A2E22).opacity(borderOpacity)),
+                                : (dark ? palette.primaryInk.opacity(borderOpacity) : Color(hex: 0x0F172A).opacity(borderOpacity)),
                             lineWidth: borderWidth
                         )
                     }

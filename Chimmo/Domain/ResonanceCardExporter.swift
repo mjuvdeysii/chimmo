@@ -120,17 +120,17 @@ public enum ResonanceCardExporter {
             let night = spec.isNight
 
             let paperColor = night
-                ? UIColor(red: 14 / 255.0, green: 19 / 255.0, blue: 38 / 255.0, alpha: 1.0)
-                : UIColor(red: 251 / 255.0, green: 247 / 255.0, blue: 240 / 255.0, alpha: 1.0)
+                ? UIColor(red: 8 / 255.0, green: 11 / 255.0, blue: 18 / 255.0, alpha: 1.0)
+                : UIColor(red: 245 / 255.0, green: 247 / 255.0, blue: 250 / 255.0, alpha: 1.0)
             let surfaceColor = night
-                ? UIColor(red: 24 / 255.0, green: 33 / 255.0, blue: 64 / 255.0, alpha: 1.0)
-                : UIColor(red: 255 / 255.0, green: 252 / 255.0, blue: 246 / 255.0, alpha: 1.0)
+                ? UIColor(red: 18 / 255.0, green: 24 / 255.0, blue: 38 / 255.0, alpha: 1.0)
+                : UIColor(red: 255 / 255.0, green: 255 / 255.0, blue: 255 / 255.0, alpha: 1.0)
             let primaryInk = night
-                ? UIColor(red: 244 / 255.0, green: 238 / 255.0, blue: 226 / 255.0, alpha: 1.0)
-                : UIColor(red: 28 / 255.0, green: 29 / 255.0, blue: 25 / 255.0, alpha: 1.0)
+                ? UIColor(red: 241 / 255.0, green: 245 / 255.0, blue: 249 / 255.0, alpha: 1.0)
+                : UIColor(red: 20 / 255.0, green: 24 / 255.0, blue: 33 / 255.0, alpha: 1.0)
             let secondaryInk = night
-                ? UIColor(red: 198 / 255.0, green: 206 / 255.0, blue: 232 / 255.0, alpha: 1.0)
-                : UIColor(red: 78 / 255.0, green: 74 / 255.0, blue: 66 / 255.0, alpha: 1.0)
+                ? UIColor(red: 148 / 255.0, green: 163 / 255.0, blue: 184 / 255.0, alpha: 1.0)
+                : UIColor(red: 75 / 255.0, green: 85 / 255.0, blue: 104 / 255.0, alpha: 1.0)
 
             let accent = bandUIColor(for: spec.band, isNight: night)
 
@@ -326,144 +326,27 @@ public enum ResonanceCardExporter {
         ink: UIColor,
         isNight: Bool
     ) {
-        // Unified Mie & Mou kiln ceramic duo (core UIKit Y-down coordinates):
-        // Mie (left foreground): scalloped wool puffs, warm cream-apricot face, drooping ears, 2 symmetrical spiral ram horns
-        // Mou (right): cocoa/plum rounded torso, 2 smooth crescent horns, broad snout, solid glazed eyes
-        let sheepWool = isNight
-            ? UIColor(red: 237 / 255.0, green: 228 / 255.0, blue: 213 / 255.0, alpha: 1.0)
-            : UIColor(red: 255 / 255.0, green: 253 / 255.0, blue: 247 / 255.0, alpha: 1.0)
-        let sheepFace = isNight
-            ? UIColor(red: 217 / 255.0, green: 200 / 255.0, blue: 180 / 255.0, alpha: 1.0)
-            : UIColor(red: 243 / 255.0, green: 230 / 255.0, blue: 212 / 255.0, alpha: 1.0)
-        let cowFill = isNight
-            ? UIColor(red: 86 / 255.0, green: 74 / 255.0, blue: 118 / 255.0, alpha: 1.0)
-            : UIColor(red: 143 / 255.0, green: 95 / 255.0, blue: 78 / 255.0, alpha: 1.0)
-        let cowSnout = isNight
-            ? UIColor(red: 223 / 255.0, green: 208 / 255.0, blue: 190 / 255.0, alpha: 1.0)
-            : UIColor(red: 255 / 255.0, green: 243 / 255.0, blue: 226 / 255.0, alpha: 1.0)
-        let sheepHorn = isNight
-            ? UIColor(red: 255 / 255.0, green: 184 / 255.0, blue: 77 / 255.0, alpha: 1.0)
-            : UIColor(red: 229 / 255.0, green: 153 / 255.0, blue: 0 / 255.0, alpha: 1.0)
-        let cowHorn = isNight
-            ? UIColor(red: 255 / 255.0, green: 210 / 255.0, blue: 117 / 255.0, alpha: 1.0)
-            : UIColor(red: 255 / 255.0, green: 228 / 255.0, blue: 158 / 255.0, alpha: 1.0)
-        let eyeCol = UIColor(red: 28 / 255.0, green: 29 / 255.0, blue: 25 / 255.0, alpha: 1.0)
-        let contour = ink.withAlphaComponent(0.45)
+        // Precision Direction-B porcelain acoustic resonance dial seal
+        let center = CGPoint(x: origin.x + 26, y: origin.y + 24)
+        let outerR: CGFloat = 22
+        let dishFill = isNight
+            ? UIColor(red: 22 / 255.0, green: 30 / 255.0, blue: 48 / 255.0, alpha: 1.0)
+            : UIColor(red: 236 / 255.0, green: 239 / 255.0, blue: 246 / 255.0, alpha: 1.0)
+        dishFill.setFill()
+        UIBezierPath(ovalIn: CGRect(x: center.x - outerR, y: center.y - outerR, width: outerR * 2, height: outerR * 2)).fill()
 
-        // Mou (right) with unobstructed crescent horns, ears & snout
-        let cowRect = CGRect(x: origin.x + 36, y: origin.y + 8, width: 32, height: 29)
-        for side in [-1.0, 1.0] {
-            let sx = CGFloat(side)
-            let horn = UIBezierPath()
-            let midX = cowRect.midX
-            horn.move(to: CGPoint(x: midX + sx * 5.0, y: cowRect.minY + 2))
-            horn.addQuadCurve(
-                to: CGPoint(x: midX + sx * 13.5, y: cowRect.minY - 7),
-                controlPoint: CGPoint(x: midX + sx * 12.5, y: cowRect.minY + 0.5)
-            )
-            horn.addQuadCurve(
-                to: CGPoint(x: midX + sx * 8.5, y: cowRect.minY + 3),
-                controlPoint: CGPoint(x: midX + sx * 9.5, y: cowRect.minY - 3)
-            )
-            horn.close()
-            cowHorn.setFill()
-            horn.fill()
-            contour.setStroke()
-            horn.lineWidth = 1.6
-            horn.stroke()
-
-            let earRect = CGRect(x: midX + sx * 15.5 - 4.0, y: cowRect.midY - 6.0, width: 8.0, height: 5.0)
-            cowFill.setFill()
-            UIBezierPath(ovalIn: earRect).fill()
-            contour.setStroke()
-            UIBezierPath(ovalIn: earRect).stroke()
+        let groove = ink.withAlphaComponent(isNight ? 0.22 : 0.16)
+        for rad in [CGFloat(22), CGFloat(15), CGFloat(9.5)] {
+            let ring = UIBezierPath(ovalIn: CGRect(x: center.x - rad, y: center.y - rad, width: rad * 2, height: rad * 2))
+            groove.setStroke()
+            ring.lineWidth = rad == 22 ? 2.0 : 1.4
+            ring.stroke()
         }
 
-        cowFill.setFill()
-        let cowPath = UIBezierPath(roundedRect: cowRect, cornerRadius: 13)
-        cowPath.fill()
-        contour.setStroke()
-        cowPath.lineWidth = 2.0
-        cowPath.stroke()
-
-        cowSnout.setFill()
-        let snoutRect = CGRect(x: cowRect.minX + 6, y: cowRect.maxY - 12, width: 20, height: 10)
-        let snoutPath = UIBezierPath(ovalIn: snoutRect)
-        snoutPath.fill()
-        contour.setStroke()
-        snoutPath.lineWidth = 1.4
-        snoutPath.stroke()
-
-        eyeCol.setFill()
-        UIBezierPath(ovalIn: CGRect(x: cowRect.minX + 8.5, y: cowRect.minY + 8.5, width: 3.4, height: 3.4)).fill()
-        UIBezierPath(ovalIn: CGRect(x: cowRect.maxX - 11.9, y: cowRect.minY + 8.5, width: 3.4, height: 3.4)).fill()
-
-        // Mie (left foreground) with scalloped wool, cream-apricot face, drooping ears & TWO spiral ram horns
-        let sheepCenter = CGPoint(x: origin.x + 18, y: origin.y + 22)
-        for side in [-1.0, 1.0] {
-            let sx = CGFloat(side)
-            let earRect = CGRect(x: sheepCenter.x + sx * 15 - 4.0, y: sheepCenter.y - 2.0, width: 8.0, height: 5.0)
-            sheepWool.setFill()
-            UIBezierPath(ovalIn: earRect).fill()
-            contour.setStroke()
-            UIBezierPath(ovalIn: earRect).stroke()
-        }
-
-        let puffOffsets: [(CGFloat, CGFloat, CGFloat)] = [
-            (-7, -3, 15), (7, -3, 15), (0, -9, 17), (0, 3, 18)
-        ]
-        contour.setStroke()
-        for (ox, oy, rad) in puffOffsets {
-            let p = UIBezierPath(ovalIn: CGRect(x: sheepCenter.x + ox - rad * 0.5, y: sheepCenter.y + oy - rad * 0.5, width: rad, height: rad))
-            p.lineWidth = 3.2
-            p.stroke()
-        }
-        sheepWool.setFill()
-        for (ox, oy, rad) in puffOffsets {
-            UIBezierPath(ovalIn: CGRect(x: sheepCenter.x + ox - rad * 0.5, y: sheepCenter.y + oy - rad * 0.5, width: rad, height: rad)).fill()
-        }
-
-        // Cream-apricot inner face (consistent with in-app ChimmoSheepView)
-        sheepFace.setFill()
-        let facePath = UIBezierPath(ovalIn: CGRect(x: sheepCenter.x - 8.5, y: sheepCenter.y - 6.5, width: 17, height: 14))
-        facePath.fill()
-        contour.setStroke()
-        facePath.lineWidth = 1.4
-        facePath.stroke()
-
-        // Both symmetrical spiral ram horns
-        for side in [-1.0, 1.0] {
-            let sx = CGFloat(side)
-            let horn = UIBezierPath()
-            horn.move(to: CGPoint(x: sheepCenter.x + sx * 4.0, y: sheepCenter.y - 10.5))
-            horn.addCurve(
-                to: CGPoint(x: sheepCenter.x + sx * 12.5, y: sheepCenter.y - 7.5),
-                controlPoint1: CGPoint(x: sheepCenter.x + sx * 8.0, y: sheepCenter.y - 17.5),
-                controlPoint2: CGPoint(x: sheepCenter.x + sx * 14.5, y: sheepCenter.y - 14.5)
-            )
-            horn.addCurve(
-                to: CGPoint(x: sheepCenter.x + sx * 8.0, y: sheepCenter.y - 7.5),
-                controlPoint1: CGPoint(x: sheepCenter.x + sx * 11.5, y: sheepCenter.y - 4.0),
-                controlPoint2: CGPoint(x: sheepCenter.x + sx * 8.0, y: sheepCenter.y - 5.0)
-            )
-            horn.lineCapStyle = .round
-            horn.lineJoinStyle = .round
-            contour.setStroke()
-            horn.lineWidth = 4.2
-            horn.stroke()
-            sheepHorn.setStroke()
-            horn.lineWidth = 2.4
-            horn.stroke()
-        }
-
-        // Solid glazed eyes
-        eyeCol.setFill()
-        UIBezierPath(ovalIn: CGRect(x: sheepCenter.x - 5.0, y: sheepCenter.y - 1.5, width: 3.0, height: 3.0)).fill()
-        UIBezierPath(ovalIn: CGRect(x: sheepCenter.x + 2.0, y: sheepCenter.y - 1.5, width: 3.0, height: 3.0)).fill()
-
-        // Harmonic coupling bead centered below
+        // Center glazed resonance bead
+        let beadR: CGFloat = 5.5
         accent.setFill()
-        UIBezierPath(ovalIn: CGRect(x: origin.x + 31, y: origin.y + 40, width: 8, height: 8)).fill()
+        UIBezierPath(ovalIn: CGRect(x: center.x - beadR, y: center.y - beadR, width: beadR * 2, height: beadR * 2)).fill()
     }
 
     nonisolated private static func bandUIColor(for band: BrainwaveBand, isNight: Bool) -> UIColor {

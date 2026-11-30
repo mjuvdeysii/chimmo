@@ -18,7 +18,7 @@ public enum ChimmoAppearanceMode: String, CaseIterable, Codable, Sendable, Ident
     public var label: String {
         switch self {
         case .auto: return String(localized: "appearance_auto", defaultValue: "随系统")
-        case .day: return String(localized: "appearance_day", defaultValue: "暖昼陶纸")
+        case .day: return String(localized: "appearance_day", defaultValue: "净白昼瓷")
         case .night: return String(localized: "appearance_night", defaultValue: "深眠月夜")
         }
     }
@@ -26,7 +26,7 @@ public enum ChimmoAppearanceMode: String, CaseIterable, Codable, Sendable, Ident
     public var badgeText: String {
         switch self {
         case .auto: return String(localized: "appearance_auto_short", defaultValue: "自动")
-        case .day: return String(localized: "appearance_day_short", defaultValue: "暖昼")
+        case .day: return String(localized: "appearance_day_short", defaultValue: "昼瓷")
         case .night: return String(localized: "appearance_night_short", defaultValue: "深眠")
         }
     }

@@ -7,52 +7,44 @@
   <meta name="description" content="咩哞（Mie &amp; Mou）是一款纯本机离线的声波共振与室内乐听觉艺术工具：四重声波频段、个人轻哼调频、琥珀夜灯暗屏与静态明信片分享。" />
   <style>
     :root {
-      --bg: #FBF7F0;
-      --surface: #F4ECE0;
-      --card: #FFFDF8;
-      --ink: #1C1D19;
-      --muted: #4E4A42;
-      --border: rgba(28, 29, 25, 0.14);
+      --bg: #F5F7FA;
+      --surface: #ECEFF6;
+      --card: #FFFFFF;
+      --ink: #141821;
+      --muted: #4B5568;
+      --border: rgba(15, 23, 42, 0.12);
       --accent: #2B6865;
       --accent-ink: #FFFFFF;
       --terracotta: #A63C28;
       --cobalt: #256291;
-      --violet: #6246A8;
+      --violet: #5B3FA6;
       --amber: #7D4806;
-      --shadow: 0 10px 28px rgba(61, 46, 33, 0.08);
-      --svg-ink: #231B15;
-      --svg-wool: #FFFDF7;
-      --svg-sheep-face: #F3E6D4;
-      --svg-sheep-horn: #E59900;
-      --svg-cow-body: #8F5F4E;
-      --svg-cow-snout: #FFF3E2;
-      --svg-cow-horn: #FFE49E;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --dial-ring: rgba(15, 23, 42, 0.18);
+      --dial-core: #1E3A8A;
+      --dial-rim: #B4533C;
       --radius-stage: 28px;
       --radius-card: 22px;
       --radius-inner: 16px;
     }
 
     html[data-theme="night"] {
-      --bg: #0E1326;
-      --surface: #161D38;
-      --card: #1E2646;
-      --ink: #F4EEE2;
-      --muted: #C6CEE8;
-      --border: rgba(244, 238, 226, 0.16);
+      --bg: #080B12;
+      --surface: #0E1422;
+      --card: #121826;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --border: rgba(241, 245, 249, 0.14);
       --accent: #7ECBC5;
-      --accent-ink: #0E1326;
+      --accent-ink: #080B12;
       --terracotta: #F29476;
       --cobalt: #78BAFA;
       --violet: #BAA3FF;
       --amber: #FFB84D;
-      --shadow: 0 14px 36px rgba(4, 7, 18, 0.42);
-      --svg-ink: #D8DFF4;
-      --svg-wool: #EDE4D5;
-      --svg-sheep-face: #D9C8B4;
-      --svg-sheep-horn: #FFB84D;
-      --svg-cow-body: #564A76;
-      --svg-cow-snout: #DFD0BE;
-      --svg-cow-horn: #FFD275;
+      --shadow: 0 14px 36px rgba(2, 4, 10, 0.45);
+      --dial-ring: rgba(241, 245, 249, 0.22);
+      --dial-core: #78BAFA;
+      --dial-rim: #F29476;
     }
 
     * { box-sizing: border-box; }
@@ -410,27 +402,14 @@
   <header>
     <div class="wrap nav-bar">
       <a class="brand" href="#top" id="brandLink" aria-label="咩哞 · Mie &amp; Mou">
-        <svg width="46" height="30" viewBox="0 0 92 60" aria-hidden="true">
-          <!-- Mou behind on right with 2 curved crescent horns & snout -->
-          <path d="M55 16 Q50 5 58 12" fill="var(--svg-cow-horn)" stroke="var(--svg-ink)" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M75 16 Q80 5 72 12" fill="var(--svg-cow-horn)" stroke="var(--svg-ink)" stroke-width="2" stroke-linejoin="round"/>
-          <ellipse cx="47" cy="24" rx="5" ry="3.2" fill="var(--svg-cow-body)" stroke="var(--svg-ink)" stroke-width="2"/>
-          <ellipse cx="83" cy="24" rx="5" ry="3.2" fill="var(--svg-cow-body)" stroke="var(--svg-ink)" stroke-width="2"/>
-          <rect x="48" y="14" width="34" height="31" rx="14" fill="var(--svg-cow-body)" stroke="var(--svg-ink)" stroke-width="2.2"/>
-          <ellipse cx="65" cy="34.5" rx="10.5" ry="6" fill="var(--svg-cow-snout)" stroke="var(--svg-ink)" stroke-width="1.6"/>
-          <circle cx="58.5" cy="23.5" r="2.2" fill="var(--svg-ink)"/>
-          <circle cx="71.5" cy="23.5" r="2.2" fill="var(--svg-ink)"/>
-          <!-- Mie in foreground left: drooping ears, scalloped wool, cream face, TWO symmetrical spiral horns -->
-          <ellipse cx="10" cy="30" rx="5" ry="3.2" fill="var(--svg-wool)" stroke="var(--svg-ink)" stroke-width="2"/>
-          <ellipse cx="44" cy="30" rx="5" ry="3.2" fill="var(--svg-wool)" stroke="var(--svg-ink)" stroke-width="2"/>
-          <circle cx="27" cy="29" r="16.5" fill="var(--svg-wool)" stroke="var(--svg-ink)" stroke-width="2.2"/>
-          <ellipse cx="27" cy="30" rx="10" ry="8.5" fill="var(--svg-sheep-face)" stroke="var(--svg-ink)" stroke-width="1.5"/>
-          <path d="M21 15 C16 6 9 11 14 17" fill="none" stroke="var(--svg-ink)" stroke-width="4.4" stroke-linecap="round"/>
-          <path d="M21 15 C16 6 9 11 14 17" fill="none" stroke="var(--svg-sheep-horn)" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M33 15 C38 6 45 11 40 17" fill="none" stroke="var(--svg-ink)" stroke-width="4.4" stroke-linecap="round"/>
-          <path d="M33 15 C38 6 45 11 40 17" fill="none" stroke="var(--svg-sheep-horn)" stroke-width="2.6" stroke-linecap="round"/>
-          <circle cx="23" cy="28.5" r="2.1" fill="#1C1D19"/>
-          <circle cx="31" cy="28.5" r="2.1" fill="#1C1D19"/>
+        <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="60" rx="15" fill="var(--card)" stroke="var(--border)" stroke-width="2"/>
+          <circle cx="32" cy="32" r="21" fill="var(--surface)" stroke="var(--dial-ring)" stroke-width="1.6"/>
+          <circle cx="32" cy="32" r="15" fill="none" stroke="var(--dial-ring)" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="9.5" fill="none" stroke="var(--dial-ring)" stroke-width="1.2"/>
+          <circle cx="32" cy="32" r="6.2" fill="var(--dial-rim)"/>
+          <circle cx="32" cy="32" r="4.4" fill="var(--dial-core)"/>
+          <circle cx="32" cy="56.5" r="1.8" fill="var(--muted)"/>
         </svg>
         <span data-i18n="brandTitle">咩哞 · Mie &amp; Mou</span>
       </a>
@@ -456,7 +435,7 @@
         <div class="eyebrow">
           <span data-i18n="eyebrow">100% 本机离线 · iOS 原生声学艺术工坊</span>
         </div>
-        <h1 data-i18n="heroTitle">棉纸之上，与咩哞听见自己的平稳节律。</h1>
+        <h1 data-i18n="heroTitle">冷白瓷盘之上，听见属于自己的平稳节律。</h1>
         <p class="lead" data-i18n="heroLead">
           零联网、零账户、零追踪。以双总线干声立体声差频、个人轻哼基频调谐与 28 首双语室内乐范例，陪你在白昼聚焦与夜晚静息之间从容换气。
         </p>
@@ -533,7 +512,7 @@
 
   <footer>
     <div class="wrap footer-flex">
-      <div data-i18n="footerCopy">咩哞 · Mie &amp; Mou (app.chimmo) · 100% 本地离线声学工坊</div>
+      <div style="display:inline-flex;align-items:center;gap:8px;"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mosto-works-mark-dark.svg"><img src="brand/mosto-works-mark.svg" alt="磨石工坊 · Mosto Works" width="20" height="20" style="border-radius:5px;display:block;"></picture><span data-i18n="footerCopy">© 2026 磨石工坊 · Mosto Works · 咩哞（Mie &amp; Mou）</span></div>
       <div class="footer-links">
         <a href="privacy.html" data-i18n="linkPrivacy">隐私声明</a>
         <a href="terms.html" data-i18n="linkTerms">使用条款</a>
@@ -619,10 +598,10 @@
           washGroupLabel: "声床质地",
           studioHeading: "在线声学共振交互预览",
           themeBtn: "夜色",
-          themeDayBtn: "日纸",
+          themeDayBtn: "昼瓷",
           eyebrow: "100% 本机离线 · iOS 原生声学艺术工坊",
-          heroTitle: "棉纸之上，与咩哞听见自己的平稳节律。",
-          heroLead: "零联网、零账户、零追踪。以双总线干声立体声差频、个人轻哼基频调谐与 28 首双语室内乐范例，陪你在白昼聚焦与夜晚静息之间从容换气。",
+          heroTitle: "冷白瓷盘之上，听见属于自己的平稳节律。",
+          heroLead: "全程本机离线运行，无需账户与云端同步。以双总线干声立体声差频、个人轻哼基频调谐与 28 首双语室内乐范例，陪你在白昼聚焦与夜晚静息之间从容换气。",
           metaOffline: "离线单机运行",
           metaAudio: "44 声部室内乐合成",
           metaLamp: "OLED 琥珀夜灯模式",
@@ -642,7 +621,7 @@
           techLead: "所有数学运算、音高追踪与静心明信片渲染均在设备端直接完成。",
           safetyStrong: "非医疗艺术边界与收听留意（App Store 1.4.1）：",
           safetyText: "咩哞（Mie & Mou）为纯离线感官声音艺术与日常放松陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请在声床抽屉内选用「纯自然声床（零声波脉冲）」或遵医嘱收听 40 Hz 频段；驾驶与机械作业时切勿开启睡前静息或夜灯模式。",
-          footerCopy: "咩哞 · Mie & Mou (app.chimmo) · 100% 本地离线声学工坊",
+          footerCopy: "© 2026 磨石工坊 · Mosto Works · 咩哞（Mie & Mou）",
           linkPrivacy: "隐私声明",
           linkTerms: "使用条款",
           linkLicenses: "公版致谢"
@@ -661,8 +640,8 @@
           themeBtn: "Night",
           themeDayBtn: "Day",
           eyebrow: "100% Offline · Native iOS Acoustic Atelier",
-          heroTitle: "Quiet standing waves on warm cotton paper.",
-          heroLead: "Zero network traffic, zero accounts, zero tracking. Dual-bus dry stereo binaural tones, on-device hum tuning, and 28 bilingual chamber specimens.",
+          heroTitle: "Quiet standing waves on cool architectural porcelain.",
+          heroLead: "Fully on-device with no accounts or cloud tracking. Dual-bus dry stereo binaural tones, local hum pitch tuning, and 28 bilingual chamber specimens.",
           metaOffline: "Offline Architecture",
           metaAudio: "44-Voice Chamber Synth",
           metaLamp: "OLED Amber Night Lamp",
@@ -681,8 +660,8 @@
           techTitle: "Craft & Privacy Boundaries",
           techLead: "All synthesis, vocal fundamental extraction, and PNG rendering stay strictly on device.",
           safetyStrong: "Non-Medical Art Notice (App Store 1.4.1):",
-          safetyText: "Mie & Mou is strictly an offline sensory sound-art tool — not a medical device. Consult a clinician before 40 Hz listening or choose Pure Ambient Wash (No Pulse) if you experience epilepsy, active tinnitus, or wear a hearing implant; never use sleep or Night Lamp modes while driving.",
-          footerCopy: "Mie & Mou (app.chimmo) · 100% Offline Acoustic Studio",
+          safetyText: "Mie & Mou is an offline sensory sound-art tool, not a medical device. Consult a clinician before 40 Hz listening or choose Pure Ambient Wash (No Pulse) if you experience epilepsy, active tinnitus, or wear a hearing implant; never use sleep or Night Lamp modes while driving.",
+          footerCopy: "© 2026 Mosto Works · Mie & Mou",
           linkPrivacy: "Privacy Policy",
           linkTerms: "Terms",
           linkLicenses: "Credits"
