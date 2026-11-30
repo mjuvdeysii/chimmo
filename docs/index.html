@@ -673,23 +673,37 @@
         document.documentElement.setAttribute("data-theme", "night");
       }
 
+      const isMobileDevice = Boolean(
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+        /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "")
+      );
+
+      // Tiny silent PCM WAV used to switch iOS Safari from .ambient (muted by hardware silent switch) to .playback.
+      const SILENT_WAV_DATA_URI =
+        "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
       const state = {
         lang: "zh",
         night: Boolean(prefersDark),
         band: "alpha",
         beatHz: 10.0,
         wash: "breeze",
-        headphones: true,
+        headphones: !isMobileDevice,
         playing: false,
         burstPhase: 0,
         charging: false,
         chargeTimer: null,
         chargeProgress: 0,
         ctx: null,
+        unlockAudioEl: null,
         master: null,
         toneGain: null,
         oscL: null,
         oscR: null,
+        oscHarmL: null,
+        oscHarmR: null,
+        oscFifthL: null,
+        oscFifthR: null,
         isoLFO: null,
         isoGain: null,
         noiseSource: null,
@@ -818,30 +832,96 @@
         syncWashButtons();
       }
 
-      // Offline Web Audio Dual-Bus Synthesis Engine
+      // Unlock iOS Safari / Mobile WebKit audio session (including when hardware Silent Switch is ON)
+      function unlockMobileAudioSession() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+            navigator.audioSession.type = "playback";
+          }
+        } catch (_) {}
+
+        try {
+          if (!state.unlockAudioEl) {
+            const el = document.createElement("audio");
+            el.setAttribute("playsinline", "");
+            el.setAttribute("webkit-playsinline", "");
+            el.loop = true;
+            el.preload = "auto";
+            el.src = SILENT_WAV_DATA_URI;
+            state.unlockAudioEl = el;
+          }
+          const p = state.unlockAudioEl.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
+      }
+
+      function makePanner(ctx, panVal) {
+        if (typeof ctx.createStereoPanner === "function") {
+          const p = ctx.createStereoPanner();
+          p.pan.value = panVal;
+          return p;
+        }
+        const g = ctx.createGain();
+        g.gain.value = 1.0;
+        return g;
+      }
+
+      // Offline Web Audio Dual-Bus Synthesis Engine (with 2x/1.5x speaker-friendly harmonics)
       function ensureAudioGraph() {
+        unlockMobileAudioSession();
         if (state.ctx) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         const ctx = new AC();
+
+        // Prime WebKit audio output synchronously inside user gesture
+        try {
+          const primeBuf = ctx.createBuffer(1, 1, 22050);
+          const primeSrc = ctx.createBufferSource();
+          primeSrc.buffer = primeBuf;
+          primeSrc.connect(ctx.destination);
+          primeSrc.start(0);
+        } catch (_) {}
+
         const master = ctx.createGain();
         master.gain.value = 0.0001;
         master.connect(ctx.destination);
 
-        const panL = ctx.createStereoPanner();
-        const panR = ctx.createStereoPanner();
-        panL.pan.value = -0.92;
-        panR.pan.value = 0.92;
+        const panL = makePanner(ctx, -0.92);
+        const panR = makePanner(ctx, 0.92);
 
         const isoGain = ctx.createGain();
         isoGain.gain.value = 1.0;
 
         const oscL = ctx.createOscillator();
         const oscR = ctx.createOscillator();
+        const oscHarmL = ctx.createOscillator();
+        const oscHarmR = ctx.createOscillator();
+        const oscFifthL = ctx.createOscillator();
+        const oscFifthR = ctx.createOscillator();
+
+        const harmGainL = ctx.createGain();
+        const harmGainR = ctx.createGain();
+        const fifthGainL = ctx.createGain();
+        const fifthGainR = ctx.createGain();
+        harmGainL.gain.value = 0.26;
+        harmGainR.gain.value = 0.26;
+        fifthGainL.gain.value = 0.18;
+        fifthGainR.gain.value = 0.18;
+
         const toneGain = ctx.createGain();
-        toneGain.gain.value = 0.14;
-        oscL.connect(panL).connect(isoGain);
-        oscR.connect(panR).connect(isoGain);
+        toneGain.gain.value = 0.30;
+
+        oscL.connect(panL);
+        oscHarmL.connect(harmGainL).connect(panL);
+        oscFifthL.connect(fifthGainL).connect(panL);
+
+        oscR.connect(panR);
+        oscHarmR.connect(harmGainR).connect(panR);
+        oscFifthR.connect(fifthGainR).connect(panR);
+
+        panL.connect(isoGain);
+        panR.connect(isoGain);
         isoGain.connect(toneGain).connect(master);
 
         const isoLFO = ctx.createOscillator();
@@ -855,8 +935,8 @@
         let last = 0;
         for (let i = 0; i < bufLen; i++) {
           const white = Math.random() * 2 - 1;
-          last = (last + 0.04 * white) / 1.04;
-          data[i] = last * 1.8 + white * 0.15;
+          last = (last + 0.03 * white) / 1.03;
+          data[i] = last * 1.4 + white * 0.06;
         }
         const nSrc = ctx.createBufferSource();
         nSrc.buffer = buf;
@@ -868,6 +948,10 @@
 
         oscL.start();
         oscR.start();
+        oscHarmL.start();
+        oscHarmR.start();
+        oscFifthL.start();
+        oscFifthR.start();
         isoLFO.start();
         nSrc.start();
 
@@ -876,6 +960,10 @@
         state.toneGain = toneGain;
         state.oscL = oscL;
         state.oscR = oscR;
+        state.oscHarmL = oscHarmL;
+        state.oscHarmR = oscHarmR;
+        state.oscFifthL = oscFifthL;
+        state.oscFifthR = oscFifthR;
         state.isoLFO = isoLFO;
         state.isoGain = isoDepth;
         state.noiseSource = nSrc;
@@ -888,14 +976,20 @@
         const now = state.ctx.currentTime;
         const b = BANDS[state.band];
         const w = WASHES.find((x) => x.id === state.wash);
-        state.oscL.frequency.setTargetAtTime(b.carrier - state.beatHz * 0.5, now, 0.08);
-        state.oscR.frequency.setTargetAtTime(b.carrier + state.beatHz * 0.5, now, 0.08);
-        state.isoLFO.frequency.setTargetAtTime(state.beatHz, now, 0.08);
-        state.toneGain.gain.setTargetAtTime(w.pure ? 0.0 : 0.14, now, 0.08);
-        state.isoGain.gain.setTargetAtTime(w.pure ? 0.0 : (state.headphones ? 0.04 : 0.28), now, 0.08);
-        state.noiseFilter.frequency.setTargetAtTime(w.cutoff, now, 0.10);
-        state.noiseGain.gain.setTargetAtTime(w.gain, now, 0.10);
-        state.master.gain.setTargetAtTime(state.playing ? 0.85 : 0.0001, now, 0.08);
+        const hzL = Math.max(40, b.carrier - state.beatHz * 0.5);
+        const hzR = b.carrier + state.beatHz * 0.5;
+        state.oscL.frequency.setTargetAtTime(hzL, now, 0.06);
+        state.oscR.frequency.setTargetAtTime(hzR, now, 0.06);
+        state.oscHarmL.frequency.setTargetAtTime(hzL * 2.0, now, 0.06);
+        state.oscHarmR.frequency.setTargetAtTime(hzR * 2.0, now, 0.06);
+        state.oscFifthL.frequency.setTargetAtTime(hzL * 1.5, now, 0.06);
+        state.oscFifthR.frequency.setTargetAtTime(hzR * 1.5, now, 0.06);
+        state.isoLFO.frequency.setTargetAtTime(state.beatHz, now, 0.06);
+        state.toneGain.gain.setTargetAtTime(w.pure ? 0.0 : 0.30, now, 0.06);
+        state.isoGain.gain.setTargetAtTime(w.pure ? 0.0 : (state.headphones ? 0.08 : 0.48), now, 0.06);
+        state.noiseFilter.frequency.setTargetAtTime(w.cutoff, now, 0.08);
+        state.noiseGain.gain.setTargetAtTime(w.pure ? w.gain : w.gain * 0.42, now, 0.08);
+        state.master.gain.setTargetAtTime(state.playing ? 0.90 : 0.0001, now, 0.06);
       }
 
       function triggerFrissonBloom(intensity = 0.85) {
@@ -1045,10 +1139,15 @@
 
       $("playToggle").addEventListener("click", () => {
         ensureAudioGraph();
-        if (state.ctx && state.ctx.state === "suspended") {
-          state.ctx.resume().catch(() => {});
-        }
         state.playing = !state.playing;
+        if (state.playing) {
+          unlockMobileAudioSession();
+          if (state.ctx && state.ctx.state !== "running") {
+            state.ctx.resume().then(() => updateAudioParams()).catch(() => {});
+          }
+        } else if (state.unlockAudioEl) {
+          try { state.unlockAudioEl.pause(); } catch (_) {}
+        }
         updateAudioParams();
         updateUI();
         const b = BANDS[state.band];

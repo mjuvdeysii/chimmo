@@ -102,6 +102,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
         var phaseL: Double = 0.0
         var phaseR: Double = 0.0
+        var phaseOctaveL: Double = 0.0
+        var phaseOctaveR: Double = 0.0
         var phaseSub: Double = 0.0
         var phaseFifthL: Double = 0.0
         var phaseFifthR: Double = 0.0
@@ -142,6 +144,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var brownR: Double = 0.0
         var pinkL: Double = 0.0
         var pinkR: Double = 0.0
+        var pinkSmoothL: Double = 0.0
+        var pinkSmoothR: Double = 0.0
         var phaseBreath: Double = 0.0
         var phasePan: Double = 0.0
         var phaseSuspL: Double = 0.0
@@ -414,6 +418,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
             st.brownR = 0.0
             st.pinkL = 0.0
             st.pinkR = 0.0
+            st.pinkSmoothL = 0.0
+            st.pinkSmoothR = 0.0
             st.sleepFadeMultiplier = 1.0
             st.targetSleepFadeMultiplier = 1.0
             st.muteRampGain = 1.0
@@ -450,8 +456,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
         ensureRunning(clearUserInterruption: true)
         let safeCarrier = carrierHz.isFinite ? max(80.0, min(440.0, carrierHz)) : 216.0
         let safeBeat = beatHz.isFinite ? max(0.5, min(45.0, beatHz)) : 10.0
-        let safeGain = (pureWashOnly || !gain.isFinite) ? (pureWashOnly ? 0.0 : 0.26) : max(0.0, min(0.42, gain))
-        let safeIso = pureWashOnly ? 0.0 : (isochronicDepth.isFinite ? max(0.0, min(0.45, isochronicDepth)) : 0.14)
+        let safeGain = (pureWashOnly || !gain.isFinite) ? (pureWashOnly ? 0.0 : 0.40) : max(0.0, min(0.62, gain))
+        let safeIso = pureWashOnly ? 0.0 : (isochronicDepth.isFinite ? max(0.0, min(0.80, isochronicDepth)) : 0.14)
         let safeWarmth = pureWashOnly ? 0.0 : (overtoneWarmth.isFinite ? max(0.0, min(1.0, overtoneWarmth)) : 0.55)
         let safeNoiseGain = noiseGain.isFinite ? max(0.0, min(0.24, noiseGain)) : 0.08
         let safeNoiseColor = noiseColor.isFinite ? max(0.0, min(1.0, noiseColor)) : 0.25
@@ -1003,19 +1009,25 @@ public final class FeltPianoSynth: @unchecked Sendable {
                         let isoModHz = max(0.5, min(45.0, beat))
                         let isoEnv = 1.0 - st.currentIsoDepth * 0.5 * (1.0 - cos(st.phaseIso))
 
-                        // Keep Left carrier + Left fifth purely on Left; Right carrier + Right fifth purely on Right.
-                        let fifthL = sin(st.phaseFifthL) * (0.14 * warmth)
-                        let fifthR = sin(st.phaseFifthR) * (0.14 * warmth)
-                        let subTerm = sin(st.phaseSub) * (0.18 * warmth)
-                        let carrierL = sin(st.phaseL) * 0.62
-                        let carrierR = sin(st.phaseR) * 0.62
+                        // Keep Left carrier + Left octave/fifth purely on Left; Right carrier + Right octave/fifth purely on Right.
+                        // Phase-locked 2nd harmonic (2*hz) + fifth (1.5*hz) create missing-fundamental audibility on phone speakers
+                        // while preserving 100% L/R binaural isolation when overtoneWarmth == 0.
+                        let octL = sin(st.phaseOctaveL) * (0.26 * warmth)
+                        let octR = sin(st.phaseOctaveR) * (0.26 * warmth)
+                        let fifthL = sin(st.phaseFifthL) * (0.20 * warmth)
+                        let fifthR = sin(st.phaseFifthR) * (0.20 * warmth)
+                        let subTerm = sin(st.phaseSub) * (0.14 * warmth)
+                        let carrierL = sin(st.phaseL) * 0.70
+                        let carrierR = sin(st.phaseR) * 0.70
 
                         let bwEnv = st.currentGain * breathEnv * isoEnv * (1.0 + frisson * 0.35)
-                        dryL = (carrierL + fifthL + subTerm) * bwEnv
-                        dryR = (carrierR + fifthR + subTerm) * bwEnv
+                        dryL = (carrierL + octL + fifthL + subTerm) * bwEnv
+                        dryR = (carrierR + octR + fifthR + subTerm) * bwEnv
 
                         st.phaseL += twoPi * hzL * invSR
                         st.phaseR += twoPi * hzR * invSR
+                        st.phaseOctaveL += twoPi * (hzL * 2.0) * invSR
+                        st.phaseOctaveR += twoPi * (hzR * 2.0) * invSR
                         st.phaseSub += twoPi * (carrier * 0.5) * invSR
                         st.phaseFifthL += twoPi * (hzL * 1.5) * invSR
                         st.phaseFifthR += twoPi * (hzR * 1.5) * invSR
@@ -1025,6 +1037,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
                         let wrap = twoPi * 1024.0
                         if st.phaseL > wrap { st.phaseL.formTruncatingRemainder(dividingBy: twoPi) }
                         if st.phaseR > wrap { st.phaseR.formTruncatingRemainder(dividingBy: twoPi) }
+                        if st.phaseOctaveL > wrap { st.phaseOctaveL.formTruncatingRemainder(dividingBy: twoPi) }
+                        if st.phaseOctaveR > wrap { st.phaseOctaveR.formTruncatingRemainder(dividingBy: twoPi) }
                         if st.phaseSub > wrap { st.phaseSub.formTruncatingRemainder(dividingBy: twoPi) }
                         if st.phaseFifthL > wrap { st.phaseFifthL.formTruncatingRemainder(dividingBy: twoPi) }
                         if st.phaseFifthR > wrap { st.phaseFifthR.formTruncatingRemainder(dividingBy: twoPi) }
@@ -1288,10 +1302,13 @@ public final class FeltPianoSynth: @unchecked Sendable {
                             state.brownR = max(-0.8, min(0.8, state.brownR * brownDecay + wB * 0.052 * sqrt(dtNorm)))
                             state.pinkL = max(-0.8, min(0.8, state.pinkL * pinkDecay + wA * 0.14 * sqrt(dtNorm)))
                             state.pinkR = max(-0.8, min(0.8, state.pinkR * pinkDecay + wB * 0.14 * sqrt(dtNorm)))
+                            let warmSmoothAlpha = 1.0 - pow(1.0 - 0.14, dtNorm)
+                            state.pinkSmoothL += (state.pinkL - state.pinkSmoothL) * warmSmoothAlpha
+                            state.pinkSmoothR += (state.pinkR - state.pinkSmoothR) * warmSmoothAlpha
 
                             let c = state.currentNoiseColor
-                            let colL = state.brownL * (1.0 - c) + state.pinkL * c
-                            let colR = state.brownR * (1.0 - c) + state.pinkR * c
+                            let colL = state.brownL * (1.0 - c) + state.pinkSmoothL * c
+                            let colR = state.brownR * (1.0 - c) + state.pinkSmoothR * c
                             let nGain = state.currentNoiseGain * (0.90 + 0.10 * sin(state.phaseBreath))
                             washMixL += colL * nGain * (1.0 - panShift)
                             washMixR += colR * nGain * (1.0 + panShift)

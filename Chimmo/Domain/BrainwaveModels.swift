@@ -167,28 +167,28 @@ public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Senda
 
     public var noiseGain: Double {
         switch self {
-        case .rainBrown: return 0.14
-        case .breezePink: return 0.10
-        case .kilnOvertone: return 0.06
-        case .mistWhite: return 0.12
+        case .rainBrown: return 0.08
+        case .breezePink: return 0.06
+        case .kilnOvertone: return 0.035
+        case .mistWhite: return 0.055
         }
     }
 
     public var noiseColor: Double {
         switch self {
         case .rainBrown: return 0.08
-        case .breezePink: return 0.36
-        case .kilnOvertone: return 0.24
-        case .mistWhite: return 0.72
+        case .breezePink: return 0.30
+        case .kilnOvertone: return 0.20
+        case .mistWhite: return 0.52
         }
     }
 
     public var overtoneWarmth: Double {
         switch self {
-        case .rainBrown: return 0.45
-        case .breezePink: return 0.56
-        case .kilnOvertone: return 0.88
-        case .mistWhite: return 0.42
+        case .rainBrown: return 0.68
+        case .breezePink: return 0.72
+        case .kilnOvertone: return 0.92
+        case .mistWhite: return 0.65
         }
     }
 

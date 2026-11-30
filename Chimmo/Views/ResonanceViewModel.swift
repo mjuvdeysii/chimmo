@@ -238,9 +238,14 @@ public final class ResonanceViewModel: ObservableObject {
     public var isochronicDepthForCurrentRoute: Double {
         if pureAmbientWashOnly { return 0.0 }
         if isHeadphonesConnected {
-            return selectedBand == .gamma ? 0.08 : 0.05
+            return selectedBand == .gamma ? 0.18 : 0.12
         }
-        return selectedBand == .gamma ? 0.30 : 0.24
+        switch selectedBand {
+        case .delta: return 0.68
+        case .theta: return 0.64
+        case .alpha: return 0.58
+        case .gamma: return 0.52
+        }
     }
 
     public var activeMasterTitle: String {
@@ -873,10 +878,10 @@ public final class ResonanceViewModel: ObservableObject {
 
         let baseGain: Double
         switch selectedBand {
-        case .delta: baseGain = 0.24
-        case .theta: baseGain = 0.26
-        case .alpha: baseGain = 0.24
-        case .gamma: baseGain = 0.16
+        case .delta: baseGain = 0.44
+        case .theta: baseGain = 0.42
+        case .alpha: baseGain = 0.40
+        case .gamma: baseGain = 0.34
         }
         synth.setBrainwaveBed(
             carrierHz: carrierHz,
