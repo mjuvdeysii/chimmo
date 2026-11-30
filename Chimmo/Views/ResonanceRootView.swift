@@ -97,13 +97,14 @@ private struct ResonanceMiniBar: View {
                 vm.selectedTab = .field
             } label: {
                 HStack(spacing: 10) {
-                    ChimmoDuoBadgeView(
-                        isNight: palette.isNight,
-                        accentColor: bandAccent,
-                        melodyActive: isPlaying,
-                        cowAwake: isPlaying
-                    )
-                    .frame(width: 42, height: 26)
+                    ZStack {
+                        Circle()
+                            .fill(bandAccent.opacity(palette.isNight ? 0.22 : 0.14))
+                            .frame(width: 32, height: 32)
+                        Circle()
+                            .fill(bandAccent)
+                            .frame(width: 10, height: 10)
+                    }
 
                     VStack(alignment: .leading, spacing: 1) {
                         Text(vm.activeMasterTitle)

@@ -8,8 +8,6 @@ public struct AtelierSettingsView: View {
 
     @State private var showResetConfirmation: Bool = false
     @Environment(\.dynamicTypeSize) private var type
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
 
     public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
         self.vm = vm
@@ -38,8 +36,8 @@ public struct AtelierSettingsView: View {
 
                         footerCrest
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 12)
+                    .padding(.horizontal, 18)
+                    .padding(.top, 10)
                     .padding(.bottom, 28)
                 }
             }
@@ -77,66 +75,11 @@ public struct AtelierSettingsView: View {
                     statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "stat_sessions", defaultValue: "完整伴眠"), accent: palette.celadonAccent)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "战栗释怀"), accent: palette.nightLampGold)
                 }
-
-                VStack(spacing: 10) {
-                    Button {
-                        vm.isCardSharePresented = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            ChimmoCraftMark(.cardSeal, color: palette.contrastInkOnAccent)
-                                .frame(width: 15, height: 15)
-                            Text(String(localized: "atelier_share_card", defaultValue: "生成今日明信片"))
-                        }
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: true))
-
-                    Button {
-                        vm.isNightLampPresented = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            ChimmoCraftMark(.nightLampHalo, color: palette.nightLampGold)
-                                .frame(width: 15, height: 15)
-                            Text(String(localized: "atelier_open_lamp", defaultValue: "琥珀夜灯"))
-                        }
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.chimmoVinyl(palette: palette, tint: palette.nightLampGold, prominent: false))
-                }
             } else {
                 HStack(spacing: 10) {
                     statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "专注分钟"), accent: accent)
                     statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "stat_sessions", defaultValue: "完整伴眠"), accent: palette.celadonAccent)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "战栗释怀"), accent: palette.nightLampGold)
-                }
-
-                HStack(spacing: 10) {
-                    Button {
-                        vm.isCardSharePresented = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            ChimmoCraftMark(.cardSeal, color: palette.contrastInkOnAccent)
-                                .frame(width: 15, height: 15)
-                            Text(String(localized: "atelier_share_card", defaultValue: "生成今日明信片"))
-                        }
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                        .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: true))
-
-                    Button {
-                        vm.isNightLampPresented = true
-                    } label: {
-                        HStack(spacing: 6) {
-                            ChimmoCraftMark(.nightLampHalo, color: palette.nightLampGold)
-                                .frame(width: 15, height: 15)
-                            Text(String(localized: "atelier_open_lamp", defaultValue: "琥珀夜灯"))
-                        }
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                    }
-                    .buttonStyle(.chimmoVinyl(palette: palette, tint: palette.nightLampGold, prominent: false))
                 }
             }
 
@@ -162,11 +105,11 @@ public struct AtelierSettingsView: View {
             }
         }
         .padding(16)
-        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
+        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
     }
 
     private func statTile(value: String, label: String, accent: Color) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 3) {
             Text(value)
                 .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
                 .foregroundStyle(accent)
@@ -177,9 +120,9 @@ public struct AtelierSettingsView: View {
                 .minimumScaleFactor(0.78)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .padding(.horizontal, 6)
-        .background(RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous).fill(palette.insetStageSurface))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.insetStageSurface))
     }
 
     // MARK: - Appearance & Haptics Section
@@ -198,53 +141,41 @@ public struct AtelierSettingsView: View {
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                     .foregroundStyle(palette.primaryInk)
 
-                let increased = (contrast == .increased)
-                let borderW = StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: reduceTransparency, increasedContrast: increased)
-                let borderOpacity = StorybookSurfaceClarityPolicy.subtleBorderOpacity(isNight: palette.isNight, reduceTransparency: reduceTransparency, increasedContrast: increased)
-
                 let modeCards = ForEach(ChimmoAppearanceMode.allCases) { mode in
                     let selected = (vm.appearanceMode == mode)
                     Button {
                         vm.appearanceMode = mode
                         if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
                     } label: {
-                        VStack(spacing: 4) {
+                        HStack(spacing: 5) {
                             Image(systemName: mode.iconName)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.caption.weight(.semibold))
                             Text(mode.badgeText)
                                 .font(.system(.caption, design: .rounded).weight(.bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.78)
                         }
                         .frame(maxWidth: .infinity)
-                        .frame(minHeight: 58)
-                        .padding(.vertical, 6)
+                        .frame(minHeight: 44)
                         .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
                         .background(
-                            RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                                .fill(selected ? accent : palette.insetStageSurface)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                                        .strokeBorder(
-                                            selected ? (increased ? palette.primaryInk : accent) : palette.primaryInk.opacity(borderOpacity),
-                                            lineWidth: selected && increased ? 2.0 : borderW
-                                        )
-                                )
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(selected ? accent : Color.clear)
                         )
                     }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
                     .accessibilityLabel(mode.label)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
 
                 if type >= .xxLarge {
-                    VStack(spacing: 8) {
-                        modeCards
-                    }
+                    VStack(spacing: 6) { modeCards }
+                        .padding(4)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(palette.insetStageSurface))
                 } else {
-                    HStack(spacing: 8) {
-                        modeCards
-                    }
+                    HStack(spacing: 4) { modeCards }
+                        .padding(4)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(palette.insetStageSurface))
                 }
 
                 Divider().overlay(palette.divider)
@@ -267,7 +198,7 @@ public struct AtelierSettingsView: View {
         }
     }
 
-    // MARK: - Guild & Legal Hub Section
+    // MARK: - Single Inset-Grouped Hub Card (Zero Card Spam)
 
     private func guildAndComplianceSection(accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -278,7 +209,7 @@ public struct AtelierSettingsView: View {
                 tint: accent
             )
 
-            VStack(spacing: 10) {
+            VStack(spacing: 0) {
                 NavigationLink {
                     CharacterSoundTestView(palette: palette) { member in
                         vm.auditionChimmoMember(member)
@@ -291,7 +222,8 @@ public struct AtelierSettingsView: View {
                         tint: accent
                     )
                 }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+
+                Divider().overlay(palette.divider).padding(.leading, 62)
 
                 NavigationLink {
                     ChimmoAcousticSafetyView(palette: palette)
@@ -303,7 +235,8 @@ public struct AtelierSettingsView: View {
                         tint: palette.nightLampGold
                     )
                 }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+
+                Divider().overlay(palette.divider).padding(.leading, 62)
 
                 NavigationLink {
                     ChimmoLegalDocumentView(kind: .privacy, palette: palette)
@@ -315,7 +248,8 @@ public struct AtelierSettingsView: View {
                         tint: palette.celadonAccent
                     )
                 }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+
+                Divider().overlay(palette.divider).padding(.leading, 62)
 
                 NavigationLink {
                     ChimmoLegalDocumentView(kind: .terms, palette: palette)
@@ -327,7 +261,8 @@ public struct AtelierSettingsView: View {
                         tint: accent
                     )
                 }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+
+                Divider().overlay(palette.divider).padding(.leading, 62)
 
                 NavigationLink {
                     ChimmoLegalDocumentView(kind: .licenses, palette: palette)
@@ -339,48 +274,42 @@ public struct AtelierSettingsView: View {
                         tint: palette.harmonyWash
                     )
                 }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
             }
+            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
         }
     }
 
     private func hubRow(icon: ChimmoCraftSymbol, title: String, subtitle: String, tint: Color) -> some View {
-        let highClarity = reduceTransparency || contrast == .increased
-        let showWash = StorybookSurfaceClarityPolicy.showsTranslucentTintWash(reduceTransparency: highClarity)
-
-        return HStack(spacing: 12) {
+        HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(showWash ? tint.opacity(palette.isNight ? 0.22 : 0.12) : palette.insetStageSurface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(tint.opacity(highClarity ? 0.65 : 0.0), lineWidth: 1.25)
-                    )
-                    .frame(width: 40, height: 40)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(palette.insetStageSurface)
+                    .frame(width: 36, height: 36)
                 ChimmoCraftMark(icon, color: tint)
-                    .frame(width: 20, height: 20)
+                    .frame(width: 18, height: 18)
             }
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(palette.primaryInk)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(palette.secondaryInk)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .lineLimit(2)
             }
 
             Spacer(minLength: 4)
 
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(palette.secondaryInk)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(palette.secondaryInk.opacity(0.65))
         }
-        .padding(14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .frame(minHeight: ChimmoAffordance.minHitTarget)
-        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
+        .contentShape(Rectangle())
     }
 
     private var footerCrest: some View {

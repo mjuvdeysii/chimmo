@@ -5,15 +5,14 @@ import UIKit
 #endif
 
 /// Primary Acoustic Resonance Field View:
-/// Interactive standing-wave vessel, matched-geometry band switcher,
-/// tactile frisson charge release, hum calibration sheet, wash mixer, and async postcard export.
+/// Frameless floating circular porcelain resonance dial matching the Direction-B icon,
+/// unified segmented band rail, focused transport + frisson hold, and compact single-bar utility strip.
 public struct ResonanceFieldView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
 
     @Namespace private var bandNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.scenePhase) private var scenePhase
@@ -57,32 +56,33 @@ public struct ResonanceFieldView: View {
             AmbientPaperBackdrop(palette: palette, tint: bandAccent, bandAccent: bandAccent)
 
             GeometryReader { geo in
-                let compactScreen = type >= .xxLarge || geo.size.height < 540
+                let compactScreen = type >= .xxLarge || geo.size.height < 560
                 Group {
                     if compactScreen {
                         ScrollView(showsIndicators: false) {
-                            mainColumn(availableHeight: 248)
-                                .padding(.horizontal, 18)
+                            mainColumn(dialSide: min(260, geo.size.width - 56))
+                                .padding(.horizontal, 20)
                                 .padding(.top, 10)
                                 .padding(.bottom, 22)
                         }
                     } else {
+                        let dialSide = max(230, min(320, min(geo.size.width - 52, geo.size.height * 0.43)))
                         VStack(spacing: 0) {
                             headerBar
                             if vm.isSpecimenPlaying {
                                 activeSpecimenBanner
-                                    .padding(.top, 8)
+                                    .padding(.top, 10)
                             }
-                            Spacer(minLength: 6)
-                            heroResonanceVessel(availableHeight: max(206, min(330, geo.size.height * 0.40)))
-                            Spacer(minLength: 8)
-                            bandSelectorRow
                             Spacer(minLength: 10)
+                            heroResonanceDial(dialSide: dialSide)
+                            Spacer(minLength: 14)
+                            bandSelectorRail
+                            Spacer(minLength: 12)
                             transportAndFrissonRow
-                            Spacer(minLength: 10)
-                            utilityStrip
+                            Spacer(minLength: 12)
+                            utilityDockBar
                         }
-                        .padding(.horizontal, 18)
+                        .padding(.horizontal, 20)
                         .padding(.top, 8)
                         .padding(.bottom, 16)
                     }
@@ -136,20 +136,20 @@ public struct ResonanceFieldView: View {
     }
 
     @ViewBuilder
-    private func mainColumn(availableHeight: CGFloat) -> some View {
-        VStack(spacing: 14) {
+    private func mainColumn(dialSide: CGFloat) -> some View {
+        VStack(spacing: 16) {
             headerBar
             if vm.isSpecimenPlaying {
                 activeSpecimenBanner
             }
-            heroResonanceVessel(availableHeight: availableHeight)
-            bandSelectorRow
+            heroResonanceDial(dialSide: dialSide)
+            bandSelectorRail
             transportAndFrissonRow
-            utilityStrip
+            utilityDockBar
         }
     }
 
-    // MARK: - Active Specimen Pill (Clarifies Chamber Playback when arriving from Library MiniBar)
+    // MARK: - Active Specimen Banner
 
     private var activeSpecimenBanner: some View {
         HStack(spacing: 10) {
@@ -178,34 +178,29 @@ public struct ResonanceFieldView: View {
         .padding(.leading, 14)
         .padding(.trailing, 4)
         .frame(minHeight: 44)
-        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner, tint: bandAccent)
+        .background(
+            Capsule()
+                .fill(palette.cardSurface)
+                .overlay(Capsule().strokeBorder(bandAccent.opacity(0.28), lineWidth: 1))
+        )
     }
 
-    // MARK: - 2-Corner Accessible Header
+    // MARK: - Clean Minimalist Header Bar
 
     private var headerBar: some View {
-        let increased = (contrast == .increased)
-        let borderW = StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: reduceTransparency, increasedContrast: increased)
-        let borderOpacity = StorybookSurfaceClarityPolicy.subtleBorderOpacity(isNight: palette.isNight, reduceTransparency: reduceTransparency, increasedContrast: increased)
-
-        return HStack(spacing: 10) {
-            routeStatusBadge
+        HStack(spacing: 10) {
+            routeStatusPill
 
             Spacer(minLength: 8)
 
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button {
                     vm.isNightLampPresented = true
                 } label: {
-                    ZStack {
-                        Circle()
-                            .fill(palette.cardSurface)
-                            .frame(width: 44, height: 44)
-                            .shadow(color: palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.24), radius: 5, y: 2)
-                            .overlay(Circle().strokeBorder(palette.primaryInk.opacity(borderOpacity), lineWidth: borderW))
-                        ChimmoCraftMark(.nightLampHalo, color: palette.nightLampGold)
-                            .frame(width: 21, height: 21)
-                    }
+                    ChimmoCraftMark(.nightLampHalo, color: palette.nightLampGold)
+                        .frame(width: 20, height: 20)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(palette.insetStageSurface))
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
                 .accessibilityLabel(String(localized: "field_night_lamp_vo", defaultValue: "开启琥珀夜灯暗屏模式"))
@@ -213,15 +208,10 @@ public struct ResonanceFieldView: View {
                 Button {
                     vm.isCardSharePresented = true
                 } label: {
-                    ZStack {
-                        Circle()
-                            .fill(palette.cardSurface)
-                            .frame(width: 44, height: 44)
-                            .shadow(color: palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.24), radius: 5, y: 2)
-                            .overlay(Circle().strokeBorder(palette.primaryInk.opacity(borderOpacity), lineWidth: borderW))
-                        ChimmoCraftMark(.cardSeal, color: bandAccent)
-                            .frame(width: 20, height: 20)
-                    }
+                    ChimmoCraftMark(.cardSeal, color: palette.primaryInk)
+                        .frame(width: 19, height: 19)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(palette.insetStageSurface))
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
                 .accessibilityLabel(String(localized: "field_share_card_vo", defaultValue: "生成今日声波共振卡片"))
@@ -229,41 +219,35 @@ public struct ResonanceFieldView: View {
         }
     }
 
-    private var routeStatusBadge: some View {
+    private var routeStatusPill: some View {
         Button {
             vm.refreshHeadphonesState()
             vm.triggerTactileClick(index: vm.selectedBand.bandIndex)
         } label: {
-            HStack(spacing: 8) {
-                LivingChimmoDuoBadgeView(
-                    isNight: palette.isNight,
-                    accentColor: bandAccent,
-                    melodyActive: vm.isResonancePlaying,
-                    cowAwake: vm.isResonancePlaying,
-                    isActiveOnScreen: isForegroundUnoccluded
+            HStack(spacing: 7) {
+                Circle()
+                    .fill(vm.isResonancePlaying ? bandAccent : palette.secondaryInk.opacity(0.45))
+                    .frame(width: 7, height: 7)
+
+                ChimmoCraftMark(
+                    .speakerHeadphones,
+                    color: vm.isHeadphonesConnected ? bandAccent : palette.secondaryInk
                 )
-                .frame(width: 34, height: 22)
+                .frame(width: 14, height: 14)
 
-                HStack(spacing: 5) {
-                    ChimmoCraftMark(
-                        .speakerHeadphones,
-                        color: vm.isHeadphonesConnected ? bandAccent : palette.secondaryInk
-                    )
-                    .frame(width: 14, height: 14)
-
-                    Text(vm.pureAmbientWashOnly
-                         ? String(localized: "wash_pure_badge", defaultValue: "纯自然声床")
-                         : (vm.isHeadphonesConnected
-                            ? String(localized: "route_headphones", defaultValue: "双耳差频")
-                            : String(localized: "route_speaker", defaultValue: "外放微脉动")))
-                        .font(.system(.caption, design: .rounded).weight(.semibold))
-                        .foregroundStyle(palette.primaryInk)
-                        .lineLimit(1)
-                }
+                Text(vm.pureAmbientWashOnly
+                     ? String(localized: "wash_pure_badge", defaultValue: "纯自然声床")
+                     : (vm.isHeadphonesConnected
+                        ? String(localized: "route_headphones", defaultValue: "双耳差频")
+                        : String(localized: "route_speaker", defaultValue: "外放微脉动")))
+                    .font(.system(.caption, design: .rounded).weight(.semibold))
+                    .foregroundStyle(palette.primaryInk)
+                    .lineLimit(1)
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 38)
             .frame(minHeight: ChimmoAffordance.minHitTarget)
-            .chimmoAtelierCard(palette: palette, radius: 22, tint: vm.isHeadphonesConnected ? bandAccent : nil)
+            .background(Capsule().fill(palette.insetStageSurface))
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
         .accessibilityLabel(
@@ -276,12 +260,11 @@ public struct ResonanceFieldView: View {
         .accessibilityHint(String(localized: "route_refresh_vo_hint", defaultValue: "轻点确认当前耳机或外放输出模式"))
     }
 
-    // MARK: - Hero Resonance Vessel
+    // MARK: - Frameless Circular Porcelain Resonance Dial (Direction-B Instrument)
 
-    private func heroResonanceVessel(availableHeight: CGFloat) -> some View {
+    private func heroResonanceDial(dialSide: CGFloat) -> some View {
         let increased = (contrast == .increased)
-        let highClarity = reduceTransparency || increased
-        let clampedHzSize = max(36, min(62, heroHzMetric))
+        let clampedHzSize = max(36, min(58, heroHzMetric))
         let shouldAnimate = isVesselAnimating
 
         return TimelineView(.animation(minimumInterval: reduceMotion ? 0.5 : 1.0 / 60.0, paused: !shouldAnimate)) { timeline in
@@ -302,34 +285,66 @@ public struct ResonanceFieldView: View {
                 return (dt >= 0 && dt < 0.95) ? dt / 0.95 : 0.0
             }()
 
-            VStack(spacing: 8) {
+            VStack(spacing: 12) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: ChimmoRadius.stage, style: .continuous)
-                        .fill(highClarity ? palette.cardSurface : palette.stageBoardSurface.opacity(palette.isNight ? 0.85 : 0.92))
+                    // Tactile recessed circular porcelain dial chamber
+                    Circle()
+                        .fill(palette.cardSurface)
+                        .frame(width: dialSide, height: dialSide)
+                        .shadow(color: palette.elevationShadow(dayOpacity: 0.10, nightOpacity: 0.36), radius: 22, y: 8)
                         .overlay(
-                            RoundedRectangle(cornerRadius: ChimmoRadius.stage, style: .continuous)
+                            Circle()
                                 .strokeBorder(
-                                    bandAccent.opacity(increased ? 0.88 : (vm.isResonancePlaying ? 0.34 : 0.18)),
-                                    lineWidth: StorybookSurfaceClarityPolicy.borderLineWidth(isActive: vm.isResonancePlaying, reduceTransparency: reduceTransparency, increasedContrast: increased)
+                                    bandAccent.opacity(increased ? 0.85 : (vm.isResonancePlaying ? 0.32 : 0.14)),
+                                    lineWidth: increased ? 2.0 : 1.2
                                 )
                         )
-                        .shadow(color: palette.elevationShadow(dayOpacity: 0.09, nightOpacity: 0.30), radius: 14, y: 5)
 
-                    // Standing wave Chladni harmonic vector geometry, perimeter scrub gauge & frisson shockwave
+                    // Precision radial calibration ticks, concentric grooves, standing wave & interactive arc
                     Canvas { ctx, size in
                         let w = size.width
                         let h = size.height
                         let cx = w * 0.5
-                        let cy = h * 0.46
-                        let baseR = min(w, h) * 0.25 * scale
-                        let lobes = 4 + vm.selectedBand.bandIndex * 2
+                        let cy = h * 0.5
+                        let outerR = min(w, h) * 0.485
 
-                        for ring in 0..<4 {
-                            let rBase = baseR + CGFloat(ring) * 18.0
-                            let amp = CGFloat(4.5 - Double(ring) * 0.8) + CGFloat(env.shimmerEnergy * 4.5)
-                            let phaseOffset = now * (0.45 + Double(ring) * 0.2)
+                        // 60 radial micro-ticks (12 major ticks, Teenage Engineering hardware dial precision)
+                        let tickColor = palette.primaryInk.opacity(palette.isNight ? 0.20 : 0.14)
+                        let majorTickColor = palette.primaryInk.opacity(palette.isNight ? 0.38 : 0.28)
+                        for i in 0..<60 {
+                            let angle = CGFloat(i) * (CGFloat.pi * 2.0 / 60.0) - CGFloat.pi * 0.5
+                            let isMajor = (i % 5 == 0)
+                            let innerR = outerR - (isMajor ? 10.0 : 5.0)
+                            var tick = Path()
+                            tick.move(to: CGPoint(x: cx + cos(angle) * innerR, y: cy + sin(angle) * innerR))
+                            tick.addLine(to: CGPoint(x: cx + cos(angle) * outerR, y: cy + sin(angle) * outerR))
+                            ctx.stroke(
+                                tick,
+                                with: .color(isMajor ? majorTickColor : tickColor),
+                                style: StrokeStyle(lineWidth: isMajor ? 1.8 : 1.0, lineCap: .round)
+                            )
+                        }
+
+                        // Subtle concentric porcelain dish grooves
+                        let grooveColor = palette.primaryInk.opacity(palette.isNight ? 0.08 : 0.06)
+                        for gIdx in 0..<4 {
+                            let gr = outerR * (0.60 + CGFloat(gIdx) * 0.085)
+                            ctx.stroke(
+                                Path(ellipseIn: CGRect(x: cx - gr, y: cy - gr, width: gr * 2, height: gr * 2)),
+                                with: .color(grooveColor),
+                                lineWidth: 1.0
+                            )
+                        }
+
+                        // Live Chladni standing-wave rings coupled to audio envelope
+                        let baseR = outerR * 0.62 * scale
+                        let lobes = 4 + vm.selectedBand.bandIndex * 2
+                        for ring in 0..<3 {
+                            let rBase = baseR + CGFloat(ring) * 14.0
+                            let amp = CGFloat(3.8 - Double(ring) * 0.8) + CGFloat(env.shimmerEnergy * 4.2)
+                            let phaseOffset = now * (0.45 + Double(ring) * 0.22)
                             var p = Path()
-                            let steps = 96
+                            let steps = 90
                             for s in 0...steps {
                                 let theta = CGFloat(s) / CGFloat(steps) * CGFloat.pi * 2.0
                                 let wave = sin(theta * CGFloat(lobes) + CGFloat(phaseOffset)) * amp
@@ -338,14 +353,15 @@ public struct ResonanceFieldView: View {
                                 if s == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
                             }
                             p.closeSubpath()
-                            let alpha = (vm.isResonancePlaying ? 0.38 : 0.18) - Double(ring) * 0.06
-                            ctx.stroke(p, with: .color(bandAccent.opacity(max(0.05, alpha))), lineWidth: ring == 0 ? 2.2 : 1.3)
+                            let alpha = (vm.isResonancePlaying ? 0.44 : 0.18) - Double(ring) * 0.10
+                            ctx.stroke(p, with: .color(bandAccent.opacity(max(0.06, alpha))), lineWidth: ring == 0 ? 2.0 : 1.2)
                         }
 
-                        if isDraggingDialGesture && !vm.pureAmbientWashOnly {
-                            let gaugeR = min(min(w, h) * 0.44, baseR + 62.0)
-                            let startDeg = 160.0
-                            let sweepDeg = 220.0
+                        // Active frequency arc gauge along perimeter (always faintly visible, bright on drag)
+                        if !vm.pureAmbientWashOnly {
+                            let gaugeR = outerR - 14.0
+                            let startDeg = 135.0
+                            let sweepDeg = 270.0
                             let norm = ResonanceKinematics.normalizedDialPosition(forBeatHz: vm.beatHz)
 
                             var track = Path()
@@ -356,7 +372,7 @@ public struct ResonanceFieldView: View {
                                 endAngle: .degrees(startDeg + sweepDeg),
                                 clockwise: false
                             )
-                            ctx.stroke(track, with: .color(bandAccent.opacity(0.20)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                            ctx.stroke(track, with: .color(bandAccent.opacity(isDraggingDialGesture ? 0.24 : 0.10)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
 
                             var activeArc = Path()
                             activeArc.addArc(
@@ -366,28 +382,19 @@ public struct ResonanceFieldView: View {
                                 endAngle: .degrees(startDeg + sweepDeg * norm),
                                 clockwise: false
                             )
-                            ctx.stroke(activeArc, with: .color(bandAccent.opacity(0.75)), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
-
-                            for tickHz in [4.0, 8.0, 14.0] {
-                                let tNorm = ResonanceKinematics.normalizedDialPosition(forBeatHz: tickHz)
-                                let rad = CGFloat((startDeg + sweepDeg * tNorm) * Double.pi / 180.0)
-                                let innerPt = CGPoint(x: cx + cos(rad) * (gaugeR - 4.5), y: cy + sin(rad) * (gaugeR - 4.5))
-                                let outerPt = CGPoint(x: cx + cos(rad) * (gaugeR + 4.5), y: cy + sin(rad) * (gaugeR + 4.5))
-                                var tick = Path()
-                                tick.move(to: innerPt)
-                                tick.addLine(to: outerPt)
-                                ctx.stroke(tick, with: .color(palette.secondaryInk.opacity(0.45)), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
-                            }
+                            ctx.stroke(activeArc, with: .color(bandAccent.opacity(isDraggingDialGesture ? 0.90 : 0.55)), style: StrokeStyle(lineWidth: isDraggingDialGesture ? 3.5 : 2.5, lineCap: .round))
 
                             let knobRad = CGFloat((startDeg + sweepDeg * norm) * Double.pi / 180.0)
-                            let knobCenter = CGPoint(x: cx + cos(knobRad) * gaugeR, y: cy + sin(knobRad) * gaugeR)
-                            ctx.fill(Path(ellipseIn: CGRect(x: knobCenter.x - 5.5, y: knobCenter.y - 5.5, width: 11, height: 11)), with: .color(bandAccent))
-                            ctx.fill(Path(ellipseIn: CGRect(x: knobCenter.x - 2.2, y: knobCenter.y - 2.2, width: 4.4, height: 4.4)), with: .color(palette.cardSurface))
+                            let knobPt = CGPoint(x: cx + cos(knobRad) * gaugeR, y: cy + sin(knobRad) * gaugeR)
+                            let knobR: CGFloat = isDraggingDialGesture ? 6.0 : 4.5
+                            ctx.fill(Path(ellipseIn: CGRect(x: knobPt.x - knobR, y: knobPt.y - knobR, width: knobR * 2, height: knobR * 2)), with: .color(bandAccent))
+                            ctx.fill(Path(ellipseIn: CGRect(x: knobPt.x - 2.0, y: knobPt.y - 2.0, width: 4.0, height: 4.0)), with: .color(palette.cardSurface))
                         }
 
+                        // Frisson shockwave ring
                         if burstProgress > 0.001 && burstProgress < 1.0 {
-                            let burstR = baseR * 0.65 + CGFloat(burstProgress) * min(w, h) * 0.38
-                            let burstAlpha = (1.0 - burstProgress) * 0.65
+                            let burstR = outerR * 0.35 + CGFloat(burstProgress) * outerR * 0.65
+                            let burstAlpha = (1.0 - burstProgress) * 0.70
                             ctx.stroke(
                                 Path(ellipseIn: CGRect(x: cx - burstR, y: cy - burstR, width: burstR * 2, height: burstR * 2)),
                                 with: .color(palette.nightLampGold.opacity(burstAlpha)),
@@ -395,8 +402,9 @@ public struct ResonanceFieldView: View {
                             )
                         }
 
+                        // Frisson charge ring
                         if vm.frissonCharge > 0.01 {
-                            let chargeR = baseR * 0.72
+                            let chargeR = outerR * 0.78
                             var arc = Path()
                             arc.addArc(
                                 center: CGPoint(x: cx, y: cy),
@@ -405,62 +413,40 @@ public struct ResonanceFieldView: View {
                                 endAngle: .degrees(-90 + 360 * vm.frissonCharge),
                                 clockwise: false
                             )
-                            ctx.stroke(arc, with: .color(palette.nightLampGold), style: StrokeStyle(lineWidth: 4.0, lineCap: .round))
+                            ctx.stroke(arc, with: .color(palette.nightLampGold), style: StrokeStyle(lineWidth: 3.8, lineCap: .round))
                         }
                     }
+                    .frame(width: dialSide, height: dialSide)
                     .allowsHitTesting(false)
 
-                    VStack(spacing: 6) {
-                        Spacer(minLength: 10)
+                    // Center typographic readout
+                    VStack(spacing: 4) {
+                        Text(vm.pureAmbientWashOnly
+                             ? vm.washKind.title
+                             : String(format: "%.1f Hz", vm.beatHz))
+                            .font(.system(size: vm.pureAmbientWashOnly ? max(24, clampedHzSize * 0.58) : clampedHzSize, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(palette.primaryInk)
+                            .minimumScaleFactor(0.72)
+                            .lineLimit(1)
 
-                        VStack(spacing: 3) {
-                            Text(vm.pureAmbientWashOnly
-                                 ? vm.washKind.title
-                                 : String(format: "%.1f Hz", vm.beatHz))
-                                .font(.system(size: vm.pureAmbientWashOnly ? max(28, clampedHzSize * 0.65) : clampedHzSize, weight: .bold, design: .rounded))
-                                .monospacedDigit()
-                                .foregroundStyle(palette.primaryInk)
-                                .minimumScaleFactor(0.75)
+                        Text(vm.pureAmbientWashOnly
+                             ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
+                             : "\(vm.selectedBand.title) · \(vm.selectedBand.chineseSubtitle)")
+                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            .foregroundStyle(bandAccent)
+
+                        if vm.matchedHumHz == nil && !vm.pureAmbientWashOnly {
+                            Text(vm.activePreset?.title ?? String(format: String(localized: "field_carrier_fmt", defaultValue: "载波 %.0f Hz · %@"), vm.carrierHz, vm.washKind.title))
+                                .font(.caption2.weight(.medium).monospacedDigit())
+                                .foregroundStyle(palette.secondaryInk)
                                 .lineLimit(1)
-
-                            Text(vm.pureAmbientWashOnly
-                                 ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                                 : "\(vm.selectedBand.title) · \(vm.selectedBand.chineseSubtitle)")
-                                .font(.system(.subheadline, design: .rounded).weight(.bold))
-                                .foregroundStyle(bandAccent)
-
-                            if vm.matchedHumHz == nil && !vm.pureAmbientWashOnly {
-                                Text(vm.activePreset?.title ?? String(format: String(localized: "field_carrier_fmt", defaultValue: "载波 %.0f Hz · %@"), vm.carrierHz, vm.washKind.title))
-                                    .font(.caption.weight(.medium).monospacedDigit())
-                                    .foregroundStyle(palette.secondaryInk)
-                                    .lineLimit(1)
-                            }
+                                .padding(.top, 2)
                         }
-
-                        Spacer(minLength: 8)
-
-                        HStack(spacing: 8) {
-                            Circle()
-                                .fill(vm.isResonancePlaying ? bandAccent : palette.secondaryInk.opacity(0.4))
-                                .frame(width: 7, height: 7)
-                            Text(
-                                vm.isResonancePlaying
-                                    ? breath.label
-                                    : (vm.pureAmbientWashOnly
-                                        ? String(localized: "field_pure_wash_hint", defaultValue: "纯自然声床模式 · 轻点下方声床按钮可恢复声波脉冲")
-                                        : String(localized: "field_dial_drag_hint", defaultValue: "左右轻拖表盘微调声波频率 (1.5–42 Hz)"))
-                            )
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(palette.secondaryInk)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.center)
-                        }
-                        .padding(.bottom, 14)
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 28)
                 }
-                .frame(minHeight: availableHeight)
-                .contentShape(RoundedRectangle(cornerRadius: ChimmoRadius.stage, style: .continuous))
+                .contentShape(Circle())
                 .gesture(
                     DragGesture(minimumDistance: 8)
                         .updating($isDraggingDialGesture) { _, state, _ in
@@ -508,12 +494,12 @@ public struct ResonanceFieldView: View {
                     }
                 }
 
-                // Matched Hum chip placed outside `.accessibilityElement(children: .ignore)` with a full 44x44pt VoiceOver & tap target
+                // Breath caption or hum badge cleanly below dial
                 if let customHz = vm.matchedHumHz {
-                    HStack(spacing: 8) {
+                    HStack(spacing: 6) {
                         Text(String(format: String(localized: "field_hum_badge_fmt", defaultValue: "轻哼同频 %.0f Hz"), customHz))
                             .font(.caption.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(palette.primaryInk)
+                            .foregroundStyle(bandAccent)
                             .padding(.leading, 14)
 
                         Button {
@@ -527,26 +513,37 @@ public struct ResonanceFieldView: View {
                         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
                         .accessibilityLabel(String(localized: "field_clear_hum_vo", defaultValue: "清除个人轻哼定频"))
                     }
-                    .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner, tint: bandAccent)
+                    .background(Capsule().fill(palette.insetStageSurface))
+                } else {
+                    Text(
+                        vm.isResonancePlaying
+                            ? breath.label
+                            : (vm.pureAmbientWashOnly
+                                ? String(localized: "field_pure_wash_hint", defaultValue: "纯自然声床模式 · 轻点下方声床按钮可恢复声波脉冲")
+                                : String(localized: "field_dial_drag_hint", defaultValue: "左右轻拖表盘微调声波频率 (1.5–42 Hz)"))
+                    )
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(palette.secondaryInk)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
                 }
             }
         }
     }
 
-    // MARK: - 4-Band Kiln Selector (Adapts to 2x2 at AX1-AX5)
+    // MARK: - Unified Recessed 4-Band Segmented Rail (Zero Box-in-Box)
 
     @ViewBuilder
-    private var bandSelectorRow: some View {
+    private var bandSelectorRail: some View {
         let increased = (contrast == .increased)
-        let borderW = StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: reduceTransparency, increasedContrast: increased)
-        let borderOpacity = StorybookSurfaceClarityPolicy.subtleBorderOpacity(isNight: palette.isNight, reduceTransparency: reduceTransparency, increasedContrast: increased)
 
         let cards = ForEach(BrainwaveBand.allCases) { band in
             let selected = (vm.selectedBand == band)
             let color = band.accentColor(isNight: palette.isNight)
 
             Button {
-                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.72)) {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.74)) {
                     vm.selectBand(band, startPlayingIfIdle: true)
                 }
             } label: {
@@ -558,49 +555,44 @@ public struct ResonanceFieldView: View {
                         .minimumScaleFactor(0.8)
                     Text(band.chineseSubtitle)
                         .font(.caption2.weight(.medium))
-                        .foregroundStyle(selected ? palette.contrastInkOnAccent.opacity(0.92) : palette.secondaryInk)
+                        .foregroundStyle(selected ? palette.contrastInkOnAccent.opacity(0.90) : palette.secondaryInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 48)
+                .frame(minHeight: 46)
                 .padding(.vertical, 4)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, 4)
                 .background {
-                    ZStack {
-                        if selected {
-                            RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                                .fill(color)
-                                .matchedGeometryEffect(id: "ActiveBandPill", in: bandNamespace)
-                                .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.30), radius: 6, y: 2)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                                        .strokeBorder(increased ? palette.primaryInk : Color.clear, lineWidth: increased ? 2.0 : 0)
-                                )
-                        } else {
-                            RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                                .fill(palette.cardSurface)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                                        .strokeBorder(palette.primaryInk.opacity(borderOpacity), lineWidth: borderW)
-                                )
-                        }
+                    if selected {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(color)
+                            .matchedGeometryEffect(id: "ActiveBandPill", in: bandNamespace)
+                            .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.30), radius: 6, y: 2)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(increased ? palette.primaryInk : Color.clear, lineWidth: increased ? 2.0 : 0)
+                            )
                     }
                 }
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
             .accessibilityLabel(String(format: String(localized: "band_pill_vo_fmt", defaultValue: "%@，%@，%@"), band.title, band.chineseSubtitle, band.hzRangeLabel))
             .accessibilityAddTraits(selected ? .isSelected : [])
         }
 
         if type >= .xxLarge {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
                 cards
             }
+            .padding(5)
+            .background(RoundedRectangle(cornerRadius: 19, style: .continuous).fill(palette.insetStageSurface))
         } else {
-            HStack(spacing: 8) {
+            HStack(spacing: 4) {
                 cards
             }
+            .padding(5)
+            .background(RoundedRectangle(cornerRadius: 19, style: .continuous).fill(palette.insetStageSurface))
         }
     }
 
@@ -622,8 +614,15 @@ public struct ResonanceFieldView: View {
                     .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
+            .frame(minHeight: 52)
+            .foregroundStyle(palette.contrastInkOnAccent)
+            .background(
+                Capsule()
+                    .fill(bandAccent)
+                    .shadow(color: bandAccent.opacity(palette.isNight ? 0.28 : 0.24), radius: 10, y: 4)
+            )
         }
-        .buttonStyle(.chimmoVinyl(palette: palette, tint: bandAccent, prominent: true, large: true))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.4))
         .accessibilityLabel(vm.isResonancePlaying
                             ? String(localized: "action_pause_sound", defaultValue: "暂停声场")
                             : String(localized: "action_play_sound", defaultValue: "开启声场"))
@@ -634,7 +633,7 @@ public struct ResonanceFieldView: View {
                 frissonHoldButton.frame(maxWidth: .infinity)
             }
         } else {
-            HStack(spacing: 12) {
+            HStack(spacing: 10) {
                 playButton
                 frissonHoldButton
             }
@@ -658,22 +657,21 @@ public struct ResonanceFieldView: View {
         .foregroundStyle(textColor)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
-        .padding(.horizontal, 16)
-        .frame(minHeight: 50)
+        .padding(.horizontal, 18)
+        .frame(minHeight: 52)
     }
 
     private var frissonHoldButton: some View {
         let active = vm.isFrissonCharging
         let increased = (contrast == .increased)
-        let borderW = StorybookSurfaceClarityPolicy.borderLineWidth(isActive: active, reduceTransparency: reduceTransparency, increasedContrast: increased)
 
         return ZStack {
-            RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                .fill(palette.cardSurface)
+            Capsule()
+                .fill(palette.insetStageSurface)
                 .overlay(frissonLabelContent(textColor: palette.primaryInk, active: active))
 
             if vm.frissonCharge > 0.005 {
-                RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
+                Capsule()
                     .fill(palette.nightLampGold)
                     .overlay(frissonLabelContent(textColor: palette.contrastInkOnAccent, active: active))
                     .mask(alignment: .leading) {
@@ -685,12 +683,12 @@ public struct ResonanceFieldView: View {
             }
         }
         .overlay(
-            RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
-                .strokeBorder(active ? palette.nightLampGold : bandAccent.opacity(increased ? 0.90 : 0.45), lineWidth: borderW)
+            Capsule()
+                .strokeBorder(active ? palette.nightLampGold : (increased ? palette.primaryInk.opacity(0.6) : palette.divider), lineWidth: active ? 1.8 : 1.0)
         )
-        .frame(minWidth: 112, minHeight: 50)
+        .frame(minWidth: 112, minHeight: 52)
         .fixedSize(horizontal: type < .xxLarge, vertical: true)
-        .contentShape(RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous))
+        .contentShape(Capsule())
         .onLongPressGesture(
             minimumDuration: 1.45,
             maximumDistance: 28,
@@ -712,31 +710,56 @@ public struct ResonanceFieldView: View {
         }
     }
 
-    // MARK: - Utility Strip (Hum Match + Wash Drawer + Sleep Timer)
+    // MARK: - Unified Single-Bar Utility Dock (Hum · Wash · Timer)
 
-    private var utilityStrip: some View {
-        ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
-            Button {
-                vm.isHumSheetPresented = true
-            } label: {
-                HStack(spacing: 6) {
-                    ChimmoCraftMark(.humWave, color: bandAccent)
-                        .frame(width: 16, height: 16)
-                    Text(String(localized: "field_btn_hum", defaultValue: "轻哼找同频"))
-                        .font(.system(.caption, design: .rounded).weight(.bold))
-                        .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                        .multilineTextAlignment(.center)
-                }
+    @ViewBuilder
+    private var utilityDockBar: some View {
+        if type >= .xxLarge {
+            VStack(spacing: 8) {
+                humDockButton
+                washDockButton
+                sleepTimerDockButton
             }
-            .buttonStyle(.chimmoVinyl(palette: palette, tint: bandAccent, prominent: false))
-
-            washMenuButton
-
-            sleepTimerMenuButton
+        } else {
+            HStack(spacing: 0) {
+                humDockButton
+                Rectangle().fill(palette.divider).frame(width: 1, height: 20)
+                washDockButton
+                Rectangle().fill(palette.divider).frame(width: 1, height: 20)
+                sleepTimerDockButton
+            }
+            .padding(.vertical, 2)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(palette.cardSurface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(palette.divider, lineWidth: 1)
+                    )
+            )
         }
     }
 
-    private var washMenuButton: some View {
+    private var humDockButton: some View {
+        Button {
+            vm.isHumSheetPresented = true
+        } label: {
+            HStack(spacing: 5) {
+                ChimmoCraftMark(.humWave, color: vm.matchedHumHz != nil ? bandAccent : palette.secondaryInk)
+                    .frame(width: 15, height: 15)
+                Text(String(localized: "field_btn_hum", defaultValue: "轻哼找同频"))
+                    .font(.system(.caption, design: .rounded).weight(.semibold))
+                    .foregroundStyle(vm.matchedHumHz != nil ? bandAccent : palette.primaryInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+    }
+
+    private var washDockButton: some View {
         let washLabel = vm.pureAmbientWashOnly
             ? String(localized: "wash_pure_badge", defaultValue: "纯自然声床")
             : vm.washKind.title
@@ -744,25 +767,24 @@ public struct ResonanceFieldView: View {
         return Button {
             isWashSheetPresented = true
         } label: {
-            HStack(spacing: 6) {
-                ChimmoCraftMark(.washDroplet, color: palette.secondaryInk)
-                    .frame(width: 15, height: 15)
+            HStack(spacing: 5) {
+                ChimmoCraftMark(.washDroplet, color: vm.pureAmbientWashOnly ? bandAccent : palette.secondaryInk)
+                    .frame(width: 14, height: 14)
                 Text(washLabel)
-                    .font(.system(.caption, design: .rounded).weight(.bold))
-                    .foregroundStyle(palette.primaryInk)
-                    .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                    .multilineTextAlignment(.center)
+                    .font(.system(.caption, design: .rounded).weight(.semibold))
+                    .foregroundStyle(vm.pureAmbientWashOnly ? bandAccent : palette.primaryInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: ChimmoAffordance.minHitTarget)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner)
+            .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
         .accessibilityLabel(String(localized: "field_wash_vo", defaultValue: "调节自然声床与窑陶暖泛音"))
         .accessibilityValue(washLabel)
     }
 
-    private var sleepTimerMenuButton: some View {
+    private var sleepTimerDockButton: some View {
         let timerActive = (vm.sleepTimerMinutes != nil && vm.sleepRemainingSeconds > 0)
         let labelText: String = {
             if timerActive {
@@ -794,25 +816,24 @@ public struct ResonanceFieldView: View {
                 }
             }
         } label: {
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 ChimmoCraftMark(.sleepTimer, color: timerActive ? bandAccent : palette.secondaryInk)
-                    .frame(width: 15, height: 15)
+                    .frame(width: 14, height: 14)
                 Text(labelText)
-                    .font(.system(.caption, design: .rounded).weight(.bold))
+                    .font(.system(.caption, design: .rounded).weight(.semibold))
                     .foregroundStyle(timerActive ? bandAccent : palette.primaryInk)
-                    .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                    .multilineTextAlignment(.center)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: ChimmoAffordance.minHitTarget)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner, tint: timerActive ? bandAccent : nil)
+            .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(String(localized: "field_timer_vo", defaultValue: "设置睡前渐弱关机定时"))
         .accessibilityValue(labelText)
     }
 }
 
-// MARK: - Live Hum Capture & Root Calibration Sheet (Observes HumCapturePipeline directly)
+// MARK: - Live Hum Capture & Root Calibration Sheet
 
 struct HumResonanceSheet: View {
     @ObservedObject var vm: ResonanceViewModel
@@ -836,17 +857,12 @@ struct HumResonanceSheet: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(String(localized: "hum_sheet_intro", defaultValue: "轻轻哼 2–3 秒任意舒缓单音，本机离线采集基频后将合成器载波调谐至你的自然共鸣音高。"))
-                                .font(.subheadline)
-                                .foregroundStyle(palette.secondaryInk)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(14)
-                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
+                        Text(String(localized: "hum_sheet_intro", defaultValue: "轻轻哼 2–3 秒任意舒缓单音，本机离线采集基频后将合成器载波调谐至你的自然共鸣音高。"))
+                            .font(.subheadline)
+                            .foregroundStyle(palette.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
 
-                        // Live Audio Waveform & Pitch Trace Meter (updates reactively via capturePipeline)
-                        VStack(spacing: 10) {
+                        VStack(spacing: 12) {
                             Canvas { ctx, size in
                                 let w = size.width
                                 let h = size.height
@@ -935,7 +951,7 @@ struct HumResonanceSheet: View {
                                 }
                             }
                         }
-                        .padding(14)
+                        .padding(16)
                         .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
 
                         VStack(alignment: .leading, spacing: 8) {
@@ -979,7 +995,7 @@ struct HumResonanceSheet: View {
     }
 }
 
-// MARK: - Async PNG Resonance Postcard Share Sheet (Single Render Pass + Stable Date)
+// MARK: - Async PNG Resonance Postcard Share Sheet
 
 struct ResonanceCardShareSheet: View {
     @ObservedObject var vm: ResonanceViewModel
@@ -1163,9 +1179,6 @@ struct WashTextureDrawerSheet: View {
                             .font(.subheadline)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
 
                         ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
                             ForEach(AcousticWashKind.allCases) { kind in
