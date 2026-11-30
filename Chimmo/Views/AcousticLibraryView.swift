@@ -375,34 +375,68 @@ public struct AcousticLibraryView: View {
     }
 
     private func archiveEntryCard(accent: Color) -> some View {
-        NavigationLink {
-            SpecimenArchiveSheet(vm: vm, palette: palette)
-        } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 11, style: .continuous)
-                        .fill(palette.insetStageSurface)
-                        .frame(width: 40, height: 40)
-                    ChimmoCraftMark(.soundLibrary, color: accent)
-                        .frame(width: 20, height: 20)
+        VStack(spacing: 10) {
+            NavigationLink {
+                CharacterSoundTestView(palette: palette) { member in
+                    vm.auditionChimmoMember(member)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "lib_archive_link_title", defaultValue: "古典公版与原创室乐全集（28 首）"))
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
-                        .foregroundStyle(palette.primaryInk)
-                    Text(String(localized: "lib_archive_link_sub", defaultValue: "按时代浏览、检索并试听全套钢琴、大提琴与竖琴微声学范例"))
-                        .font(.caption)
+            } label: {
+                HStack(spacing: 12) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(palette.insetStageSurface)
+                            .frame(width: 40, height: 40)
+                        ChimmoCraftMark(.frissonSeed, color: palette.nightLampGold)
+                            .frame(width: 20, height: 20)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "lib_friends_title", defaultValue: "音符朋友的室内乐房（7 位）"))
+                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            .foregroundStyle(palette.primaryInk)
+                        Text(String(localized: "lib_friends_sub", defaultValue: "咩哞与音符朋友住在 Otto 来时的地方，轻点听它们各自的琴声"))
+                            .font(.caption)
+                            .foregroundStyle(palette.secondaryInk)
+                            .lineLimit(2)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(palette.secondaryInk)
-                        .lineLimit(2)
                 }
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(palette.secondaryInk)
+                .padding(14)
+                .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: palette.nightLampGold)
             }
-            .padding(14)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+
+            NavigationLink {
+                SpecimenArchiveSheet(vm: vm, palette: palette)
+            } label: {
+                HStack(spacing: 12) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(palette.insetStageSurface)
+                            .frame(width: 40, height: 40)
+                        ChimmoCraftMark(.soundLibrary, color: accent)
+                            .frame(width: 20, height: 20)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "lib_archive_link_title", defaultValue: "古典公版与原创室乐全集（28 首）"))
+                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            .foregroundStyle(palette.primaryInk)
+                        Text(String(localized: "lib_archive_link_sub", defaultValue: "按时代浏览、检索并试听全套钢琴、大提琴与竖琴微声学范例"))
+                            .font(.caption)
+                            .foregroundStyle(palette.secondaryInk)
+                            .lineLimit(2)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(palette.secondaryInk)
+                }
+                .padding(14)
+                .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
     }
 }

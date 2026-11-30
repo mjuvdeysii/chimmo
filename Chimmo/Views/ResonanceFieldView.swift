@@ -94,6 +94,11 @@ public struct ResonanceFieldView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: Binding(get: { !vm.hasCompletedOnboarding }, set: { if !$0 { vm.hasCompletedOnboarding = true } })) {
+            OnboardingIntentSheet(vm: vm, palette: palette)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
         .onAppear {
             if isVesselAnimating && animResumeDate == nil {
                 animResumeDate = Date()
@@ -419,32 +424,34 @@ public struct ResonanceFieldView: View {
                     .frame(width: dialSide, height: dialSide)
                     .allowsHitTesting(false)
 
-                    // Center typographic readout
-                    VStack(spacing: 4) {
+                    // Center typographic readout — Human State First, Acoustic Physics Second
+                    VStack(spacing: 5) {
                         Text(vm.pureAmbientWashOnly
                              ? vm.washKind.title
-                             : String(format: "%.1f Hz", vm.beatHz))
-                            .font(.system(size: vm.pureAmbientWashOnly ? max(24, clampedHzSize * 0.58) : clampedHzSize, weight: .bold, design: .rounded))
-                            .monospacedDigit()
+                             : vm.selectedBand.chineseSubtitle)
+                            .font(.system(size: max(26, clampedHzSize * 0.72), weight: .bold, design: .rounded))
                             .foregroundStyle(palette.primaryInk)
                             .minimumScaleFactor(0.72)
                             .lineLimit(1)
 
                         Text(vm.pureAmbientWashOnly
                              ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                             : "\(vm.selectedBand.title) · \(vm.selectedBand.chineseSubtitle)")
-                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                             : String(format: String(localized: "field_beat_rate_fmt", defaultValue: "%.1f 拍/秒 · %@"), vm.beatHz, vm.selectedBand.title))
+                            .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
                             .foregroundStyle(bandAccent)
+                            .lineLimit(1)
 
                         if vm.matchedHumHz == nil && !vm.pureAmbientWashOnly {
-                            Text(vm.activePreset?.title ?? String(format: String(localized: "field_carrier_fmt", defaultValue: "载波 %.0f Hz · %@"), vm.carrierHz, vm.washKind.title))
-                                .font(.caption2.weight(.medium).monospacedDigit())
+                            Text(vm.isAmbientWashMuted
+                                 ? String(localized: "field_mix_pure_wave", defaultValue: "纯声波脉动 · 已关闭环境噪")
+                                 : (vm.activePreset?.title ?? String(format: String(localized: "field_mix_wave_and_wash_fmt", defaultValue: "声波 + %@"), vm.washKind.title)))
+                                .font(.caption2.weight(.medium))
                                 .foregroundStyle(palette.secondaryInk)
                                 .lineLimit(1)
                                 .padding(.top, 2)
                         }
                     }
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, 26)
                 }
                 .contentShape(Circle())
                 .gesture(
@@ -548,14 +555,14 @@ public struct ResonanceFieldView: View {
                 }
             } label: {
                 VStack(spacing: 2) {
-                    Text(band.title)
+                    Text(band.shortActionLabel)
                         .font(.system(.subheadline, design: .rounded).weight(.bold))
                         .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                    Text(band.chineseSubtitle)
+                    Text(band.title)
                         .font(.caption2.weight(.medium))
-                        .foregroundStyle(selected ? palette.contrastInkOnAccent.opacity(0.90) : palette.secondaryInk)
+                        .foregroundStyle(selected ? palette.contrastInkOnAccent.opacity(0.88) : palette.secondaryInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
@@ -762,7 +769,9 @@ public struct ResonanceFieldView: View {
     private var washDockButton: some View {
         let washLabel = vm.pureAmbientWashOnly
             ? String(localized: "wash_pure_badge", defaultValue: "纯自然声床")
-            : vm.washKind.title
+            : (vm.isAmbientWashMuted
+               ? String(localized: "wash_muted_short", defaultValue: "纯声波")
+               : vm.washKind.title)
 
         return Button {
             isWashSheetPresented = true
@@ -1181,8 +1190,17 @@ struct WashTextureDrawerSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
 
                         ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
+                            Button {
+                                vm.muteAmbientWashForPureWave()
+                            } label: {
+                                Text(String(localized: "wash_mute_btn", defaultValue: "关闭环境噪（纯听声波）"))
+                                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            }
+                            .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: vm.isAmbientWashMuted))
+                            .accessibilityAddTraits(vm.isAmbientWashMuted ? .isSelected : [])
+
                             ForEach(AcousticWashKind.allCases) { kind in
-                                let selected = (vm.washKind == kind)
+                                let selected = (!vm.isAmbientWashMuted && vm.washKind == kind)
                                 Button {
                                     vm.applyWashKind(kind)
                                 } label: {
@@ -1271,5 +1289,121 @@ struct WashTextureDrawerSheet: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - 5-Second First-Launch Intent Picker (Otto's Hometown Welcome)
+
+struct OnboardingIntentSheet: View {
+    @ObservedObject var vm: ResonanceViewModel
+    let palette: ChimmoPalette
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let accent = vm.selectedBand.accentColor(isNight: palette.isNight)
+
+        ZStack {
+            AmbientPaperBackdrop(palette: palette, tint: accent)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · Otto 来的声波山谷"))
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(accent)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(palette.insetStageSurface))
+
+                        Text(String(localized: "onboard_title", defaultValue: "此刻想听哪种声音？"))
+                            .font(.system(.title, design: .rounded).weight(.bold))
+                            .foregroundStyle(palette.primaryInk)
+
+                        Text(String(localized: "onboard_sub", defaultValue: "选一个状态立刻出声，1 秒听出声波节奏与纯白噪音的差别。100% 本地离线。"))
+                            .font(.subheadline)
+                            .foregroundStyle(palette.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 12)
+
+                    VStack(spacing: 12) {
+                        intentCard(
+                            intent: .sleep,
+                            icon: "moon.stars.fill",
+                            title: String(localized: "onboard_sleep_title", defaultValue: "快点入睡"),
+                            subtitle: String(localized: "onboard_sleep_sub", defaultValue: "极缓深睡慢波（2.5 拍/秒）+ 轻雨"),
+                            tint: BrainwaveBand.delta.accentColor(isNight: palette.isNight)
+                        )
+                        intentCard(
+                            intent: .unwind,
+                            icon: "wind",
+                            title: String(localized: "onboard_unwind_title", defaultValue: "放空歇会儿"),
+                            subtitle: String(localized: "onboard_unwind_sub", defaultValue: "温柔浅眠摇摆（6 拍/秒）+ 暖泛音"),
+                            tint: BrainwaveBand.theta.accentColor(isNight: palette.isNight)
+                        )
+                        intentCard(
+                            intent: .focus,
+                            icon: "sparkles",
+                            title: String(localized: "onboard_focus_title", defaultValue: "专注做事"),
+                            subtitle: String(localized: "onboard_focus_sub", defaultValue: "清澈高频微振（40 拍/秒）+ 轻雾"),
+                            tint: BrainwaveBand.gamma.accentColor(isNight: palette.isNight)
+                        )
+                        intentCard(
+                            intent: .pureRain,
+                            icon: "cloud.rain.fill",
+                            title: String(localized: "onboard_rain_title", defaultValue: "只听雨风声"),
+                            subtitle: String(localized: "onboard_rain_sub", defaultValue: "纯自然环境声床 · 零声波脉冲"),
+                            tint: BrainwaveBand.alpha.accentColor(isNight: palette.isNight)
+                        )
+                    }
+
+                    Button {
+                        vm.hasCompletedOnboarding = true
+                        dismiss()
+                    } label: {
+                        Text(String(localized: "onboard_skip", defaultValue: "先自己逛逛"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(palette.secondaryInk)
+                            .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
+                    }
+                    .padding(.top, 4)
+                }
+                .padding(22)
+            }
+        }
+    }
+
+    private func intentCard(intent: ResonanceViewModel.OnboardingIntent, icon: String, title: String, subtitle: String, tint: Color) -> some View {
+        Button {
+            vm.applyOnboardingIntent(intent)
+            dismiss()
+        } label: {
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(tint.opacity(palette.isNight ? 0.22 : 0.14))
+                        .frame(width: 46, height: 46)
+                    Image(systemName: icon)
+                        .font(.body.weight(.bold))
+                        .foregroundStyle(tint)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.system(.headline, design: .rounded).weight(.bold))
+                        .foregroundStyle(palette.primaryInk)
+                    Text(subtitle)
+                        .font(.caption)
+                        .foregroundStyle(palette.secondaryInk)
+                        .lineLimit(2)
+                }
+                Spacer()
+                Image(systemName: "play.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(tint)
+            }
+            .padding(16)
+            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: tint)
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
     }
 }

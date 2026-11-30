@@ -136,10 +136,26 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    @Published public var hasCompletedOnboarding: Bool {
+        didSet {
+            preferences.set(hasCompletedOnboarding, forKey: Keys.hasCompletedOnboarding)
+        }
+    }
+
+    public enum OnboardingIntent: String, CaseIterable, Identifiable, Sendable {
+        case sleep
+        case unwind
+        case focus
+        case pureRain
+
+        public var id: String { rawValue }
+    }
+
     private enum Keys {
         static let appearanceMode = "app.chimmo.appearanceMode"
         static let hapticsEnabled = "app.chimmo.hapticsEnabled"
         static let pureAmbientWashOnly = "app.chimmo.pureAmbientWashOnly"
+        static let hasCompletedOnboarding = "app.chimmo.hasCompletedOnboarding.v1"
     }
 
     private let preferences: UserDefaults
@@ -184,6 +200,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
 
         self.pureAmbientWashOnly = preferences.bool(forKey: Keys.pureAmbientWashOnly)
+        self.hasCompletedOnboarding = preferences.bool(forKey: Keys.hasCompletedOnboarding)
         AcousticHapticsEngine.shared.isEnabled = self.hapticsEnabled
         self.isHeadphonesConnected = r.isHeadphonesConnected
         self.resolvedDarkMode = (self.appearanceMode == .night)
@@ -435,6 +452,48 @@ public final class ResonanceViewModel: ObservableObject {
         }
         if updateSynth && hapticsEnabled {
             AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    public var isAmbientWashMuted: Bool {
+        !pureAmbientWashOnly && noiseGain < 0.004
+    }
+
+    public func muteAmbientWashForPureWave() {
+        pureAmbientWashOnly = false
+        noiseGain = 0.0
+        if isResonancePlaying {
+            pushSynthBedState()
+        }
+        if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+    }
+
+    public func applyOnboardingIntent(_ intent: OnboardingIntent) {
+        hasCompletedOnboarding = true
+        switch intent {
+        case .sleep:
+            pureAmbientWashOnly = false
+            washKind = .rainBrown
+            noiseGain = AcousticWashKind.rainBrown.noiseGain
+            overtoneWarmth = AcousticWashKind.rainBrown.overtoneWarmth
+            selectBand(.delta, startPlayingIfIdle: true)
+        case .unwind:
+            pureAmbientWashOnly = false
+            washKind = .kilnOvertone
+            noiseGain = AcousticWashKind.kilnOvertone.noiseGain
+            overtoneWarmth = AcousticWashKind.kilnOvertone.overtoneWarmth
+            selectBand(.theta, startPlayingIfIdle: true)
+        case .focus:
+            pureAmbientWashOnly = false
+            washKind = .mistWhite
+            noiseGain = AcousticWashKind.mistWhite.noiseGain
+            overtoneWarmth = AcousticWashKind.mistWhite.overtoneWarmth
+            selectBand(.gamma, startPlayingIfIdle: true)
+        case .pureRain:
+            washKind = .rainBrown
+            noiseGain = 0.14
+            pureAmbientWashOnly = true
+            startResonancePlayback()
         }
     }
 

@@ -38,6 +38,15 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
         }
     }
 
+    public var shortActionLabel: String {
+        switch self {
+        case .delta: return String(localized: "band_short_delta", defaultValue: "深睡")
+        case .theta: return String(localized: "band_short_theta", defaultValue: "放空")
+        case .alpha: return String(localized: "band_short_alpha", defaultValue: "心流")
+        case .gamma: return String(localized: "band_short_gamma", defaultValue: "专注")
+        }
+    }
+
     public var hzRangeLabel: String {
         switch self {
         case .delta: return "1.5–4 Hz"
@@ -556,9 +565,17 @@ public enum ResonanceKinematics {
     }
 }
 
-/// Offline-only local resonance history store with throttled persistence & corruption clamping.
+/// Offline-only local resonance history store with throttled persistence, 7-day visual footprint & corruption clamping.
 @MainActor
 public final class ResonanceStatsStore: ObservableObject {
+    public struct DailyFootprint: Identifiable, Equatable, Sendable {
+        public let id: String
+        public let dayLabel: String
+        public let minutes: Int
+        public let band: BrainwaveBand?
+        public let isToday: Bool
+    }
+
     public struct Snapshot: Codable, Equatable, Sendable {
         public var totalMinutes: Int
         public var sessionsCompleted: Int
@@ -566,6 +583,40 @@ public final class ResonanceStatsStore: ObservableObject {
         public var bandMinutes: [String: Int]
         public var recentPresetIDs: [String]
         public var favoritePresetIDs: [String]
+        public var dailyMinutes: [String: Int]
+        public var dailyDominantBand: [String: String]
+
+        public init(
+            totalMinutes: Int,
+            sessionsCompleted: Int,
+            frissonReleasesCount: Int,
+            bandMinutes: [String: Int],
+            recentPresetIDs: [String],
+            favoritePresetIDs: [String],
+            dailyMinutes: [String: Int] = [:],
+            dailyDominantBand: [String: String] = [:]
+        ) {
+            self.totalMinutes = totalMinutes
+            self.sessionsCompleted = sessionsCompleted
+            self.frissonReleasesCount = frissonReleasesCount
+            self.bandMinutes = bandMinutes
+            self.recentPresetIDs = recentPresetIDs
+            self.favoritePresetIDs = favoritePresetIDs
+            self.dailyMinutes = dailyMinutes
+            self.dailyDominantBand = dailyDominantBand
+        }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            self.totalMinutes = try c.decodeIfPresent(Int.self, forKey: .totalMinutes) ?? 0
+            self.sessionsCompleted = try c.decodeIfPresent(Int.self, forKey: .sessionsCompleted) ?? 0
+            self.frissonReleasesCount = try c.decodeIfPresent(Int.self, forKey: .frissonReleasesCount) ?? 0
+            self.bandMinutes = try c.decodeIfPresent([String: Int].self, forKey: .bandMinutes) ?? [:]
+            self.recentPresetIDs = try c.decodeIfPresent([String].self, forKey: .recentPresetIDs) ?? []
+            self.favoritePresetIDs = try c.decodeIfPresent([String].self, forKey: .favoritePresetIDs) ?? []
+            self.dailyMinutes = try c.decodeIfPresent([String: Int].self, forKey: .dailyMinutes) ?? [:]
+            self.dailyDominantBand = try c.decodeIfPresent([String: String].self, forKey: .dailyDominantBand) ?? [:]
+        }
 
         public static let empty = Snapshot(
             totalMinutes: 0,
@@ -573,7 +624,9 @@ public final class ResonanceStatsStore: ObservableObject {
             frissonReleasesCount: 0,
             bandMinutes: [:],
             recentPresetIDs: [],
-            favoritePresetIDs: []
+            favoritePresetIDs: [],
+            dailyMinutes: [:],
+            dailyDominantBand: [:]
         )
 
         public func sanitized() -> Snapshot {
@@ -582,13 +635,24 @@ public final class ResonanceStatsStore: ObservableObject {
                 let raw = bandMinutes[band.rawValue] ?? 0
                 cleanBand[band.rawValue] = max(0, min(500_000, raw))
             }
+            let sortedDayKeys = dailyMinutes.keys.sorted().suffix(30)
+            var cleanDaily: [String: Int] = [:]
+            var cleanDailyBand: [String: String] = [:]
+            for key in sortedDayKeys {
+                cleanDaily[key] = max(0, min(1440, dailyMinutes[key] ?? 0))
+                if let b = dailyDominantBand[key] {
+                    cleanDailyBand[key] = b
+                }
+            }
             return Snapshot(
                 totalMinutes: max(0, min(500_000, totalMinutes)),
                 sessionsCompleted: max(0, min(100_000, sessionsCompleted)),
                 frissonReleasesCount: max(0, min(100_000, frissonReleasesCount)),
                 bandMinutes: cleanBand,
                 recentPresetIDs: Array(recentPresetIDs.prefix(12)),
-                favoritePresetIDs: Array(favoritePresetIDs.prefix(24))
+                favoritePresetIDs: Array(favoritePresetIDs.prefix(24)),
+                dailyMinutes: cleanDaily,
+                dailyDominantBand: cleanDailyBand
             )
         }
     }
@@ -623,6 +687,31 @@ public final class ResonanceStatsStore: ObservableObject {
         return bestBand
     }
 
+    private static func dayKey(for date: Date) -> String {
+        let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", comps.year ?? 2026, comps.month ?? 1, comps.day ?? 1)
+    }
+
+    public func last7DaysFootprint(referenceDate: Date = Date()) -> [DailyFootprint] {
+        let cal = Calendar.current
+        let todayStart = cal.startOfDay(for: referenceDate)
+        let weekdaySymbols = ["日", "一", "二", "三", "四", "五", "六"]
+        return (-6...0).map { offset in
+            let d = cal.date(byAdding: .day, value: offset, to: todayStart) ?? todayStart
+            let key = Self.dayKey(for: d)
+            let mins = snapshot.dailyMinutes[key] ?? 0
+            let band = snapshot.dailyDominantBand[key].flatMap(BrainwaveBand.init(rawValue:))
+            let isToday = (offset == 0)
+            let wd = max(1, min(7, cal.component(.weekday, from: d)))
+            let label = isToday ? String(localized: "footprint_today", defaultValue: "今") : weekdaySymbols[wd - 1]
+            return DailyFootprint(id: key, dayLabel: label, minutes: mins, band: band, isToday: isToday)
+        }
+    }
+
+    public var last7DaysTotalMinutes: Int {
+        last7DaysFootprint().reduce(0) { $0 + $1.minutes }
+    }
+
     public func recordResonanceSeconds(_ seconds: TimeInterval, band: BrainwaveBand) {
         guard seconds.isFinite, seconds > 0, seconds <= 3600 else { return }
         let updated = (accumulatedSecondsByBand[band] ?? 0) + seconds
@@ -633,6 +722,9 @@ public final class ResonanceStatsStore: ObservableObject {
             snapshot.totalMinutes = min(500_000, snapshot.totalMinutes + wholeMinutes)
             let prev = snapshot.bandMinutes[band.rawValue] ?? 0
             snapshot.bandMinutes[band.rawValue] = min(500_000, prev + wholeMinutes)
+            let todayKey = Self.dayKey(for: Date())
+            snapshot.dailyMinutes[todayKey] = min(1440, (snapshot.dailyMinutes[todayKey] ?? 0) + wholeMinutes)
+            snapshot.dailyDominantBand[todayKey] = band.rawValue
             isDirty = true
             persistThrottled()
         }

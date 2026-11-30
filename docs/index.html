@@ -334,9 +334,9 @@
       <div>
         <div class="hero-icon-row">
           <img class="hero-app-icon miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞应用图标" width="54" height="54">
-          <div class="eyebrow"><span data-i18n="eyebrow">iOS 纯离线助眠白噪音与轻音乐</span></div>
+          <div class="eyebrow"><span data-i18n="eyebrow">iOS 纯离线伴眠白噪音与轻音乐</span></div>
         </div>
-        <h1 data-i18n="heroTitle">纯离线助眠声波与轻音乐，睡前专注随时听。</h1>
+        <h1 data-i18n="heroTitle">纯离线伴眠声波与轻音乐，睡前专注随时听。</h1>
         <p class="lead" data-i18n="heroLead">
           不用注册、不连网，点开就能听见柔和的舒缓声波与 28 首钢琴大提琴纯音乐。对着手机轻哼一声，本机即刻配出舒服音调，陪你白天专注、睡前放松。
         </p>
@@ -410,7 +410,7 @@
           </button>
           <button type="button" class="preview-tab-card" data-mock="atelier" aria-selected="false">
             <strong data-i18n="m3Title">03 工坊 · OLED 琥珀夜灯与明信片</strong>
-            <span data-i18n="m3Desc">纯黑 #000000 护眼暗屏盲操，支持单次离线导出 1080×1350 静态共振明信片。</span>
+            <span data-i18n="m3Desc">纯黑 #000000 低眩光暗屏盲操，支持单次离线导出 1080×1350 静态共振明信片。</span>
           </button>
         </div>
 
@@ -463,7 +463,7 @@
                   <strong style="display:block;font-size:15px">今晚静听 · 25 分钟</strong>
                   <small style="opacity:.8;font-size:11.5px">432 Hz · 1080×1350 静态 PNG</small>
                 </div>
-                <div style="font-size:11.5px;text-align:center;opacity:.75">纯黑护眼暗屏 · 不保存云端记录</div>
+                <div style="font-size:11.5px;text-align:center;opacity:.75">纯黑低眩光暗屏 · 不保存云端记录</div>
               </div>
 
               <div class="ios-tabbar" id="iosMockTabbar">
@@ -581,8 +581,8 @@
           brandTitle: "咩哞 · Mie & Mou",
           navField: "声场试听", navPreview: "实机预览", navPillars: "三页架构", navSafety: "非医疗声明", navStudio: "磨石工坊", tfNav: "TestFlight",
           themeBtn: "夜色", themeDayBtn: "昼瓷",
-          eyebrow: "iOS 纯离线助眠白噪音与轻音乐",
-          heroTitle: "纯离线助眠声波与轻音乐，睡前专注随时听。",
+          eyebrow: "iOS 纯离线伴眠白噪音与轻音乐",
+          heroTitle: "纯离线伴眠声波与轻音乐，睡前专注随时听。",
           heroLead: "不用注册、不连网，点开就能听见柔和的舒缓声波与 28 首钢琴大提琴纯音乐。对着手机轻哼一声，本机即刻配出舒服音调，陪你白天专注、睡前放松。",
           metaOffline: "100% 离线运行", metaAudio: "28 首室内乐 · 44 声部", metaLamp: "OLED 琥珀暗屏",
           tfBtn: "加入 TestFlight 公测", previewBtn: "查看三页实机预览", dragHint: "左右拖动调频 · 1.5–42 Hz",
@@ -592,7 +592,7 @@
           previewTitle: "打开 iPhone 的三页声学工坊", previewLead: "点选左侧任意标签，在右侧实机框里直观预览「声场 / 声库 / 工坊」界面与夜灯模式。",
           m1Title: "01 声场 · 共振驻波盘", m1Desc: "冷白瓷质感共振主盘，1.5–42 Hz 无级微调；戴耳机自动立体声差频，外放自动切换柔和脉动。",
           m2Title: "02 声库 · 28 首双语室内乐", m2Desc: "12 组昼夜配方、8 枚古典和声胶囊，以及 28 首毛毡钢琴、大提琴与竖琴纯离线作品。",
-          m3Title: "03 工坊 · OLED 琥珀夜灯与明信片", m3Desc: "纯黑 #000000 护眼暗屏盲操，支持单次离线导出 1080×1350 静态共振明信片。",
+          m3Title: "03 工坊 · OLED 琥珀夜灯与明信片", m3Desc: "纯黑 #000000 低眩光暗屏盲操，支持单次离线导出 1080×1350 静态共振明信片。",
           pillarsTitle: "三页一体的纯声学体验", pillarsLead: "对应 iOS 端「声场 / 声库 / 工坊」统一架构，打开即直达共振驻波盘。",
           techTitle: "手工艺质感与隐私边界", techLead: "所有数学运算、音高追踪与静心明信片渲染均在设备端直接完成。",
           safetyStrong: "非医疗艺术边界与收听留意（App Store 1.4.1）：",
@@ -631,11 +631,19 @@
       const initNight = savedTheme ? savedTheme === "dark" : Boolean(prefersDark);
       if (initNight) document.documentElement.setAttribute("data-theme", "night");
 
+      const isMobileDevice = Boolean(
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
+        /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "")
+      );
+      const SILENT_WAV_DATA_URI =
+        "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
       const state = {
         lang: "zh", night: initNight, band: "alpha", beatHz: 10.0, wash: "breeze",
-        headphones: true, playing: false, burstPhase: 0, charging: false,
-        chargeTimer: null, chargeProgress: 0, ctx: null, master: null, toneGain: null,
-        oscL: null, oscR: null, isoLFO: null, isoGain: null, noiseSource: null, noiseFilter: null, noiseGain: null
+        headphones: !isMobileDevice, playing: false, burstPhase: 0, charging: false,
+        chargeTimer: null, chargeProgress: 0, ctx: null, unlockAudioEl: null, master: null, toneGain: null,
+        oscL: null, oscR: null, oscHarmL: null, oscHarmR: null, oscFifthL: null, oscFifthR: null,
+        isoLFO: null, isoGain: null, noiseSource: null, noiseFilter: null, noiseGain: null
       };
 
       const $ = (id) => document.getElementById(id);
@@ -789,21 +797,72 @@
         });
       });
 
+      function unlockMobileAudioSession() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+            navigator.audioSession.type = "playback";
+          }
+        } catch (_) {}
+        try {
+          if (!state.unlockAudioEl) {
+            const el = document.createElement("audio");
+            el.setAttribute("playsinline", "");
+            el.setAttribute("webkit-playsinline", "");
+            el.loop = true;
+            el.preload = "auto";
+            el.src = SILENT_WAV_DATA_URI;
+            state.unlockAudioEl = el;
+          }
+          const p = state.unlockAudioEl.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } catch (_) {}
+      }
+
+      function makePanner(ctx, panVal) {
+        if (typeof ctx.createStereoPanner === "function") {
+          const p = ctx.createStereoPanner();
+          p.pan.value = panVal;
+          return p;
+        }
+        const g = ctx.createGain();
+        g.gain.value = 1.0;
+        return g;
+      }
+
       function ensureAudioGraph() {
+        unlockMobileAudioSession();
         if (state.ctx) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         const ctx = new AC();
+        try {
+          const primeBuf = ctx.createBuffer(1, 1, 22050);
+          const primeSrc = ctx.createBufferSource();
+          primeSrc.buffer = primeBuf;
+          primeSrc.connect(ctx.destination);
+          primeSrc.start(0);
+        } catch (_) {}
         const master = ctx.createGain();
         master.gain.value = 0.0001;
         master.connect(ctx.destination);
-        const panL = ctx.createStereoPanner(); panL.pan.value = -0.92;
-        const panR = ctx.createStereoPanner(); panR.pan.value = 0.92;
+        const panL = makePanner(ctx, -0.92);
+        const panR = makePanner(ctx, 0.92);
         const isoGain = ctx.createGain(); isoGain.gain.value = 1.0;
         const oscL = ctx.createOscillator(), oscR = ctx.createOscillator();
-        const toneGain = ctx.createGain(); toneGain.gain.value = 0.14;
-        oscL.connect(panL).connect(isoGain);
-        oscR.connect(panR).connect(isoGain);
+        const oscHarmL = ctx.createOscillator(), oscHarmR = ctx.createOscillator();
+        const oscFifthL = ctx.createOscillator(), oscFifthR = ctx.createOscillator();
+        const harmGainL = ctx.createGain(), harmGainR = ctx.createGain();
+        const fifthGainL = ctx.createGain(), fifthGainR = ctx.createGain();
+        harmGainL.gain.value = 0.26; harmGainR.gain.value = 0.26;
+        fifthGainL.gain.value = 0.18; fifthGainR.gain.value = 0.18;
+        const toneGain = ctx.createGain(); toneGain.gain.value = 0.30;
+        oscL.connect(panL);
+        oscHarmL.connect(harmGainL).connect(panL);
+        oscFifthL.connect(fifthGainL).connect(panL);
+        oscR.connect(panR);
+        oscHarmR.connect(harmGainR).connect(panR);
+        oscFifthR.connect(fifthGainR).connect(panR);
+        panL.connect(isoGain); panR.connect(isoGain);
         isoGain.connect(toneGain).connect(master);
         const isoLFO = ctx.createOscillator(), isoDepth = ctx.createGain();
         isoDepth.gain.value = 0.0;
@@ -815,15 +874,15 @@
         let last = 0;
         for (let i = 0; i < bufLen; i++) {
           const white = Math.random() * 2 - 1;
-          last = (last + 0.04 * white) / 1.04;
-          data[i] = last * 1.8 + white * 0.15;
+          last = (last + 0.03 * white) / 1.03;
+          data[i] = last * 1.4 + white * 0.06;
         }
         const nSrc = ctx.createBufferSource(); nSrc.buffer = buf; nSrc.loop = true;
         const nFilter = ctx.createBiquadFilter(); nFilter.type = "lowpass";
         const nGain = ctx.createGain();
         nSrc.connect(nFilter).connect(nGain).connect(master);
-        oscL.start(); oscR.start(); isoLFO.start(); nSrc.start();
-        Object.assign(state, { ctx, master, toneGain, oscL, oscR, isoLFO, isoGain: isoDepth, noiseSource: nSrc, noiseFilter: nFilter, noiseGain: nGain });
+        oscL.start(); oscR.start(); oscHarmL.start(); oscHarmR.start(); oscFifthL.start(); oscFifthR.start(); isoLFO.start(); nSrc.start();
+        Object.assign(state, { ctx, master, toneGain, oscL, oscR, oscHarmL, oscHarmR, oscFifthL, oscFifthR, isoLFO, isoGain: isoDepth, noiseSource: nSrc, noiseFilter: nFilter, noiseGain: nGain });
       }
 
       function updateAudioParams() {
@@ -831,14 +890,20 @@
         const now = state.ctx.currentTime;
         const b = BANDS[state.band];
         const w = WASHES.find((x) => x.id === state.wash);
-        state.oscL.frequency.setTargetAtTime(b.carrier - state.beatHz * 0.5, now, 0.08);
-        state.oscR.frequency.setTargetAtTime(b.carrier + state.beatHz * 0.5, now, 0.08);
-        state.isoLFO.frequency.setTargetAtTime(state.beatHz, now, 0.08);
-        state.toneGain.gain.setTargetAtTime(w.pure ? 0.0 : 0.14, now, 0.08);
-        state.isoGain.gain.setTargetAtTime(w.pure ? 0.0 : (state.headphones ? 0.04 : 0.28), now, 0.08);
-        state.noiseFilter.frequency.setTargetAtTime(w.cutoff, now, 0.10);
-        state.noiseGain.gain.setTargetAtTime(w.gain, now, 0.10);
-        state.master.gain.setTargetAtTime(state.playing ? 0.85 : 0.0001, now, 0.08);
+        const hzL = Math.max(40, b.carrier - state.beatHz * 0.5);
+        const hzR = b.carrier + state.beatHz * 0.5;
+        state.oscL.frequency.setTargetAtTime(hzL, now, 0.06);
+        state.oscR.frequency.setTargetAtTime(hzR, now, 0.06);
+        state.oscHarmL.frequency.setTargetAtTime(hzL * 2.0, now, 0.06);
+        state.oscHarmR.frequency.setTargetAtTime(hzR * 2.0, now, 0.06);
+        state.oscFifthL.frequency.setTargetAtTime(hzL * 1.5, now, 0.06);
+        state.oscFifthR.frequency.setTargetAtTime(hzR * 1.5, now, 0.06);
+        state.isoLFO.frequency.setTargetAtTime(state.beatHz, now, 0.06);
+        state.toneGain.gain.setTargetAtTime(w.pure ? 0.0 : 0.30, now, 0.06);
+        state.isoGain.gain.setTargetAtTime(w.pure ? 0.0 : (state.headphones ? 0.08 : 0.48), now, 0.06);
+        state.noiseFilter.frequency.setTargetAtTime(w.cutoff, now, 0.08);
+        state.noiseGain.gain.setTargetAtTime(w.pure ? w.gain : w.gain * 0.42, now, 0.08);
+        state.master.gain.setTargetAtTime(state.playing ? 0.90 : 0.0001, now, 0.06);
       }
 
       function triggerFrissonBloom(intensity = 0.85) {
@@ -929,8 +994,15 @@
 
       $("playToggle").addEventListener("click", () => {
         ensureAudioGraph();
-        if (state.ctx && state.ctx.state === "suspended") state.ctx.resume().catch(() => {});
         state.playing = !state.playing;
+        if (state.playing) {
+          unlockMobileAudioSession();
+          if (state.ctx && state.ctx.state !== "running") {
+            state.ctx.resume().then(() => updateAudioParams()).catch(() => {});
+          }
+        } else if (state.unlockAudioEl) {
+          try { state.unlockAudioEl.pause(); } catch (_) {}
+        }
         updateAudioParams(); updateUI(); kickAnimation();
         if (!state.playing) drawFrame(performance.now());
       });

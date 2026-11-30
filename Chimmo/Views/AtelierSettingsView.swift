@@ -56,18 +56,46 @@ public struct AtelierSettingsView: View {
             favoriteBand: vm.stats.favoriteBand
         )
 
+        let footprint = vm.stats.last7DaysFootprint()
+        let weekTotal = vm.stats.last7DaysTotalMinutes
+        let maxDayMinutes = max(15, footprint.map(\.minutes).max() ?? 15)
+
         return VStack(alignment: .leading, spacing: 14) {
             ChimmoSectionTitle(
-                title: String(localized: "atelier_summary_title", defaultValue: "聆听留痕"),
-                detail: String(localized: "atelier_local_only", defaultValue: "仅存本机"),
+                title: String(localized: "atelier_footprint_title", defaultValue: "近 7 天声波足迹"),
+                detail: weekTotal > 0
+                    ? String(format: String(localized: "atelier_footprint_week_fmt", defaultValue: "本周 %lld 分"), weekTotal)
+                    : String(localized: "atelier_local_only", defaultValue: "仅存本机"),
                 isNight: palette.isNight,
                 tint: accent
             )
 
-            Text(reflection)
+            Text(snap.totalMinutes > 0
+                 ? reflection
+                 : String(localized: "atelier_footprint_empty", defaultValue: "开始任意一段声波陪伴后，这里会自动画下你每天的听觉节律。"))
                 .font(.subheadline)
                 .foregroundStyle(palette.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
+
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(footprint) { day in
+                    let barAccent = day.band?.accentColor(isNight: palette.isNight) ?? accent
+                    let ratio = day.minutes > 0 ? max(0.18, min(1.0, CGFloat(day.minutes) / CGFloat(maxDayMinutes))) : 0.08
+                    VStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(day.minutes > 0 ? barAccent : palette.insetStageSurface)
+                            .frame(height: 54 * ratio)
+                        Text(day.dayLabel)
+                            .font(.caption2.weight(day.isToday ? .bold : .medium))
+                            .foregroundStyle(day.isToday ? palette.primaryInk : palette.secondaryInk)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .frame(height: 76, alignment: .bottom)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 10)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.insetStageSurface.opacity(0.65)))
 
             if type >= .xxLarge {
                 VStack(spacing: 8) {
@@ -244,7 +272,7 @@ public struct AtelierSettingsView: View {
                     hubRow(
                         icon: .cardSeal,
                         title: String(localized: "legal_privacy_title", defaultValue: "隐私与安全声明"),
-                        subtitle: String(localized: "atelier_privacy_sub", defaultValue: "100% 本地离线零联网 · 仅声明 CA92.1 与 35F9.1"),
+                        subtitle: String(localized: "atelier_privacy_sub", defaultValue: "100% 本机离线，不联网、不建账号、不收集任何数据"),
                         tint: palette.celadonAccent
                     )
                 }
