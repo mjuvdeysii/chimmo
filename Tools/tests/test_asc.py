@@ -146,12 +146,18 @@ class ASCHelperTests(unittest.TestCase):
         self.assertEqual(sleeps, [])
 
     def test_whats_new_builders_and_changelog_extraction(self) -> None:
+        self.assertEqual(asc.PRIVACY_URL, "https://miemou.mostoworks.com/privacy.html")
+        self.assertEqual(asc.SUPPORT_URL, "https://miemou.mostoworks.com/")
         zh = asc.build_zh_whats_new(version="2.2.0", build="180")
         en = asc.build_en_whats_new(version="2.2.0", build="180")
         self.assertIn("Build 180", zh)
         self.assertIn("Build 180", en)
         self.assertLessEqual(len(zh), asc.MAX_WHATS_NEW_CHARS)
         self.assertLessEqual(len(en), asc.MAX_WHATS_NEW_CHARS)
+        for text in (*asc.PUBLIC_BETA_APP_DESCRIPTIONS.values(), zh, en):
+            self.assertNotIn("chimmo", text.lower())
+            self.assertNotIn("kiln-ceramic", text.lower())
+            self.assertNotIn("窑陶棉纸", text)
         extracted = asc.extract_changelog(str(ROOT / "CHANGELOG.md"), version="2.2.0", build="180")
         self.assertIn("dual parallel DSP", extracted)
         self.assertNotIn("[", extracted)

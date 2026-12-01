@@ -58,9 +58,7 @@ concurrency:
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 45
-    outputs:
-      app_changed: ${{ steps.scope.outputs.app_changed }}
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -181,28 +179,16 @@ jobs:
             ${{ runner.temp }}/build.log
           retention-days: 14
 
-  testflight:
-    needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name == 'workflow_dispatch' || needs.build.outputs.app_changed == 'true')
-    runs-on: xcode-27
-    timeout-minutes: 50
-    env:
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-      TEAM: ${{ secrets.APPLE_TEAM_ID }}
-      BETA_FEEDBACK_EMAIL: ${{ secrets.BETA_FEEDBACK_EMAIL }}
-      BETA_CONTACT_FIRST: ${{ secrets.BETA_CONTACT_FIRST }}
-      BETA_CONTACT_LAST: ${{ secrets.BETA_CONTACT_LAST }}
-      BETA_CONTACT_EMAIL: ${{ secrets.BETA_CONTACT_EMAIL }}
-      BETA_CONTACT_PHONE: ${{ secrets.BETA_CONTACT_PHONE }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      # --- Single-Runner TestFlight Stage (reuses the same xcode-27 machine & generated Xcode project) ---
 
       - name: Check App Store Connect secrets
         id: check
+        if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name == 'workflow_dispatch' || steps.scope.outputs.app_changed == 'true')
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ] || [ -z "$TEAM" ]; then
             echo "::warning title=TestFlight skipped::请在仓库 Settings -> Secrets and variables -> Actions 填入 ASC_KEY_ID、ASC_ISSUER_ID、ASC_KEY_P8、APPLE_TEAM_ID 后重跑即可自动上传 TestFlight。"
@@ -224,6 +210,8 @@ jobs:
       - name: Run read-only TestFlight beta audit (when audit_only=true)
         if: steps.check.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.audit_only == true
         env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           EXISTING_BUILD: ${{ inputs.existing_build }}
         run: |
           ARGS=(app.chimmo --key-path "$ASC_KEY_PATH")
@@ -235,14 +223,20 @@ jobs:
       - name: Archive, cloud-sign & upload to TestFlight
         id: archive
         if: steps.check.outputs.ready == 'true' && !(github.event_name == 'workflow_dispatch' && (inputs.audit_only == true || inputs.upload_testflight == false || inputs.existing_build != ''))
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -o pipefail
-          X=$(ls -d /Applications/Xcode_*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -1)
-          sudo xcode-select -s "$X"
-          if ! command -v xcodegen >/dev/null 2>&1; then
-            HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen >/dev/null
+          if [ ! -d Chimmo.xcodeproj ]; then
+            X=$(ls -d /Applications/Xcode_*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -1)
+            sudo xcode-select -s "$X"
+            if ! command -v xcodegen >/dev/null 2>&1; then
+              HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1 brew install xcodegen >/dev/null
+            fi
+            xcodegen generate
           fi
-          xcodegen generate
 
           AUTH=(-allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
@@ -312,6 +306,9 @@ jobs:
       - name: Extract App filing certificate (备案 SHA-1 & 公钥)
         if: steps.check.outputs.ready == 'true' && steps.archive.outcome == 'success' && github.event_name == 'workflow_dispatch' && inputs.extract_filing_cert == true
         continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           sed 's#<string>upload</string>#<string>export</string>#' ExportOptions.plist > ExportLocal.plist
           AUTH=(-allowProvisioningUpdates \
@@ -328,6 +325,14 @@ jobs:
 
       - name: Sync TestFlight beta metadata & contacts (no review submission)
         if: steps.check.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.sync_beta_metadata == true && inputs.submit_public_beta == false && inputs.audit_only == false
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BETA_FEEDBACK_EMAIL: ${{ secrets.BETA_FEEDBACK_EMAIL }}
+          BETA_CONTACT_FIRST: ${{ secrets.BETA_CONTACT_FIRST }}
+          BETA_CONTACT_LAST: ${{ secrets.BETA_CONTACT_LAST }}
+          BETA_CONTACT_EMAIL: ${{ secrets.BETA_CONTACT_EMAIL }}
+          BETA_CONTACT_PHONE: ${{ secrets.BETA_CONTACT_PHONE }}
         run: |
           VER="${MARKETING_VERSION:-}"
           if [ -z "$VER" ]; then
@@ -362,6 +367,13 @@ jobs:
         if: steps.check.outputs.ready == 'true' && env.BUILD != '' && github.event_name == 'workflow_dispatch' && inputs.submit_public_beta == true && inputs.audit_only == false
         timeout-minutes: 25
         env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          BETA_FEEDBACK_EMAIL: ${{ secrets.BETA_FEEDBACK_EMAIL }}
+          BETA_CONTACT_FIRST: ${{ secrets.BETA_CONTACT_FIRST }}
+          BETA_CONTACT_LAST: ${{ secrets.BETA_CONTACT_LAST }}
+          BETA_CONTACT_EMAIL: ${{ secrets.BETA_CONTACT_EMAIL }}
+          BETA_CONTACT_PHONE: ${{ secrets.BETA_CONTACT_PHONE }}
           PUBLIC_BETA_GROUP: ${{ inputs.public_beta_group || '公测' }}
           ENABLE_PUBLIC_LINK: ${{ inputs.enable_public_link }}
         run: |
@@ -407,6 +419,9 @@ jobs:
         if: steps.check.outputs.ready == 'true' && env.BUILD != '' && !(github.event_name == 'workflow_dispatch' && (inputs.submit_public_beta == true || inputs.audit_only == true))
         continue-on-error: true
         timeout-minutes: 25
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           python3 Tools/asc.py sync-whats-new \
             --bundle-id app.chimmo \

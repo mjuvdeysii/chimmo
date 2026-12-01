@@ -46,44 +46,49 @@ REQUIRED_CONTACT_FIELDS = (
 CONTACT_KEYS = tuple(field for field, _ in REQUIRED_CONTACT_FIELDS)
 TEAM_CONTACT_KEYS = (*CONTACT_KEYS, "feedbackEmail")
 
-PRIVACY_URL = "https://mjuvdeysii.github.io/chimmo/privacy.html"
-SUPPORT_URL = "https://mjuvdeysii.github.io/chimmo/"
+PRIVACY_URL = "https://miemou.mostoworks.com/privacy.html"
+SUPPORT_URL = "https://miemou.mostoworks.com/"
 
 PUBLIC_BETA_APP_DESCRIPTIONS = {
     "zh-Hans": (
-        "「咩哞（Mie & Mou）」是一款 100% 本机离线的声学共振与室内乐放松应用（纯粹感官艺术体验，非医疗器械，不用于诊断、治疗、治愈或预防任何疾病）。"
-        "无需注册账号、不联网、零广告。提供 Delta / Theta / Alpha / Gamma 四大声波频段、"
-        "纯干声立体声双耳差频（外放自动切换全频段等时脉动）、零脉冲纯自然声床开关与 0.065 Hz 空间微漂移、动态驻波表盘、"
-        "长按蓄力松手即发触发室内乐泛音涟漪、个人轻哼基频调谐、锁屏 Now Playing 媒体控制、"
-        "纯黑 OLED 琥珀夜灯盲操、15 秒睡眠渐弱定时与 1080×1350 静态 PNG 明信片离线导出。"
-        "收听留意：若有癫痫病史、耳鸣或佩戴助听植入装置，请选用无脉冲自然声床或遵医嘱收听 40 Hz 频段；驾驶及高警觉作业时切勿开启睡前静息或夜灯模式。"
+        "「咩哞（Mie & Mou）」是磨石工坊（Mosto Works）出品的 100% 本地离线日常伴眠、放空与专注声波及室内乐伴侣"
+        "（纯粹感官声音体验，非医疗器械，不用于诊断、治疗、治愈或预防任何疾病）。无需账号、不联网、零追踪、零广告。"
+        "首次打开 5 秒即可按当下状态直达出声：深睡、放空、心流、专注四大频段随手轻拨调节，"
+        "耳机下享受左右声道轻柔差频，外放自动切换清晰温和的等时节奏；"
+        "支持一键「关闭环境噪（纯听声波）」或切换「纯自然声床（零声波脉冲）」。"
+        "内置 Otto 声波山谷的 7 位音符朋友室内乐房（可一键合奏 Do·Mi·Sol）与 28 首双语精选室内乐、"
+        "轻哼 2 秒找到贴合嗓音的专属基频、纯黑 OLED 琥珀夜灯低眩光盲操、15 秒睡眠渐弱定时、"
+        "近 7 天本机声波足迹与共振明信片离线导出。"
+        "收听留意：若有癫痫病史、耳鸣或佩戴助听植入装置，请选用无脉冲纯自然声床或遵医嘱收听 40 Hz 频段；驾驶及高警觉作业时切勿开启睡前伴眠或夜灯模式。"
     ),
     "en-US": (
-        "Mie & Mou (app.chimmo) is a 100% offline acoustic resonance and chamber music art studio "
-        "(sensory art and relaxation only, not a medical device; not intended to diagnose, treat, cure, or prevent any condition). No account, no internet connection, no ads. "
-        "Features Delta, Theta, Alpha, and Gamma acoustic beds with dry stereo L/R binaural isolation (plus speaker pulses), a Pure Ambient Wash (No Pulse) mode, "
-        "standing-wave visual vessel, press-and-hold harmonic bloom release, offline YIN-vDSP hum tuning, "
-        "lock-screen Now Playing transport controls, pure OLED Night Lamp tactile mode, 12 scenes, 28 bilingual chamber works, and 1080x1350 static PNG card export. "
-        "Safety Notice: Consult a physician before 40 Hz listening if you have epilepsy, active tinnitus, or a hearing implant; never use sleep or Night Lamp modes while driving."
+        "Mie & Mou by Mosto Works is a 100% offline everyday soundscape and chamber music companion for bedtime winding down, unwinding, and steady focus "
+        "(sensory audio art only, not a medical device; not intended to diagnose, treat, cure, or prevent any condition). No account, no internet connection, no tracking, no ads. "
+        "Pick your mood in 5 seconds on first launch and start listening right away: sweep smoothly across four everyday bands (Sleep, Unwind, Flow, Focus) on a cool porcelain dial, "
+        "with gentle stereo beats on headphones and clear rhythmic pulses on phone speakers, plus one-tap Mute Noise (Pure Wave) and Pure Ambient Wash (No Pulse) modes. "
+        "Explore Otto's Sound Valley with 7 musical note friends (including a one-tap Do-Mi-Sol chord), 12 circadian scenes, 28 bilingual chamber pieces, "
+        "on-device hum tuning, a pure black OLED amber Night Lamp for low-glare bedside control, 15-second sleep fade timer, a 7-day on-device sound footprint, and offline keepsake card export. "
+        "Safety Notice: Consult a physician before 40 Hz listening if you have epilepsy, active tinnitus, or a hearing implant; never use bedtime or Night Lamp modes while driving."
     ),
 }
 
 PUBLIC_BETA_REVIEW_NOTES_TEMPLATE = (
-    "Thank you for reviewing Mie & Mou (咩哞, v{version}) for TestFlight External Beta.\n\n"
-    "1. Non-Medical Sensory Art Positioning (Guideline 1.4.1):\n"
-    "   Mie & Mou is strictly an offline sound-art, focus ambiance, and acoustic relaxation tool. "
+    "Thank you for reviewing Mie & Mou (咩哞, v{version}, by Mosto Works) for TestFlight External Beta.\n\n"
+    "1. Non-Medical Sensory Audio Positioning (Guideline 1.4.1):\n"
+    "   Mie & Mou is strictly an offline soundscape, focus ambiance, and acoustic relaxation companion. "
     "It is NOT a medical device and makes zero diagnostic, therapeutic, or clinical claims.\n\n"
     "2. Zero Login & 100% Offline Verification:\n"
-    "   No sign-in, account, or network access is required. All audio synthesis (AVAudioEngine), CoreHaptics, "
-    "lock-screen Now Playing controls, PNG Resonance Card rendering, and on-device pitch detection (pure Swift YIN/vDSP) "
-    "run locally in memory without outbound requests.\n\n"
+    "   No sign-in, account, tracking, or network access is required. All audio synthesis (AVAudioEngine), CoreHaptics, "
+    "lock-screen Now Playing controls, offline keepsake PNG rendering, 7-day local listening footprint, and on-device pitch detection "
+    "run strictly locally without outbound network requests.\n\n"
     "3. How to Test Key Features in External Beta:\n"
-    "   - Resonance Field Tab (声场, default home): Tap '开启共鸣' / 'Start Resonance' to play/pause; "
-    "drag horizontally on the standing-wave dial (1.5-42 Hz) or tap Delta (2.5 Hz) / Theta (6 Hz) / Alpha (10 Hz) / Gamma (40 Hz); "
-    "press and hold '按住释怀' / 'Hold Bloom' to release chamber harmonic cascades + CoreHaptics; tap the Wash Drawer icon below to switch sound washes or enable the unmodulated '纯自然声床（零声波脉冲）' / Pure Ambient Wash (No Pulse) toggle.\n"
-    "   - OLED Night Lamp Sanctuary (琥珀夜灯暗屏场): Tap the top-right crescent halo icon for pure #000000 black mode featuring relative vertical blind sweep (1.5-42 Hz), quick tap toggle, and 0.65s hold bloom.\n"
-    "   - Hum Frequency Matching (轻哼找同频): Tap '轻哼找同频', allow microphone access, hum softly for 2-3 seconds, and tap finish to tune your personal carrier. If denied, 4 vocal root presets (131-256 Hz) work without a microphone.\n"
-    "   - Sound Library & Atelier Tabs (声库 / 工坊): Explore 12 circadian scenes, 8 single-tap frisson capsules, all 28 bilingual chamber pieces, 7 ceramic scale members, on-device insights, 1080x1350 PNG card export, and Privacy/Safety disclosures."
+    "   - 5-Second First-Launch Intent Picker: On first launch, tap any of the 4 cards ('快点入睡' / 'Fall Asleep', '放空歇会儿' / 'Unwind & Rest', '专注做事' / 'Deep Focus', or '只听雨风声' / 'Just Rain & Wind') to start audio immediately, or tap '先自己逛逛' / 'Explore on my own'.\n"
+    "   - Sound Field Tab (声场 / Field, default home): Tap '开启共鸣' / 'Start Resonance' to play/pause; "
+    "drag horizontally on the cool-porcelain circular dial (1.5-42 Hz) or switch bands on the segmented rail (深睡 Sleep 2.5 Hz / 放空 Unwind 6 Hz / 心流 Flow 10 Hz / 专注 Focus 40 Hz); "
+    "press and hold '按住释怀' / 'Hold Bloom' to release harmonic ripples + CoreHaptics; tap the Wash control on the bottom 3-slot bar to toggle '关闭环境噪（纯听声波）' / 'Mute Noise (Pure Wave)' or the unmodulated '纯自然声床（零声波脉冲）' / 'Pure Ambient Wash (No Pulse)' switch.\n"
+    "   - OLED Night Lamp Sanctuary (琥珀夜灯暗屏场): Tap the top-right crescent halo icon for pure #000000 low-glare bedside mode with relative vertical blind sweep (1.5-42 Hz), quick tap toggle, and 0.65s hold bloom.\n"
+    "   - Hum to Tune (轻哼找同频): Tap '轻哼找同频' / 'Hum to Tune' on the bottom bar, allow optional microphone access, hum softly for 2-3 seconds, and tap finish to match your personal root frequency. If denied, 4 vocal presets (131-256 Hz) work without a microphone.\n"
+    "   - Sound Library & Atelier Tabs (声库 / Library & 工坊 / Atelier): Open the 7-member Chamber Room ('音符朋友的室内乐房') and tap the Do-Mi-Sol chord preview; browse 12 scenes, 8 harmonic capsules, and all 28 bilingual chamber pieces in inset-grouped lists; view the local 7-Day Sound Footprint chart, Mosto Works story, keepsake card export, and Privacy/Safety disclosures in Atelier."
 )
 
 
@@ -386,10 +391,11 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "• 精炼三页一体的「声场 / 声库 / 工坊」窑陶棉纸交互，全量支持中英文双语\n"
-        "• 双声总线独立渲染，保证纯干声立体声双耳差频不串音，并新增「纯自然声床（零声波脉冲）」开关\n"
-        "• 全量 28 首公版与原创室内乐曲谱中英双语检索、1.5–42 Hz 纯黑夜灯盲操与 15 秒睡眠定时暂停续接\n"
-        "• 本机离线 YIN-vDSP 轻哼调频、锁屏 Now Playing 控制与 1080×1350 静态 PNG 共振明信片导出"
+        "• 全新冷白瓷 / 深邃午夜视觉与 2.5D 蓝石小声灵三态图标（支持浅色 / 深色 / 着色模式）\n"
+        "• 首启 5 秒意图直达页：快点入睡、放空歇会儿、专注做事、只听雨风声，点选即出声\n"
+        "• 声场调谐盘全面大白话改版：深睡 / 放空 / 心流 / 专注四频段清晰区分，声床抽屉首位新增「关闭环境噪（纯听声波）」与「纯自然声床（零声波脉冲）」双开关\n"
+        "• 声库直连 Otto 声波山谷「音符朋友的室内乐房（7 位）」，新增一键合奏温柔和弦（Do·Mi·Sol）试听与 28 首双语典藏室内乐分组列表\n"
+        "• 工坊新增近 7 天本机声波足迹柱状图，同步保留轻哼找同频、纯黑 OLED 琥珀夜灯低眩光盲操与 15 秒睡眠渐弱定时"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -399,10 +405,11 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "- Refined 3-tab kiln-ceramic architecture (Resonance Field / Sound Library / Atelier) with full zh-Hans & en localization\n"
-        "- Dual-bus DSP audio graph for dry L/R stereo binaural isolation, speaker pulses, and a Pure Ambient Wash (No Pulse) mode\n"
-        "- Full bilingual 28-piece classical & original chamber library, OLED #000000 Night Lamp sweep (1.5-42 Hz), and offline YIN-vDSP hum tuning\n"
-        "- 15-second monotonic sleep timer pause/resume fade, Lock Screen Now Playing controls, and 1080x1350 static PNG card export"
+        "- Cool porcelain / deep midnight refresh with a new 2.5D App Icon across Light, Dark, and Tinted modes\n"
+        "- 5-second first-launch intent picker (Fall Asleep, Unwind & Rest, Deep Focus, Just Rain & Wind) to hear sound immediately\n"
+        "- Plain-language circular tuning dial across four everyday bands (Sleep, Unwind, Flow, Focus), plus Mute Noise (Pure Wave) and Pure Ambient Wash (No Pulse) switches\n"
+        "- Direct access from Library to Otto's Sound Valley 7-member Chamber Room with a one-tap Do-Mi-Sol chord preview and 28 bilingual chamber pieces in inset-grouped lists\n"
+        "- New on-device 7-Day Sound Footprint chart in Atelier, alongside Hum to Tune, pure #000000 OLED Night Lamp low-glare bedside mode, and 15-second sleep fade timer"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

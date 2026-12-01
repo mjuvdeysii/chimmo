@@ -22,3 +22,6 @@ ExportLocal.plist
 __pycache__/
 *.pyc
 .venv/
+
+# Cloudflare Wrangler
+.wrangler/

@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SKIP_DIRS = {".git", "Chimmo.xcodeproj", ".build", "DerivedData", "build", "shots", "__pycache__"}
+SKIP_DIRS = {".git", "Chimmo.xcodeproj", ".build", "DerivedData", "build", "shots", "__pycache__", ".wrangler"}
 BINARY_EXTS = {".png", ".jpg", ".jpeg", ".wav", ".caf", ".pdf", ".zip", ".icns"}
 
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
