@@ -182,15 +182,18 @@ public struct NightLampTactileSheet: View {
                 VStack(spacing: 8) {
                     Text(vm.pureAmbientWashOnly
                          ? vm.washKind.title
-                         : String(format: "%.1f Hz", displayedBeatHz))
-                        .font(.system(type.isAccessibilitySize ? .title : .largeTitle, design: .rounded).weight(.bold).monospacedDigit())
+                         : activeBand.chineseSubtitle)
+                        .font(.system(type.isAccessibilitySize ? .title2 : .largeTitle, design: .rounded).weight(.bold))
                         .foregroundStyle(amberGlow)
+                        .minimumScaleFactor(0.75)
+                        .lineLimit(1)
 
                     Text(vm.pureAmbientWashOnly
                          ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                         : "\(activeBand.title) · \(activeBand.chineseSubtitle)")
-                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                         : String(format: String(localized: "field_beat_rate_fmt", defaultValue: "%.1f 拍/秒 · %@"), displayedBeatHz, activeBand.title))
+                        .font(.system(.subheadline, design: .rounded).weight(.semibold).monospacedDigit())
                         .foregroundStyle(Color(hex: 0xD8CCB8))
+                        .lineLimit(1)
 
                     Text(vm.isResonancePlaying
                          ? String(localized: "night_lamp_playing_state", defaultValue: "柔和共鸣中 · 轻点暂停")
@@ -304,14 +307,14 @@ public struct NightLampTactileSheet: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 amberActionButton(
-                    title: "Delta 2.5 Hz",
-                    active: vm.selectedBand == .delta && vm.isResonancePlaying
+                    title: String(localized: "night_lamp_quick_sleep", defaultValue: "深睡 · 2.5 拍"),
+                    active: !vm.pureAmbientWashOnly && vm.selectedBand == .delta && vm.isResonancePlaying
                 ) {
                     vm.selectBand(.delta)
                 }
                 amberActionButton(
-                    title: "Theta 5.5 Hz",
-                    active: vm.selectedBand == .theta && vm.isResonancePlaying
+                    title: String(localized: "night_lamp_quick_unwind", defaultValue: "放空 · 5.5 拍"),
+                    active: !vm.pureAmbientWashOnly && vm.selectedBand == .theta && vm.isResonancePlaying
                 ) {
                     vm.selectBand(.theta, startPlayingIfIdle: true)
                     vm.updateInteractiveDial(beatHz: 5.5)

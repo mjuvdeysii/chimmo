@@ -342,6 +342,9 @@ public final class ResonanceViewModel: ObservableObject {
     public func startPreset(_ preset: ResonancePreset) {
         stopSpecimenPlayback()
         prepareAudioEngineIfNeeded()
+        if pureAmbientWashOnly {
+            pureAmbientWashOnly = false
+        }
         activeCapsule = nil
         activePreset = preset
         selectedBand = preset.band
@@ -410,16 +413,21 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func selectBand(_ band: BrainwaveBand, startPlayingIfIdle: Bool = true) {
+        let wasPureWash = pureAmbientWashOnly
+        let keepWashMuted = !wasPureWash && isAmbientWashMuted
+        if wasPureWash {
+            pureAmbientWashOnly = false
+        }
+
         selectedBand = band
         activePreset = nil
         beatHz = band.defaultBeatHz
         carrierHz = matchedHumHz ?? band.defaultCarrierHz
 
-        if band == .gamma && washKind == .rainBrown {
-            applyWashKind(.mistWhite, updateSynth: false)
-        } else if band == .delta && washKind == .mistWhite {
-            applyWashKind(.rainBrown, updateSynth: false)
-        }
+        let recommendedWash = band.defaultWashKind
+        washKind = recommendedWash
+        overtoneWarmth = recommendedWash.overtoneWarmth
+        noiseGain = keepWashMuted ? 0.0 : recommendedWash.noiseGain
 
         if isResonancePlaying {
             synth.setSleepFadeMultiplier(1.0)
@@ -473,27 +481,25 @@ public final class ResonanceViewModel: ObservableObject {
         switch intent {
         case .sleep:
             pureAmbientWashOnly = false
-            washKind = .rainBrown
             noiseGain = AcousticWashKind.rainBrown.noiseGain
-            overtoneWarmth = AcousticWashKind.rainBrown.overtoneWarmth
             selectBand(.delta, startPlayingIfIdle: true)
         case .unwind:
             pureAmbientWashOnly = false
-            washKind = .kilnOvertone
             noiseGain = AcousticWashKind.kilnOvertone.noiseGain
-            overtoneWarmth = AcousticWashKind.kilnOvertone.overtoneWarmth
             selectBand(.theta, startPlayingIfIdle: true)
         case .focus:
             pureAmbientWashOnly = false
-            washKind = .mistWhite
             noiseGain = AcousticWashKind.mistWhite.noiseGain
-            overtoneWarmth = AcousticWashKind.mistWhite.overtoneWarmth
             selectBand(.gamma, startPlayingIfIdle: true)
         case .pureRain:
+            activePreset = nil
             washKind = .rainBrown
             noiseGain = 0.14
             pureAmbientWashOnly = true
             startResonancePlayback()
+            if hapticsEnabled {
+                AcousticHapticsEngine.shared.playScrubTick()
+            }
         }
     }
 
@@ -725,6 +731,9 @@ public final class ResonanceViewModel: ObservableObject {
         guard let rawHz = await capturePipeline.stopAndExtractFundamentalHz() else {
             return false
         }
+        if pureAmbientWashOnly {
+            pureAmbientWashOnly = false
+        }
         let folded = ResonanceKinematics.foldHumFrequencyToCarrier(rawHz)
         matchedHumHz = folded
         carrierHz = folded
@@ -734,7 +743,7 @@ public final class ResonanceViewModel: ObservableObject {
         noiseGain = AcousticWashKind.kilnOvertone.noiseGain
         washKind = .kilnOvertone
         humMatchMessage = String(
-            format: String(localized: "hum_locked_format", defaultValue: "已将你的自然音色锁频至 %.0f Hz 共振载波"),
+            format: String(localized: "hum_locked_format", defaultValue: "已贴合你的嗓音高度（%.0f Hz）"),
             folded
         )
         startResonancePlayback()
@@ -745,11 +754,14 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func applyQuickHumPresetHz(_ hz: Double) {
+        if pureAmbientWashOnly {
+            pureAmbientWashOnly = false
+        }
         let folded = ResonanceKinematics.foldHumFrequencyToCarrier(hz)
         matchedHumHz = folded
         carrierHz = folded
         humMatchMessage = String(
-            format: String(localized: "hum_preset_locked_format", defaultValue: "已选择 %.0f Hz 暖声共振载波"),
+            format: String(localized: "hum_preset_locked_format", defaultValue: "已选择 %.0f Hz 暖声共振音高"),
             folded
         )
         startResonancePlayback()

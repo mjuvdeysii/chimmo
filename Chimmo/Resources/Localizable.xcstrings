@@ -358,19 +358,70 @@
         }
       }
     },
+    "atelier_footprint_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始任意一段声波陪伴后，这里会自动画下你每天的听觉节律。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start any session and your daily rhythm footprint will appear here."
+          }
+        }
+      }
+    },
+    "atelier_footprint_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 7 天声波足迹"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Day Sound Footprint"
+          }
+        }
+      }
+    },
+    "atelier_footprint_week_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本周 %lld 分"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min this week"
+          }
+        }
+      }
+    },
     "atelier_guild_sub": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to audition 1-7 felt-piano scale members & kiln personalities"
+            "value": "Tap the 7 note friends in Otto's Sound Valley for felt-piano tones or a gentle chord"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点击试听 1–7 音级毛毡琴声色与窑陶性格"
+            "value": "轻点听 7 位音符朋友的毛毡琴声，还可一键合奏温柔和弦"
           }
         }
       }
@@ -381,13 +432,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle Core Haptics pulses while sweeping bands or releasing harmonic blooms"
+            "value": "Subtle rhythmic vibration as you switch bands or release a harmonic bloom"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "转动频段与蓄积释怀时同步释放细腻 Core Haptics 触觉共振"
+            "value": "切换频段与长按释怀时，掌心同步感受细腻微振"
           }
         }
       }
@@ -398,7 +449,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tactile Kiln Haptics"
+            "value": "Tactile Resonance Haptics"
           }
         },
         "zh-Hans": {
@@ -432,13 +483,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public-domain score credits, pure Swift vDSP DSP & licensing"
+            "value": "Public-domain score credits, on-device audio credits & licensing"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "公版古典曲谱索引、vDSP 纯 Swift 算法与版权说明"
+            "value": "公版古典曲谱索引、本机离线音频算法与版权说明"
           }
         }
       }
@@ -755,13 +806,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deep unhurried low-frequency swell paired with warm brown rain for settling into rest."
+            "value": "Deep unhurried slow waves paired with warm brown rain for settling into rest."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "极缓沉稳的深空脉冲，配合厚重棕红底噪，像在棉布夜色里慢慢落定。"
+            "value": "极缓沉稳的深空慢波，配绵密棕红雨声，适合深夜慢慢落定。"
           }
         }
       }
@@ -772,13 +823,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crisp 40 Hz high-band shimmer paired with sea-salt mist texture for steady clarity."
+            "value": "Crisp 40/s high-band shimmer paired with light mist for steady focus."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "40 Hz 明澈高频稳态微振，配合海盐微光颗粒感，唤醒清晰专注力。"
+            "value": "40 拍/秒清澈高频微振，配轻盈海雾质感，保持专注清晰。"
           }
         }
       }
@@ -789,13 +840,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft cradling drift blended with warm ceramic fifth overtones for twilight unwinding."
+            "value": "Soft cradling rhythm blended with warm fifth overtones for unwinding."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "温软漂浮的摇篮摆频，搭配手工陶窑泛音，适合放空与入睡前过渡。"
+            "value": "温软漂浮的摇篮节律，配柔和五度暖泛音，适合放空与睡前过渡。"
           }
         }
       }
@@ -813,6 +864,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@，%@，%@"
+          }
+        }
+      }
+    },
+    "band_short_alpha": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "心流"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flow"
+          }
+        }
+      }
+    },
+    "band_short_delta": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深睡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep"
+          }
+        }
+      }
+    },
+    "band_short_gamma": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        }
+      }
+    },
+    "band_short_theta": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放空"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unwind"
           }
         }
       }
@@ -1384,13 +1503,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carrier %.0f Hz · %@"
+            "value": "Tone %.0f Hz · %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "载波 %.0f Hz · %@"
+            "value": "音高 %.0f Hz · %@"
           }
         }
       }
@@ -1667,6 +1786,23 @@
         }
       }
     },
+    "field_beat_rate_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f 拍/秒 · %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f beats/s · %@"
+          }
+        }
+      }
+    },
     "field_btn_hum": {
       "extractionState": "manual",
       "localizations": {
@@ -1782,6 +1918,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "轻哼同频 %.0f Hz"
+          }
+        }
+      }
+    },
+    "field_mix_pure_wave": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯声波脉动 · 已关闭环境噪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pure wave pulse · Ambient off"
+          }
+        }
+      }
+    },
+    "field_mix_wave_and_wash_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声波 + %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wave + %@"
           }
         }
       }
@@ -1911,13 +2081,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adjust natural wash bed & overtone warmth"
+            "value": "Adjust ambient wash & harmonic warmth"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "调节自然声床与窑陶暖泛音"
+            "value": "调节自然声床与暖泛音"
           }
         }
       }
@@ -1935,6 +2105,176 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部 28 首"
+          }
+        }
+      }
+    },
+    "footprint_day_empty_vo_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, no listening yet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，暂无记录"
+          }
+        }
+      }
+    },
+    "footprint_day_vo_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld minutes, %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@，%lld 分钟，%@"
+          }
+        }
+      }
+    },
+    "footprint_today": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now"
+          }
+        }
+      }
+    },
+    "footprint_wd_fri": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "F"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "五"
+          }
+        }
+      }
+    },
+    "footprint_wd_mon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一"
+          }
+        }
+      }
+    },
+    "footprint_wd_sat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "六"
+          }
+        }
+      }
+    },
+    "footprint_wd_sun": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日"
+          }
+        }
+      }
+    },
+    "footprint_wd_thu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四"
+          }
+        }
+      }
+    },
+    "footprint_wd_tue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二"
+          }
+        }
+      }
+    },
+    "footprint_wd_wed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三"
           }
         }
       }
@@ -2064,13 +2404,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seven Scale Companions"
+            "value": "Note Friends Chamber Room"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞七小只图鉴"
+            "value": "音符朋友的室内乐房"
+          }
+        }
+      }
+    },
+    "guild_play_triad": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合奏一段温柔和弦（Do · Mi · Sol）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a Gentle Triad (Do · Mi · Sol)"
           }
         }
       }
@@ -2132,13 +2489,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carrier tuned to your natural voice at %.0f Hz"
+            "value": "Tuned to your voice at %.0f Hz"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已将你的自然音色锁频至 %.0f Hz 共振载波"
+            "value": "已贴合你的嗓音高度（%.0f Hz）"
           }
         }
       }
@@ -2217,13 +2574,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selected %.0f Hz warm vocal carrier"
+            "value": "Selected %.0f Hz warm vocal tone"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已选择 %.0f Hz 暖声共振载波"
+            "value": "已选择 %.0f Hz 暖声共振音高"
           }
         }
       }
@@ -2302,13 +2659,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hum softly for 2-3 seconds; fundamental analysis runs strictly offline in memory to tune your carrier."
+            "value": "Hum any comfortable note for 2-3 seconds; on-device matching tunes the soundscape to your voice offline."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻轻哼 2–3 秒任意舒缓单音，本机离线采集基频后将合成器载波调谐至你的自然共鸣音高。"
+            "value": "轻轻哼 2–3 秒任意舒服的单音，本机离线记住你的嗓音高度，让声波贴合你的声音。"
           }
         }
       }
@@ -2989,6 +3346,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "晨间"
+          }
+        }
+      }
+    },
+    "lib_friends_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩哞与音符朋友住在 Otto 来时的地方，轻点听它们各自的琴声"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meet the 7 note friends from Otto's hometown and audition each voice"
+          }
+        }
+      }
+    },
+    "lib_friends_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音符朋友的室内乐房（7 位）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seven Note Friends (Otto's Valley)"
           }
         }
       }
@@ -3690,6 +4081,40 @@
         }
       }
     },
+    "night_lamp_quick_sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep · 2.5/s"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深睡 · 2.5 拍"
+          }
+        }
+      }
+    },
+    "night_lamp_quick_unwind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unwind · 5.5/s"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放空 · 5.5 拍"
+          }
+        }
+      }
+    },
     "night_lamp_timer_fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -3720,6 +4145,210 @@
           "stringUnit": {
             "state": "translated",
             "value": "琥珀夜灯暗屏场"
+          }
+        }
+      }
+    },
+    "onboard_eyebrow": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩哞 · Otto 来的声波山谷"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mie & Mou · Otto's Sound Valley"
+          }
+        }
+      }
+    },
+    "onboard_focus_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清澈高频微振（40 拍/秒）+ 轻雾"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crisp Gamma hum (40/s) + light mist"
+          }
+        }
+      }
+    },
+    "onboard_focus_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注做事"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Focus"
+          }
+        }
+      }
+    },
+    "onboard_rain_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯自然环境声床 · 零声波脉冲"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pure ambient wash · Zero pulse"
+          }
+        }
+      }
+    },
+    "onboard_rain_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只听雨风声"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just Rain & Wind"
+          }
+        }
+      }
+    },
+    "onboard_skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先自己逛逛"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Explore on my own"
+          }
+        }
+      }
+    },
+    "onboard_sleep_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "极缓深睡慢波（2.5 拍/秒）+ 轻雨"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slow Delta pulse (2.5/s) + soft rain"
+          }
+        }
+      }
+    },
+    "onboard_sleep_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快点入睡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fall Asleep"
+          }
+        }
+      }
+    },
+    "onboard_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选一个状态立刻出声，1 秒听出声波节奏与纯白噪音的差别。100% 本地离线。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick a state to hear the acoustic pulse right away. 100% offline."
+          }
+        }
+      }
+    },
+    "onboard_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此刻想听哪种声音？"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What do you need right now?"
+          }
+        }
+      }
+    },
+    "onboard_unwind_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "温柔浅眠摇摆（6 拍/秒）+ 暖泛音"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gentle Theta sway (6/s) + warm fifths"
+          }
+        }
+      }
+    },
+    "onboard_unwind_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放空歇会儿"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unwind & Rest"
           }
         }
       }
@@ -3781,7 +4410,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm ceramic fifth overtones supporting easy breathing"
+            "value": "Warm fifth overtones supporting easy breathing"
           }
         },
         "zh-Hans": {
@@ -3798,13 +4427,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porch Breeze · 9 Hz"
+            "value": "Porcelain Porch · 9 Hz"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "陶檐微风 · 9 Hz"
+            "value": "瓷檐微风 · 9 Hz"
           }
         }
       }
@@ -4121,13 +4750,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm kiln dusk resonance unwinding the day smoothly"
+            "value": "Warm twilight overtones unwinding the day smoothly"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "傍晚卸下疲惫，温暖陶音缓慢降噪过渡"
+            "value": "傍晚卸下疲惫，温润暖泛音缓慢降噪过渡"
           }
         }
       }
@@ -4138,13 +4767,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twilight Kiln · 5.5 Hz"
+            "value": "Twilight Glow · 5.5 Hz"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暮色熄窑 · 5.5 Hz"
+            "value": "暮色微光 · 5.5 Hz"
           }
         }
       }
@@ -6535,13 +7164,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suggested now: 4.8-5.5 Hz Theta with warm kiln fifths"
+            "value": "Suggested now: 4.8-5.5/s Unwind with warm fifths"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "此刻推荐 Theta 4.8–5.5 Hz 与陶窑暖声床慢慢过渡"
+            "value": "此刻推荐放空 4.8–5.5 拍/秒与温润五度声床慢慢过渡"
           }
         }
       }
@@ -6688,13 +7317,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiln Fifths"
+            "value": "Warm Fifths"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "陶窑泛音"
+            "value": "温润五度"
           }
         }
       }
@@ -6712,6 +7341,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "海盐微雾"
+          }
+        }
+      }
+    },
+    "wash_mute_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭环境噪（纯听声波）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mute Noise (Pure Wave)"
+          }
+        }
+      }
+    },
+    "wash_muted_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯声波"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pure Wave"
           }
         }
       }
@@ -6739,7 +7402,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rich ceramic fifth overtones layered over an ultra-soft floor."
+            "value": "Warm fifth overtones layered over an ultra-soft ambient floor."
           }
         },
         "zh-Hans": {
@@ -6892,489 +7555,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ceramic Overtone Warmth"
+            "value": "Harmonic Warmth"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "窑陶泛音温度"
-          }
-        }
-      }
-    },
-    "band_short_delta": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深睡"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sleep"
-          }
-        }
-      }
-    },
-    "band_short_theta": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "放空"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unwind"
-          }
-        }
-      }
-    },
-    "band_short_alpha": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "心流"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flow"
-          }
-        }
-      }
-    },
-    "band_short_gamma": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "专注"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Focus"
-          }
-        }
-      }
-    },
-    "footprint_today": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Now"
-          }
-        }
-      }
-    },
-    "field_beat_rate_fmt": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%.1f 拍/秒 · %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%.1f beats/s · %@"
-          }
-        }
-      }
-    },
-    "field_mix_pure_wave": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "纯声波脉动 · 已关闭环境噪"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pure wave pulse · Ambient off"
-          }
-        }
-      }
-    },
-    "field_mix_wave_and_wash_fmt": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声波 + %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wave + %@"
-          }
-        }
-      }
-    },
-    "wash_mute_btn": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关闭环境噪（纯听声波）"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mute Noise (Pure Wave)"
-          }
-        }
-      }
-    },
-    "wash_muted_short": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "纯声波"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pure Wave"
-          }
-        }
-      }
-    },
-    "onboard_eyebrow": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "咩哞 · Otto 来的声波山谷"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mie & Mou · Otto's Sound Valley"
-          }
-        }
-      }
-    },
-    "onboard_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此刻想听哪种声音？"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What do you need right now?"
-          }
-        }
-      }
-    },
-    "onboard_sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "选一个状态立刻出声，1 秒听出声波节奏与纯白噪音的差别。100% 本地离线。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick a state to hear the acoustic pulse right away. 100% offline."
-          }
-        }
-      }
-    },
-    "onboard_sleep_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "快点入睡"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fall Asleep"
-          }
-        }
-      }
-    },
-    "onboard_sleep_sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "极缓深睡慢波（2.5 拍/秒）+ 轻雨"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Slow Delta pulse (2.5/s) + soft rain"
-          }
-        }
-      }
-    },
-    "onboard_unwind_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "放空歇会儿"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unwind & Rest"
-          }
-        }
-      }
-    },
-    "onboard_unwind_sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "温柔浅眠摇摆（6 拍/秒）+ 暖泛音"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gentle Theta sway (6/s) + warm fifths"
-          }
-        }
-      }
-    },
-    "onboard_focus_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "专注做事"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deep Focus"
-          }
-        }
-      }
-    },
-    "onboard_focus_sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "清澈高频微振（40 拍/秒）+ 轻雾"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crisp Gamma hum (40/s) + light mist"
-          }
-        }
-      }
-    },
-    "onboard_rain_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只听雨风声"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Just Rain & Wind"
-          }
-        }
-      }
-    },
-    "onboard_rain_sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "纯自然环境声床 · 零声波脉冲"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pure ambient wash · Zero pulse"
-          }
-        }
-      }
-    },
-    "onboard_skip": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先自己逛逛"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Explore on my own"
-          }
-        }
-      }
-    },
-    "lib_friends_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音符朋友的室内乐房（7 位）"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seven Note Friends (Otto's Valley)"
-          }
-        }
-      }
-    },
-    "lib_friends_sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "咩哞与音符朋友住在 Otto 来时的地方，轻点听它们各自的琴声"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meet the 7 note friends from Otto's hometown and audition each voice"
-          }
-        }
-      }
-    },
-    "atelier_footprint_title": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "近 7 天声波足迹"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-Day Sound Footprint"
-          }
-        }
-      }
-    },
-    "atelier_footprint_week_fmt": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本周 %lld 分"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld min this week"
-          }
-        }
-      }
-    },
-    "atelier_footprint_empty": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开始任意一段声波陪伴后，这里会自动画下你每天的听觉节律。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start any session and your daily rhythm footprint will appear here."
-          }
-        }
-      }
-    },
-    "guild_play_triad": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "合奏一段温柔和弦（Do · Mi · Sol）"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play a Gentle Triad (Do · Mi · Sol)"
+            "value": "暖泛音厚度"
           }
         }
       }

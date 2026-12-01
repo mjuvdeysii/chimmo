@@ -262,7 +262,7 @@ public enum ResonanceCardExporter {
             let specLine = spec.pureAmbientWashOnly
                 ? String(localized: "card_pure_wash_carrier_free", defaultValue: "全自然环境声床 · 零周期声波脉冲")
                 : String(
-                    format: String(localized: "card_carrier_wash_fmt", defaultValue: "载波 %.0f Hz · %@"),
+                    format: String(localized: "card_carrier_wash_fmt", defaultValue: "音高 %.0f Hz · %@"),
                     spec.carrierHz,
                     spec.washKind.title
                 )

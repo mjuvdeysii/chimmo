@@ -79,7 +79,7 @@ public struct CharacterSoundTestView: View {
                 .padding(.bottom, 28)
             }
         }
-        .navigationTitle(String(localized: "guild_nav_title", defaultValue: "咩哞七小只图鉴"))
+        .navigationTitle(String(localized: "guild_nav_title", defaultValue: "音符朋友的室内乐房"))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
             resetTask?.cancel()

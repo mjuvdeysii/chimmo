@@ -92,16 +92,25 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
         }
     }
 
+    public var defaultWashKind: AcousticWashKind {
+        switch self {
+        case .delta: return .rainBrown
+        case .theta: return .kilnOvertone
+        case .alpha: return .breezePink
+        case .gamma: return .mistWhite
+        }
+    }
+
     public var sensoryDescription: String {
         switch self {
         case .delta:
-            return String(localized: "band_desc_delta", defaultValue: "极缓沉稳的深空脉冲，配合厚重棕红底噪，像在棉布夜色里慢慢落定。")
+            return String(localized: "band_desc_delta", defaultValue: "极缓沉稳的深空慢波，配绵密棕红雨声，适合深夜慢慢落定。")
         case .theta:
-            return String(localized: "band_desc_theta", defaultValue: "温软漂浮的摇篮摆频，搭配手工陶窑泛音，适合放空与入睡前过渡。")
+            return String(localized: "band_desc_theta", defaultValue: "温软漂浮的摇篮节律，配柔和五度暖泛音，适合放空与睡前过渡。")
         case .alpha:
-            return String(localized: "band_desc_alpha", defaultValue: "松弛平顺的日光松弛节律，在保持头脑清醒的同时卸下紧绷节奏。")
+            return String(localized: "band_desc_alpha", defaultValue: "松弛平顺的白昼节律，在保持头脑清醒的同时卸下紧绷感。")
         case .gamma:
-            return String(localized: "band_desc_gamma", defaultValue: "40 Hz 明澈高频稳态微振，配合海盐微光颗粒感，唤醒清晰专注力。")
+            return String(localized: "band_desc_gamma", defaultValue: "40 拍/秒清澈高频微振，配轻盈海雾质感，保持专注清晰。")
         }
     }
 
@@ -169,7 +178,7 @@ public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Senda
         switch self {
         case .rainBrown: return String(localized: "wash_rain_brown", defaultValue: "檐雨棕红")
         case .breezePink: return String(localized: "wash_breeze_pink", defaultValue: "溪风粉红")
-        case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "陶窑泛音")
+        case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "温润五度")
         case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "海盐微雾")
         }
     }
@@ -255,7 +264,7 @@ public struct ResonancePreset: Identifiable, Equatable, Codable, Sendable {
         ),
         ResonancePreset(
             id: "alpha_ceramic_porch",
-            titleKey: "preset_alpha_ceramic_porch_title", defaultTitle: "陶檐微风 · 9 Hz",
+            titleKey: "preset_alpha_ceramic_porch_title", defaultTitle: "瓷檐微风 · 9 Hz",
             subtitleKey: "preset_alpha_ceramic_porch_sub", defaultSubtitle: "微暖五度泛音托住轻松呼吸感",
             band: .alpha, beatHz: 9.0, carrierHz: 204.0, washKind: .kilnOvertone, hourWindow: .morning, durationHintMinutes: 20
         ),
@@ -279,8 +288,8 @@ public struct ResonancePreset: Identifiable, Equatable, Codable, Sendable {
         ),
         ResonancePreset(
             id: "theta_twilight_kiln",
-            titleKey: "preset_theta_twilight_kiln_title", defaultTitle: "暮色熄窑 · 5.5 Hz",
-            subtitleKey: "preset_theta_twilight_kiln_sub", defaultSubtitle: "傍晚卸下疲惫，温暖陶音缓慢降噪过渡",
+            titleKey: "preset_theta_twilight_kiln_title", defaultTitle: "暮色微光 · 5.5 Hz",
+            subtitleKey: "preset_theta_twilight_kiln_sub", defaultSubtitle: "傍晚卸下疲惫，温润暖泛音缓慢降噪过渡",
             band: .theta, beatHz: 5.5, carrierHz: 174.0, washKind: .kilnOvertone, hourWindow: .evening, durationHintMinutes: 25
         ),
         ResonancePreset(
@@ -489,7 +498,7 @@ public enum ResonanceKinematics {
         case .evening:
             return (
                 String(localized: "tod_evening_title", defaultValue: "暮色降温 · 卸下喧嚣"),
-                String(localized: "tod_evening_sub", defaultValue: "此刻推荐 Theta 4.8–5.5 Hz 与陶窑暖声床慢慢过渡")
+                String(localized: "tod_evening_sub", defaultValue: "此刻推荐放空 4.8–5.5 拍/秒与温润五度声床慢慢过渡")
             )
         case .midnight:
             return (
@@ -695,7 +704,15 @@ public final class ResonanceStatsStore: ObservableObject {
     public func last7DaysFootprint(referenceDate: Date = Date()) -> [DailyFootprint] {
         let cal = Calendar.current
         let todayStart = cal.startOfDay(for: referenceDate)
-        let weekdaySymbols = ["日", "一", "二", "三", "四", "五", "六"]
+        let weekdayLabels = [
+            String(localized: "footprint_wd_sun", defaultValue: "日"),
+            String(localized: "footprint_wd_mon", defaultValue: "一"),
+            String(localized: "footprint_wd_tue", defaultValue: "二"),
+            String(localized: "footprint_wd_wed", defaultValue: "三"),
+            String(localized: "footprint_wd_thu", defaultValue: "四"),
+            String(localized: "footprint_wd_fri", defaultValue: "五"),
+            String(localized: "footprint_wd_sat", defaultValue: "六")
+        ]
         return (-6...0).map { offset in
             let d = cal.date(byAdding: .day, value: offset, to: todayStart) ?? todayStart
             let key = Self.dayKey(for: d)
@@ -703,7 +720,7 @@ public final class ResonanceStatsStore: ObservableObject {
             let band = snapshot.dailyDominantBand[key].flatMap(BrainwaveBand.init(rawValue:))
             let isToday = (offset == 0)
             let wd = max(1, min(7, cal.component(.weekday, from: d)))
-            let label = isToday ? String(localized: "footprint_today", defaultValue: "今") : weekdaySymbols[wd - 1]
+            let label = isToday ? String(localized: "footprint_today", defaultValue: "今") : weekdayLabels[wd - 1]
             return DailyFootprint(id: key, dayLabel: label, minutes: mins, band: band, isToday: isToday)
         }
     }

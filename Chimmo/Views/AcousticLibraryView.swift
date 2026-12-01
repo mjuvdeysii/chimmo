@@ -182,7 +182,6 @@ public struct AcousticLibraryView: View {
                             .font(.system(.caption, design: .rounded).weight(.bold))
                             .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
                             .padding(.horizontal, 14)
-                            .frame(minHeight: 36)
                             .frame(minHeight: ChimmoAffordance.minHitTarget)
                             .background(
                                 Capsule()

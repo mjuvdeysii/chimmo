@@ -239,6 +239,71 @@ final class BrainwaveResonanceTests: XCTestCase {
         XCTAssertEqual(defs.string(forKey: "app.chimmo.appearanceMode"), ChimmoAppearanceMode.auto.rawValue)
     }
 
+    func testRound4BandWashCouplingPureWavePreservationAndFootprint() throws {
+        let suiteName = "app.chimmo.tests.round4.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        // Legacy snapshot JSON without dailyMinutes/dailyDominantBand decodes cleanly.
+        let legacyJSON = """
+        {
+          "totalMinutes": 42,
+          "sessionsCompleted": 2,
+          "frissonReleasesCount": 3,
+          "bandMinutes": {"delta": 30, "alpha": 12},
+          "recentPresetIDs": [],
+          "favoritePresetIDs": ["delta_deep_cotton"]
+        }
+        """.data(using: .utf8)!
+        defs.set(legacyJSON, forKey: "app.chimmo.resonance.stats.v2")
+
+        let stats = ResonanceStatsStore(preferences: defs)
+        XCTAssertEqual(stats.snapshot.totalMinutes, 42)
+        XCTAssertEqual(stats.snapshot.dailyMinutes, [:])
+
+        stats.recordResonanceSeconds(125.0, band: .delta)
+        let footprint = stats.last7DaysFootprint()
+        XCTAssertEqual(footprint.count, 7)
+        XCTAssertTrue(footprint.last?.isToday == true)
+        XCTAssertEqual(footprint.last?.minutes, 2)
+        XCTAssertEqual(footprint.last?.band, .delta)
+        XCTAssertTrue(footprint.allSatisfy { !$0.dayLabel.isEmpty })
+        XCTAssertEqual(stats.last7DaysTotalMinutes, 2)
+
+        let vm = ResonanceViewModel(preferences: defs, statsStore: stats, enableSystemNowPlaying: false)
+
+        // Onboarding pureRain sets pureAmbientWashOnly; selecting a band exits pureAmbientWashOnly and applies band's wash.
+        vm.applyOnboardingIntent(.pureRain)
+        XCTAssertTrue(vm.pureAmbientWashOnly)
+        XCTAssertNil(vm.activePreset)
+
+        vm.selectBand(.gamma, startPlayingIfIdle: false)
+        XCTAssertFalse(vm.pureAmbientWashOnly)
+        XCTAssertEqual(vm.washKind, .mistWhite)
+        XCTAssertGreaterThan(vm.noiseGain, 0.0)
+
+        vm.selectBand(.delta, startPlayingIfIdle: false)
+        XCTAssertEqual(vm.washKind, .rainBrown)
+        vm.selectBand(.theta, startPlayingIfIdle: false)
+        XCTAssertEqual(vm.washKind, .kilnOvertone)
+        vm.selectBand(.alpha, startPlayingIfIdle: false)
+        XCTAssertEqual(vm.washKind, .breezePink)
+
+        // Muting ambient noise for pure wave is preserved across band switches.
+        vm.muteAmbientWashForPureWave()
+        XCTAssertTrue(vm.isAmbientWashMuted)
+        vm.selectBand(.gamma, startPlayingIfIdle: false)
+        XCTAssertTrue(vm.isAmbientWashMuted)
+        XCTAssertEqual(vm.noiseGain, 0.0, accuracy: 0.0001)
+
+        // Starting a preset exits pureAmbientWashOnly immediately.
+        vm.pureAmbientWashOnly = true
+        vm.startPreset(ResonancePreset.all[0])
+        XCTAssertFalse(vm.pureAmbientWashOnly)
+        XCTAssertEqual(vm.activePreset?.id, ResonancePreset.all[0].id)
+        vm.pauseResonancePlayback()
+    }
+
     private func dftMagnitude(_ samples: [Float], freqHz: Double, sampleRate: Double) -> Double {
         let n = samples.count
         guard n > 0 else { return 0.0 }

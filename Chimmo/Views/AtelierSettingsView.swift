@@ -77,22 +77,73 @@ public struct AtelierSettingsView: View {
                 .foregroundStyle(palette.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
 
-            HStack(alignment: .bottom, spacing: 8) {
-                ForEach(footprint) { day in
-                    let barAccent = day.band?.accentColor(isNight: palette.isNight) ?? accent
-                    let ratio = day.minutes > 0 ? max(0.18, min(1.0, CGFloat(day.minutes) / CGFloat(maxDayMinutes))) : 0.08
-                    VStack(spacing: 6) {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(day.minutes > 0 ? barAccent : palette.insetStageSurface)
-                            .frame(height: 54 * ratio)
-                        Text(day.dayLabel)
-                            .font(.caption2.weight(day.isToday ? .bold : .medium))
-                            .foregroundStyle(day.isToday ? palette.primaryInk : palette.secondaryInk)
+            VStack(spacing: 10) {
+                HStack(alignment: .bottom, spacing: 6) {
+                    ForEach(footprint) { day in
+                        let barAccent = day.band?.accentColor(isNight: palette.isNight) ?? accent
+                        let ratio = day.minutes > 0 ? max(0.20, min(1.0, CGFloat(day.minutes) / CGFloat(maxDayMinutes))) : 0.08
+                        let voText: String = {
+                            if day.minutes > 0 {
+                                let bandName = day.band?.shortActionLabel ?? vm.selectedBand.shortActionLabel
+                                return String(
+                                    format: String(localized: "footprint_day_vo_fmt", defaultValue: "%@，%lld 分钟，%@"),
+                                    day.dayLabel,
+                                    Int64(day.minutes),
+                                    bandName
+                                )
+                            }
+                            return String(
+                                format: String(localized: "footprint_day_empty_vo_fmt", defaultValue: "%@，暂无记录"),
+                                day.dayLabel
+                            )
+                        }()
+
+                        VStack(spacing: 5) {
+                            Text(day.minutes > 0 ? "\(day.minutes)" : " ")
+                                .font(.system(.caption2, design: .rounded).weight(.semibold).monospacedDigit())
+                                .foregroundStyle(day.minutes > 0 ? barAccent : Color.clear)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .fill(day.minutes > 0 ? barAccent : palette.cardSurface.opacity(palette.isNight ? 0.45 : 0.90))
+                                .frame(height: 52 * ratio)
+
+                            Text(day.dayLabel)
+                                .font(.caption2.weight(day.isToday ? .bold : .medium))
+                                .foregroundStyle(day.isToday ? barAccent : palette.secondaryInk)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 2)
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(day.isToday ? barAccent.opacity(palette.isNight ? 0.14 : 0.08) : Color.clear)
+                        )
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(voText)
                     }
-                    .frame(maxWidth: .infinity)
                 }
+                .frame(minHeight: 96, alignment: .bottom)
+
+                ChimmoFlowRow(spacing: 12, lineSpacing: 6) {
+                    ForEach(BrainwaveBand.allCases) { band in
+                        HStack(spacing: 4) {
+                            Circle()
+                                .fill(band.accentColor(isNight: palette.isNight))
+                                .frame(width: 6, height: 6)
+                            Text(band.shortActionLabel)
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(palette.secondaryInk)
+                                .lineLimit(1)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 2)
             }
-            .frame(height: 76, alignment: .bottom)
             .padding(.horizontal, 8)
             .padding(.vertical, 10)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.insetStageSurface.opacity(0.65)))
@@ -213,7 +264,7 @@ public struct AtelierSettingsView: View {
                         Text(String(localized: "atelier_haptics_title", defaultValue: "掌心声学微振反馈"))
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
-                        Text(String(localized: "atelier_haptics_sub", defaultValue: "转动频段与蓄积释怀时同步释放细腻 Core Haptics 触觉共振"))
+                        Text(String(localized: "atelier_haptics_sub", defaultValue: "切换频段与长按释怀时，掌心同步感受细腻微振"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
@@ -245,8 +296,8 @@ public struct AtelierSettingsView: View {
                 } label: {
                     hubRow(
                         icon: .frissonSeed,
-                        title: String(localized: "guild_nav_title", defaultValue: "咩哞七小只图鉴"),
-                        subtitle: String(localized: "atelier_guild_sub", defaultValue: "点击试听 1–7 音级毛毡琴声色与窑陶性格"),
+                        title: String(localized: "guild_nav_title", defaultValue: "音符朋友的室内乐房"),
+                        subtitle: String(localized: "atelier_guild_sub", defaultValue: "轻点听 7 位音符朋友的毛毡琴声，还可一键合奏温柔和弦"),
                         tint: accent
                     )
                 }
@@ -298,7 +349,7 @@ public struct AtelierSettingsView: View {
                     hubRow(
                         icon: .soundLibrary,
                         title: String(localized: "legal_licenses_title", defaultValue: "公版谱源与致谢"),
-                        subtitle: String(localized: "atelier_licenses_sub", defaultValue: "公版古典曲谱索引、vDSP 纯 Swift 算法与版权说明"),
+                        subtitle: String(localized: "atelier_licenses_sub", defaultValue: "公版古典曲谱索引、本机离线音频算法与版权说明"),
                         tint: palette.harmonyWash
                     )
                 }

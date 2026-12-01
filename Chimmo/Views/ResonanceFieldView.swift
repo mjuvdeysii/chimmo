@@ -56,17 +56,17 @@ public struct ResonanceFieldView: View {
             AmbientPaperBackdrop(palette: palette, tint: bandAccent, bandAccent: bandAccent)
 
             GeometryReader { geo in
-                let compactScreen = type >= .xxLarge || geo.size.height < 560
+                let compactScreen = type >= .xxLarge || geo.size.height < 610 || (vm.isSpecimenPlaying && geo.size.height < 660)
                 Group {
                     if compactScreen {
                         ScrollView(showsIndicators: false) {
-                            mainColumn(dialSide: min(260, geo.size.width - 56))
+                            mainColumn(dialSide: max(210, min(260, geo.size.width - 56)))
                                 .padding(.horizontal, 20)
                                 .padding(.top, 10)
                                 .padding(.bottom, 22)
                         }
                     } else {
-                        let dialSide = max(230, min(320, min(geo.size.width - 52, geo.size.height * 0.43)))
+                        let dialSide = max(216, min(320, min(geo.size.width - 52, geo.size.height * 0.41)))
                         VStack(spacing: 0) {
                             headerBar
                             if vm.isSpecimenPlaying {
@@ -250,7 +250,6 @@ public struct ResonanceFieldView: View {
                     .lineLimit(1)
             }
             .padding(.horizontal, 14)
-            .frame(minHeight: 38)
             .frame(minHeight: ChimmoAffordance.minHitTarget)
             .background(Capsule().fill(palette.insetStageSurface))
         }
@@ -546,7 +545,7 @@ public struct ResonanceFieldView: View {
         let increased = (contrast == .increased)
 
         let cards = ForEach(BrainwaveBand.allCases) { band in
-            let selected = (vm.selectedBand == band)
+            let selected = (!vm.pureAmbientWashOnly && vm.selectedBand == band)
             let color = band.accentColor(isNight: palette.isNight)
 
             Button {
@@ -722,11 +721,22 @@ public struct ResonanceFieldView: View {
     @ViewBuilder
     private var utilityDockBar: some View {
         if type >= .xxLarge {
-            VStack(spacing: 8) {
+            VStack(spacing: 0) {
                 humDockButton
+                Divider().overlay(palette.divider).padding(.horizontal, 14)
                 washDockButton
+                Divider().overlay(palette.divider).padding(.horizontal, 14)
                 sleepTimerDockButton
             }
+            .padding(.vertical, 2)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(palette.cardSurface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(palette.divider, lineWidth: 1)
+                    )
+            )
         } else {
             HStack(spacing: 0) {
                 humDockButton
@@ -789,7 +799,7 @@ public struct ResonanceFieldView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-        .accessibilityLabel(String(localized: "field_wash_vo", defaultValue: "调节自然声床与窑陶暖泛音"))
+        .accessibilityLabel(String(localized: "field_wash_vo", defaultValue: "调节自然声床与暖泛音"))
         .accessibilityValue(washLabel)
     }
 
@@ -866,7 +876,7 @@ struct HumResonanceSheet: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
-                        Text(String(localized: "hum_sheet_intro", defaultValue: "轻轻哼 2–3 秒任意舒缓单音，本机离线采集基频后将合成器载波调谐至你的自然共鸣音高。"))
+                        Text(String(localized: "hum_sheet_intro", defaultValue: "轻轻哼 2–3 秒任意舒服的单音，本机离线记住你的嗓音高度，让声波贴合你的声音。"))
                             .font(.subheadline)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1252,7 +1262,7 @@ struct WashTextureDrawerSheet: View {
 
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
-                                    Text(String(localized: "wash_slider_warmth", defaultValue: "窑陶泛音温度"))
+                                    Text(String(localized: "wash_slider_warmth", defaultValue: "暖泛音厚度"))
                                         .font(.system(.subheadline, design: .rounded).weight(.bold))
                                         .foregroundStyle(palette.primaryInk)
                                     Spacer()
@@ -1268,7 +1278,7 @@ struct WashTextureDrawerSheet: View {
                                     in: 0.0...1.0
                                 )
                                 .tint(accent)
-                                .accessibilityLabel(String(localized: "wash_slider_warmth", defaultValue: "窑陶泛音温度"))
+                                .accessibilityLabel(String(localized: "wash_slider_warmth", defaultValue: "暖泛音厚度"))
                                 .accessibilityValue("\(warmthPct)%")
                             }
                         }
@@ -1306,7 +1316,7 @@ struct OnboardingIntentSheet: View {
             AmbientPaperBackdrop(palette: palette, tint: accent)
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · Otto 来的声波山谷"))
                             .font(.caption.weight(.bold))
@@ -1318,13 +1328,14 @@ struct OnboardingIntentSheet: View {
                         Text(String(localized: "onboard_title", defaultValue: "此刻想听哪种声音？"))
                             .font(.system(.title, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
 
                         Text(String(localized: "onboard_sub", defaultValue: "选一个状态立刻出声，1 秒听出声波节奏与纯白噪音的差别。100% 本地离线。"))
                             .font(.subheadline)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.top, 12)
+                    .padding(.top, 8)
 
                     VStack(spacing: 12) {
                         intentCard(
@@ -1368,7 +1379,7 @@ struct OnboardingIntentSheet: View {
                     }
                     .padding(.top, 4)
                 }
-                .padding(22)
+                .padding(20)
             }
         }
     }
@@ -1391,17 +1402,19 @@ struct OnboardingIntentSheet: View {
                     Text(title)
                         .font(.system(.headline, design: .rounded).weight(.bold))
                         .foregroundStyle(palette.primaryInk)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(subtitle)
                         .font(.caption)
                         .foregroundStyle(palette.secondaryInk)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
                 }
                 Spacer()
                 Image(systemName: "play.circle.fill")
                     .font(.title2)
                     .foregroundStyle(tint)
             }
-            .padding(16)
+            .padding(14)
             .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: tint)
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))

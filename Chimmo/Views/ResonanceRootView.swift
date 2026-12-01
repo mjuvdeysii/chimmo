@@ -117,7 +117,7 @@ private struct ResonanceMiniBar: View {
                                 ? String(localized: "minibar_specimen_playing", defaultValue: "室乐胶囊播放中 · 点击切回声场")
                                 : (vm.pureAmbientWashOnly
                                     ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                                    : "\(vm.selectedBand.title) · \(String(format: "%.1f Hz", vm.beatHz))")
+                                    : String(format: String(localized: "field_beat_rate_fmt", defaultValue: "%.1f 拍/秒 · %@"), vm.beatHz, vm.selectedBand.shortActionLabel))
                         )
                         .font(.caption2.weight(.medium).monospacedDigit())
                         .foregroundStyle(palette.secondaryInk)
