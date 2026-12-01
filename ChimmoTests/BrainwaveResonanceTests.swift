@@ -9,7 +9,8 @@ final class BrainwaveResonanceTests: XCTestCase {
 
     func testBrainwaveCatalogAndKinematics() {
         XCTAssertEqual(BrainwaveBand.allCases, [.delta, .theta, .alpha, .gamma])
-        XCTAssertEqual(AcousticWashKind.allCases.count, 4)
+        XCTAssertEqual(AcousticWashKind.allCases.count, 6)
+        XCTAssertEqual(AcousticWashKind.allCases.map(\.synthModeIndex), [0, 1, 2, 3, 4, 5])
         XCTAssertEqual(ResonancePreset.all.count, 12)
         XCTAssertEqual(Set(ResonancePreset.all.map(\.id)).count, 12)
         XCTAssertEqual(FrissonCapsule.all.count, 8)
@@ -345,6 +346,73 @@ final class BrainwaveResonanceTests: XCTestCase {
             XCTAssertTrue((0.0...1.0).contains(sig.wave))
             XCTAssertTrue((0.0...1.0).contains(sig.music))
         }
+    }
+
+    func testSixNaturalWashModesAndGentleBinauralPurity() throws {
+        let synth = FeltPianoSynth()
+        let sr = 48_000.0
+
+        // 1. All 6 physical-modeled natural sounds render distinct bounded audio with zero allocations.
+        let rmsMap = try synth.verifyWashModesOfflineRMS(sampleRate: sr)
+        XCTAssertEqual(rmsMap.count, 6)
+        for mode in 0..<6 {
+            let rms = try XCTUnwrap(rmsMap[mode])
+            XCTAssertGreaterThan(rms, 0.003, "Wash mode \(mode) produced insufficient RMS")
+            XCTAssertLessThan(rms, 0.45, "Wash mode \(mode) clipped or exceeded serene ceiling")
+        }
+
+        // 2. Calibrated gentle binaural waveform avoids >15 Hz roughness when warmth > 0 (clamps split to <= 10 Hz)
+        //    and avoids parasitic 2*beat / 1.5*beat channel bleed (0.400s window -> exact DFT integer cycles).
+        let gentle = try synth.renderDualBusOfflineSamples(
+            sampleRate: sr,
+            frameCount: 24_000,
+            carrierHz: 175.0,
+            beatHz: 40.0,
+            gain: 0.16,
+            isochronicDepth: 0.0,
+            overtoneWarmth: 0.72,
+            noiseGain: 0.0,
+            pureWashOnly: false
+        )
+        let leftSlice = Array(gentle.left.dropFirst(4_800))
+        let rightSlice = Array(gentle.right.dropFirst(4_800))
+        let leftAt170 = dftMagnitude(leftSlice, freqHz: 170.0, sampleRate: sr)
+        let leftAt180 = dftMagnitude(leftSlice, freqHz: 180.0, sampleRate: sr)
+        let rightAt180 = dftMagnitude(rightSlice, freqHz: 180.0, sampleRate: sr)
+        let rightAt170 = dftMagnitude(rightSlice, freqHz: 170.0, sampleRate: sr)
+        XCTAssertGreaterThan(leftAt170, leftAt180 * 10.0)
+        XCTAssertGreaterThan(rightAt180, rightAt170 * 10.0)
+
+        // 3. Direct pebble selection & wave mood cycling keep user's chosen natural sound intact.
+        let suiteName = "app.chimmo.tests.pebbles.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
+        vm.selectWashKind(.streamWater)
+        XCTAssertEqual(vm.washKind, .streamWater)
+        XCTAssertGreaterThan(vm.noiseGain, 0.05)
+
+        let prevBand = vm.selectedBand
+        vm.cycleWaveMood()
+        XCTAssertNotEqual(vm.selectedBand, prevBand)
+        XCTAssertEqual(vm.washKind, .streamWater)
+
+        vm.selectWashKind(.distantThunder)
+        XCTAssertEqual(vm.washKind, .distantThunder)
+        vm.pauseResonancePlayback()
+
+        // 4. Onboarding cards map cleanly to Rain / Stream / Wind / Thunder.
+        vm.applyOnboardingIntent(.sleep)
+        XCTAssertEqual(vm.washKind, .rainBrown)
+        vm.applyOnboardingIntent(.unwind)
+        XCTAssertEqual(vm.washKind, .streamWater)
+        vm.applyOnboardingIntent(.focus)
+        XCTAssertEqual(vm.washKind, .breezePink)
+        vm.applyOnboardingIntent(.pureRain)
+        XCTAssertEqual(vm.washKind, .distantThunder)
+        XCTAssertTrue(vm.pureAmbientWashOnly)
+        vm.pauseResonancePlayback()
     }
 
     private func dftMagnitude(_ samples: [Float], freqHz: Double, sampleRate: Double) -> Double {

@@ -391,10 +391,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "• 全新三轨可视化声画台：首页直觉平衡「白噪音（雨声/风声/暖鸣/薄雾）· 声波 · 轻音乐」三轨实时混音，雨丝、光波与音符随滑块实时律动\n"
-        "• 极致降噪去干扰：移除首页所有低频与生僻术语，顶栏仅留夜间暗屏，三轨左侧点按即切换自然声/开关声波/切换轻音乐，右侧星光一键即兴弹柔和琴声\n"
-        "• 全站大白话与多图升级：曲库氛围卡片新增三轨比例微柱，精选与 28 首轻音乐列表新增真实旋律曲线，轻哼调音高与今日卡片收纳至「我的」页小工具\n"
-        "• 同步升级近 7 天聆听足迹双语柱状图、夜间暗屏极简交互及小屏与大字号动态排版"
+        "• 全新 6 种物理建模自然声：新增会呼吸与冒泡的「溪流」和天边轻滚的「远雷」，并独立重做细雨滴落、山风吹拂、9.2 秒不对称海浪与柔滑纯白噪，每一种声床清晰可辨\n"
+        "• 柔化校对声波波形：去除容易引发紧张感与粗糙拍频的多余倍频和刺耳脉冲，耳内只留极轻柔和缓呼吸的正弦载波，自然声与轻音乐作主角\n"
+        "• 首页水池与鹅卵石交互优化：去除了手表刻度边框，圆石一排直选 6 种自然声，定时关闭收拢至顶栏，单指拖拽三轨仅在两端边缘轻触提示"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -404,10 +403,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "- Redesigned visual 3-track sound console: mix White Noise (Rain/Wind/Warm/Mist), Sound Wave, and Light Music simultaneously with live visual rain, waves, and note orbs\n"
-        "- Distraction-free Home screen: plain everyday language throughout, tap left track pills to cycle ambient sounds, toggle waves, or switch tracks, and tap the sparkle button for an instant gentle chord\n"
-        "- Visual Library & More upgrades: 3-bar sound signatures on mood cards, real melody sparklines across all 28 light music pieces, and humming pitch match & keepsake cards neatly tucked under More -> Tools\n"
-        "- Refined bilingual 7-day listening footprint chart, minimalist dark Night Screen, and compact/Dynamic Type layouts"
+        "- 6 physical-modeled natural sounds: added bubbling forest Stream and gentle Distant Thunder alongside Raindrop transients, 3-LFO Mountain Wind gusts, 9.2s Ocean Waves, and velvet-filtered White Noise\n"
+        "- Calibrated gentle waveforms: removed tense parasitic beat-doubling harmonics and headphone fluttering so soft sinusoidal waves sit calmly underneath nature and warm piano\n"
+        "- Calmer pond Home screen: borderless breathing water halo replaces watch ticks, 6 rounded sound pebbles sit right below, Sleep Timer moved to top bar, and edge-only slider haptics"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

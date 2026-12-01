@@ -58,19 +58,19 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
 
     public var defaultBeatHz: Double {
         switch self {
-        case .delta: return 2.5
-        case .theta: return 6.0
-        case .alpha: return 10.0
+        case .delta: return 2.2
+        case .theta: return 5.0
+        case .alpha: return 8.5
         case .gamma: return 40.0
         }
     }
 
     public var defaultCarrierHz: Double {
         switch self {
-        case .delta: return 136.1
-        case .theta: return 174.0
-        case .alpha: return 216.0
-        case .gamma: return 256.0
+        case .delta: return 110.0
+        case .theta: return 136.1
+        case .alpha: return 164.8
+        case .gamma: return 174.0
         }
     }
 
@@ -101,13 +101,13 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
         }
     }
 
-    /// Balanced default 3-track mix (white noise, wave, music) tailored for each everyday mood.
+    /// Ambient-first default 3-track mix (white noise, gentle wave, warm music) tailored for relaxed listening.
     public var defaultTrioBalance: (noise: Double, wave: Double, music: Double) {
         switch self {
-        case .delta: return (noise: 0.56, wave: 0.72, music: 0.36)
-        case .theta: return (noise: 0.42, wave: 0.62, music: 0.56)
-        case .alpha: return (noise: 0.34, wave: 0.58, music: 0.50)
-        case .gamma: return (noise: 0.28, wave: 0.74, music: 0.26)
+        case .delta: return (noise: 0.72, wave: 0.32, music: 0.40)
+        case .theta: return (noise: 0.64, wave: 0.34, music: 0.52)
+        case .alpha: return (noise: 0.58, wave: 0.36, music: 0.48)
+        case .gamma: return (noise: 0.50, wave: 0.42, music: 0.32)
         }
     }
 
@@ -123,13 +123,13 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
     public var sensoryDescription: String {
         switch self {
         case .delta:
-            return String(localized: "band_desc_delta", defaultValue: "极缓沉稳的深空慢波，配绵密棕红雨声，适合深夜慢慢落定。")
+            return String(localized: "band_desc_delta", defaultValue: "极缓轻柔的深空慢波，衬在绵密夜雨声里，适合深夜慢慢落定。")
         case .theta:
-            return String(localized: "band_desc_theta", defaultValue: "温软漂浮的摇篮节律，配柔和五度暖泛音，适合放空与睡前过渡。")
+            return String(localized: "band_desc_theta", defaultValue: "温软漂浮的摇篮节律，叠入轻柔浪声与五度暖音，适合放空与睡前过渡。")
         case .alpha:
-            return String(localized: "band_desc_alpha", defaultValue: "松弛平顺的白昼节律，在保持头脑清醒的同时卸下紧绷感。")
+            return String(localized: "band_desc_alpha", defaultValue: "松弛平顺的白昼节律，在保持头脑清爽的同时慢慢卸下紧绷感。")
         case .gamma:
-            return String(localized: "band_desc_gamma", defaultValue: "40 拍/秒清澈高频微振，配轻盈海雾质感，保持专注清晰。")
+            return String(localized: "band_desc_gamma", defaultValue: "40 拍/秒轻晰微振，藏在柔润纯白噪底层里，温和陪伴专注思考。")
         }
     }
 
@@ -184,66 +184,92 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
     }
 }
 
-/// Offline ambient acoustic wash bed color.
+/// Offline physical-modeled ambient natural sound bed varieties.
 public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Sendable {
     case rainBrown
+    case streamWater
     case breezePink
+    case distantThunder
     case kilnOvertone
     case mistWhite
 
     public var id: String { rawValue }
 
+    /// Integer index passed directly to FeltPianoSynth real-time render callback (zero allocations).
+    public var synthModeIndex: Int {
+        switch self {
+        case .rainBrown: return 0
+        case .streamWater: return 1
+        case .breezePink: return 2
+        case .distantThunder: return 3
+        case .kilnOvertone: return 4
+        case .mistWhite: return 5
+        }
+    }
+
     public var title: String {
         switch self {
-        case .rainBrown: return String(localized: "wash_rain_brown", defaultValue: "雨声")
-        case .breezePink: return String(localized: "wash_breeze_pink", defaultValue: "风声")
-        case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "暖鸣")
-        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "薄雾")
+        case .rainBrown: return String(localized: "wash_rain_brown", defaultValue: "细雨")
+        case .streamWater: return String(localized: "wash_stream_water", defaultValue: "溪流")
+        case .breezePink: return String(localized: "wash_breeze_pink", defaultValue: "山风")
+        case .distantThunder: return String(localized: "wash_distant_thunder", defaultValue: "远雷")
+        case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "海浪")
+        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "白噪")
         }
     }
 
     public var iconName: String {
         switch self {
         case .rainBrown: return "cloud.rain.fill"
+        case .streamWater: return "drop.fill"
         case .breezePink: return "wind"
-        case .kilnOvertone: return "sun.haze.fill"
+        case .distantThunder: return "cloud.bolt.rain.fill"
+        case .kilnOvertone: return "water.waves"
         case .mistWhite: return "cloud.fog.fill"
         }
     }
 
     public var noiseGain: Double {
         switch self {
-        case .rainBrown: return 0.08
-        case .breezePink: return 0.06
-        case .kilnOvertone: return 0.035
-        case .mistWhite: return 0.055
+        case .rainBrown: return 0.22
+        case .streamWater: return 0.20
+        case .breezePink: return 0.21
+        case .distantThunder: return 0.25
+        case .kilnOvertone: return 0.21
+        case .mistWhite: return 0.16
         }
     }
 
     public var noiseColor: Double {
         switch self {
-        case .rainBrown: return 0.08
-        case .breezePink: return 0.30
-        case .kilnOvertone: return 0.20
-        case .mistWhite: return 0.52
+        case .rainBrown: return 0.14
+        case .streamWater: return 0.36
+        case .breezePink: return 0.28
+        case .distantThunder: return 0.10
+        case .kilnOvertone: return 0.22
+        case .mistWhite: return 0.56
         }
     }
 
     public var overtoneWarmth: Double {
         switch self {
-        case .rainBrown: return 0.68
-        case .breezePink: return 0.72
-        case .kilnOvertone: return 0.92
-        case .mistWhite: return 0.65
+        case .rainBrown: return 0.72
+        case .streamWater: return 0.78
+        case .breezePink: return 0.76
+        case .distantThunder: return 0.70
+        case .kilnOvertone: return 0.88
+        case .mistWhite: return 0.68
         }
     }
 
     public var companionNote: String {
         switch self {
-        case .rainBrown: return String(localized: "wash_note_rain", defaultValue: "绵密低沉的暖褐雨床，适合遮蔽日常环境杂音。")
-        case .breezePink: return String(localized: "wash_note_breeze", defaultValue: "贴近自然溪流的柔粉噪声，透气而不压迫。")
-        case .kilnOvertone: return String(localized: "wash_note_kiln", defaultValue: "丰富五度泛音共鸣叠加极淡微噪声，温润包覆感。")
-        case .mistWhite: return String(localized: "wash_note_mist", defaultValue: "更轻亮的海雾颗粒感，配 40 Hz Gamma 最透彻。")
+        case .rainBrown: return String(localized: "wash_note_rain", defaultValue: "细密舒缓的屋檐雨声叠加微雨滴落，温和遮蔽窗外杂音。")
+        case .streamWater: return String(localized: "wash_note_stream", defaultValue: "清澈山涧流水配合轻巧水泡叮咚，流动中慢慢平静下来。")
+        case .breezePink: return String(localized: "wash_note_breeze", defaultValue: "缓缓起伏的林间风声，松软透气，像窗边吹来的微风。")
+        case .distantThunder: return String(localized: "wash_note_thunder", defaultValue: "安静夜雨配天边缓缓滚过的远雷，沉稳安逸不惊扰。")
+        case .kilnOvertone: return String(localized: "wash_note_kiln", defaultValue: "约九秒一轮的温柔涨潮与退潮浪花，带你跟着海呼吸。")
+        case .mistWhite: return String(localized: "wash_note_mist", defaultValue: "柔滑不刺耳的纯白噪音幕布，轻轻隔离周围对话与环境音。")
         }
     }
 }
@@ -279,7 +305,7 @@ public struct ResonancePreset: Identifiable, Equatable, Codable, Sendable {
 
     /// Visual 3-track balance signature (noise, wave, music) derived cleanly from the preset's acoustics.
     public var trioSignature: (noise: Double, wave: Double, music: Double) {
-        let n = max(0.18, min(0.95, washKind.noiseGain / 0.10 * 0.58))
+        let n = max(0.18, min(0.95, washKind.noiseGain / 0.25 * 0.68))
         let w = max(0.28, min(0.92, band.defaultTrioBalance.wave))
         let m = max(0.22, min(0.85, band.defaultTrioBalance.music))
         return (noise: n, wave: w, music: m)
@@ -289,74 +315,74 @@ public struct ResonancePreset: Identifiable, Equatable, Codable, Sendable {
         ResonancePreset(
             id: "alpha_morning_dew",
             titleKey: "preset_alpha_morning_dew_title", defaultTitle: "朝露晴空 · 10 Hz",
-            subtitleKey: "preset_alpha_morning_dew_sub", defaultSubtitle: "清晨唤醒，明快不躁的 Alpha 心流声场",
-            band: .alpha, beatHz: 10.0, carrierHz: 216.0, washKind: .breezePink, hourWindow: .morning, durationHintMinutes: 15
+            subtitleKey: "preset_alpha_morning_dew_sub", defaultSubtitle: "清晨唤醒，明快不躁的溪水轻流心流声场",
+            band: .alpha, beatHz: 10.0, carrierHz: 164.8, washKind: .streamWater, hourWindow: .morning, durationHintMinutes: 15
         ),
         ResonancePreset(
             id: "gamma_clear_desk",
             titleKey: "preset_gamma_clear_desk_title", defaultTitle: "木桌清澈 · 40 Hz",
             subtitleKey: "preset_gamma_clear_desk_sub", defaultSubtitle: "早晨阅读与创作前的明晰高频专注锚",
-            band: .gamma, beatHz: 40.0, carrierHz: 256.0, washKind: .mistWhite, hourWindow: .morning, durationHintMinutes: 25
+            band: .gamma, beatHz: 40.0, carrierHz: 174.0, washKind: .mistWhite, hourWindow: .morning, durationHintMinutes: 25
         ),
         ResonancePreset(
             id: "alpha_ceramic_porch",
             titleKey: "preset_alpha_ceramic_porch_title", defaultTitle: "瓷檐微风 · 9 Hz",
-            subtitleKey: "preset_alpha_ceramic_porch_sub", defaultSubtitle: "微暖五度泛音托住轻松呼吸感",
-            band: .alpha, beatHz: 9.0, carrierHz: 204.0, washKind: .kilnOvertone, hourWindow: .morning, durationHintMinutes: 20
+            subtitleKey: "preset_alpha_ceramic_porch_sub", defaultSubtitle: "温柔海浪与暖泛音托住轻松呼吸感",
+            band: .alpha, beatHz: 9.0, carrierHz: 164.8, washKind: .kilnOvertone, hourWindow: .morning, durationHintMinutes: 20
         ),
         ResonancePreset(
             id: "alpha_afternoon_tea",
             titleKey: "preset_alpha_afternoon_tea_title", defaultTitle: "午后茶雾 · 10.5 Hz",
-            subtitleKey: "preset_alpha_afternoon_tea_sub", defaultSubtitle: "松弛平顺节奏，柔和化开午间困意与杂念",
-            band: .alpha, beatHz: 10.5, carrierHz: 216.0, washKind: .kilnOvertone, hourWindow: .afternoon, durationHintMinutes: 20
+            subtitleKey: "preset_alpha_afternoon_tea_sub", defaultSubtitle: "林间微风与舒缓声波，柔和化开午间困意与杂念",
+            band: .alpha, beatHz: 10.5, carrierHz: 164.8, washKind: .breezePink, hourWindow: .afternoon, durationHintMinutes: 20
         ),
         ResonancePreset(
             id: "theta_nap_hammock",
             titleKey: "preset_theta_nap_hammock_title", defaultTitle: "日光午睡 · 6 Hz",
             subtitleKey: "preset_theta_nap_hammock_sub", defaultSubtitle: "20 分钟浅眠小憩，轻盈落回温软怀抱",
-            band: .theta, beatHz: 6.0, carrierHz: 174.0, washKind: .breezePink, hourWindow: .afternoon, durationHintMinutes: 20
+            band: .theta, beatHz: 6.0, carrierHz: 136.1, washKind: .breezePink, hourWindow: .afternoon, durationHintMinutes: 20
         ),
         ResonancePreset(
             id: "gamma_laser_atelier",
             titleKey: "preset_gamma_laser_atelier_title", defaultTitle: "静默工坊 · 40 Hz",
-            subtitleKey: "preset_gamma_laser_atelier_sub", defaultSubtitle: "高频稳态脉动，隔绝纷扰进入深度心流",
-            band: .gamma, beatHz: 40.0, carrierHz: 264.0, washKind: .breezePink, hourWindow: .afternoon, durationHintMinutes: 30
+            subtitleKey: "preset_gamma_laser_atelier_sub", defaultSubtitle: "山风衬托轻晰微振，隔绝纷扰进入专注心流",
+            band: .gamma, beatHz: 40.0, carrierHz: 174.0, washKind: .breezePink, hourWindow: .afternoon, durationHintMinutes: 30
         ),
         ResonancePreset(
             id: "theta_twilight_kiln",
             titleKey: "preset_theta_twilight_kiln_title", defaultTitle: "暮色微光 · 5.5 Hz",
-            subtitleKey: "preset_theta_twilight_kiln_sub", defaultSubtitle: "傍晚卸下疲惫，温润暖泛音缓慢降噪过渡",
-            band: .theta, beatHz: 5.5, carrierHz: 174.0, washKind: .kilnOvertone, hourWindow: .evening, durationHintMinutes: 25
+            subtitleKey: "preset_theta_twilight_kiln_sub", defaultSubtitle: "傍晚卸下疲惫，海潮轻摇缓慢降噪过渡",
+            band: .theta, beatHz: 5.5, carrierHz: 136.1, washKind: .kilnOvertone, hourWindow: .evening, durationHintMinutes: 25
         ),
         ResonancePreset(
             id: "theta_rain_eaves",
             titleKey: "preset_theta_rain_eaves_title", defaultTitle: "棉檐晚雨 · 4.8 Hz",
-            subtitleKey: "preset_theta_rain_eaves_sub", defaultSubtitle: "绵密棕红雨声包覆轻哼泛音，进入睡意准备",
-            band: .theta, beatHz: 4.8, carrierHz: 164.0, washKind: .rainBrown, hourWindow: .evening, durationHintMinutes: 30
+            subtitleKey: "preset_theta_rain_eaves_sub", defaultSubtitle: "夜雨包覆天边轻柔远雷，安心窝进屋檐下",
+            band: .theta, beatHz: 4.8, carrierHz: 136.1, washKind: .distantThunder, hourWindow: .evening, durationHintMinutes: 30
         ),
         ResonancePreset(
             id: "alpha_reading_lamp",
             titleKey: "preset_alpha_reading_lamp_title", defaultTitle: "纸灯夜读 · 8.5 Hz",
-            subtitleKey: "preset_alpha_reading_lamp_sub", defaultSubtitle: "柔和慢速 Alpha，陪你翻完睡前最后一章",
-            band: .alpha, beatHz: 8.5, carrierHz: 196.0, washKind: .kilnOvertone, hourWindow: .evening, durationHintMinutes: 20
+            subtitleKey: "preset_alpha_reading_lamp_sub", defaultSubtitle: "柔和慢速浪声陪你翻完睡前最后一章",
+            band: .alpha, beatHz: 8.5, carrierHz: 164.8, washKind: .kilnOvertone, hourWindow: .evening, durationHintMinutes: 20
         ),
         ResonancePreset(
             id: "delta_deep_cotton",
             titleKey: "preset_delta_deep_cotton_title", defaultTitle: "深眠棉云 · 2.5 Hz",
-            subtitleKey: "preset_delta_deep_cotton_sub", defaultSubtitle: "2.5 Hz 极缓深波 + 136.1 Hz 暖底，整夜安稳伴眠",
-            band: .delta, beatHz: 2.5, carrierHz: 136.1, washKind: .rainBrown, hourWindow: .midnight, durationHintMinutes: 45
+            subtitleKey: "preset_delta_deep_cotton_sub", defaultSubtitle: "极缓深波配舒缓细雨，整夜安稳伴眠",
+            band: .delta, beatHz: 2.5, carrierHz: 110.0, washKind: .rainBrown, hourWindow: .midnight, durationHintMinutes: 45
         ),
         ResonancePreset(
             id: "delta_velvet_night",
             titleKey: "preset_delta_velvet_night_title", defaultTitle: "暗夜零噪 · 1.8 Hz",
-            subtitleKey: "preset_delta_velvet_night_sub", defaultSubtitle: "贴近夜晚舒缓慢波节律的极轻低鸣，暗屏低眩光伴睡",
-            band: .delta, beatHz: 1.8, carrierHz: 128.0, washKind: .rainBrown, hourWindow: .midnight, durationHintMinutes: 60
+            subtitleKey: "preset_delta_velvet_night_sub", defaultSubtitle: "轻柔细雨与极轻慢波节律，暗屏低眩光伴睡",
+            band: .delta, beatHz: 1.8, carrierHz: 110.0, washKind: .rainBrown, hourWindow: .midnight, durationHintMinutes: 60
         ),
         ResonancePreset(
             id: "theta_dream_drift",
             titleKey: "preset_theta_dream_drift_title", defaultTitle: "浮梦半醒 · 4.2 Hz",
-            subtitleKey: "preset_theta_dream_drift_sub", defaultSubtitle: "停留在浅睡临界线上的柔软波动与远景呼吸",
-            band: .theta, beatHz: 4.2, carrierHz: 152.0, washKind: .kilnOvertone, hourWindow: .midnight, durationHintMinutes: 35
+            subtitleKey: "preset_theta_dream_drift_sub", defaultSubtitle: "停留在浅睡临界线上的温柔潮汐与远景呼吸",
+            band: .theta, beatHz: 4.2, carrierHz: 136.1, washKind: .kilnOvertone, hourWindow: .midnight, durationHintMinutes: 35
         )
     ]
 }

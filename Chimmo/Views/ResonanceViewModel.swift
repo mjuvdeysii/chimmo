@@ -260,18 +260,18 @@ public final class ResonanceViewModel: ObservableObject {
     public var isochronicDepthForCurrentRoute: Double {
         if pureAmbientWashOnly { return 0.0 }
         if isHeadphonesConnected {
-            return selectedBand == .gamma ? 0.18 : 0.12
+            return 0.0
         }
         switch selectedBand {
-        case .delta: return 0.68
-        case .theta: return 0.64
-        case .alpha: return 0.58
-        case .gamma: return 0.52
+        case .delta: return 0.24
+        case .theta: return 0.22
+        case .alpha: return 0.18
+        case .gamma: return 0.12
         }
     }
 
     public var noiseLevel: Double {
-        max(0.0, min(1.0, noiseGain / 0.24))
+        max(0.0, min(1.0, noiseGain / 0.45))
     }
 
     public var effectiveWaveLevel: Double {
@@ -519,14 +519,11 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    public func cycleWashKind() {
-        let all = AcousticWashKind.allCases
-        guard let idx = all.firstIndex(of: washKind) else { return }
-        let next = all[(idx + 1) % all.count]
-        let keepCurrentGain = noiseLevel > 0.05 ? noiseGain : max(0.08, next.noiseGain)
-        washKind = next
-        noiseGain = keepCurrentGain
-        overtoneWarmth = next.overtoneWarmth
+    public func selectWashKind(_ kind: AcousticWashKind) {
+        let nextGain = noiseLevel > 0.05 ? noiseGain : max(0.18, kind.noiseGain)
+        washKind = kind
+        noiseGain = nextGain
+        overtoneWarmth = kind.overtoneWarmth
         if isResonancePlaying {
             pushSynthBedState()
         } else {
@@ -538,9 +535,16 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    public func cycleWashKind() {
+        let all = AcousticWashKind.allCases
+        guard let idx = all.firstIndex(of: washKind) else { return }
+        let next = all[(idx + 1) % all.count]
+        selectWashKind(next)
+    }
+
     public func setNoiseLevel(_ level: Double, autoStart: Bool = false) {
         let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.3
-        noiseGain = clamped * 0.24
+        noiseGain = clamped * 0.45
         if autoStart && clamped > 0.03 && !isResonancePlaying {
             startResonancePlayback()
             return
@@ -574,6 +578,45 @@ public final class ResonanceViewModel: ObservableObject {
         }
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    /// Cycles gentle wave moods (Deep Sleep / Unwind / Flow / Focus) while preserving the user's selected natural sound.
+    public func cycleWaveMood() {
+        if effectiveWaveLevel <= 0.02 {
+            pureAmbientWashOnly = false
+            waveLevel = selectedBand.defaultTrioBalance.wave
+            if isResonancePlaying {
+                pushSynthBedState()
+            } else {
+                startResonancePlayback()
+            }
+            syncNowPlaying()
+            if hapticsEnabled {
+                AcousticHapticsEngine.shared.playBrainwaveDetent(bandIndex: selectedBand.bandIndex)
+            }
+            return
+        }
+
+        let all = BrainwaveBand.allCases
+        guard let idx = all.firstIndex(of: selectedBand) else { return }
+        let next = all[(idx + 1) % all.count]
+        selectedBand = next
+        beatHz = next.defaultBeatHz
+        carrierHz = next.defaultCarrierHz
+        waveLevel = max(0.28, next.defaultTrioBalance.wave)
+        activePreset = nil
+        pureAmbientWashOnly = false
+
+        if isResonancePlaying {
+            synth.setSleepFadeMultiplier(1.0)
+            pushSynthBedState()
+        } else {
+            startResonancePlayback()
+        }
+        syncNowPlaying()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playBrainwaveDetent(bandIndex: next.bandIndex)
         }
     }
 
@@ -649,30 +692,37 @@ public final class ResonanceViewModel: ObservableObject {
         hasCompletedOnboarding = true
         switch intent {
         case .sleep:
+            selectBand(.delta, startPlayingIfIdle: false)
             pureAmbientWashOnly = false
-            let trio = BrainwaveBand.delta.defaultTrioBalance
-            noiseGain = trio.noise * 0.24
-            waveLevel = trio.wave
-            musicLevel = trio.music
-            selectBand(.delta, startPlayingIfIdle: true)
+            washKind = .rainBrown
+            overtoneWarmth = AcousticWashKind.rainBrown.overtoneWarmth
+            noiseGain = 0.28
+            waveLevel = 0.30
+            musicLevel = 0.38
+            startResonancePlayback()
         case .unwind:
+            selectBand(.theta, startPlayingIfIdle: false)
             pureAmbientWashOnly = false
-            let trio = BrainwaveBand.theta.defaultTrioBalance
-            noiseGain = trio.noise * 0.24
-            waveLevel = trio.wave
-            musicLevel = trio.music
-            selectBand(.theta, startPlayingIfIdle: true)
+            washKind = .streamWater
+            overtoneWarmth = AcousticWashKind.streamWater.overtoneWarmth
+            noiseGain = 0.26
+            waveLevel = 0.32
+            musicLevel = 0.50
+            startResonancePlayback()
         case .focus:
+            selectBand(.alpha, startPlayingIfIdle: false)
             pureAmbientWashOnly = false
-            let trio = BrainwaveBand.gamma.defaultTrioBalance
-            noiseGain = trio.noise * 0.24
-            waveLevel = trio.wave
-            musicLevel = trio.music
-            selectBand(.gamma, startPlayingIfIdle: true)
+            washKind = .breezePink
+            overtoneWarmth = AcousticWashKind.breezePink.overtoneWarmth
+            noiseGain = 0.26
+            waveLevel = 0.32
+            musicLevel = 0.44
+            startResonancePlayback()
         case .pureRain:
             activePreset = nil
-            washKind = .rainBrown
-            noiseGain = 0.15
+            washKind = .distantThunder
+            overtoneWarmth = AcousticWashKind.distantThunder.overtoneWarmth
+            noiseGain = 0.32
             waveLevel = 0.0
             musicLevel = 0.0
             pureAmbientWashOnly = true
@@ -684,7 +734,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func setNoiseGain(_ gain: Double) {
-        let clamped = gain.isFinite ? max(0.0, min(0.24, gain)) : 0.08
+        let clamped = gain.isFinite ? max(0.0, min(0.45, gain)) : 0.18
         noiseGain = clamped
         if isResonancePlaying {
             pushSynthBedState()
@@ -1210,10 +1260,11 @@ public final class ResonanceViewModel: ObservableObject {
                 gain: 0.0,
                 isochronicDepth: 0.0,
                 overtoneWarmth: 0.0,
-                noiseGain: max(0.08, noiseGain),
+                noiseGain: max(0.16, noiseGain),
                 noiseColor: washKind.noiseColor,
                 frissonTension: 0.0,
-                pureWashOnly: true
+                pureWashOnly: true,
+                washMode: washKind.synthModeIndex
             )
             return
         }
@@ -1228,17 +1279,18 @@ public final class ResonanceViewModel: ObservableObject {
                 noiseGain: noiseGain,
                 noiseColor: washKind.noiseColor,
                 frissonTension: 0.0,
-                pureWashOnly: true
+                pureWashOnly: true,
+                washMode: washKind.synthModeIndex
             )
             return
         }
 
         let baseGain: Double
         switch selectedBand {
-        case .delta: baseGain = 0.44
-        case .theta: baseGain = 0.42
-        case .alpha: baseGain = 0.40
-        case .gamma: baseGain = 0.34
+        case .delta: baseGain = 0.18
+        case .theta: baseGain = 0.17
+        case .alpha: baseGain = 0.16
+        case .gamma: baseGain = 0.13
         }
         let scaledGain = baseGain * (0.24 + 0.76 * effWave)
         synth.setBrainwaveBed(
@@ -1250,7 +1302,8 @@ public final class ResonanceViewModel: ObservableObject {
             noiseGain: noiseGain,
             noiseColor: washKind.noiseColor,
             frissonTension: frissonCharge,
-            pureWashOnly: false
+            pureWashOnly: false,
+            washMode: washKind.synthModeIndex
         )
     }
 

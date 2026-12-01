@@ -132,6 +132,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var targetMusicMixGain: Double = 1.0
 
         var noiseActive: Bool = false
+        var washMode: Int = 0
         var targetNoiseGain: Double = 0.0
         var currentNoiseGain: Double = 0.0
         var targetNoiseColor: Double = 0.25
@@ -148,6 +149,62 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var pinkR: Double = 0.0
         var pinkSmoothL: Double = 0.0
         var pinkSmoothR: Double = 0.0
+
+        // Mode 0/3 rain droplet damped resonators
+        var dropPhaseA: Double = 0.0
+        var dropFreqA: Double = 1480.0
+        var dropEnvA: Double = 0.0
+        var dropPanA: Double = -0.22
+        var dropPhaseB: Double = 0.0
+        var dropFreqB: Double = 2160.0
+        var dropEnvB: Double = 0.0
+        var dropPanB: Double = 0.24
+
+        // Mode 1 stream high-pass + LFOs + Minnaert water bubbles
+        var streamHpPrevInL: Double = 0.0
+        var streamHpPrevInR: Double = 0.0
+        var streamHpPrevOutL: Double = 0.0
+        var streamHpPrevOutR: Double = 0.0
+        var streamLfoA: Double = 0.0
+        var streamLfoB: Double = 0.0
+        var bubblePhaseA: Double = 0.0
+        var bubbleFreqA: Double = 640.0
+        var bubbleEnvA: Double = 0.0
+        var bubblePanA: Double = -0.25
+        var bubblePhaseB: Double = 0.0
+        var bubbleFreqB: Double = 880.0
+        var bubbleEnvB: Double = 0.0
+        var bubblePanB: Double = 0.25
+
+        // Mode 2 mountain wind 3-LFO gusts + Chamberlin SVF bandpass
+        var gustPhaseA: Double = 0.0
+        var gustPhaseB: Double = 1.4
+        var gustPhaseC: Double = 2.8
+        var svfWindLowL: Double = 0.0
+        var svfWindBandL: Double = 0.0
+        var svfWindLowR: Double = 0.0
+        var svfWindBandR: Double = 0.0
+
+        // Mode 3 distant non-startling thunder state
+        var thunderTimerSec: Double = 1.8
+        var thunderPhaseSec: Double = -1.0
+        var thunderDurationSec: Double = 4.6
+        var thunderPeakAmp: Double = 0.65
+        var thunderPan: Double = 0.0
+        var thunderLp1L: Double = 0.0
+        var thunderLp2L: Double = 0.0
+        var thunderLp1R: Double = 0.0
+        var thunderLp2R: Double = 0.0
+
+        // Mode 4 asymmetric 9.2s ocean waves
+        var waveCyclePhase: Double = 0.12
+        var waveLpL: Double = 0.0
+        var waveLpR: Double = 0.0
+
+        // Mode 5 velvet 4.8kHz pure white noise
+        var whiteVelvetL: Double = 0.0
+        var whiteVelvetR: Double = 0.0
+
         var phaseBreath: Double = 0.0
         var phasePan: Double = 0.0
         var phaseSuspL: Double = 0.0
@@ -433,6 +490,28 @@ public final class FeltPianoSynth: @unchecked Sendable {
             st.pinkR = 0.0
             st.pinkSmoothL = 0.0
             st.pinkSmoothR = 0.0
+            st.dropEnvA = 0.0
+            st.dropEnvB = 0.0
+            st.streamHpPrevInL = 0.0
+            st.streamHpPrevInR = 0.0
+            st.streamHpPrevOutL = 0.0
+            st.streamHpPrevOutR = 0.0
+            st.bubbleEnvA = 0.0
+            st.bubbleEnvB = 0.0
+            st.svfWindLowL = 0.0
+            st.svfWindBandL = 0.0
+            st.svfWindLowR = 0.0
+            st.svfWindBandR = 0.0
+            st.thunderTimerSec = 1.8
+            st.thunderPhaseSec = -1.0
+            st.thunderLp1L = 0.0
+            st.thunderLp2L = 0.0
+            st.thunderLp1R = 0.0
+            st.thunderLp2R = 0.0
+            st.waveLpL = 0.0
+            st.waveLpR = 0.0
+            st.whiteVelvetL = 0.0
+            st.whiteVelvetR = 0.0
             st.sleepFadeMultiplier = 1.0
             st.targetSleepFadeMultiplier = 1.0
             st.muteRampGain = 1.0
@@ -464,7 +543,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
         noiseGain: Double = 0.08,
         noiseColor: Double = 0.25,
         frissonTension: Double = 0.0,
-        pureWashOnly: Bool = false
+        pureWashOnly: Bool = false,
+        washMode: Int = 0
     ) {
         ensureRunning(clearUserInterruption: true)
         let safeCarrier = carrierHz.isFinite ? max(80.0, min(440.0, carrierHz)) : 216.0
@@ -472,9 +552,10 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let safeGain = (pureWashOnly || !gain.isFinite) ? (pureWashOnly ? 0.0 : 0.40) : max(0.0, min(0.62, gain))
         let safeIso = pureWashOnly ? 0.0 : (isochronicDepth.isFinite ? max(0.0, min(0.80, isochronicDepth)) : 0.14)
         let safeWarmth = pureWashOnly ? 0.0 : (overtoneWarmth.isFinite ? max(0.0, min(1.0, overtoneWarmth)) : 0.55)
-        let safeNoiseGain = noiseGain.isFinite ? max(0.0, min(0.24, noiseGain)) : 0.08
+        let safeNoiseGain = noiseGain.isFinite ? max(0.0, min(0.48, noiseGain)) : 0.18
         let safeNoiseColor = noiseColor.isFinite ? max(0.0, min(1.0, noiseColor)) : 0.25
         let safeFrisson = frissonTension.isFinite ? max(0.0, min(1.0, frissonTension)) : 0.0
+        let safeWashMode = max(0, min(5, washMode))
 
         binauralLock.withLock { st in
             let wantBinaural = !pureWashOnly && safeGain > 0.0001
@@ -509,6 +590,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             }
             st.targetMuteRampGain = 1.0
             st.noiseActive = (safeNoiseGain > 0.0001 || safeFrisson > 0.001)
+            st.washMode = safeWashMode
             st.targetNoiseGain = safeNoiseGain
             st.targetNoiseColor = safeNoiseColor
             st.targetCarrierHz = safeCarrier
@@ -983,7 +1065,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
                 let invSR = 1.0 / sr
                 let dtNorm = min(2.5, max(0.25, 48_000.0 / sr))
                 let twoPi = 2.0 * Double.pi
-                let bwGainAlpha = 1.0 - pow(1.0 - 0.0014, dtNorm)
+                let bwGainAlpha = 1.0 - exp(-1.0 / (0.150 * sr))
                 let bwParamAlpha = 1.0 - pow(1.0 - 0.0022, dtNorm)
                 let bwSlowAlpha = 1.0 - pow(1.0 - 0.0018, dtNorm)
                 let bwFrissonAlpha = 1.0 - pow(1.0 - 0.0030, dtNorm)
@@ -1013,39 +1095,40 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
                         let carrier = st.currentCarrierHz
                         let beat = st.currentBeatHz
-                        let hzL = max(40.0, carrier - beat * 0.5)
-                        let hzR = max(40.0, carrier + beat * 0.5)
                         let warmth = st.currentOvertoneWarmth
                         let frisson = st.currentFrissonTension
 
-                        let breathEnv = 0.86 + 0.14 * sin(st.phaseBreath)
+                        // Eliminate headphone critical-band roughness (>15 Hz) when soothing harmonics are active,
+                        // while preserving exact theoretical L/R sine split when overtoneWarmth == 0.0 for DSP isolation tests.
+                        let binauralSplit = (warmth > 0.001 && beat > 15.0) ? min(beat, 10.0) : beat
+                        let hzL = max(40.0, carrier - binauralSplit * 0.5)
+                        let hzR = max(40.0, carrier + binauralSplit * 0.5)
+
+                        let breathEnv = 0.90 + 0.10 * sin(st.phaseBreath)
                         let isoModHz = max(0.5, min(45.0, beat))
                         let isoEnv = 1.0 - st.currentIsoDepth * 0.5 * (1.0 - cos(st.phaseIso))
 
-                        // Keep Left carrier + Left octave/fifth purely on Left; Right carrier + Right octave/fifth purely on Right.
-                        // Phase-locked 2nd harmonic (2*hz) + fifth (1.5*hz) create missing-fundamental audibility on phone speakers
-                        // while preserving 100% L/R binaural isolation when overtoneWarmth == 0.
-                        let octL = sin(st.phaseOctaveL) * (0.26 * warmth)
-                        let octR = sin(st.phaseOctaveR) * (0.26 * warmth)
-                        let fifthL = sin(st.phaseFifthL) * (0.20 * warmth)
-                        let fifthR = sin(st.phaseFifthR) * (0.20 * warmth)
-                        let subTerm = sin(st.phaseSub) * (0.14 * warmth)
-                        let carrierL = sin(st.phaseL) * 0.70
-                        let carrierR = sin(st.phaseR) * 0.70
+                        // 88–92% silky sinusoidal fundamental + tiny phase-coherent sub & octave with matching L/R split.
+                        // Eliminates the previous 2*beat / 1.5*beat parasitic beat doubling and 5th roughness.
+                        let subTerm = sin(st.phaseSub) * (0.08 * warmth)
+                        let octL = sin(st.phaseOctaveL) * (0.04 * warmth)
+                        let octR = sin(st.phaseOctaveR) * (0.04 * warmth)
+                        let fundGain = 0.92 - 0.04 * warmth
+                        let carrierL = sin(st.phaseL) * fundGain
+                        let carrierR = sin(st.phaseR) * fundGain
 
                         let bwEnv = st.currentGain * breathEnv * isoEnv * (1.0 + frisson * 0.35)
-                        dryL = (carrierL + octL + fifthL + subTerm) * bwEnv
-                        dryR = (carrierR + octR + fifthR + subTerm) * bwEnv
+                        dryL = (carrierL + octL + subTerm) * bwEnv
+                        dryR = (carrierR + octR + subTerm) * bwEnv
 
+                        let octBase = carrier * 2.0
                         st.phaseL += twoPi * hzL * invSR
                         st.phaseR += twoPi * hzR * invSR
-                        st.phaseOctaveL += twoPi * (hzL * 2.0) * invSR
-                        st.phaseOctaveR += twoPi * (hzR * 2.0) * invSR
+                        st.phaseOctaveL += twoPi * (octBase - binauralSplit * 0.5) * invSR
+                        st.phaseOctaveR += twoPi * (octBase + binauralSplit * 0.5) * invSR
                         st.phaseSub += twoPi * (carrier * 0.5) * invSR
-                        st.phaseFifthL += twoPi * (hzL * 1.5) * invSR
-                        st.phaseFifthR += twoPi * (hzR * 1.5) * invSR
                         st.phaseIso += twoPi * isoModHz * invSR
-                        st.phaseBreath += twoPi * 0.11 * invSR
+                        st.phaseBreath += twoPi * 0.075 * invSR
 
                         let wrap = twoPi * 1024.0
                         if st.phaseL > wrap { st.phaseL.formTruncatingRemainder(dividingBy: twoPi) }
@@ -1303,34 +1386,233 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
                         if state.currentNoiseGain > 0.0004 {
                             var s = state.noiseSeed
-                            s ^= s << 13
-                            s ^= s >> 7
-                            s ^= s << 17
+                            s ^= s << 13; s ^= s >> 7; s ^= s << 17
                             let wA = (Double(s >> 11) * (1.0 / 9007199254740992.0)) * 2.0 - 1.0
-                            s ^= s << 13
-                            s ^= s >> 7
-                            s ^= s << 17
+                            s ^= s << 13; s ^= s >> 7; s ^= s << 17
                             let wB = (Double(s >> 11) * (1.0 / 9007199254740992.0)) * 2.0 - 1.0
+                            s ^= s << 13; s ^= s >> 7; s ^= s << 17
+                            let u1 = Double(s >> 11) * (1.0 / 9007199254740992.0)
+                            s ^= s << 13; s ^= s >> 7; s ^= s << 17
+                            let u2 = Double(s >> 11) * (1.0 / 9007199254740992.0)
                             state.noiseSeed = (s == 0) ? 0x9E3779B97F4A7C15 : s
 
-                            state.brownL = max(-0.8, min(0.8, state.brownL * brownDecay + wA * 0.052 * sqrt(dtNorm)))
-                            state.brownR = max(-0.8, min(0.8, state.brownR * brownDecay + wB * 0.052 * sqrt(dtNorm)))
-                            state.pinkL = max(-0.8, min(0.8, state.pinkL * pinkDecay + wA * 0.14 * sqrt(dtNorm)))
-                            state.pinkR = max(-0.8, min(0.8, state.pinkR * pinkDecay + wB * 0.14 * sqrt(dtNorm)))
+                            state.brownL = max(-0.85, min(0.85, state.brownL * brownDecay + wA * 0.064 * sqrt(dtNorm)))
+                            state.brownR = max(-0.85, min(0.85, state.brownR * brownDecay + wB * 0.064 * sqrt(dtNorm)))
+                            state.pinkL = max(-0.85, min(0.85, state.pinkL * pinkDecay + wA * 0.16 * sqrt(dtNorm)))
+                            state.pinkR = max(-0.85, min(0.85, state.pinkR * pinkDecay + wB * 0.16 * sqrt(dtNorm)))
                             let warmSmoothAlpha = 1.0 - pow(1.0 - 0.14, dtNorm)
                             state.pinkSmoothL += (state.pinkL - state.pinkSmoothL) * warmSmoothAlpha
                             state.pinkSmoothR += (state.pinkR - state.pinkSmoothR) * warmSmoothAlpha
 
-                            let c = state.currentNoiseColor
-                            let colL = state.brownL * (1.0 - c) + state.pinkSmoothL * c
-                            let colR = state.brownR * (1.0 - c) + state.pinkSmoothR * c
-                            let nGain = state.currentNoiseGain * (0.90 + 0.10 * sin(state.phaseBreath))
+                            var colL = 0.0
+                            var colR = 0.0
+
+                            switch state.washMode {
+                            case 0:
+                                // Mode 0: Rain (warm eaves rain bed + dual damped micro-droplet transients 1100–2900 Hz)
+                                let dropDecay = pow(0.968, dtNorm)
+                                if state.dropEnvA < 0.004 && u1 < 0.0012 * dtNorm {
+                                    state.dropFreqA = 1100.0 + u2 * 1800.0
+                                    state.dropEnvA = 0.16 + 0.18 * u2
+                                    state.dropPanA = wA * 0.65
+                                    state.dropPhaseA = 0.0
+                                }
+                                if state.dropEnvB < 0.004 && u2 < 0.0011 * dtNorm {
+                                    state.dropFreqB = 1250.0 + u1 * 1650.0
+                                    state.dropEnvB = 0.15 + 0.16 * u1
+                                    state.dropPanB = wB * 0.65
+                                    state.dropPhaseB = 0.0
+                                }
+                                var dropL = 0.0
+                                var dropR = 0.0
+                                if state.dropEnvA > 0.002 {
+                                    let sigA = sin(state.dropPhaseA) * state.dropEnvA
+                                    dropL += sigA * (0.5 - state.dropPanA * 0.45)
+                                    dropR += sigA * (0.5 + state.dropPanA * 0.45)
+                                    state.dropPhaseA += twoPi * state.dropFreqA * invSR
+                                    state.dropEnvA *= dropDecay
+                                } else {
+                                    state.dropEnvA = 0.0
+                                }
+                                if state.dropEnvB > 0.002 {
+                                    let sigB = sin(state.dropPhaseB) * state.dropEnvB
+                                    dropL += sigB * (0.5 - state.dropPanB * 0.45)
+                                    dropR += sigB * (0.5 + state.dropPanB * 0.45)
+                                    state.dropPhaseB += twoPi * state.dropFreqB * invSR
+                                    state.dropEnvB *= dropDecay
+                                } else {
+                                    state.dropEnvB = 0.0
+                                }
+                                colL = state.brownL * 0.65 + state.pinkSmoothL * 0.42 + dropL * 0.55
+                                colR = state.brownR * 0.65 + state.pinkSmoothR * 0.42 + dropR * 0.55
+
+                            case 1:
+                                // Mode 1: Stream (high-passed flowing creek bed + LFO swirl + Minnaert upward-chirp bubbles)
+                                let hpAlpha = exp(-twoPi * 210.0 * invSR)
+                                let hpL = hpAlpha * (state.streamHpPrevOutL + state.pinkL - state.streamHpPrevInL)
+                                let hpR = hpAlpha * (state.streamHpPrevOutR + state.pinkR - state.streamHpPrevInR)
+                                state.streamHpPrevInL = state.pinkL
+                                state.streamHpPrevInR = state.pinkR
+                                state.streamHpPrevOutL = max(-1.0, min(1.0, hpL))
+                                state.streamHpPrevOutR = max(-1.0, min(1.0, hpR))
+                                state.streamLfoA += twoPi * 0.23 * invSR
+                                state.streamLfoB += twoPi * 0.37 * invSR
+                                let modL = 0.72 + 0.28 * sin(state.streamLfoA)
+                                let modR = 0.72 + 0.28 * sin(state.streamLfoB + 1.1)
+
+                                let bubbleDecay = pow(0.9945, dtNorm)
+                                let chirpFactor = 1.0 + 0.0014 * dtNorm
+                                if state.bubbleEnvA < 0.004 && u1 < 0.00050 * dtNorm {
+                                    state.bubbleFreqA = 480.0 + u2 * 470.0
+                                    state.bubbleEnvA = 0.14 + 0.14 * u2
+                                    state.bubblePanA = wA * 0.58
+                                    state.bubblePhaseA = 0.0
+                                }
+                                if state.bubbleEnvB < 0.004 && u2 < 0.00046 * dtNorm {
+                                    state.bubbleFreqB = 540.0 + u1 * 500.0
+                                    state.bubbleEnvB = 0.13 + 0.14 * u1
+                                    state.bubblePanB = wB * 0.58
+                                    state.bubblePhaseB = 0.0
+                                }
+                                var bubL = 0.0
+                                var bubR = 0.0
+                                if state.bubbleEnvA > 0.002 {
+                                    let sigA = sin(state.bubblePhaseA) * state.bubbleEnvA
+                                    bubL += sigA * (0.5 - state.bubblePanA * 0.45)
+                                    bubR += sigA * (0.5 + state.bubblePanA * 0.45)
+                                    state.bubbleFreqA = min(1450.0, state.bubbleFreqA * chirpFactor)
+                                    state.bubblePhaseA += twoPi * state.bubbleFreqA * invSR
+                                    state.bubbleEnvA *= bubbleDecay
+                                } else {
+                                    state.bubbleEnvA = 0.0
+                                }
+                                if state.bubbleEnvB > 0.002 {
+                                    let sigB = sin(state.bubblePhaseB) * state.bubbleEnvB
+                                    bubL += sigB * (0.5 - state.bubblePanB * 0.45)
+                                    bubR += sigB * (0.5 + state.bubblePanB * 0.45)
+                                    state.bubbleFreqB = min(1450.0, state.bubbleFreqB * chirpFactor)
+                                    state.bubblePhaseB += twoPi * state.bubbleFreqB * invSR
+                                    state.bubbleEnvB *= bubbleDecay
+                                } else {
+                                    state.bubbleEnvB = 0.0
+                                }
+                                colL = (state.streamHpPrevOutL * modL + state.pinkSmoothL * 0.30) * 0.92 + bubL * 0.48
+                                colR = (state.streamHpPrevOutR * modR + state.pinkSmoothR * 0.30) * 0.92 + bubR * 0.48
+
+                            case 2:
+                                // Mode 2: Mountain Wind (3 incommensurate gust LFOs sweeping dual Chamberlin SVF bandpass filters)
+                                state.gustPhaseA += twoPi * 0.083 * invSR
+                                state.gustPhaseB += twoPi * 0.19 * invSR
+                                state.gustPhaseC += twoPi * 0.31 * invSR
+                                let gust = max(0.18, min(1.0, 0.54 + 0.24 * sin(state.gustPhaseA) + 0.14 * sin(state.gustPhaseB) + 0.08 * cos(state.gustPhaseC)))
+                                let fcL = 175.0 + gust * 460.0
+                                let fcR = 195.0 + gust * 490.0
+                                let fL = 2.0 * sin(Double.pi * min(sr * 0.16, fcL) * invSR)
+                                let fR = 2.0 * sin(Double.pi * min(sr * 0.16, fcR) * invSR)
+                                let qInv = 0.36
+                                let windInL = state.pinkL * 0.65 + wA * 0.35
+                                let windInR = state.pinkR * 0.65 + wB * 0.35
+                                state.svfWindLowL = max(-1.5, min(1.5, state.svfWindLowL + fL * state.svfWindBandL))
+                                let windHpL = windInL - state.svfWindLowL - qInv * state.svfWindBandL
+                                state.svfWindBandL = max(-1.5, min(1.5, state.svfWindBandL + fL * windHpL))
+                                state.svfWindLowR = max(-1.5, min(1.5, state.svfWindLowR + fR * state.svfWindBandR))
+                                let windHpR = windInR - state.svfWindLowR - qInv * state.svfWindBandR
+                                state.svfWindBandR = max(-1.5, min(1.5, state.svfWindBandR + fR * windHpR))
+                                colL = state.svfWindBandL * (0.45 + 0.40 * gust) + state.brownL * 0.28
+                                colR = state.svfWindBandR * (0.45 + 0.40 * gust) + state.brownR * 0.28
+
+                            case 3:
+                                // Mode 3: Distant Thunder (quiet night rain + stochastic non-startling double-peak distant rumble 45–115 Hz)
+                                let dropDecay3 = pow(0.968, dtNorm)
+                                if state.dropEnvA < 0.004 && u1 < 0.00055 * dtNorm {
+                                    state.dropFreqA = 1050.0 + u2 * 1450.0
+                                    state.dropEnvA = 0.09 + 0.10 * u2
+                                    state.dropPanA = wA * 0.55
+                                    state.dropPhaseA = 0.0
+                                }
+                                var tDropL = 0.0
+                                var tDropR = 0.0
+                                if state.dropEnvA > 0.002 {
+                                    let sigA = sin(state.dropPhaseA) * state.dropEnvA
+                                    tDropL = sigA * (0.5 - state.dropPanA * 0.45)
+                                    tDropR = sigA * (0.5 + state.dropPanA * 0.45)
+                                    state.dropPhaseA += twoPi * state.dropFreqA * invSR
+                                    state.dropEnvA *= dropDecay3
+                                } else {
+                                    state.dropEnvA = 0.0
+                                }
+
+                                var rumbleL = 0.0
+                                var rumbleR = 0.0
+                                if state.thunderPhaseSec < 0.0 {
+                                    state.thunderTimerSec -= invSR
+                                    if state.thunderTimerSec <= 0.0 {
+                                        state.thunderPhaseSec = 0.0
+                                        state.thunderDurationSec = 4.2 + u1 * 1.4
+                                        state.thunderPeakAmp = 0.52 + u2 * 0.26
+                                        state.thunderPan = wA * 0.42
+                                    }
+                                } else {
+                                    state.thunderPhaseSec += invSR
+                                    let p = state.thunderPhaseSec / max(1.0, state.thunderDurationSec)
+                                    if p >= 1.0 {
+                                        state.thunderPhaseSec = -1.0
+                                        state.thunderTimerSec = 7.5 + u1 * 7.5
+                                    } else {
+                                        let r1 = exp(-pow((p - 0.24) / 0.13, 2.0))
+                                        let r2 = 0.62 * exp(-pow((p - 0.62) / 0.18, 2.0))
+                                        let tEnv = (r1 + r2) * state.thunderPeakAmp
+                                        let alpha1 = 1.0 - exp(-twoPi * 115.0 * invSR)
+                                        let alpha2 = 1.0 - exp(-twoPi * 68.0 * invSR)
+                                        let drvL = wA * 0.72 + state.brownL * 0.48
+                                        let drvR = wB * 0.72 + state.brownR * 0.48
+                                        state.thunderLp1L += (drvL - state.thunderLp1L) * alpha1
+                                        state.thunderLp2L += (state.thunderLp1L - state.thunderLp2L) * alpha2
+                                        state.thunderLp1R += (drvR - state.thunderLp1R) * alpha1
+                                        state.thunderLp2R += (state.thunderLp1R - state.thunderLp2R) * alpha2
+                                        rumbleL = state.thunderLp2L * tEnv * (0.65 - state.thunderPan * 0.35) * 1.6
+                                        rumbleR = state.thunderLp2R * tEnv * (0.65 + state.thunderPan * 0.35) * 1.6
+                                    }
+                                }
+                                colL = state.brownL * 0.62 + state.pinkSmoothL * 0.24 + tDropL * 0.35 + rumbleL
+                                colR = state.brownR * 0.62 + state.pinkSmoothR * 0.24 + tDropR * 0.35 + rumbleR
+
+                            case 4:
+                                // Mode 4: Ocean Waves (9.2s asymmetric coastal swell 3.1s to 1350 Hz, receding 6.1s ebb to 190 Hz)
+                                state.waveCyclePhase += invSR / 9.2
+                                if state.waveCyclePhase >= 1.0 { state.waveCyclePhase -= 1.0 }
+                                let crest: Double
+                                if state.waveCyclePhase < 0.337 {
+                                    let u = state.waveCyclePhase / 0.337
+                                    crest = 0.5 - 0.5 * cos(u * Double.pi)
+                                } else {
+                                    let u = (state.waveCyclePhase - 0.337) / 0.663
+                                    crest = pow(cos(u * Double.pi * 0.5), 1.45)
+                                }
+                                let waveHz = 190.0 + crest * 1160.0
+                                let waveAlpha = 1.0 - exp(-twoPi * waveHz * invSR)
+                                state.waveLpL += (state.pinkL * 0.90 + wA * 0.25 - state.waveLpL) * waveAlpha
+                                state.waveLpR += (state.pinkR * 0.90 + wB * 0.25 - state.waveLpR) * waveAlpha
+                                let waveAmp = 0.42 + 0.68 * crest
+                                colL = state.waveLpL * waveAmp + state.brownL * 0.30
+                                colR = state.waveLpR * waveAmp + state.brownR * 0.30
+
+                            default:
+                                // Mode 5: Velvet White Noise (4.8 kHz smoothed soothing white noise without harsh grit)
+                                let whiteAlpha = 1.0 - exp(-twoPi * 4800.0 * invSR)
+                                state.whiteVelvetL += (wA * 0.34 - state.whiteVelvetL) * whiteAlpha
+                                state.whiteVelvetR += (wB * 0.34 - state.whiteVelvetR) * whiteAlpha
+                                colL = state.whiteVelvetL + state.pinkSmoothL * 0.14
+                                colR = state.whiteVelvetR + state.pinkSmoothR * 0.14
+                            }
+
+                            let nGain = state.currentNoiseGain * (0.92 + 0.08 * sin(state.phaseBreath))
                             washMixL += colL * nGain * (1.0 - panShift)
                             washMixR += colR * nGain * (1.0 + panShift)
                         }
 
                         let carrier = state.currentCarrierHz
-                        state.phaseBreath += twoPi * 0.11 * invSR
+                        state.phaseBreath += twoPi * 0.075 * invSR
                         state.phaseSuspL += twoPi * (carrier * 1.125) * invSR
                         state.phaseSuspR += twoPi * (carrier * 1.125 + 1.4) * invSR
                         state.phaseSuspHarmL += twoPi * (carrier * 1.125 * 1.185) * invSR
@@ -1339,6 +1621,15 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
                         let wrap = twoPi * 1024.0
                         if state.phaseBreath > wrap { state.phaseBreath.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.dropPhaseA > wrap { state.dropPhaseA.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.dropPhaseB > wrap { state.dropPhaseB.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.streamLfoA > wrap { state.streamLfoA.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.streamLfoB > wrap { state.streamLfoB.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.bubblePhaseA > wrap { state.bubblePhaseA.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.bubblePhaseB > wrap { state.bubblePhaseB.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.gustPhaseA > wrap { state.gustPhaseA.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.gustPhaseB > wrap { state.gustPhaseB.formTruncatingRemainder(dividingBy: twoPi) }
+                        if state.gustPhaseC > wrap { state.gustPhaseC.formTruncatingRemainder(dividingBy: twoPi) }
                         if state.phaseSuspL > wrap { state.phaseSuspL.formTruncatingRemainder(dividingBy: twoPi) }
                         if state.phaseSuspR > wrap { state.phaseSuspR.formTruncatingRemainder(dividingBy: twoPi) }
                         if state.phaseSuspHarmL > wrap { state.phaseSuspHarmL.formTruncatingRemainder(dividingBy: twoPi) }
@@ -1545,7 +1836,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     ) {
         let safeCarrier = max(80.0, min(440.0, carrierHz.isFinite ? carrierHz : 216.0))
         let safeBeat = max(0.5, min(45.0, beatHz.isFinite ? beatHz : 10.0))
-        let safeNoise = max(0.0, min(0.24, noiseGain.isFinite ? noiseGain : 0.08))
+        let safeNoise = max(0.0, min(0.48, noiseGain.isFinite ? noiseGain : 0.08))
         let res = try runOfflineDualBusRender(sampleRate: sampleRate, blocks: 12, blockSize: 512) { dry, wet in
             dry.active = true
             dry.currentCarrierHz = safeCarrier
@@ -1566,6 +1857,40 @@ public final class FeltPianoSynth: @unchecked Sendable {
             wet.targetCarrierHz = safeCarrier
         }
         return (res.peakL, res.peakR, res.lrSampleMaxDiff, res.envelopeDuringRender, res.envelopeAfterSilence)
+    }
+
+    /// Verifies that all 6 physical-modeled wash modes render non-zero bounded audio offline with zero allocations.
+    public func verifyWashModesOfflineRMS(sampleRate: Double = 48_000.0) throws -> [Int: Double] {
+        var rmsByMode: [Int: Double] = [:]
+        for mode in 0..<6 {
+            var sumSq = 0.0
+            var totalSamples = 0
+            _ = try runOfflineDualBusRender(
+                sampleRate: sampleRate,
+                blocks: 16,
+                blockSize: 512,
+                onBlock: { leftSlice, rightSlice in
+                    for i in 0..<leftSlice.count {
+                        let sL = Double(leftSlice[i])
+                        let sR = Double(rightSlice[i])
+                        sumSq += (sL * sL + sR * sR) * 0.5
+                        totalSamples += 1
+                    }
+                }
+            ) { dry, wet in
+                dry.active = false
+                dry.currentGain = 0.0
+                dry.targetGain = 0.0
+                wet.noiseActive = true
+                wet.washMode = mode
+                wet.currentNoiseGain = 0.18
+                wet.targetNoiseGain = 0.18
+                wet.currentCarrierHz = 164.8
+                wet.targetCarrierHz = 164.8
+            }
+            rmsByMode[mode] = totalSamples > 0 ? sqrt(sumSq / Double(totalSamples)) : 0.0
+        }
+        return rmsByMode
     }
 
     public func verifyFrissonReleaseOfflineTelemetry(

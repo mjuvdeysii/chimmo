@@ -65,7 +65,7 @@ public struct ResonanceFieldView: View {
                                     activeSpecimenBanner
                                 }
                                 heroTrioCanvas(side: max(188, min(232, geo.size.width - 108)))
-                                moodSelectorRail
+                                naturalSoundPebbleStrip
                                 trioMixerPanel
                                 primaryBottomBar
                             }
@@ -84,7 +84,7 @@ public struct ResonanceFieldView: View {
                             Spacer(minLength: 10)
                             heroTrioCanvas(side: dialSide)
                             Spacer(minLength: 14)
-                            moodSelectorRail
+                            naturalSoundPebbleStrip
                             Spacer(minLength: 12)
                             trioMixerPanel
                             Spacer(minLength: 12)
@@ -149,7 +149,17 @@ public struct ResonanceFieldView: View {
     // MARK: - Minimal Distraction-Free Header
 
     private var minimalHeaderBar: some View {
-        HStack(spacing: 10) {
+        let timerActive = (vm.sleepTimerMinutes != nil && vm.sleepRemainingSeconds > 0)
+        let timerText: String = {
+            if timerActive {
+                let m = vm.sleepRemainingSeconds / 60
+                let s = vm.sleepRemainingSeconds % 60
+                return String(format: "%02d:%02d", m, s)
+            }
+            return String(localized: "field_timer_off", defaultValue: "定时")
+        }()
+
+        return HStack(spacing: 8) {
             HStack(spacing: 8) {
                 KilnDuoBrandCrestView(palette: palette, size: 22)
                 Text(String(localized: "app_short_name", defaultValue: "咩哞"))
@@ -159,6 +169,51 @@ public struct ResonanceFieldView: View {
             .accessibilityElement(children: .combine)
 
             Spacer(minLength: 8)
+
+            Menu {
+                ForEach([15, 30, 45, 60], id: \.self) { mins in
+                    Button {
+                        vm.setSleepTimer(minutes: mins)
+                    } label: {
+                        let title = String(format: String(localized: "timer_menu_mins_fmt", defaultValue: "%lld 分钟后渐弱停止"), mins)
+                        if vm.sleepTimerMinutes == mins {
+                            Label(title, systemImage: "checkmark")
+                        } else {
+                            Text(title)
+                        }
+                    }
+                }
+                if vm.sleepTimerMinutes != nil {
+                    Divider()
+                    Button(role: .destructive) {
+                        vm.setSleepTimer(minutes: nil)
+                    } label: {
+                        Text(String(localized: "timer_menu_cancel", defaultValue: "取消定时"))
+                    }
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    ChimmoCraftMark(.sleepTimer, color: timerActive ? bandAccent : palette.primaryInk)
+                        .frame(width: 15, height: 15)
+                    Text(timerText)
+                        .font(.system(.caption, design: .rounded).weight(.bold).monospacedDigit())
+                        .foregroundStyle(timerActive ? bandAccent : palette.primaryInk)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 12)
+                .frame(height: 40)
+                .frame(minHeight: 44)
+                .background(
+                    Capsule()
+                        .fill(palette.insetStageSurface)
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(timerActive ? bandAccent.opacity(0.42) : Color.clear, lineWidth: 1)
+                        )
+                )
+            }
+            .accessibilityLabel(String(localized: "field_timer_vo", defaultValue: "设置定时关闭"))
+            .accessibilityValue(timerText)
 
             Button {
                 vm.isNightLampPresented = true
@@ -219,16 +274,16 @@ public struct ResonanceFieldView: View {
         let musicLvl = vm.musicLevel
 
         let centerTitle: String = {
-            if waveLvl > 0.02 {
-                return vm.selectedBand.shortActionLabel
-            }
             if noiseLvl > 0.02 {
                 return vm.washKind.title
+            }
+            if waveLvl > 0.02 {
+                return vm.selectedBand.shortActionLabel
             }
             if musicLvl > 0.02 {
                 return vm.currentMusicCapsule.shortName
             }
-            return vm.selectedBand.shortActionLabel
+            return vm.washKind.title
         }()
 
         return TimelineView(.animation(minimumInterval: reduceMotion ? 0.5 : 1.0 / 60.0, paused: !shouldAnimate)) { timeline in
@@ -254,21 +309,35 @@ public struct ResonanceFieldView: View {
             }()
 
             ZStack {
+                // Soft borderless breathing pond halo
                 Circle()
-                    .fill(palette.cardSurface)
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                bandAccent.opacity(vm.isResonancePlaying ? (palette.isNight ? 0.18 : 0.11) : 0.04),
+                                Color.clear
+                            ],
+                            center: .center,
+                            startRadius: side * 0.25,
+                            endRadius: side * 0.56 * scale
+                        )
+                    )
+                    .frame(width: side * 1.12, height: side * 1.12)
+
+                Circle()
+                    .fill(palette.cardSurface.opacity(palette.isNight ? 0.92 : 0.96))
                     .frame(width: side, height: side)
-                    .shadow(color: palette.elevationShadow(dayOpacity: 0.10, nightOpacity: 0.36), radius: 22, y: 8)
+                    .shadow(color: palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.34), radius: 24, y: 8)
                     .overlay(
                         Circle()
                             .strokeBorder(
-                                bandAccent.opacity(increased ? 0.85 : (vm.isResonancePlaying ? 0.34 : 0.14)),
-                                lineWidth: increased ? 2.0 : 1.2
+                                increased ? bandAccent.opacity(0.85) : Color.clear,
+                                lineWidth: increased ? 2.0 : 0.0
                             )
                     )
 
                 Canvas { ctx, size in
                     let outerR = min(size.width, size.height) * 0.485
-                    drawRimTicks(in: ctx, size: size, outerR: outerR)
                     if noiseLvl > 0.02 {
                         drawNoiseLayer(in: ctx, size: size, outerR: outerR, noiseLvl: noiseLvl, now: now)
                     }
@@ -379,26 +448,6 @@ public struct ResonanceFieldView: View {
         }
     }
 
-    private func drawRimTicks(in ctx: GraphicsContext, size: CGSize, outerR: CGFloat) {
-        let cx = size.width * 0.5
-        let cy = size.height * 0.5
-        let tickColor = palette.primaryInk.opacity(palette.isNight ? 0.16 : 0.11)
-        let majorTickColor = palette.primaryInk.opacity(palette.isNight ? 0.32 : 0.22)
-        for i in 0..<60 {
-            let angle = CGFloat(i) * (CGFloat.pi * 2.0 / 60.0) - CGFloat.pi * 0.5
-            let isMajor = (i % 5 == 0)
-            let innerR = outerR - (isMajor ? 7.5 : 4.0)
-            var tick = Path()
-            tick.move(to: CGPoint(x: cx + cos(angle) * innerR, y: cy + sin(angle) * innerR))
-            tick.addLine(to: CGPoint(x: cx + cos(angle) * outerR, y: cy + sin(angle) * outerR))
-            ctx.stroke(
-                tick,
-                with: .color(isMajor ? majorTickColor : tickColor),
-                style: StrokeStyle(lineWidth: isMajor ? 1.5 : 0.9, lineCap: .round)
-            )
-        }
-    }
-
     private func drawNoiseLayer(
         in ctx: GraphicsContext,
         size: CGSize,
@@ -406,10 +455,8 @@ public struct ResonanceFieldView: View {
         noiseLvl: Double,
         now: Double
     ) {
-        let w = size.width
-        let h = size.height
-        let cx = w * 0.5
-        let cy = h * 0.5
+        let cx = size.width * 0.5
+        let cy = size.height * 0.5
         let clipCircle = Path(ellipseIn: CGRect(x: cx - outerR, y: cy - outerR, width: outerR * 2, height: outerR * 2))
         var clipped = ctx
         clipped.clip(to: clipCircle)
@@ -419,60 +466,113 @@ public struct ResonanceFieldView: View {
 
         switch vm.washKind {
         case .rainBrown:
-            let dropCount = max(8, Int(26 * noiseLvl))
-            for idx in 0..<dropCount {
-                let seed = Double(idx) * 1.6180339
-                let xFrac = seed.truncatingRemainder(dividingBy: 1.0) * 0.86 + 0.07
-                let speed = 0.28 + Double(idx % 5) * 0.07
-                let yFrac = (seed * 3.1 + now * speed).truncatingRemainder(dividingBy: 1.2) - 0.1
-                let x0 = w * CGFloat(xFrac)
-                let y0 = h * CGFloat(yFrac)
-                let len = CGFloat(10 + (idx % 4) * 4)
-                var drop = Path()
-                drop.move(to: CGPoint(x: x0, y: y0))
-                drop.addLine(to: CGPoint(x: x0 - 3.5, y: y0 + len))
-                clipped.stroke(drop, with: .color(noiseColor.opacity(nAlpha)), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
-            }
-
+            drawRainLayer(in: &clipped, size: size, noiseColor: noiseColor, noiseLvl: noiseLvl, nAlpha: nAlpha, now: now)
+        case .streamWater:
+            drawStreamLayer(in: &clipped, cx: cx, cy: cy, outerR: outerR, noiseColor: noiseColor, noiseLvl: noiseLvl, nAlpha: nAlpha, now: now)
         case .breezePink:
-            for idx in 0..<3 {
-                let yBase = cy + CGFloat(idx - 1) * outerR * 0.36
-                var ribbon = Path()
-                let steps = 40
-                for s in 0...steps {
-                    let u = CGFloat(s) / CGFloat(steps)
-                    let x = (cx - outerR) + u * outerR * 2.0
-                    let phase = u * .pi * 2.4 + CGFloat(now * 0.9) + CGFloat(idx) * 1.4
-                    let waveY = sin(phase) * (10.0 * CGFloat(noiseLvl))
-                    let pt = CGPoint(x: x, y: yBase + waveY)
-                    if s == 0 { ribbon.move(to: pt) } else { ribbon.addLine(to: pt) }
-                }
-                clipped.stroke(ribbon, with: .color(noiseColor.opacity(nAlpha * 0.85)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-            }
-
+            drawWindLayer(in: &clipped, cx: cx, cy: cy, outerR: outerR, noiseColor: noiseColor, noiseLvl: noiseLvl, nAlpha: nAlpha, now: now)
+        case .distantThunder:
+            drawThunderLayer(in: &clipped, size: size, cx: cx, cy: cy, outerR: outerR, noiseColor: noiseColor, noiseLvl: noiseLvl, nAlpha: nAlpha, now: now)
         case .kilnOvertone:
-            for idx in 0..<2 {
-                let r = outerR * (0.76 - CGFloat(idx) * 0.14) + CGFloat(sin(now * 0.65 + Double(idx))) * 3.0
-                let rect = CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)
-                clipped.stroke(
-                    Path(ellipseIn: rect),
-                    with: .color(palette.nightLampGold.opacity(nAlpha * 0.72)),
-                    style: StrokeStyle(lineWidth: 3.5 * CGFloat(noiseLvl), dash: [14, 10])
-                )
-            }
-
+            drawOceanWaveLayer(in: &clipped, cx: cx, cy: cy, outerR: outerR, noiseColor: noiseColor, noiseLvl: noiseLvl, nAlpha: nAlpha, now: now)
         case .mistWhite:
-            let moteCount = max(10, Int(24 * noiseLvl))
-            for idx in 0..<moteCount {
-                let seed = Double(idx) * 2.39996
-                let ang = CGFloat(seed + now * (0.08 + Double(idx % 3) * 0.04))
-                let rad = outerR * CGFloat(0.42 + Double(idx % 7) / 7.0 * 0.44)
-                let px = cx + cos(ang) * rad
-                let py = cy + sin(ang) * rad
-                let mr = CGFloat(2.0 + Double(idx % 3) * 1.1)
-                let rect = CGRect(x: px - mr, y: py - mr, width: mr * 2, height: mr * 2)
-                clipped.fill(Path(ellipseIn: rect), with: .color(noiseColor.opacity(nAlpha * 0.75)))
+            drawVelvetMistLayer(in: &clipped, cx: cx, cy: cy, outerR: outerR, noiseColor: noiseColor, noiseLvl: noiseLvl, nAlpha: nAlpha, now: now)
+        }
+    }
+
+    private func drawRainLayer(in ctx: inout GraphicsContext, size: CGSize, noiseColor: Color, noiseLvl: Double, nAlpha: Double, now: Double) {
+        let dropCount = max(8, Int(26 * noiseLvl))
+        for idx in 0..<dropCount {
+            let seed = Double(idx) * 1.6180339
+            let xFrac = seed.truncatingRemainder(dividingBy: 1.0) * 0.86 + 0.07
+            let speed = 0.26 + Double(idx % 5) * 0.065
+            let yFrac = (seed * 3.1 + now * speed).truncatingRemainder(dividingBy: 1.2) - 0.1
+            let x0 = size.width * CGFloat(xFrac)
+            let y0 = size.height * CGFloat(yFrac)
+            let len = CGFloat(10 + (idx % 4) * 4)
+            var drop = Path()
+            drop.move(to: CGPoint(x: x0, y: y0))
+            drop.addLine(to: CGPoint(x: x0 - 3.2, y: y0 + len))
+            ctx.stroke(drop, with: .color(noiseColor.opacity(nAlpha)), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+        }
+    }
+
+    private func drawStreamLayer(in ctx: inout GraphicsContext, cx: CGFloat, cy: CGFloat, outerR: CGFloat, noiseColor: Color, noiseLvl: Double, nAlpha: Double, now: Double) {
+        for idx in 0..<3 {
+            let yBase = cy + CGFloat(idx - 1) * outerR * 0.34
+            var ribbon = Path()
+            for s in 0...32 {
+                let u = CGFloat(s) / 32.0
+                let x = (cx - outerR) + u * outerR * 2.0
+                let phase = u * .pi * 3.0 + CGFloat(now * 1.15) + CGFloat(idx) * 1.2
+                let waveY = sin(phase) * (7.0 * CGFloat(noiseLvl))
+                let pt = CGPoint(x: x, y: yBase + waveY)
+                if s == 0 { ribbon.move(to: pt) } else { ribbon.addLine(to: pt) }
             }
+            ctx.stroke(ribbon, with: .color(noiseColor.opacity(nAlpha * 0.72)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+        }
+        let bubbleCount = max(5, Int(10 * noiseLvl))
+        for idx in 0..<bubbleCount {
+            let seed = Double(idx) * 2.236067
+            let phase = (seed + now * (0.18 + Double(idx % 3) * 0.05)).truncatingRemainder(dividingBy: 1.0)
+            let bx = cx + CGFloat(sin(seed * 4.0) * 0.62) * outerR
+            let by = cy + outerR * 0.68 - CGFloat(phase) * outerR * 1.36
+            let br = CGFloat(2.5 + Double(idx % 3) * 1.4)
+            let rect = CGRect(x: bx - br, y: by - br, width: br * 2, height: br * 2)
+            ctx.stroke(Path(ellipseIn: rect), with: .color(noiseColor.opacity(nAlpha * (1.0 - abs(phase - 0.5) * 1.6))), lineWidth: 1.3)
+        }
+    }
+
+    private func drawWindLayer(in ctx: inout GraphicsContext, cx: CGFloat, cy: CGFloat, outerR: CGFloat, noiseColor: Color, noiseLvl: Double, nAlpha: Double, now: Double) {
+        for idx in 0..<3 {
+            let yBase = cy + CGFloat(idx - 1) * outerR * 0.36
+            var ribbon = Path()
+            let steps = 40
+            for s in 0...steps {
+                let u = CGFloat(s) / CGFloat(steps)
+                let x = (cx - outerR) + u * outerR * 2.0
+                let phase = u * .pi * 2.2 + CGFloat(now * 0.72) + CGFloat(idx) * 1.5
+                let waveY = sin(phase) * (10.5 * CGFloat(noiseLvl))
+                let pt = CGPoint(x: x, y: yBase + waveY)
+                if s == 0 { ribbon.move(to: pt) } else { ribbon.addLine(to: pt) }
+            }
+            ctx.stroke(ribbon, with: .color(noiseColor.opacity(nAlpha * 0.85)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        }
+    }
+
+    private func drawThunderLayer(in ctx: inout GraphicsContext, size: CGSize, cx: CGFloat, cy: CGFloat, outerR: CGFloat, noiseColor: Color, noiseLvl: Double, nAlpha: Double, now: Double) {
+        let glowPulse = 0.25 + 0.75 * pow(max(0.0, sin(now * 0.55)), 4.0)
+        let glowR = outerR * (0.72 + 0.14 * CGFloat(glowPulse))
+        let glowRect = CGRect(x: cx - glowR, y: cy - glowR, width: glowR * 2, height: glowR * 2)
+        ctx.fill(Path(ellipseIn: glowRect), with: .color(palette.nightLampGold.opacity(nAlpha * 0.22 * glowPulse)))
+        drawRainLayer(in: &ctx, size: size, noiseColor: noiseColor, noiseLvl: noiseLvl * 0.75, nAlpha: nAlpha * 0.85, now: now * 0.85)
+    }
+
+    private func drawOceanWaveLayer(in ctx: inout GraphicsContext, cx: CGFloat, cy: CGFloat, outerR: CGFloat, noiseColor: Color, noiseLvl: Double, nAlpha: Double, now: Double) {
+        for idx in 0..<3 {
+            let progress = (now / 9.2 + Double(idx) * 0.33).truncatingRemainder(dividingBy: 1.0)
+            let r = outerR * CGFloat(0.28 + 0.62 * progress)
+            let fade = sin(progress * .pi)
+            let rect = CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)
+            ctx.stroke(
+                Path(ellipseIn: rect),
+                with: .color(noiseColor.opacity(nAlpha * 0.85 * fade)),
+                style: StrokeStyle(lineWidth: 2.0 * CGFloat(max(0.4, noiseLvl)))
+            )
+        }
+    }
+
+    private func drawVelvetMistLayer(in ctx: inout GraphicsContext, cx: CGFloat, cy: CGFloat, outerR: CGFloat, noiseColor: Color, noiseLvl: Double, nAlpha: Double, now: Double) {
+        let moteCount = max(10, Int(24 * noiseLvl))
+        for idx in 0..<moteCount {
+            let seed = Double(idx) * 2.39996
+            let ang = CGFloat(seed + now * (0.06 + Double(idx % 3) * 0.03))
+            let rad = outerR * CGFloat(0.40 + Double(idx % 7) / 7.0 * 0.44)
+            let px = cx + cos(ang) * rad
+            let py = cy + sin(ang) * rad
+            let mr = CGFloat(2.0 + Double(idx % 3) * 1.1)
+            let rect = CGRect(x: px - mr, y: py - mr, width: mr * 2, height: mr * 2)
+            ctx.fill(Path(ellipseIn: rect), with: .color(noiseColor.opacity(nAlpha * 0.72)))
         }
     }
 
@@ -562,72 +662,75 @@ public struct ResonanceFieldView: View {
         }
     }
 
-    // MARK: - 4-Mood Visual Selector Rail (Icon + 2-Char Word, Zero Jargon)
+    // MARK: - 6-Sound Natural Pebble Strip (Rain · Stream · Wind · Thunder · Waves · White)
 
     @ViewBuilder
-    private var moodSelectorRail: some View {
+    private var naturalSoundPebbleStrip: some View {
         let increased = (contrast == .increased)
 
-        let pills = ForEach(BrainwaveBand.allCases) { band in
-            let selected = (vm.effectiveWaveLevel > 0.02 && vm.selectedBand == band)
-            let color = band.accentColor(isNight: palette.isNight)
+        let pebbles = ForEach(AcousticWashKind.allCases) { kind in
+            let selected = (vm.washKind == kind && vm.noiseLevel > 0.02)
+            let pebbleColor = palette.celadonAccent
 
             Button {
-                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.76)) {
-                    vm.selectBand(band, startPlayingIfIdle: true)
+                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.78)) {
+                    vm.selectWashKind(kind)
                 }
             } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: band.iconName)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(selected ? palette.contrastInkOnAccent : color)
-                    Text(band.shortActionLabel)
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                VStack(spacing: 4) {
+                    Image(systemName: kind.iconName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(selected ? palette.contrastInkOnAccent : pebbleColor)
+                    Text(kind.title)
+                        .font(.system(.caption2, design: .rounded).weight(.bold))
                         .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .minimumScaleFactor(0.75)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 44)
-                .padding(.horizontal, 6)
+                .frame(minHeight: 54)
+                .padding(.horizontal, 4)
                 .background {
                     if selected {
-                        RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .fill(color)
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(pebbleColor)
                             .matchedGeometryEffect(id: "ActiveMoodPill", in: moodNamespace)
-                            .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.30), radius: 6, y: 2)
+                            .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.28), radius: 6, y: 2)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
                                     .strokeBorder(increased ? palette.primaryInk : Color.clear, lineWidth: increased ? 2.0 : 0)
                             )
+                    } else {
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(palette.cardSurface.opacity(palette.isNight ? 0.55 : 0.65))
                     }
                 }
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .accessibilityLabel(band.shortActionLabel)
+            .accessibilityLabel(kind.title)
             .accessibilityAddTraits(selected ? .isSelected : [])
         }
 
         if type >= .xxLarge {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-                pills
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                pebbles
             }
-            .padding(4)
-            .background(RoundedRectangle(cornerRadius: 17, style: .continuous).fill(palette.insetStageSurface))
+            .padding(5)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(palette.insetStageSurface))
         } else {
-            HStack(spacing: 4) {
-                pills
+            HStack(spacing: 5) {
+                pebbles
             }
-            .padding(4)
-            .background(RoundedRectangle(cornerRadius: 17, style: .continuous).fill(palette.insetStageSurface))
+            .padding(5)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(palette.insetStageSurface))
         }
     }
 
-    // MARK: - Core 3-Track Visual Mixer (White Noise · Sound Wave · Music)
+    // MARK: - Core 3-Track Visual Mixer (White Noise · Gentle Wave · Music)
 
     private var trioMixerPanel: some View {
         VStack(spacing: 0) {
-            // Track 1: White Noise (Rain / Wind / Warm / Mist)
+            // Track 1: White Noise (Rain / Stream / Wind / Thunder / Waves / White)
             VisualTrioFaderRow(
                 iconName: vm.washKind.iconName,
                 shortLabel: vm.washKind.title,
@@ -648,22 +751,27 @@ public struct ResonanceFieldView: View {
 
             Divider().overlay(palette.divider).padding(.horizontal, 14)
 
-            // Track 2: Sound Wave (Rhythm Pulse)
+            // Track 2: Gentle Wave (Cycles Sleep/Unwind/Flow/Focus mood on tap)
             VisualTrioFaderRow(
                 iconName: "waveform.path",
-                shortLabel: String(localized: "trio_wave_short", defaultValue: "声波"),
+                shortLabel: vm.effectiveWaveLevel > 0.02
+                    ? vm.selectedBand.shortActionLabel
+                    : String(localized: "trio_wave_short", defaultValue: "柔波"),
                 value: vm.effectiveWaveLevel,
                 accent: bandAccent,
                 pattern: .wave(lobes: 2 + vm.selectedBand.bandIndex),
                 palette: palette,
                 onIconTap: {
-                    vm.toggleWaveTrack()
+                    vm.cycleWaveMood()
                 },
                 onValueChange: { next in
                     vm.setWaveLevel(next, autoStart: true)
                 },
                 trailingAction: nil,
-                iconAccessibilityLabel: String(localized: "trio_wave_toggle_vo", defaultValue: "开启或关闭柔和声波"),
+                iconAccessibilityLabel: String(
+                    format: String(localized: "trio_wave_switch_vo", defaultValue: "切换柔和声波节奏，当前：%@"),
+                    vm.selectedBand.shortActionLabel
+                ),
                 sliderAccessibilityLabel: String(localized: "trio_wave_label", defaultValue: "声波强度")
             )
 
@@ -698,11 +806,10 @@ public struct ResonanceFieldView: View {
         .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
     }
 
-    // MARK: - Minimal Bottom Control Bar (Play/Pause + Sleep Timer)
+    // MARK: - Single Serene Bottom Play Capsule
 
-    @ViewBuilder
     private var primaryBottomBar: some View {
-        let playButton = Button {
+        Button {
             vm.toggleResonancePlayback()
         } label: {
             HStack(spacing: 8) {
@@ -710,12 +817,12 @@ public struct ResonanceFieldView: View {
                     .font(.body.weight(.bold))
                 Text(vm.isResonancePlaying
                      ? String(localized: "action_pause", defaultValue: "暂停")
-                     : String(localized: "action_start", defaultValue: "播放"))
+                     : String(localized: "action_start", defaultValue: "开始放松"))
                     .font(.system(.headline, design: .rounded).weight(.bold))
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity)
-            .frame(minHeight: 52)
+            .frame(minHeight: 54)
             .foregroundStyle(palette.contrastInkOnAccent)
             .background(
                 Capsule()
@@ -727,72 +834,6 @@ public struct ResonanceFieldView: View {
         .accessibilityLabel(vm.isResonancePlaying
                             ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
                             : String(localized: "action_play_sound", defaultValue: "开始播放"))
-
-        let timerActive = (vm.sleepTimerMinutes != nil && vm.sleepRemainingSeconds > 0)
-        let timerText: String = {
-            if timerActive {
-                let m = vm.sleepRemainingSeconds / 60
-                let s = vm.sleepRemainingSeconds % 60
-                return String(format: "%02d:%02d", m, s)
-            }
-            return String(localized: "field_timer_off", defaultValue: "定时")
-        }()
-
-        let timerMenu = Menu {
-            ForEach([15, 30, 45, 60], id: \.self) { mins in
-                Button {
-                    vm.setSleepTimer(minutes: mins)
-                } label: {
-                    let title = String(format: String(localized: "timer_menu_mins_fmt", defaultValue: "%lld 分钟后渐弱停止"), mins)
-                    if vm.sleepTimerMinutes == mins {
-                        Label(title, systemImage: "checkmark")
-                    } else {
-                        Text(title)
-                    }
-                }
-            }
-            if vm.sleepTimerMinutes != nil {
-                Divider()
-                Button(role: .destructive) {
-                    vm.setSleepTimer(minutes: nil)
-                } label: {
-                    Text(String(localized: "timer_menu_cancel", defaultValue: "取消定时"))
-                }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                ChimmoCraftMark(.sleepTimer, color: timerActive ? bandAccent : palette.primaryInk)
-                    .frame(width: 16, height: 16)
-                Text(timerText)
-                    .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
-                    .foregroundStyle(timerActive ? bandAccent : palette.primaryInk)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 18)
-            .frame(minWidth: 96, minHeight: 52)
-            .background(
-                Capsule()
-                    .fill(palette.cardSurface)
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(timerActive ? bandAccent.opacity(0.45) : palette.divider, lineWidth: 1)
-                    )
-            )
-        }
-        .accessibilityLabel(String(localized: "field_timer_vo", defaultValue: "设置定时关闭"))
-        .accessibilityValue(timerText)
-
-        if type >= .xxLarge {
-            VStack(spacing: 10) {
-                playButton
-                timerMenu.frame(maxWidth: .infinity)
-            }
-        } else {
-            HStack(spacing: 10) {
-                playButton
-                timerMenu
-            }
-        }
     }
 }
 
@@ -817,7 +858,7 @@ private struct VisualTrioFaderRow: View {
     let iconAccessibilityLabel: String
     let sliderAccessibilityLabel: String
 
-    @State private var lastHapticBucket: Int = -1
+    @State private var lastEdgeHaptic: Int = 0
     @Environment(\.dynamicTypeSize) private var type
 
     private var isActive: Bool { value > 0.02 }
@@ -936,14 +977,16 @@ private struct VisualTrioFaderRow: View {
                             let raw = Double(drag.location.x / width)
                             let snapped = raw < 0.05 ? 0.0 : min(1.0, raw)
                             onValueChange(snapped)
-                            let bucket = Int((snapped * 5.0).rounded())
-                            if bucket != lastHapticBucket {
-                                lastHapticBucket = bucket
+                            let edge: Int = snapped <= 0.001 ? -1 : (snapped >= 0.99 ? 1 : 0)
+                            if edge != 0 && edge != lastEdgeHaptic {
+                                lastEdgeHaptic = edge
                                 AcousticHapticsEngine.shared.playScrubTick()
+                            } else if edge == 0 {
+                                lastEdgeHaptic = 0
                             }
                         }
                         .onEnded { _ in
-                            lastHapticBucket = -1
+                            lastEdgeHaptic = 0
                         }
                 )
             }
@@ -1340,35 +1383,35 @@ struct OnboardingIntentSheet: View {
                     VStack(spacing: 12) {
                         intentCard(
                             intent: .sleep,
-                            icon: "moon.stars.fill",
-                            title: String(localized: "onboard_sleep_title", defaultValue: "准备入睡"),
-                            subtitle: String(localized: "onboard_sleep_sub", defaultValue: "绵密雨声 · 慢波 · 轻柔钢琴"),
-                            bars: BrainwaveBand.delta.defaultTrioBalance,
+                            icon: "cloud.rain.fill",
+                            title: String(localized: "onboard_sleep_title", defaultValue: "夜雨伴眠"),
+                            subtitle: String(localized: "onboard_sleep_sub", defaultValue: "细雨声 · 极轻慢波 · 温暖钢琴"),
+                            bars: (noise: 0.72, wave: 0.30, music: 0.38),
                             tint: BrainwaveBand.delta.accentColor(isNight: palette.isNight)
                         )
                         intentCard(
                             intent: .unwind,
-                            icon: "wind",
-                            title: String(localized: "onboard_unwind_title", defaultValue: "放空歇会儿"),
-                            subtitle: String(localized: "onboard_unwind_sub", defaultValue: "轻柔暖鸣 · 缓波 · 舒缓大提琴"),
-                            bars: BrainwaveBand.theta.defaultTrioBalance,
+                            icon: "drop.fill",
+                            title: String(localized: "onboard_unwind_title", defaultValue: "溪流放空"),
+                            subtitle: String(localized: "onboard_unwind_sub", defaultValue: "山涧溪流 · 缓波 · 轻柔大提琴"),
+                            bars: (noise: 0.64, wave: 0.32, music: 0.50),
                             tint: BrainwaveBand.theta.accentColor(isNight: palette.isNight)
                         )
                         intentCard(
                             intent: .focus,
-                            icon: "sparkles",
-                            title: String(localized: "onboard_focus_title", defaultValue: "安静专注"),
-                            subtitle: String(localized: "onboard_focus_sub", defaultValue: "清透薄雾 · 轻快节律 · 极淡琴音"),
-                            bars: BrainwaveBand.gamma.defaultTrioBalance,
-                            tint: BrainwaveBand.gamma.accentColor(isNight: palette.isNight)
+                            icon: "wind",
+                            title: String(localized: "onboard_focus_title", defaultValue: "山风轻读"),
+                            subtitle: String(localized: "onboard_focus_sub", defaultValue: "林间风声 · 舒缓节律 · 极淡琴音"),
+                            bars: (noise: 0.58, wave: 0.32, music: 0.44),
+                            tint: BrainwaveBand.alpha.accentColor(isNight: palette.isNight)
                         )
                         intentCard(
                             intent: .pureRain,
-                            icon: "cloud.rain.fill",
-                            title: String(localized: "onboard_rain_title", defaultValue: "只听雨声"),
-                            subtitle: String(localized: "onboard_rain_sub", defaultValue: "纯粹雨声 · 不加声波与音乐"),
+                            icon: "cloud.bolt.rain.fill",
+                            title: String(localized: "onboard_rain_title", defaultValue: "夜雨远雷"),
+                            subtitle: String(localized: "onboard_rain_sub", defaultValue: "夜雨配天边远雷 · 纯自然声不加声波"),
                             bars: (noise: 0.78, wave: 0.0, music: 0.0),
-                            tint: BrainwaveBand.alpha.accentColor(isNight: palette.isNight)
+                            tint: BrainwaveBand.gamma.accentColor(isNight: palette.isNight)
                         )
                     }
 

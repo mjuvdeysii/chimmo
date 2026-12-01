@@ -109,13 +109,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play"
+            "value": "Begin"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "播放"
+            "value": "开始放松"
           }
         }
       }
@@ -857,13 +857,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Smooth everyday rhythm that keeps you calm and clear."
+            "value": "Relaxed daytime flow rhythm to unwind tension while keeping a clear, light mind."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "平顺自然的心流节奏，头脑清醒又不紧绷。"
+            "value": "松弛平顺的白昼节律，在保持头脑清爽的同时慢慢卸下紧绷感。"
           }
         }
       }
@@ -874,13 +874,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slow, steady deep rhythm with soft rain for bedtime."
+            "value": "Ultra-slow gentle night waves nestled under soft rain for quiet midnight wind-down."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "极缓慢沉稳的深睡节奏，配绵密雨声，适合夜晚入睡前。"
+            "value": "极缓轻柔的深空慢波，衬在绵密夜雨声里，适合深夜慢慢落定。"
           }
         }
       }
@@ -891,13 +891,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crisp, clear rhythm paired with light mist for focus."
+            "value": "Light 40-beat clarity tucked softly beneath velvet white noise for steady focus."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "清澈轻快的专注节奏，配薄雾声更易集中注意力。"
+            "value": "40 拍/秒轻晰微振，藏在柔润纯白噪底层里，温和陪伴专注思考。"
           }
         }
       }
@@ -908,13 +908,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle, unhurried rhythm for unwinding and resting."
+            "value": "Soft drifting cradle pulse paired with slow tides and warm harmonies for daydreaming and evening unwind."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "温柔舒缓的放空节奏，适合歇一会儿或睡前放松。"
+            "value": "温软漂浮的摇篮节律，叠入轻柔浪声与五度暖音，适合放空与睡前过渡。"
           }
         }
       }
@@ -4240,13 +4240,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Light mist · crisp wave · soft notes"
+            "value": "Forest Wind · Relaxed Pulse · Soft Keys"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "清透薄雾 · 轻快节律 · 极淡琴音"
+            "value": "林间风声 · 舒缓节律 · 极淡琴音"
           }
         }
       }
@@ -4257,13 +4257,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quiet Focus"
+            "value": "Breeze & Reading"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "安静专注"
+            "value": "山风轻读"
           }
         }
       }
@@ -4274,13 +4274,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pure rain · no waves or music"
+            "value": "Night Rain & Distant Thunder · Pure Nature"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纯粹雨声 · 不加声波与音乐"
+            "value": "夜雨配天边远雷 · 纯自然声不加声波"
           }
         }
       }
@@ -4291,13 +4291,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Just Rain"
+            "value": "Rain & Thunder"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只听雨声"
+            "value": "夜雨远雷"
           }
         }
       }
@@ -4325,13 +4325,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft rain · slow wave · gentle piano"
+            "value": "Soft Rain · Ultra-Gentle Slow Wave · Felt Piano"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "绵密雨声 · 慢波 · 轻柔钢琴"
+            "value": "细雨声 · 极轻慢波 · 温暖钢琴"
           }
         }
       }
@@ -4342,13 +4342,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Time for Sleep"
+            "value": "Night Rain Sleep"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "准备入睡"
+            "value": "夜雨伴眠"
           }
         }
       }
@@ -4393,13 +4393,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm hum · easy wave · soft cello"
+            "value": "Mountain Creek · Drift Wave · Warm Cello"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻柔暖鸣 · 缓波 · 舒缓大提琴"
+            "value": "山涧溪流 · 缓波 · 轻柔大提琴"
           }
         }
       }
@@ -4410,13 +4410,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unwind & Rest"
+            "value": "Creekside Unwind"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "放空歇会儿"
+            "value": "溪流放空"
           }
         }
       }
@@ -4444,13 +4444,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle steady sound for an unhurried afternoon"
+            "value": "Forest gusts and gentle afternoon waves to refresh your pace"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "平顺柔和的节奏，陪你度过松弛午后"
+            "value": "林间微风与舒缓声波，柔和化开午间困意与杂念"
           }
         }
       }
@@ -4478,13 +4478,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft warm sound for easy daytime breathing"
+            "value": "Slow coastal swells paired with warm daytime calm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "柔和暖鸣托住轻松呼吸感"
+            "value": "温柔海浪与暖泛音托住轻松呼吸感"
           }
         }
       }
@@ -4512,13 +4512,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fresh breeze and light rhythm for the morning"
+            "value": "Morning wake-up over a clear bubbling creek and light flow rhythm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "清爽风声配轻盈节律，适合开启早晨"
+            "value": "清晨唤醒，明快不躁的溪水轻流心流声场"
           }
         }
       }
@@ -4546,13 +4546,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quiet gentle sound while reading before bed"
+            "value": "Gentle ocean swells to accompany the final chapter before sleep"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "柔和安静的背景声，陪你翻完睡前几页书"
+            "value": "柔和慢速浪声陪你翻完睡前最后一章"
           }
         }
       }
@@ -4580,13 +4580,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft rain and slow low waves for bedtime"
+            "value": "Ultra-slow waves tucked inside soft rain for restful nights"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "柔和雨声与极缓慢波，整夜安稳陪伴"
+            "value": "极缓深波配舒缓细雨，整夜安稳伴眠"
           }
         }
       }
@@ -4614,13 +4614,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deep quiet night sound made for dark rooms"
+            "value": "Gentle raindrops and ultra-soft midnight pulse with low-glare dark screen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "低沉轻柔的夜色声音，配合暗屏更安心"
+            "value": "轻柔细雨与极轻慢波节律，暗屏低眩光伴睡"
           }
         }
       }
@@ -4648,13 +4648,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Light mist and crisp focus for reading or work"
+            "value": "Crisp morning focus underneath velvet white noise"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "薄雾配清脆节律，适合安静阅读与工作"
+            "value": "早晨阅读与创作前的明晰高频专注锚"
           }
         }
       }
@@ -4682,13 +4682,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Blocks out room noise for steady focus"
+            "value": "Steady wind curtain paired with quiet focus clarity"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "稳稳隔开周围杂音，安心投入眼前事"
+            "value": "山风衬托轻晰微振，隔绝纷扰进入专注心流"
           }
         }
       }
@@ -4716,13 +4716,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft floating rhythm before drifting off"
+            "value": "Floating twilight tide along the quiet edge of rest"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "柔软起伏的慢节奏，像漂在温热云里"
+            "value": "停留在浅睡临界线上的温柔潮汐与远景呼吸"
           }
         }
       }
@@ -4750,13 +4750,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft wind and slow rhythm for a quiet rest"
+            "value": "20-minute afternoon drift beneath soft woodland breeze"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "温柔轻风与慢节奏，适合小憩片刻"
+            "value": "20 分钟浅眠小憩，轻盈落回温软怀抱"
           }
         }
       }
@@ -4784,13 +4784,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Steady rain and slow rhythm for bedtime wind-down"
+            "value": "Eaves rain and non-startling distant thunder for cozy evenings"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "绵密雨声伴着轻缓节律，慢慢酝酿睡意"
+            "value": "夜雨包覆天边轻柔远雷，安心窝进屋檐下"
           }
         }
       }
@@ -4818,13 +4818,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm evening sound to wind down the day"
+            "value": "Evening wind-down rocked by nine-second coastal waves"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "傍晚卸下一天疲惫，慢慢安静下来"
+            "value": "傍晚卸下疲惫，海潮轻摇缓慢降噪过渡"
           }
         }
       }
@@ -7476,7 +7476,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "声波"
+            "value": "柔波"
           }
         }
       }
@@ -7527,7 +7527,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "风声"
+            "value": "山风"
           }
         }
       }
@@ -7555,13 +7555,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm"
+            "value": "Waves"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暖鸣"
+            "value": "海浪"
           }
         }
       }
@@ -7572,13 +7572,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mist"
+            "value": "White"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "薄雾"
+            "value": "白噪"
           }
         }
       }
@@ -7623,13 +7623,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle passing breeze, airy and unhurried."
+            "value": "Slowly swaying woodland gusts across the treetops, airy and effortless by an open window."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻拂过耳边的柔和风声，透气自然。"
+            "value": "缓缓起伏的林间风声，松软透气，像窗边吹来的微风。"
           }
         }
       }
@@ -7640,13 +7640,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft warm hum with a gentle enveloping feel."
+            "value": "Nine-second slow coastal swells and receding ebb tides that pace a calm breathing rhythm."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "温润柔和的低鸣，轻轻包住耳朵。"
+            "value": "约九秒一轮的温柔涨潮与退潮浪花，带你跟着海呼吸。"
           }
         }
       }
@@ -7657,13 +7657,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Light airy mist, crisp for quiet focus."
+            "value": "Velvet-smoothed pure white noise curtain that gently masks chatter and room distractions."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "清透轻盈的微雾声，适合安静专注。"
+            "value": "柔滑不刺耳的纯白噪音幕布，轻轻隔离周围对话与环境音。"
           }
         }
       }
@@ -7674,13 +7674,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft steady rain to quiet the room around you."
+            "value": "Gentle steady eaves rain layered with delicate raindrop pings to soften outside noise."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "绵密温柔的雨声，帮日常环境安静下来。"
+            "value": "细密舒缓的屋檐雨声叠加微雨滴落，温和遮蔽窗外杂音。"
           }
         }
       }
@@ -7765,7 +7765,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "雨声"
+            "value": "细雨"
           }
         }
       }
@@ -7800,6 +7800,91 @@
           "stringUnit": {
             "state": "translated",
             "value": "暖泛音厚度"
+          }
+        }
+      }
+    },
+    "wash_stream_water": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溪流"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream"
+          }
+        }
+      }
+    },
+    "wash_distant_thunder": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远雷"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder"
+          }
+        }
+      }
+    },
+    "wash_note_stream": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清澈山涧流水配合轻巧水泡叮咚，流动中慢慢平静下来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear mountain creek flow with delicate bubbling water droplets that gently calm busy thoughts."
+          }
+        }
+      }
+    },
+    "wash_note_thunder": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安静夜雨配天边缓缓滚过的远雷，沉稳安逸不惊扰。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet night rain paired with soft rolling thunder far across the horizon, cozy and non-startling."
+          }
+        }
+      }
+    },
+    "trio_wave_switch_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换柔和声波节奏，当前：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch gentle wave rhythm, current: %@"
           }
         }
       }
