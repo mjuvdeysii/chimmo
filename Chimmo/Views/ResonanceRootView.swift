@@ -33,9 +33,7 @@ public struct ResonanceRootView: View {
             AcousticLibraryView(vm: vm, palette: palette)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if vm.isResonancePlaying || vm.isSpecimenPlaying {
-                        ResonanceMiniBar(vm: vm, palette: palette)
-                            .padding(.horizontal, 14)
-                            .padding(.bottom, 8)
+                        ResonanceMiniBarDock(vm: vm, palette: palette)
                     }
                 }
                 .tag(ResonanceTab.library)
@@ -46,9 +44,7 @@ public struct ResonanceRootView: View {
             AtelierSettingsView(vm: vm, palette: palette)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if vm.isResonancePlaying || vm.isSpecimenPlaying {
-                        ResonanceMiniBar(vm: vm, palette: palette)
-                            .padding(.horizontal, 14)
-                            .padding(.bottom, 8)
+                        ResonanceMiniBarDock(vm: vm, palette: palette)
                     }
                 }
                 .tag(ResonanceTab.atelier)
@@ -83,7 +79,33 @@ public struct ResonanceRootView: View {
     }
 }
 
-/// Compact floating acoustic status bar shown on Library and Atelier tabs when sound is active.
+/// Dock wrapper that feathers scrolling content cleanly behind the floating pill mini-bar and tab bar.
+private struct ResonanceMiniBarDock: View {
+    @ObservedObject var vm: ResonanceViewModel
+    let palette: ChimmoPalette
+
+    var body: some View {
+        ResonanceMiniBar(vm: vm, palette: palette)
+            .padding(.horizontal, 16)
+            .padding(.top, 10)
+            .padding(.bottom, 10)
+            .background {
+                LinearGradient(
+                    stops: [
+                        .init(color: palette.paper.opacity(0.0), location: 0.0),
+                        .init(color: palette.paper.opacity(0.92), location: 0.24),
+                        .init(color: palette.paper, location: 0.45),
+                        .init(color: palette.paper, location: 1.0)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea(edges: .bottom)
+            }
+    }
+}
+
+/// Compact floating pill playback bar shown on Library and More tabs when sound is active.
 private struct ResonanceMiniBar: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
@@ -100,7 +122,7 @@ private struct ResonanceMiniBar: View {
                     ZStack {
                         Circle()
                             .fill(bandAccent.opacity(palette.isNight ? 0.22 : 0.14))
-                            .frame(width: 32, height: 32)
+                            .frame(width: 34, height: 34)
                         Circle()
                             .fill(bandAccent)
                             .frame(width: 10, height: 10)
@@ -110,15 +132,17 @@ private struct ResonanceMiniBar: View {
                         Text(vm.activeMasterTitle)
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
+                            .multilineTextAlignment(.leading)
                             .lineLimit(1)
 
                         if vm.isSpecimenPlaying {
                             Text(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(palette.secondaryInk)
+                                .multilineTextAlignment(.leading)
                                 .lineLimit(1)
                         } else {
-                            HStack(spacing: 6) {
+                            HStack(alignment: .center, spacing: 6) {
                                 MiniTrioBarsView(
                                     noise: vm.noiseLevel,
                                     wave: vm.effectiveWaveLevel,
@@ -126,13 +150,14 @@ private struct ResonanceMiniBar: View {
                                     noiseColor: palette.celadonAccent,
                                     waveColor: bandAccent,
                                     musicColor: palette.nightLampGold,
-                                    trackColor: palette.insetStageSurface
+                                    trackColor: palette.insetStageSurface,
+                                    barWidth: 3,
+                                    barHeight: 11,
+                                    barSpacing: 2.5
                                 )
-                                .scaleEffect(0.62, anchor: .leading)
-                                .frame(width: 18, height: 14)
 
                                 Text(vm.selectedBand.shortActionLabel)
-                                    .font(.caption2.weight(.medium))
+                                    .font(.caption2.weight(.semibold))
                                     .foregroundStyle(palette.secondaryInk)
                                     .lineLimit(1)
                             }
@@ -144,13 +169,11 @@ private struct ResonanceMiniBar: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .accessibilityLabel(String(localized: "minibar_jump_vo", defaultValue: "返回声场主界面"))
+            .accessibilityLabel(String(localized: "minibar_jump_vo", defaultValue: "返回聆听页"))
             .accessibilityValue(
                 vm.isSpecimenPlaying
-                    ? "\(vm.activeMasterTitle) · \(String(localized: "minibar_specimen_playing", defaultValue: "室乐胶囊播放中 · 点击切回声场"))"
-                    : (vm.pureAmbientWashOnly
-                        ? "\(vm.activeMasterTitle) · \(String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲"))"
-                        : "\(vm.activeMasterTitle) · \(String(format: "%.1f Hz", vm.beatHz))")
+                    ? "\(vm.activeMasterTitle) · \(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))"
+                    : "\(vm.activeMasterTitle) · \(vm.selectedBand.shortActionLabel)"
             )
 
             Button {
@@ -163,16 +186,26 @@ private struct ResonanceMiniBar: View {
                 Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(palette.contrastInkOnAccent)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 40, height: 40)
                     .background(Circle().fill(bandAccent))
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.4))
+            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
             .accessibilityLabel(isPlaying
-                                ? String(localized: "action_pause_sound", defaultValue: "暂停声场")
-                                : String(localized: "action_play_sound", defaultValue: "开启声场"))
+                                ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
+                                : String(localized: "action_play_sound", defaultValue: "开始播放"))
         }
-        .padding(.horizontal, 12)
+        .padding(.leading, 10)
+        .padding(.trailing, 8)
         .padding(.vertical, 6)
-        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: bandAccent)
+        .background {
+            Capsule()
+                .fill(palette.cardSurface)
+                .shadow(color: palette.elevationShadow(dayOpacity: 0.12, nightOpacity: 0.40), radius: 14, y: 5)
+                .overlay(
+                    Capsule()
+                        .strokeBorder(bandAccent.opacity(palette.isNight ? 0.30 : 0.22), lineWidth: 1)
+                )
+        }
     }
 }

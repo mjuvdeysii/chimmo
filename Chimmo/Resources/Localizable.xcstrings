@@ -449,13 +449,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the 7 note friends in Otto's Sound Valley for felt-piano tones or a gentle chord"
+            "value": "Tap the 7 note friends to hear piano tones or play a chord"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点听 7 位音符朋友的毛毡琴声，还可一键合奏温柔和弦"
+            "value": "听 7 位音符朋友的琴声，还能一起合奏"
           }
         }
       }
@@ -466,13 +466,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle tactile feedback while tuning tracks or switching moods"
+            "value": "Gentle vibration while switching moods or sliding tracks"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换心情或滑动调音时，掌心同步感受细腻轻振"
+            "value": "切换心情或滑音时轻柔振动"
           }
         }
       }
@@ -483,13 +483,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tactile Resonance Haptics"
+            "value": "Haptic Feedback"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "掌心声学微振反馈"
+            "value": "触觉反馈"
           }
         }
       }
@@ -534,13 +534,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Public-domain score credits, on-device audio credits & licensing"
+            "value": "Public-domain music & on-device audio credits"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "公版古典曲谱索引、本机离线音频算法与版权说明"
+            "value": "古典公版乐曲与本机音频致谢"
           }
         }
       }
@@ -599,16 +599,16 @@
     "atelier_privacy_sub": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "100% 本机离线，不联网、不建账号、不收集任何数据"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "100% offline. No network, no account, zero data collection."
+            "value": "100% offline, no accounts, no data collected"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% 本机离线，不联网、无账号、零收集"
           }
         }
       }
@@ -670,13 +670,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sensory sound companion, not a medical device, with listening tips"
+            "value": "Non-medical notice & safe listening tips"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纯感官声音伴侣，非医疗器械，含收听留意事项"
+            "value": "非医疗器械声明与收听提示"
           }
         }
       }
@@ -789,13 +789,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Voluntary listening notice & static PNG card sharing permissions"
+            "value": "Voluntary listening terms & keepsake card sharing"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "自愿聆听约定与静态 PNG 明信片分享授权"
+            "value": "自愿聆听约定与纪念卡片分享说明"
           }
         }
       }
@@ -2863,13 +2863,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scores & Credits"
+            "value": "Music Credits & Licenses"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "公版谱源与致谢"
+            "value": "乐曲来源与致谢"
           }
         }
       }
@@ -3421,16 +3421,16 @@
     "lib_friends_sub": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "咩哞与音符朋友住在 Otto 来时的地方，轻点听它们各自的琴声"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meet the 7 note friends from Otto's hometown and audition each voice"
+            "value": "Tap the 7 note friends to hear piano tones or play a chord"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听 7 位音符朋友的琴声，还能一起合奏"
           }
         }
       }
@@ -3438,16 +3438,16 @@
     "lib_friends_title": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音符朋友的室内乐房（7 位）"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seven Note Friends (Otto's Valley)"
+            "value": "Note Friends (7)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音符朋友（7 位）"
           }
         }
       }
@@ -3934,13 +3934,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Return to Acoustic Field"
+            "value": "Return to Listen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "返回声场主界面"
+            "value": "返回聆听页"
           }
         }
       }

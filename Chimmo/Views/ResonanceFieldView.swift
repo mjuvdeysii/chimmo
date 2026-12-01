@@ -1413,12 +1413,13 @@ struct OnboardingIntentSheet: View {
                     Text(title)
                         .font(.system(.headline, design: .rounded).weight(.bold))
                         .foregroundStyle(palette.primaryInk)
+                        .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(subtitle)
                         .font(.caption)
                         .foregroundStyle(palette.secondaryInk)
-                        .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
                 MiniTrioBarsView(
@@ -1438,7 +1439,7 @@ struct OnboardingIntentSheet: View {
     }
 }
 
-/// Compact 3-bar visual signature (White Noise · Wave · Music) reusable across onboarding & library tiles.
+/// Compact 3-bar visual signature (White Noise · Wave · Music) reusable across onboarding, library & mini bar.
 public struct MiniTrioBarsView: View {
     public let noise: Double
     public let wave: Double
@@ -1447,6 +1448,9 @@ public struct MiniTrioBarsView: View {
     public let waveColor: Color
     public let musicColor: Color
     public let trackColor: Color
+    public var barWidth: CGFloat = 5
+    public var barHeight: CGFloat = 24
+    public var barSpacing: CGFloat = 4
 
     public init(
         noise: Double,
@@ -1455,7 +1459,10 @@ public struct MiniTrioBarsView: View {
         noiseColor: Color,
         waveColor: Color,
         musicColor: Color,
-        trackColor: Color
+        trackColor: Color,
+        barWidth: CGFloat = 5,
+        barHeight: CGFloat = 24,
+        barSpacing: CGFloat = 4
     ) {
         self.noise = noise
         self.wave = wave
@@ -1464,22 +1471,26 @@ public struct MiniTrioBarsView: View {
         self.waveColor = waveColor
         self.musicColor = musicColor
         self.trackColor = trackColor
+        self.barWidth = barWidth
+        self.barHeight = barHeight
+        self.barSpacing = barSpacing
     }
 
     public var body: some View {
-        HStack(alignment: .bottom, spacing: 4) {
+        HStack(alignment: .bottom, spacing: barSpacing) {
             bar(value: noise, color: noiseColor)
             bar(value: wave, color: waveColor)
             bar(value: music, color: musicColor)
         }
-        .frame(height: 24, alignment: .bottom)
+        .frame(height: barHeight, alignment: .bottom)
         .accessibilityHidden(true)
     }
 
     private func bar(value: Double, color: Color) -> some View {
         let clamped = max(0.0, min(1.0, value))
-        return RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+        let minH = max(3, barHeight * 0.22)
+        return RoundedRectangle(cornerRadius: barWidth * 0.5, style: .continuous)
             .fill(clamped > 0.02 ? color : trackColor)
-            .frame(width: 5, height: max(5, 24 * CGFloat(clamped)))
+            .frame(width: barWidth, height: max(minH, barHeight * CGFloat(clamped)))
     }
 }

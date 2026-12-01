@@ -40,7 +40,7 @@ public struct AtelierSettingsView: View {
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
-                    .padding(.bottom, 28)
+                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying) ? 36 : 28)
                 }
             }
             .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
@@ -263,12 +263,14 @@ public struct AtelierSettingsView: View {
 
                 Toggle(isOn: $vm.hapticsEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "atelier_haptics_title", defaultValue: "掌心声学微振反馈"))
+                        Text(String(localized: "atelier_haptics_title", defaultValue: "触觉反馈"))
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
-                        Text(String(localized: "atelier_haptics_sub", defaultValue: "切换频段与长按释怀时，掌心同步感受细腻微振"))
+                            .multilineTextAlignment(.leading)
+                        Text(String(localized: "atelier_haptics_sub", defaultValue: "切换心情或滑音时轻柔振动"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
+                            .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -394,8 +396,8 @@ public struct AtelierSettingsView: View {
                 } label: {
                     hubRow(
                         icon: .soundLibrary,
-                        title: String(localized: "legal_licenses_title", defaultValue: "公版谱源与致谢"),
-                        subtitle: String(localized: "atelier_licenses_sub", defaultValue: "公版古典曲谱索引、本机离线音频算法与版权说明"),
+                        title: String(localized: "legal_licenses_title", defaultValue: "乐曲来源与致谢"),
+                        subtitle: String(localized: "atelier_licenses_sub", defaultValue: "古典公版乐曲与本机音频致谢"),
                         tint: palette.harmonyWash
                     )
                 }
@@ -418,11 +420,15 @@ public struct AtelierSettingsView: View {
                 Text(title)
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(palette.primaryInk)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(palette.secondaryInk)
-                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .lineLimit(type.isAccessibilitySize ? 3 : 2)
             }
 
             Spacer(minLength: 4)
@@ -472,6 +478,7 @@ public struct AtelierSettingsView: View {
                             }
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(palette.celadonAccent)
+                            .padding(.vertical, 6)
                         }
                     }
                     if let supportURL = URL(string: "mailto:support@mostoworks.com") {
@@ -482,6 +489,7 @@ public struct AtelierSettingsView: View {
                             }
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(palette.celadonAccent)
+                            .padding(.vertical, 6)
                         }
                     }
                     Spacer(minLength: 0)

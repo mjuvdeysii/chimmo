@@ -11,7 +11,7 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
         switch self {
         case .privacy: return String(localized: "legal_privacy_title", defaultValue: "隐私与安全声明")
         case .terms: return String(localized: "legal_terms_title", defaultValue: "使用条款")
-        case .licenses: return String(localized: "legal_licenses_title", defaultValue: "公版谱源与致谢")
+        case .licenses: return String(localized: "legal_licenses_title", defaultValue: "乐曲来源与致谢")
         }
     }
 

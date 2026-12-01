@@ -98,7 +98,7 @@ public struct AcousticLibraryView: View {
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
-                    .padding(.bottom, 28)
+                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying) ? 36 : 28)
                 }
             }
             .navigationTitle(String(localized: "tab_library", defaultValue: "曲库"))
@@ -403,12 +403,16 @@ public struct AcousticLibraryView: View {
                             .frame(width: 20, height: 20)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "lib_friends_title", defaultValue: "音符朋友的室内乐房（7 位）"))
+                        Text(String(localized: "lib_friends_title", defaultValue: "音符朋友（7 位）"))
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
-                        Text(String(localized: "lib_friends_sub", defaultValue: "咩哞与音符朋友住在 Otto 来时的地方，轻点听它们各自的琴声"))
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(String(localized: "lib_friends_sub", defaultValue: "听 7 位音符朋友的琴声，还能一起合奏"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .lineLimit(2)
                     }
                     Spacer()
@@ -436,9 +440,13 @@ public struct AcousticLibraryView: View {
                         Text(String(localized: "lib_archive_link_title", defaultValue: "全部 28 首轻音乐"))
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Text(String(localized: "lib_archive_link_sub", defaultValue: "古典与原创钢琴、大提琴和竖琴，随时离线播放"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
+                            .multilineTextAlignment(.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .lineLimit(2)
                     }
                     Spacer()
