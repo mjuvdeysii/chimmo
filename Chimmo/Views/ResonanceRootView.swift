@@ -106,22 +106,37 @@ private struct ResonanceMiniBar: View {
                             .frame(width: 10, height: 10)
                     }
 
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(vm.activeMasterTitle)
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .lineLimit(1)
 
-                        Text(
-                            vm.isSpecimenPlaying
-                                ? String(localized: "minibar_specimen_playing", defaultValue: "室乐胶囊播放中 · 点击切回声场")
-                                : (vm.pureAmbientWashOnly
-                                    ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                                    : String(format: String(localized: "field_beat_rate_fmt", defaultValue: "%.1f 拍/秒 · %@"), vm.beatHz, vm.selectedBand.shortActionLabel))
-                        )
-                        .font(.caption2.weight(.medium).monospacedDigit())
-                        .foregroundStyle(palette.secondaryInk)
-                        .lineLimit(1)
+                        if vm.isSpecimenPlaying {
+                            Text(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(palette.secondaryInk)
+                                .lineLimit(1)
+                        } else {
+                            HStack(spacing: 6) {
+                                MiniTrioBarsView(
+                                    noise: vm.noiseLevel,
+                                    wave: vm.effectiveWaveLevel,
+                                    music: vm.musicLevel,
+                                    noiseColor: palette.celadonAccent,
+                                    waveColor: bandAccent,
+                                    musicColor: palette.nightLampGold,
+                                    trackColor: palette.insetStageSurface
+                                )
+                                .scaleEffect(0.62, anchor: .leading)
+                                .frame(width: 18, height: 14)
+
+                                Text(vm.selectedBand.shortActionLabel)
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(palette.secondaryInk)
+                                    .lineLimit(1)
+                            }
+                        }
                     }
                     Spacer(minLength: 4)
                 }

@@ -226,22 +226,22 @@ public enum ResonanceCardExporter {
                 alignment: .right
             )
 
-            // Hero Beat Frequency or Pure Ambient Wash (tabular SF Pro Rounded digits)
+            // Hero Mood or Natural Sound
             let heroText = spec.pureAmbientWashOnly
                 ? spec.washKind.title
-                : String(format: "%.1f Hz", spec.beatHz)
+                : spec.band.shortActionLabel
             drawText(
                 heroText,
-                font: roundedFont(size: spec.pureAmbientWashOnly ? 86 : 112, weight: .bold, tabularNumbers: true),
+                font: roundedFont(size: 102, weight: .bold),
                 color: primaryInk,
-                in: CGRect(x: 110, y: spec.pureAmbientWashOnly ? 814 : 800, width: 860, height: 134),
+                in: CGRect(x: 110, y: 808, width: 860, height: 134),
                 alignment: .center
             )
 
-            // Band title & subtitle (or pure ambient subtitle)
+            // Subtitle line
             let bandLine = spec.pureAmbientWashOnly
-                ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                : "\(spec.band.title) · \(spec.band.chineseSubtitle)"
+                ? String(localized: "wash_pure_sub", defaultValue: "纯自然声")
+                : spec.band.chineseSubtitle
             drawText(
                 bandLine,
                 font: roundedFont(size: 40, weight: .bold),
@@ -260,12 +260,8 @@ public enum ResonanceCardExporter {
             )
 
             let specLine = spec.pureAmbientWashOnly
-                ? String(localized: "card_pure_wash_carrier_free", defaultValue: "全自然环境声床 · 零周期声波脉冲")
-                : String(
-                    format: String(localized: "card_carrier_wash_fmt", defaultValue: "音高 %.0f Hz · %@"),
-                    spec.carrierHz,
-                    spec.washKind.title
-                )
+                ? String(localized: "card_pure_wash_carrier_free", defaultValue: "纯自然雨风声")
+                : "\(spec.band.shortActionLabel) · \(spec.washKind.title)"
             drawText(
                 specLine,
                 font: roundedFont(size: 26, weight: .medium),

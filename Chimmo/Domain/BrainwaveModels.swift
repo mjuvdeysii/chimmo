@@ -101,6 +101,25 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
         }
     }
 
+    /// Balanced default 3-track mix (white noise, wave, music) tailored for each everyday mood.
+    public var defaultTrioBalance: (noise: Double, wave: Double, music: Double) {
+        switch self {
+        case .delta: return (noise: 0.56, wave: 0.72, music: 0.36)
+        case .theta: return (noise: 0.42, wave: 0.62, music: 0.56)
+        case .alpha: return (noise: 0.34, wave: 0.58, music: 0.50)
+        case .gamma: return (noise: 0.28, wave: 0.74, music: 0.26)
+        }
+    }
+
+    public var defaultMusicCapsuleID: String {
+        switch self {
+        case .delta: return "claire_de_lune"
+        case .theta: return "the_swan"
+        case .alpha: return "gymnopedie"
+        case .gamma: return "stardust_counterpoint"
+        }
+    }
+
     public var sensoryDescription: String {
         switch self {
         case .delta:
@@ -176,10 +195,19 @@ public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Senda
 
     public var title: String {
         switch self {
-        case .rainBrown: return String(localized: "wash_rain_brown", defaultValue: "檐雨棕红")
-        case .breezePink: return String(localized: "wash_breeze_pink", defaultValue: "溪风粉红")
-        case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "温润五度")
-        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "海盐微雾")
+        case .rainBrown: return String(localized: "wash_rain_brown", defaultValue: "雨声")
+        case .breezePink: return String(localized: "wash_breeze_pink", defaultValue: "风声")
+        case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "暖鸣")
+        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "薄雾")
+        }
+    }
+
+    public var iconName: String {
+        switch self {
+        case .rainBrown: return "cloud.rain.fill"
+        case .breezePink: return "wind"
+        case .kilnOvertone: return "sun.haze.fill"
+        case .mistWhite: return "cloud.fog.fill"
         }
     }
 
@@ -247,6 +275,14 @@ public struct ResonancePreset: Identifiable, Equatable, Codable, Sendable {
 
     public var subtitle: String {
         Bundle.main.localizedString(forKey: subtitleKey, value: defaultSubtitle, table: nil)
+    }
+
+    /// Visual 3-track balance signature (noise, wave, music) derived cleanly from the preset's acoustics.
+    public var trioSignature: (noise: Double, wave: Double, music: Double) {
+        let n = max(0.18, min(0.95, washKind.noiseGain / 0.10 * 0.58))
+        let w = max(0.28, min(0.92, band.defaultTrioBalance.wave))
+        let m = max(0.22, min(0.85, band.defaultTrioBalance.music))
+        return (noise: n, wave: w, music: m)
     }
 
     public static let all: [ResonancePreset] = [
@@ -335,12 +371,31 @@ public struct FrissonCapsule: Identifiable, Sendable {
 
     public var badgeTag: String {
         switch specimen.scaleMode {
-        case .cloudLydian: return String(localized: "mode_tag_dreamy", defaultValue: "梦幻悬浮")
-        case .brightMajor: return String(localized: "mode_tag_bright", defaultValue: "明朗暖春")
-        case .goldenMixolydian: return String(localized: "mode_tag_sunset", defaultValue: "余晖飘逸")
-        case .forestDorian: return String(localized: "mode_tag_mist", defaultValue: "深林微雾")
-        case .wistfulMinor: return String(localized: "mode_tag_night", defaultValue: "深邃夜曲")
+        case .cloudLydian: return String(localized: "mode_tag_dreamy", defaultValue: "轻盈")
+        case .brightMajor: return String(localized: "mode_tag_bright", defaultValue: "晴朗")
+        case .goldenMixolydian: return String(localized: "mode_tag_sunset", defaultValue: "温暖")
+        case .forestDorian: return String(localized: "mode_tag_mist", defaultValue: "静谧")
+        case .wistfulMinor: return String(localized: "mode_tag_night", defaultValue: "夜色")
         }
+    }
+
+    /// Compact 10-point normalized pitch contour derived from the real musical score for visual sparkline rendering.
+    public var sparklinePoints: [Double] {
+        specimen.sparklinePoints
+    }
+
+    /// Short 2-4 character display name for compact music track control pills.
+    public var shortName: String {
+        if let dotRange = title.range(of: " · ") {
+            return String(title[..<dotRange.lowerBound])
+        }
+        if let parenRange = title.range(of: "（") {
+            return String(title[..<parenRange.lowerBound])
+        }
+        if let enParen = title.range(of: " (") {
+            return String(title[..<enParen.lowerBound])
+        }
+        return title
     }
 
     public init(
@@ -419,6 +474,29 @@ public struct FrissonCapsule: Identifiable, Sendable {
                 specimen: SpecimenLibrary.stardustCounterpoint
             )
         ]
+    }
+}
+
+public extension MelodyDocument {
+    /// Compact 10-point normalized pitch contour derived from real musical notes.
+    var sparklinePoints: [Double] {
+        let g = grooveStrength
+        let sorted = notes.sorted {
+            $0.displayOnset(grooveStrength: g) < $1.displayOnset(grooveStrength: g)
+        }
+        guard !sorted.isEmpty else { return Array(repeating: 0.5, count: 10) }
+        let values = sorted.map { Double($0.degree) + Double($0.octaveOffset) * 7.0 }
+        let minVal = values.min() ?? 1.0
+        let maxVal = values.max() ?? 8.0
+        let span = max(1.0, maxVal - minVal)
+        return (0..<10).map { idx in
+            let pos = Double(idx) / 9.0 * Double(max(0, values.count - 1))
+            let low = Int(pos.rounded(.down))
+            let high = min(values.count - 1, low + 1)
+            let frac = pos - Double(low)
+            let raw = values[low] * (1.0 - frac) + values[high] * frac
+            return max(0.12, min(0.92, (raw - minVal) / span * 0.78 + 0.14))
+        }
     }
 }
 
@@ -567,9 +645,9 @@ public enum ResonanceKinematics {
             )
         }
         return String(
-            format: String(localized: "companion_minutes_band", defaultValue: "已陪你安静停留 %lld 分钟 · 你最常停在 %@ 声场。"),
+            format: String(localized: "companion_minutes_band", defaultValue: "已陪你安静停留 %lld 分钟，你最常听的是%@。"),
             totalMinutes,
-            favoriteBand.title
+            favoriteBand.shortActionLabel
         )
     }
 }

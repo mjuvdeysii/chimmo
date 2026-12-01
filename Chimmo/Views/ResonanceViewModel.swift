@@ -18,16 +18,16 @@ public enum ChimmoAppearanceMode: String, CaseIterable, Codable, Sendable, Ident
     public var label: String {
         switch self {
         case .auto: return String(localized: "appearance_auto", defaultValue: "随系统")
-        case .day: return String(localized: "appearance_day", defaultValue: "净白昼瓷")
-        case .night: return String(localized: "appearance_night", defaultValue: "深眠月夜")
+        case .day: return String(localized: "appearance_day", defaultValue: "浅色白天")
+        case .night: return String(localized: "appearance_night", defaultValue: "深色夜间")
         }
     }
 
     public var badgeText: String {
         switch self {
         case .auto: return String(localized: "appearance_auto_short", defaultValue: "自动")
-        case .day: return String(localized: "appearance_day_short", defaultValue: "昼瓷")
-        case .night: return String(localized: "appearance_night_short", defaultValue: "深眠")
+        case .day: return String(localized: "appearance_day_short", defaultValue: "白天")
+        case .night: return String(localized: "appearance_night_short", defaultValue: "夜间")
         }
     }
 
@@ -58,17 +58,17 @@ public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable
 
     public var title: String {
         switch self {
-        case .field: return String(localized: "tab_field", defaultValue: "声场")
-        case .library: return String(localized: "tab_library", defaultValue: "声库")
-        case .atelier: return String(localized: "tab_atelier", defaultValue: "工坊")
+        case .field: return String(localized: "tab_field", defaultValue: "聆听")
+        case .library: return String(localized: "tab_library", defaultValue: "曲库")
+        case .atelier: return String(localized: "tab_atelier", defaultValue: "我的")
         }
     }
 
     public var iconName: String {
         switch self {
         case .field: return "waveform.circle.fill"
-        case .library: return "square.grid.2x2.fill"
-        case .atelier: return "slider.horizontal.3"
+        case .library: return "music.note.list"
+        case .atelier: return "person.crop.circle"
         }
     }
 }
@@ -89,6 +89,10 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var washKind: AcousticWashKind = .breezePink
     @Published public var noiseGain: Double = AcousticWashKind.breezePink.noiseGain
     @Published public var overtoneWarmth: Double = AcousticWashKind.breezePink.overtoneWarmth
+    @Published public var waveLevel: Double = BrainwaveBand.alpha.defaultTrioBalance.wave
+    @Published public var musicLevel: Double = BrainwaveBand.alpha.defaultTrioBalance.music
+    @Published public var selectedMusicIndex: Int = 2
+    @Published public private(set) var musicNotePulse: Int = 0
 
     @Published public var pureAmbientWashOnly: Bool {
         didSet {
@@ -164,6 +168,7 @@ public final class ResonanceViewModel: ObservableObject {
     private var sleepMonotonicDeadline: Double?
     private var frissonChargeTask: Task<Void, Never>?
     private var specimenPlaybackTask: Task<Void, Never>?
+    private var ambientMusicTask: Task<Void, Never>?
     private var lastAcousticTickMonotonic: Double = CACurrentMediaTime()
     private var routeObserverToken: NSObjectProtocol?
     private var statsCancellable: AnyCancellable?
@@ -265,12 +270,44 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    public var noiseLevel: Double {
+        max(0.0, min(1.0, noiseGain / 0.24))
+    }
+
+    public var effectiveWaveLevel: Double {
+        pureAmbientWashOnly ? 0.0 : waveLevel
+    }
+
+    public var currentMusicCapsule: FrissonCapsule {
+        let all = FrissonCapsule.all
+        guard !all.isEmpty else {
+            return FrissonCapsule(
+                id: "fallback",
+                titleKey: "cap_gymno_title",
+                defaultTitle: "吉诺佩蒂 · 萨蒂",
+                subtitleKey: "cap_gymno_sub",
+                defaultSubtitle: "轻柔慢速钢琴",
+                noteKey: "cap_gymno_note",
+                defaultNote: "慢悠悠晃动的温暖钢琴声。",
+                specimen: SpecimenLibrary.satieGymnopedieSeed
+            )
+        }
+        let idx = ((selectedMusicIndex % all.count) + all.count) % all.count
+        return all[idx]
+    }
+
     public var activeMasterTitle: String {
         if let specimen = activeSpecimen, isSpecimenPlaying {
             return specimen.title
         }
-        if pureAmbientWashOnly {
-            return "\(washKind.title) · \(String(localized: "wash_pure_badge", defaultValue: "纯自然声床"))"
+        if pureAmbientWashOnly || effectiveWaveLevel <= 0.02 {
+            if musicLevel > 0.02 && noiseLevel <= 0.02 {
+                return currentMusicCapsule.shortName
+            }
+            if musicLevel > 0.02 {
+                return "\(washKind.title) · \(currentMusicCapsule.shortName)"
+            }
+            return washKind.title
         }
         if let preset = activePreset {
             return preset.title
@@ -278,7 +315,7 @@ public final class ResonanceViewModel: ObservableObject {
         if let capsule = activeCapsule {
             return capsule.title
         }
-        return "\(selectedBand.title) · \(String(format: "%.1f", beatHz)) Hz"
+        return "\(selectedBand.shortActionLabel) · \(washKind.title)"
     }
 
     // MARK: - Scene Lifecycle
@@ -312,6 +349,8 @@ public final class ResonanceViewModel: ObservableObject {
         isSpecimenPlaying = false
         specimenPlaybackTask?.cancel()
         specimenPlaybackTask = nil
+        ambientMusicTask?.cancel()
+        ambientMusicTask = nil
         frissonChargeTask?.cancel()
         frissonChargeTask = nil
         isFrissonCharging = false
@@ -353,12 +392,19 @@ public final class ResonanceViewModel: ObservableObject {
         washKind = preset.washKind
         noiseGain = preset.washKind.noiseGain
         overtoneWarmth = preset.washKind.overtoneWarmth
+        let trio = preset.trioSignature
+        waveLevel = trio.wave
+        if musicLevel > 0.02 {
+            musicLevel = trio.music
+        }
+        syncDefaultMusicTrack(for: preset.band)
 
         isResonancePlaying = true
         lastAcousticTickMonotonic = CACurrentMediaTime()
         resumeArmedSleepDeadlineIfNeeded()
         synth.setSleepFadeMultiplier(1.0)
         pushSynthBedState()
+        updateAmbientMusicLoopForCurrentState(restartTrack: true)
         stats.recordRecentPreset(preset.id)
         ensureAcousticProgressLoopIfPlaying()
         syncNowPlaying()
@@ -385,12 +431,14 @@ public final class ResonanceViewModel: ObservableObject {
             synth.setSleepFadeMultiplier(1.0)
         }
         pushSynthBedState()
+        updateAmbientMusicLoopForCurrentState(restartTrack: false)
         ensureAcousticProgressLoopIfPlaying()
         syncNowPlaying()
     }
 
     public func pauseResonancePlayback() {
         isResonancePlaying = false
+        stopAmbientMusicLoop()
         stopSpecimenPlayback()
         synth.stopBrainwaveBed()
         sleepTimerTask?.cancel()
@@ -415,6 +463,7 @@ public final class ResonanceViewModel: ObservableObject {
     public func selectBand(_ band: BrainwaveBand, startPlayingIfIdle: Bool = true) {
         let wasPureWash = pureAmbientWashOnly
         let keepWashMuted = !wasPureWash && isAmbientWashMuted
+        let keepMusicMuted = (musicLevel <= 0.02)
         if wasPureWash {
             pureAmbientWashOnly = false
         }
@@ -425,13 +474,20 @@ public final class ResonanceViewModel: ObservableObject {
         carrierHz = matchedHumHz ?? band.defaultCarrierHz
 
         let recommendedWash = band.defaultWashKind
+        let trio = band.defaultTrioBalance
         washKind = recommendedWash
         overtoneWarmth = recommendedWash.overtoneWarmth
         noiseGain = keepWashMuted ? 0.0 : recommendedWash.noiseGain
+        waveLevel = trio.wave
+        if !keepMusicMuted {
+            musicLevel = trio.music
+        }
+        syncDefaultMusicTrack(for: band)
 
         if isResonancePlaying {
             synth.setSleepFadeMultiplier(1.0)
             pushSynthBedState()
+            updateAmbientMusicLoopForCurrentState(restartTrack: true)
         } else if startPlayingIfIdle {
             startResonancePlayback()
         }
@@ -463,6 +519,119 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    public func cycleWashKind() {
+        let all = AcousticWashKind.allCases
+        guard let idx = all.firstIndex(of: washKind) else { return }
+        let next = all[(idx + 1) % all.count]
+        let keepCurrentGain = noiseLevel > 0.05 ? noiseGain : max(0.08, next.noiseGain)
+        washKind = next
+        noiseGain = keepCurrentGain
+        overtoneWarmth = next.overtoneWarmth
+        if isResonancePlaying {
+            pushSynthBedState()
+        } else {
+            startResonancePlayback()
+        }
+        syncNowPlaying()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    public func setNoiseLevel(_ level: Double, autoStart: Bool = false) {
+        let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.3
+        noiseGain = clamped * 0.24
+        if autoStart && clamped > 0.03 && !isResonancePlaying {
+            startResonancePlayback()
+            return
+        }
+        if isResonancePlaying {
+            pushSynthBedState()
+        }
+    }
+
+    public func setWaveLevel(_ level: Double, autoStart: Bool = false) {
+        let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.65
+        waveLevel = clamped
+        if clamped > 0.02 && pureAmbientWashOnly {
+            pureAmbientWashOnly = false
+        }
+        if autoStart && clamped > 0.03 && !isResonancePlaying {
+            startResonancePlayback()
+            return
+        }
+        if isResonancePlaying {
+            pushSynthBedState()
+        }
+        syncNowPlaying()
+    }
+
+    public func toggleWaveTrack() {
+        if effectiveWaveLevel > 0.02 {
+            setWaveLevel(0.0, autoStart: false)
+        } else {
+            setWaveLevel(selectedBand.defaultTrioBalance.wave, autoStart: true)
+        }
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    public func setMusicLevel(_ level: Double, autoStart: Bool = false) {
+        let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.45
+        musicLevel = clamped
+        synth.setMusicMixGain(musicOutputGain(for: clamped))
+        if clamped <= 0.02 {
+            stopAmbientMusicLoop()
+            syncNowPlaying()
+            return
+        }
+        if autoStart && !isResonancePlaying {
+            startResonancePlayback()
+            return
+        }
+        if isResonancePlaying && !isSpecimenPlaying {
+            updateAmbientMusicLoopForCurrentState(restartTrack: false)
+        }
+        syncNowPlaying()
+    }
+
+    public func cycleMusicTrack() {
+        let all = FrissonCapsule.all
+        guard !all.isEmpty else { return }
+        selectedMusicIndex = (selectedMusicIndex + 1) % all.count
+        if musicLevel <= 0.02 {
+            musicLevel = 0.48
+        }
+        if isResonancePlaying {
+            updateAmbientMusicLoopForCurrentState(restartTrack: true)
+        } else {
+            startResonancePlayback()
+        }
+        syncNowPlaying()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    public func triggerGentleMusicalSpark() {
+        prepareAudioEngineIfNeeded()
+        synth.setMusicMixGain(max(0.75, musicOutputGain(for: musicLevel)))
+        releaseFrissonBloom(charged: 0.78)
+    }
+
+    private func syncDefaultMusicTrack(for band: BrainwaveBand) {
+        let targetID = band.defaultMusicCapsuleID
+        if let idx = FrissonCapsule.all.firstIndex(where: { $0.id == targetID }) {
+            selectedMusicIndex = idx
+        }
+    }
+
+    private func musicOutputGain(for level: Double) -> Double {
+        guard level.isFinite, level > 0.02 else { return 0.0 }
+        return max(0.0, min(1.0, 0.14 + level * 0.72))
+    }
+
     public var isAmbientWashMuted: Bool {
         !pureAmbientWashOnly && noiseGain < 0.004
     }
@@ -481,20 +650,31 @@ public final class ResonanceViewModel: ObservableObject {
         switch intent {
         case .sleep:
             pureAmbientWashOnly = false
-            noiseGain = AcousticWashKind.rainBrown.noiseGain
+            let trio = BrainwaveBand.delta.defaultTrioBalance
+            noiseGain = trio.noise * 0.24
+            waveLevel = trio.wave
+            musicLevel = trio.music
             selectBand(.delta, startPlayingIfIdle: true)
         case .unwind:
             pureAmbientWashOnly = false
-            noiseGain = AcousticWashKind.kilnOvertone.noiseGain
+            let trio = BrainwaveBand.theta.defaultTrioBalance
+            noiseGain = trio.noise * 0.24
+            waveLevel = trio.wave
+            musicLevel = trio.music
             selectBand(.theta, startPlayingIfIdle: true)
         case .focus:
             pureAmbientWashOnly = false
-            noiseGain = AcousticWashKind.mistWhite.noiseGain
+            let trio = BrainwaveBand.gamma.defaultTrioBalance
+            noiseGain = trio.noise * 0.24
+            waveLevel = trio.wave
+            musicLevel = trio.music
             selectBand(.gamma, startPlayingIfIdle: true)
         case .pureRain:
             activePreset = nil
             washKind = .rainBrown
-            noiseGain = 0.14
+            noiseGain = 0.15
+            waveLevel = 0.0
+            musicLevel = 0.0
             pureAmbientWashOnly = true
             startResonancePlayback()
             if hapticsEnabled {
@@ -601,6 +781,7 @@ public final class ResonanceViewModel: ObservableObject {
         frissonCharge = 0.0
         frissonBurstPulse &+= 1
         prepareAudioEngineIfNeeded()
+        synth.setMusicMixGain(max(0.75, musicOutputGain(for: musicLevel)))
         synth.triggerFrissonRelease(rootHz: carrierHz, intensity: safeCharged)
         if isResonancePlaying {
             pushSynthBedState()
@@ -742,10 +923,7 @@ public final class ResonanceViewModel: ObservableObject {
         overtoneWarmth = 0.85
         noiseGain = AcousticWashKind.kilnOvertone.noiseGain
         washKind = .kilnOvertone
-        humMatchMessage = String(
-            format: String(localized: "hum_locked_format", defaultValue: "已贴合你的嗓音高度（%.0f Hz）"),
-            folded
-        )
+        humMatchMessage = String(localized: "hum_locked_format", defaultValue: "已贴合你的声音高度")
         startResonancePlayback()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playResolutionExhale()
@@ -760,10 +938,7 @@ public final class ResonanceViewModel: ObservableObject {
         let folded = ResonanceKinematics.foldHumFrequencyToCarrier(hz)
         matchedHumHz = folded
         carrierHz = folded
-        humMatchMessage = String(
-            format: String(localized: "hum_preset_locked_format", defaultValue: "已选择 %.0f Hz 暖声共振音高"),
-            folded
-        )
+        humMatchMessage = String(localized: "hum_preset_locked_format", defaultValue: "已切换为你选中的声音高度")
         startResonancePlayback()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playConsonantGlow(intensity: 0.55)
@@ -813,6 +988,7 @@ public final class ResonanceViewModel: ObservableObject {
         prepareAudioEngineIfNeeded()
         activeSpecimen = document
         isSpecimenPlaying = true
+        synth.setMusicMixGain(1.0)
         synth.applySpaceProfile(AcousticSpaceProfile.profile(for: document.scaleMode))
         synth.setSleepFadeMultiplier(1.0)
         syncNowPlaying()
@@ -909,6 +1085,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func auditionChimmoMember(_ member: ChimmoMember) {
         prepareAudioEngineIfNeeded()
+        synth.setMusicMixGain(1.0)
         let mode = ScaleMode.brightMajor
         let hz = mode.frequencyHz(rootMIDI: 60, degree: member.degree, octaveOffset: 0)
         synth.playNote(
@@ -929,9 +1106,103 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Continuous Ambient Music Track Loop (Concurrent 3rd Track)
+
+    private func updateAmbientMusicLoopForCurrentState(restartTrack: Bool) {
+        guard isResonancePlaying, !isSpecimenPlaying, musicLevel > 0.02 else {
+            stopAmbientMusicLoop()
+            return
+        }
+        synth.setMusicMixGain(musicOutputGain(for: musicLevel))
+        if restartTrack {
+            ambientMusicTask?.cancel()
+            ambientMusicTask = nil
+            synth.softStopChamberVoices()
+        }
+        guard ambientMusicTask == nil else { return }
+
+        let document = currentMusicCapsule.specimen
+        synth.applySpaceProfile(AcousticSpaceProfile.profile(for: document.scaleMode))
+
+        ambientMusicTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let resolvedVoice = document.preferredVoice ?? .concertPiano
+            let timbre = FeltPianoSynth.Timbre.from(voice: resolvedVoice)
+            let preferredTexture = document.preferredTexture ?? .swanRipple
+            let spans = TheoryLensEngine.buildChordSpans(document: document, preset: .autoMatch)
+            let groove = document.grooveStrength
+            let notes = document.notes.sorted {
+                $0.displayOnset(grooveStrength: groove) < $1.displayOnset(grooveStrength: groove)
+            }
+            let totalDuration = max(4.0, document.totalDuration)
+
+            while self.isResonancePlaying && !self.isSpecimenPlaying && self.musicLevel > 0.02 && !Task.isCancelled {
+                let cycleStart = CACurrentMediaTime()
+                var nextNoteIdx = 0
+                var nextSpanIdx = 0
+
+                while self.isResonancePlaying && !self.isSpecimenPlaying && self.musicLevel > 0.02 && !Task.isCancelled {
+                    let elapsed = CACurrentMediaTime() - cycleStart
+                    while nextSpanIdx < spans.count && spans[nextSpanIdx].startTime <= elapsed {
+                        let span = spans[nextSpanIdx]
+                        nextSpanIdx += 1
+                        self.synth.playDiatonicChord(
+                            rootMIDI: document.rootMIDI,
+                            mode: document.scaleMode,
+                            chord: span.chord,
+                            texture: preferredTexture,
+                            spanDuration: max(0.85, span.endTime - span.startTime),
+                            intensity: 0.46
+                        )
+                    }
+                    while nextNoteIdx < notes.count && notes[nextNoteIdx].displayOnset(grooveStrength: groove) <= elapsed {
+                        let bead = notes[nextNoteIdx]
+                        nextNoteIdx += 1
+                        let onset = bead.displayOnset(grooveStrength: groove)
+                        let dur = bead.displayDuration(grooveStrength: groove)
+                        let hz = document.scaleMode.frequencyHz(
+                            rootMIDI: document.rootMIDI,
+                            degree: bead.degree,
+                            octaveOffset: bead.octaveOffset
+                        )
+                        let pan = AcousticSpatialPanMapper.pan(
+                            forBeatOnset: onset,
+                            totalDuration: totalDuration,
+                            visualMode: .orbitalDisc
+                        )
+                        self.synth.playNote(
+                            frequency: hz,
+                            velocity: 0.48,
+                            decay: max(1.0, dur * 1.55),
+                            brightness: 0.88,
+                            timbre: timbre,
+                            delaySeconds: 0.0,
+                            pan: pan
+                        )
+                        self.musicNotePulse &+= 1
+                    }
+                    if elapsed >= totalDuration + 2.6 {
+                        break
+                    }
+                    try? await Task.sleep(nanoseconds: 36_000_000)
+                }
+            }
+        }
+    }
+
+    private func stopAmbientMusicLoop() {
+        let hadTask = (ambientMusicTask != nil)
+        ambientMusicTask?.cancel()
+        ambientMusicTask = nil
+        if hadTask {
+            synth.softStopChamberVoices()
+        }
+    }
+
     // MARK: - Audio Synthesis & System Observers
 
     private func pushSynthBedState() {
+        let effWave = pureAmbientWashOnly ? 0.0 : waveLevel
         if pureAmbientWashOnly {
             synth.setBrainwaveBed(
                 carrierHz: carrierHz,
@@ -947,6 +1218,21 @@ public final class ResonanceViewModel: ObservableObject {
             return
         }
 
+        if effWave <= 0.02 {
+            synth.setBrainwaveBed(
+                carrierHz: carrierHz,
+                beatHz: beatHz,
+                gain: 0.0,
+                isochronicDepth: 0.0,
+                overtoneWarmth: 0.0,
+                noiseGain: noiseGain,
+                noiseColor: washKind.noiseColor,
+                frissonTension: 0.0,
+                pureWashOnly: true
+            )
+            return
+        }
+
         let baseGain: Double
         switch selectedBand {
         case .delta: baseGain = 0.44
@@ -954,10 +1240,11 @@ public final class ResonanceViewModel: ObservableObject {
         case .alpha: baseGain = 0.40
         case .gamma: baseGain = 0.34
         }
+        let scaledGain = baseGain * (0.24 + 0.76 * effWave)
         synth.setBrainwaveBed(
             carrierHz: carrierHz,
             beatHz: beatHz,
-            gain: baseGain,
+            gain: scaledGain,
             isochronicDepth: isochronicDepthForCurrentRoute,
             overtoneWarmth: overtoneWarmth,
             noiseGain: noiseGain,

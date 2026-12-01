@@ -101,12 +101,12 @@ public struct AcousticLibraryView: View {
                     .padding(.bottom, 28)
                 }
             }
-            .navigationTitle(String(localized: "tab_library", defaultValue: "声库"))
+            .navigationTitle(String(localized: "tab_library", defaultValue: "曲库"))
             .navigationBarTitleDisplayMode(.large)
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .automatic),
-                prompt: String(localized: "lib_search_prompt", defaultValue: "搜索白昼声场或室内乐胶囊")
+                prompt: String(localized: "lib_search_prompt", defaultValue: "搜索氛围或轻音乐")
             )
             .onAppear {
                 currentHour = Calendar.current.component(.hour, from: Date())
@@ -201,7 +201,7 @@ public struct AcousticLibraryView: View {
     private func presetsSection(accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "lib_section_presets", defaultValue: "时间声景配方"),
+                title: String(localized: "lib_section_presets", defaultValue: "氛围搭配"),
                 detail: String(format: String(localized: "lib_count_fmt", defaultValue: "%lld 组"), filteredPresets.count),
                 isNight: palette.isNight,
                 tint: accent
@@ -234,6 +234,8 @@ public struct AcousticLibraryView: View {
         let active = (vm.activePreset?.id == preset.id && vm.isResonancePlaying)
         let fav = vm.stats.isFavorite(preset.id)
 
+        let trio = preset.trioSignature
+
         return ZStack(alignment: .topTrailing) {
             Button {
                 if active {
@@ -244,10 +246,10 @@ public struct AcousticLibraryView: View {
             } label: {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 5) {
-                        Circle()
-                            .fill(cardAccent)
-                            .frame(width: 7, height: 7)
-                        Text(preset.band.title)
+                        Image(systemName: preset.band.iconName)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(cardAccent)
+                        Text(preset.band.shortActionLabel)
                             .font(.system(.caption2, design: .rounded).weight(.bold))
                             .foregroundStyle(cardAccent)
                         Spacer(minLength: 32)
@@ -261,13 +263,19 @@ public struct AcousticLibraryView: View {
 
                     Spacer(minLength: 4)
 
-                    HStack {
-                        Text(String(format: String(localized: "lib_mins_hint_fmt", defaultValue: "建议 %lld 分钟"), preset.durationHintMinutes))
-                            .font(.caption2.weight(.medium).monospacedDigit())
-                            .foregroundStyle(palette.secondaryInk)
+                    HStack(alignment: .bottom) {
+                        MiniTrioBarsView(
+                            noise: trio.noise,
+                            wave: trio.wave,
+                            music: trio.music,
+                            noiseColor: palette.celadonAccent,
+                            waveColor: cardAccent,
+                            musicColor: palette.nightLampGold,
+                            trackColor: palette.insetStageSurface
+                        )
                         Spacer()
                         Image(systemName: active ? "pause.circle.fill" : "play.circle.fill")
-                            .font(.callout)
+                            .font(.title3)
                             .foregroundStyle(active ? cardAccent : palette.secondaryInk.opacity(0.75))
                     }
                 }
@@ -301,14 +309,14 @@ public struct AcousticLibraryView: View {
     private func frissonCapsulesSection(accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "lib_section_capsules", defaultValue: "和声战栗胶囊"),
-                detail: String(localized: "lib_capsules_detail", defaultValue: "单点即听 · 离线室内乐"),
+                title: String(localized: "lib_section_capsules", defaultValue: "精选轻音乐"),
+                detail: String(localized: "lib_capsules_detail", defaultValue: "点按即听"),
                 isNight: palette.isNight,
                 tint: palette.harmonyWash
             )
 
             if filteredCapsules.isEmpty {
-                Text(String(localized: "lib_empty_capsules", defaultValue: "没有匹配该关键词的室内乐胶囊"))
+                Text(String(localized: "lib_empty_capsules", defaultValue: "没有找到匹配的轻音乐"))
                     .font(.subheadline)
                     .foregroundStyle(palette.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -350,7 +358,13 @@ public struct AcousticLibraryView: View {
                                         .lineLimit(type.isAccessibilitySize ? 4 : 1)
                                         .multilineTextAlignment(.leading)
                                 }
-                                Spacer(minLength: 4)
+                                Spacer(minLength: 6)
+
+                                MiniMelodySparkline(
+                                    points: cap.sparklinePoints,
+                                    color: playing ? accent : palette.secondaryInk.opacity(0.55)
+                                )
+                                .frame(width: 44, height: 22)
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
@@ -419,10 +433,10 @@ public struct AcousticLibraryView: View {
                             .frame(width: 20, height: 20)
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "lib_archive_link_title", defaultValue: "古典公版与原创室乐全集（28 首）"))
+                        Text(String(localized: "lib_archive_link_title", defaultValue: "全部 28 首轻音乐"))
                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
-                        Text(String(localized: "lib_archive_link_sub", defaultValue: "按时代浏览、检索并试听全套钢琴、大提琴与竖琴微声学范例"))
+                        Text(String(localized: "lib_archive_link_sub", defaultValue: "古典与原创钢琴、大提琴和竖琴，随时离线播放"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
                             .lineLimit(2)
@@ -437,5 +451,37 @@ public struct AcousticLibraryView: View {
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
         }
+    }
+}
+
+/// Compact melody pitch-contour sparkline rendered directly from musical notes.
+public struct MiniMelodySparkline: View {
+    public let points: [Double]
+    public let color: Color
+
+    public init(points: [Double], color: Color) {
+        self.points = points
+        self.color = color
+    }
+
+    public var body: some View {
+        Canvas { ctx, size in
+            guard points.count >= 2 else { return }
+            let w = size.width
+            let h = size.height
+            var path = Path()
+            for (idx, val) in points.enumerated() {
+                let x = CGFloat(idx) / CGFloat(points.count - 1) * (w - 4) + 2
+                let y = h - (CGFloat(max(0.05, min(0.95, val))) * (h - 4) + 2)
+                let pt = CGPoint(x: x, y: y)
+                if idx == 0 {
+                    path.move(to: pt)
+                } else {
+                    path.addLine(to: pt)
+                }
+            }
+            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+        }
+        .accessibilityHidden(true)
     }
 }

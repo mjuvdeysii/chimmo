@@ -391,11 +391,10 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "• 全新冷白瓷 / 深邃午夜视觉与 2.5D 蓝石小声灵三态图标（支持浅色 / 深色 / 着色模式）\n"
-        "• 首启 5 秒意图直达页：快点入睡、放空歇会儿、专注做事、只听雨风声，点选即出声\n"
-        "• 声场调谐盘全面大白话改版：深睡 / 放空 / 心流 / 专注四频段清晰区分，声床抽屉首位新增「关闭环境噪（纯听声波）」与「纯自然声床（零声波脉冲）」双开关\n"
-        "• 声库直连 Otto 声波山谷「音符朋友的室内乐房（7 位）」，新增一键合奏温柔和弦（Do·Mi·Sol）试听与 28 首双语典藏室内乐分组列表\n"
-        "• 工坊新增近 7 天本机声波足迹柱状图，同步保留轻哼找同频、纯黑 OLED 琥珀夜灯低眩光盲操与 15 秒睡眠渐弱定时"
+        "• 全新三轨可视化声画台：首页直觉平衡「白噪音（雨声/风声/暖鸣/薄雾）· 声波 · 轻音乐」三轨实时混音，雨丝、光波与音符随滑块实时律动\n"
+        "• 极致降噪去干扰：移除首页所有低频与生僻术语，顶栏仅留夜间暗屏，三轨左侧点按即切换自然声/开关声波/切换轻音乐，右侧星光一键即兴弹柔和琴声\n"
+        "• 全站大白话与多图升级：曲库氛围卡片新增三轨比例微柱，精选与 28 首轻音乐列表新增真实旋律曲线，轻哼调音高与今日卡片收纳至「我的」页小工具\n"
+        "• 同步升级近 7 天聆听足迹双语柱状图、夜间暗屏极简交互及小屏与大字号动态排版"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -405,11 +404,10 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "- Cool porcelain / deep midnight refresh with a new 2.5D App Icon across Light, Dark, and Tinted modes\n"
-        "- 5-second first-launch intent picker (Fall Asleep, Unwind & Rest, Deep Focus, Just Rain & Wind) to hear sound immediately\n"
-        "- Plain-language circular tuning dial across four everyday bands (Sleep, Unwind, Flow, Focus), plus Mute Noise (Pure Wave) and Pure Ambient Wash (No Pulse) switches\n"
-        "- Direct access from Library to Otto's Sound Valley 7-member Chamber Room with a one-tap Do-Mi-Sol chord preview and 28 bilingual chamber pieces in inset-grouped lists\n"
-        "- New on-device 7-Day Sound Footprint chart in Atelier, alongside Hum to Tune, pure #000000 OLED Night Lamp low-glare bedside mode, and 15-second sleep fade timer"
+        "- Redesigned visual 3-track sound console: mix White Noise (Rain/Wind/Warm/Mist), Sound Wave, and Light Music simultaneously with live visual rain, waves, and note orbs\n"
+        "- Distraction-free Home screen: plain everyday language throughout, tap left track pills to cycle ambient sounds, toggle waves, or switch tracks, and tap the sparkle button for an instant gentle chord\n"
+        "- Visual Library & More upgrades: 3-bar sound signatures on mood cards, real melody sparklines across all 28 light music pieces, and humming pitch match & keepsake cards neatly tucked under More -> Tools\n"
+        "- Refined bilingual 7-day listening footprint chart, minimalist dark Night Screen, and compact/Dynamic Type layouts"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

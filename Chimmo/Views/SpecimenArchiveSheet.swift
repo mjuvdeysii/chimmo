@@ -82,12 +82,12 @@ public struct SpecimenArchiveSheet: View {
                 .padding(.bottom, 28)
             }
         }
-        .navigationTitle(String(localized: "archive_nav_title", defaultValue: "古典与原创室乐全集"))
+        .navigationTitle(String(localized: "archive_nav_title", defaultValue: "28 首轻音乐"))
         .navigationBarTitleDisplayMode(.inline)
         .searchable(
             text: $searchText,
             placement: .navigationBarDrawer(displayMode: .automatic),
-            prompt: String(localized: "archive_search_prompt", defaultValue: "搜索曲名、作曲家或意象")
+            prompt: String(localized: "archive_search_prompt", defaultValue: "搜索曲名或作曲家")
         )
     }
 
@@ -150,7 +150,13 @@ public struct SpecimenArchiveSheet: View {
                         .multilineTextAlignment(.leading)
                 }
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 6)
+
+                MiniMelodySparkline(
+                    points: doc.sparklinePoints,
+                    color: isPlayingThis ? accent : modeColor.opacity(0.65)
+                )
+                .frame(width: 40, height: 20)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)
@@ -162,6 +168,6 @@ public struct SpecimenArchiveSheet: View {
         .accessibilityValue(isPlayingThis ? String(localized: "state_playing", defaultValue: "正在播放") : "")
         .accessibilityHint(isPlayingThis
                            ? String(localized: "archive_pause_hint", defaultValue: "轻点停止试听")
-                           : String(localized: "archive_play_hint", defaultValue: "轻点离线合成播放该室内乐片段"))
+                           : String(localized: "archive_play_hint", defaultValue: "轻点离线播放该轻音乐"))
     }
 }

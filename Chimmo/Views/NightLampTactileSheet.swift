@@ -82,17 +82,17 @@ public struct NightLampTactileSheet: View {
     private var topBar: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(String(localized: "night_lamp_title", defaultValue: "琥珀夜灯暗屏场"))
+                Text(String(localized: "night_lamp_title", defaultValue: "夜间暗屏"))
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                     .foregroundStyle(Color(hex: 0xE6DAC8))
                 if vm.sleepTimerMinutes != nil, vm.sleepRemainingSeconds > 0 {
                     let m = Int64(vm.sleepRemainingSeconds / 60)
                     let s = Int64(vm.sleepRemainingSeconds % 60)
-                    Text(String(format: String(localized: "night_lamp_timer_fmt", defaultValue: "渐弱倒计时 %02lld:%02lld"), m, s))
+                    Text(String(format: String(localized: "night_lamp_timer_fmt", defaultValue: "倒计时 %02lld:%02lld"), m, s))
                         .font(.system(.caption2, design: .rounded).monospacedDigit())
                         .foregroundStyle(amberGlow.opacity(0.88))
                 } else {
-                    Text(String(localized: "night_lamp_blind_hint", defaultValue: "上下滑动盲调 1.5–42 Hz · 轻点启停 · 长按释放和声"))
+                    Text(String(localized: "night_lamp_blind_hint", defaultValue: "上下滑动调缓急 · 轻点暂停 · 长按弹琴声"))
                         .font(.caption2)
                         .foregroundStyle(Color(hex: 0x8E8477))
                         .fixedSize(horizontal: false, vertical: true)
@@ -180,24 +180,17 @@ public struct NightLampTactileSheet: View {
                 }
 
                 VStack(spacing: 8) {
-                    Text(vm.pureAmbientWashOnly
+                    Text(vm.effectiveWaveLevel <= 0.02
                          ? vm.washKind.title
-                         : activeBand.chineseSubtitle)
+                         : activeBand.shortActionLabel)
                         .font(.system(type.isAccessibilitySize ? .title2 : .largeTitle, design: .rounded).weight(.bold))
                         .foregroundStyle(amberGlow)
                         .minimumScaleFactor(0.75)
                         .lineLimit(1)
 
-                    Text(vm.pureAmbientWashOnly
-                         ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                         : String(format: String(localized: "field_beat_rate_fmt", defaultValue: "%.1f 拍/秒 · %@"), displayedBeatHz, activeBand.title))
-                        .font(.system(.subheadline, design: .rounded).weight(.semibold).monospacedDigit())
-                        .foregroundStyle(Color(hex: 0xD8CCB8))
-                        .lineLimit(1)
-
                     Text(vm.isResonancePlaying
-                         ? String(localized: "night_lamp_playing_state", defaultValue: "柔和共鸣中 · 轻点暂停")
-                         : String(localized: "night_lamp_paused_state", defaultValue: "已静息 · 轻点开启夜灯声场"))
+                         ? String(localized: "night_lamp_playing_state", defaultValue: "聆听中 · 轻点暂停")
+                         : String(localized: "night_lamp_paused_state", defaultValue: "已暂停 · 轻点播放"))
                         .font(.caption.weight(.medium))
                         .foregroundStyle(Color(hex: 0x8E8477))
                         .padding(.top, 2)
@@ -307,14 +300,14 @@ public struct NightLampTactileSheet: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 amberActionButton(
-                    title: String(localized: "night_lamp_quick_sleep", defaultValue: "深睡 · 2.5 拍"),
-                    active: !vm.pureAmbientWashOnly && vm.selectedBand == .delta && vm.isResonancePlaying
+                    title: String(localized: "night_lamp_quick_sleep", defaultValue: "深睡"),
+                    active: vm.effectiveWaveLevel > 0.02 && vm.selectedBand == .delta && vm.isResonancePlaying
                 ) {
                     vm.selectBand(.delta)
                 }
                 amberActionButton(
-                    title: String(localized: "night_lamp_quick_unwind", defaultValue: "放空 · 5.5 拍"),
-                    active: !vm.pureAmbientWashOnly && vm.selectedBand == .theta && vm.isResonancePlaying
+                    title: String(localized: "night_lamp_quick_unwind", defaultValue: "放空"),
+                    active: vm.effectiveWaveLevel > 0.02 && vm.selectedBand == .theta && vm.isResonancePlaying
                 ) {
                     vm.selectBand(.theta, startPlayingIfIdle: true)
                     vm.updateInteractiveDial(beatHz: 5.5)

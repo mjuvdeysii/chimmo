@@ -32,6 +32,8 @@ public struct AtelierSettingsView: View {
 
                         appearanceAndHapticsSection(accent: accent)
 
+                        extraToolsSection(accent: accent)
+
                         guildAndComplianceSection(accent: accent)
 
                         footerCrest
@@ -41,7 +43,7 @@ public struct AtelierSettingsView: View {
                     .padding(.bottom, 28)
                 }
             }
-            .navigationTitle(String(localized: "tab_atelier", defaultValue: "工坊"))
+            .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
             .navigationBarTitleDisplayMode(.large)
         }
     }
@@ -150,15 +152,15 @@ public struct AtelierSettingsView: View {
 
             if type >= .xxLarge {
                 VStack(spacing: 8) {
-                    statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "专注分钟"), accent: accent)
+                    statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
                     statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "stat_sessions", defaultValue: "完整伴眠"), accent: palette.celadonAccent)
-                    statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "战栗释怀"), accent: palette.nightLampGold)
+                    statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             } else {
                 HStack(spacing: 10) {
-                    statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "专注分钟"), accent: accent)
+                    statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
                     statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "stat_sessions", defaultValue: "完整伴眠"), accent: palette.celadonAccent)
-                    statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "战栗释怀"), accent: palette.nightLampGold)
+                    statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             }
 
@@ -277,12 +279,56 @@ public struct AtelierSettingsView: View {
         }
     }
 
+    // MARK: - Low-Frequency Tools (Neatly Housed Off Home Screen)
+
+    private func extraToolsSection(accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ChimmoSectionTitle(
+                title: String(localized: "atelier_tools_title", defaultValue: "小工具"),
+                detail: nil,
+                isNight: palette.isNight,
+                tint: accent
+            )
+
+            VStack(spacing: 0) {
+                Button {
+                    vm.isHumSheetPresented = true
+                } label: {
+                    hubRow(
+                        icon: .humWave,
+                        title: String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"),
+                        subtitle: vm.matchedHumHz != nil
+                            ? String(format: String(localized: "field_hum_badge_fmt", defaultValue: "已贴合 %.0f Hz"), vm.matchedHumHz ?? 174)
+                            : String(localized: "atelier_hum_tool_sub", defaultValue: "轻哼两秒，让声波贴合你最舒服的声音高度"),
+                        tint: accent
+                    )
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+
+                Divider().overlay(palette.divider).padding(.leading, 62)
+
+                Button {
+                    vm.isCardSharePresented = true
+                } label: {
+                    hubRow(
+                        icon: .cardSeal,
+                        title: String(localized: "card_sheet_title", defaultValue: "今日聆听卡片"),
+                        subtitle: String(localized: "atelier_card_tool_sub", defaultValue: "生成离线纪念卡片，存入相册或分享给朋友"),
+                        tint: palette.nightLampGold
+                    )
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+            }
+            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
+        }
+    }
+
     // MARK: - Single Inset-Grouped Hub Card (Zero Card Spam)
 
     private func guildAndComplianceSection(accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "atelier_kiln_hub", defaultValue: "声学工坊与合规边界"),
+                title: String(localized: "atelier_kiln_hub", defaultValue: "关于与隐私"),
                 detail: nil,
                 isNight: palette.isNight,
                 tint: accent

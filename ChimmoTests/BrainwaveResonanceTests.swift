@@ -304,6 +304,49 @@ final class BrainwaveResonanceTests: XCTestCase {
         vm.pauseResonancePlayback()
     }
 
+    func testThreeTrackMixerNoiseWaveMusicControlsAndSparklines() throws {
+        let suiteName = "app.chimmo.tests.trio.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
+
+        // Independent 3-track faders: White Noise, Sound Wave, Music.
+        vm.setNoiseLevel(0.5, autoStart: false)
+        XCTAssertEqual(vm.noiseLevel, 0.5, accuracy: 0.01)
+
+        vm.setWaveLevel(0.0, autoStart: false)
+        XCTAssertEqual(vm.effectiveWaveLevel, 0.0, accuracy: 0.001)
+        vm.toggleWaveTrack()
+        XCTAssertGreaterThan(vm.effectiveWaveLevel, 0.2)
+
+        vm.setMusicLevel(0.0, autoStart: false)
+        XCTAssertEqual(vm.musicLevel, 0.0, accuracy: 0.001)
+        let prevIdx = vm.selectedMusicIndex
+        vm.cycleMusicTrack()
+        XCTAssertNotEqual(vm.selectedMusicIndex, prevIdx)
+        XCTAssertGreaterThan(vm.musicLevel, 0.2)
+        vm.pauseResonancePlayback()
+
+        let prevWash = vm.washKind
+        vm.cycleWashKind()
+        XCTAssertNotEqual(vm.washKind, prevWash)
+        vm.pauseResonancePlayback()
+
+        // Visual sparkline & trio signature sanity checks across all items.
+        for cap in FrissonCapsule.all {
+            XCTAssertEqual(cap.sparklinePoints.count, 10)
+            XCTAssertTrue(cap.sparklinePoints.allSatisfy { (0.0...1.0).contains($0) })
+            XCTAssertFalse(cap.shortName.isEmpty)
+        }
+        for preset in ResonancePreset.all {
+            let sig = preset.trioSignature
+            XCTAssertTrue((0.0...1.0).contains(sig.noise))
+            XCTAssertTrue((0.0...1.0).contains(sig.wave))
+            XCTAssertTrue((0.0...1.0).contains(sig.music))
+        }
+    }
+
     private func dftMagnitude(_ samples: [Float], freqHz: Double, sampleRate: Double) -> Double {
         let n = samples.count
         guard n > 0 else { return 0.0 }

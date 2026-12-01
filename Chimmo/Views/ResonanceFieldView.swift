@@ -4,28 +4,28 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Primary Acoustic Resonance Field View:
-/// Frameless floating circular porcelain resonance dial matching the Direction-B icon,
-/// unified segmented band rail, focused transport + frisson hold, and compact single-bar utility strip.
+/// Primary Listening View:
+/// Distraction-free porcelain acoustic console centered on the three highest-frequency controls:
+/// White Noise (Rain/Wind/Warm/Mist) · Sound Wave (Rhythm) · Music (Chamber Melody),
+/// coupled 1:1 with a real-time geometric Trio Acoustic Visualizer Canvas.
 public struct ResonanceFieldView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
 
-    @Namespace private var bandNamespace
+    @Namespace private var moodNamespace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.scenePhase) private var scenePhase
 
-    @GestureState private var isDraggingDialGesture: Bool = false
+    @GestureState private var isDraggingCanvas: Bool = false
     @State private var dragStartBeatHz: Double? = nil
-    @State private var isWashSheetPresented: Bool = false
     @State private var burstStartTime: TimeInterval = 0.0
     @State private var isBurstAnimating: Bool = false
     @State private var burstStopTask: Task<Void, Never>? = nil
+    @State private var noteRippleStartTime: TimeInterval = 0.0
     @State private var accumulatedPhaseTime: Double = 0.0
     @State private var animResumeDate: Date? = nil
-    @ScaledMetric(relativeTo: .largeTitle) private var heroHzMetric: CGFloat = 46
 
     public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
         self.vm = vm
@@ -42,13 +42,12 @@ public struct ResonanceFieldView: View {
             && !vm.isNightLampPresented
             && !vm.isHumSheetPresented
             && !vm.isCardSharePresented
-            && !isWashSheetPresented
     }
 
-    private var isVesselAnimating: Bool {
+    private var isCanvasAnimating: Bool {
         !reduceMotion
             && isForegroundUnoccluded
-            && (vm.isResonancePlaying || vm.isFrissonCharging || isDraggingDialGesture || isBurstAnimating)
+            && (vm.isResonancePlaying || isDraggingCanvas || isBurstAnimating)
     }
 
     public var body: some View {
@@ -56,43 +55,47 @@ public struct ResonanceFieldView: View {
             AmbientPaperBackdrop(palette: palette, tint: bandAccent, bandAccent: bandAccent)
 
             GeometryReader { geo in
-                let compactScreen = type >= .xxLarge || geo.size.height < 610 || (vm.isSpecimenPlaying && geo.size.height < 660)
+                let compactScreen = type >= .xxLarge || geo.size.height < 640 || (vm.isSpecimenPlaying && geo.size.height < 690)
                 Group {
                     if compactScreen {
                         ScrollView(showsIndicators: false) {
-                            mainColumn(dialSide: max(210, min(260, geo.size.width - 56)))
-                                .padding(.horizontal, 20)
-                                .padding(.top, 10)
-                                .padding(.bottom, 22)
+                            VStack(spacing: 14) {
+                                minimalHeaderBar
+                                if vm.isSpecimenPlaying {
+                                    activeSpecimenBanner
+                                }
+                                heroTrioCanvas(side: max(188, min(232, geo.size.width - 108)))
+                                moodSelectorRail
+                                trioMixerPanel
+                                primaryBottomBar
+                            }
+                            .padding(.horizontal, 18)
+                            .padding(.top, 8)
+                            .padding(.bottom, 22)
                         }
                     } else {
-                        let dialSide = max(216, min(320, min(geo.size.width - 52, geo.size.height * 0.41)))
+                        let dialSide = max(196, min(266, min(geo.size.width - 96, geo.size.height * 0.34)))
                         VStack(spacing: 0) {
-                            headerBar
+                            minimalHeaderBar
                             if vm.isSpecimenPlaying {
                                 activeSpecimenBanner
-                                    .padding(.top, 10)
+                                    .padding(.top, 8)
                             }
                             Spacer(minLength: 10)
-                            heroResonanceDial(dialSide: dialSide)
+                            heroTrioCanvas(side: dialSide)
                             Spacer(minLength: 14)
-                            bandSelectorRail
+                            moodSelectorRail
                             Spacer(minLength: 12)
-                            transportAndFrissonRow
+                            trioMixerPanel
                             Spacer(minLength: 12)
-                            utilityDockBar
+                            primaryBottomBar
                         }
-                        .padding(.horizontal, 20)
+                        .padding(.horizontal, 18)
                         .padding(.top, 8)
                         .padding(.bottom, 16)
                     }
                 }
             }
-        }
-        .sheet(isPresented: $isWashSheetPresented) {
-            WashTextureDrawerSheet(vm: vm, palette: palette)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: Binding(get: { !vm.hasCompletedOnboarding }, set: { if !$0 { vm.hasCompletedOnboarding = true } })) {
             OnboardingIntentSheet(vm: vm, palette: palette)
@@ -100,7 +103,7 @@ public struct ResonanceFieldView: View {
                 .presentationDragIndicator(.visible)
         }
         .onAppear {
-            if isVesselAnimating && animResumeDate == nil {
+            if isCanvasAnimating && animResumeDate == nil {
                 animResumeDate = Date()
             }
         }
@@ -113,7 +116,7 @@ public struct ResonanceFieldView: View {
                 animResumeDate = nil
             }
         }
-        .onChange(of: isVesselAnimating) { _, animating in
+        .onChange(of: isCanvasAnimating) { _, animating in
             if animating {
                 if animResumeDate == nil {
                     animResumeDate = Date()
@@ -133,36 +136,52 @@ public struct ResonanceFieldView: View {
                 isBurstAnimating = false
             }
         }
-        .onChange(of: isDraggingDialGesture) { _, dragging in
+        .onChange(of: vm.musicNotePulse) { _, _ in
+            noteRippleStartTime = CACurrentMediaTime()
+        }
+        .onChange(of: isDraggingCanvas) { _, dragging in
             if !dragging {
                 dragStartBeatHz = nil
             }
         }
     }
 
-    @ViewBuilder
-    private func mainColumn(dialSide: CGFloat) -> some View {
-        VStack(spacing: 16) {
-            headerBar
-            if vm.isSpecimenPlaying {
-                activeSpecimenBanner
+    // MARK: - Minimal Distraction-Free Header
+
+    private var minimalHeaderBar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 8) {
+                KilnDuoBrandCrestView(palette: palette, size: 22)
+                Text(String(localized: "app_short_name", defaultValue: "咩哞"))
+                    .font(.system(.headline, design: .rounded).weight(.bold))
+                    .foregroundStyle(palette.primaryInk)
             }
-            heroResonanceDial(dialSide: dialSide)
-            bandSelectorRail
-            transportAndFrissonRow
-            utilityDockBar
+            .accessibilityElement(children: .combine)
+
+            Spacer(minLength: 8)
+
+            Button {
+                vm.isNightLampPresented = true
+            } label: {
+                ChimmoCraftMark(.nightLampHalo, color: palette.nightLampGold)
+                    .frame(width: 20, height: 20)
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(palette.insetStageSurface))
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+            .accessibilityLabel(String(localized: "field_night_lamp_vo", defaultValue: "开启夜间暗屏模式"))
         }
     }
 
-    // MARK: - Active Specimen Banner
+    // MARK: - Active Library Preview Banner
 
     private var activeSpecimenBanner: some View {
         HStack(spacing: 10) {
-            Image(systemName: "waveform")
+            Image(systemName: "music.note")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(bandAccent)
 
-            Text(String(format: String(localized: "field_specimen_banner_fmt", defaultValue: "室内乐播放中：%@"), vm.activeMasterTitle))
+            Text(String(format: String(localized: "field_specimen_banner_fmt", defaultValue: "正在试听：%@"), vm.activeMasterTitle))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(palette.primaryInk)
                 .lineLimit(1)
@@ -178,7 +197,7 @@ public struct ResonanceFieldView: View {
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .accessibilityLabel(String(localized: "action_pause_specimen", defaultValue: "暂停室乐试听"))
+            .accessibilityLabel(String(localized: "action_pause_specimen", defaultValue: "停止试听"))
         }
         .padding(.leading, 14)
         .padding(.trailing, 4)
@@ -190,86 +209,27 @@ public struct ResonanceFieldView: View {
         )
     }
 
-    // MARK: - Clean Minimalist Header Bar
+    // MARK: - Real-Time Trio Acoustic Visualizer Canvas (Noise + Wave + Music)
 
-    private var headerBar: some View {
-        HStack(spacing: 10) {
-            routeStatusPill
-
-            Spacer(minLength: 8)
-
-            HStack(spacing: 8) {
-                Button {
-                    vm.isNightLampPresented = true
-                } label: {
-                    ChimmoCraftMark(.nightLampHalo, color: palette.nightLampGold)
-                        .frame(width: 20, height: 20)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(palette.insetStageSurface))
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
-                .accessibilityLabel(String(localized: "field_night_lamp_vo", defaultValue: "开启琥珀夜灯暗屏模式"))
-
-                Button {
-                    vm.isCardSharePresented = true
-                } label: {
-                    ChimmoCraftMark(.cardSeal, color: palette.primaryInk)
-                        .frame(width: 19, height: 19)
-                        .frame(width: 44, height: 44)
-                        .background(Circle().fill(palette.insetStageSurface))
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
-                .accessibilityLabel(String(localized: "field_share_card_vo", defaultValue: "生成今日声波共振卡片"))
-            }
-        }
-    }
-
-    private var routeStatusPill: some View {
-        Button {
-            vm.refreshHeadphonesState()
-            vm.triggerTactileClick(index: vm.selectedBand.bandIndex)
-        } label: {
-            HStack(spacing: 7) {
-                Circle()
-                    .fill(vm.isResonancePlaying ? bandAccent : palette.secondaryInk.opacity(0.45))
-                    .frame(width: 7, height: 7)
-
-                ChimmoCraftMark(
-                    .speakerHeadphones,
-                    color: vm.isHeadphonesConnected ? bandAccent : palette.secondaryInk
-                )
-                .frame(width: 14, height: 14)
-
-                Text(vm.pureAmbientWashOnly
-                     ? String(localized: "wash_pure_badge", defaultValue: "纯自然声床")
-                     : (vm.isHeadphonesConnected
-                        ? String(localized: "route_headphones", defaultValue: "双耳差频")
-                        : String(localized: "route_speaker", defaultValue: "外放微脉动")))
-                    .font(.system(.caption, design: .rounded).weight(.semibold))
-                    .foregroundStyle(palette.primaryInk)
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 14)
-            .frame(minHeight: ChimmoAffordance.minHitTarget)
-            .background(Capsule().fill(palette.insetStageSurface))
-        }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-        .accessibilityLabel(
-            vm.pureAmbientWashOnly
-                ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                : (vm.isHeadphonesConnected
-                    ? String(localized: "route_headphones_vo", defaultValue: "当前已连接立体声耳机，呈现双耳差频声场")
-                    : String(localized: "route_speaker_vo", defaultValue: "当前外放模式，切换柔和等时声波脉动"))
-        )
-        .accessibilityHint(String(localized: "route_refresh_vo_hint", defaultValue: "轻点确认当前耳机或外放输出模式"))
-    }
-
-    // MARK: - Frameless Circular Porcelain Resonance Dial (Direction-B Instrument)
-
-    private func heroResonanceDial(dialSide: CGFloat) -> some View {
+    private func heroTrioCanvas(side: CGFloat) -> some View {
         let increased = (contrast == .increased)
-        let clampedHzSize = max(36, min(58, heroHzMetric))
-        let shouldAnimate = isVesselAnimating
+        let shouldAnimate = isCanvasAnimating
+        let noiseLvl = vm.noiseLevel
+        let waveLvl = vm.effectiveWaveLevel
+        let musicLvl = vm.musicLevel
+
+        let centerTitle: String = {
+            if waveLvl > 0.02 {
+                return vm.selectedBand.shortActionLabel
+            }
+            if noiseLvl > 0.02 {
+                return vm.washKind.title
+            }
+            if musicLvl > 0.02 {
+                return vm.currentMusicCapsule.shortName
+            }
+            return vm.selectedBand.shortActionLabel
+        }()
 
         return TimelineView(.animation(minimumInterval: reduceMotion ? 0.5 : 1.0 / 60.0, paused: !shouldAnimate)) { timeline in
             let delta = shouldAnimate ? (animResumeDate.map { max(0.0, timeline.date.timeIntervalSince($0)) } ?? 0.0) : 0.0
@@ -279,333 +239,469 @@ public struct ResonanceFieldView: View {
                 phaseTime: now,
                 beatHz: vm.beatHz,
                 energy: env.rmsEnergy,
-                frissonCharge: vm.frissonCharge,
+                frissonCharge: 0.0,
                 reduceMotion: reduceMotion || !shouldAnimate
             )
-            let breath = ResonanceKinematics.breathGuidePhase(at: now, reduceMotion: reduceMotion || !shouldAnimate)
             let burstProgress: Double = {
                 guard isBurstAnimating, burstStartTime > 0, !reduceMotion else { return 0.0 }
                 let dt = CACurrentMediaTime() - burstStartTime
                 return (dt >= 0 && dt < 0.95) ? dt / 0.95 : 0.0
             }()
+            let noteRippleProgress: Double = {
+                guard vm.isResonancePlaying, musicLvl > 0.02, noteRippleStartTime > 0, !reduceMotion else { return 0.0 }
+                let dt = CACurrentMediaTime() - noteRippleStartTime
+                return (dt >= 0 && dt < 0.85) ? dt / 0.85 : 0.0
+            }()
 
-            VStack(spacing: 12) {
-                ZStack {
-                    // Tactile recessed circular porcelain dial chamber
-                    Circle()
-                        .fill(palette.cardSurface)
-                        .frame(width: dialSide, height: dialSide)
-                        .shadow(color: palette.elevationShadow(dayOpacity: 0.10, nightOpacity: 0.36), radius: 22, y: 8)
-                        .overlay(
-                            Circle()
-                                .strokeBorder(
-                                    bandAccent.opacity(increased ? 0.85 : (vm.isResonancePlaying ? 0.32 : 0.14)),
-                                    lineWidth: increased ? 2.0 : 1.2
-                                )
-                        )
-
-                    // Precision radial calibration ticks, concentric grooves, standing wave & interactive arc
-                    Canvas { ctx, size in
-                        let w = size.width
-                        let h = size.height
-                        let cx = w * 0.5
-                        let cy = h * 0.5
-                        let outerR = min(w, h) * 0.485
-
-                        // 60 radial micro-ticks (12 major ticks, Teenage Engineering hardware dial precision)
-                        let tickColor = palette.primaryInk.opacity(palette.isNight ? 0.20 : 0.14)
-                        let majorTickColor = palette.primaryInk.opacity(palette.isNight ? 0.38 : 0.28)
-                        for i in 0..<60 {
-                            let angle = CGFloat(i) * (CGFloat.pi * 2.0 / 60.0) - CGFloat.pi * 0.5
-                            let isMajor = (i % 5 == 0)
-                            let innerR = outerR - (isMajor ? 10.0 : 5.0)
-                            var tick = Path()
-                            tick.move(to: CGPoint(x: cx + cos(angle) * innerR, y: cy + sin(angle) * innerR))
-                            tick.addLine(to: CGPoint(x: cx + cos(angle) * outerR, y: cy + sin(angle) * outerR))
-                            ctx.stroke(
-                                tick,
-                                with: .color(isMajor ? majorTickColor : tickColor),
-                                style: StrokeStyle(lineWidth: isMajor ? 1.8 : 1.0, lineCap: .round)
+            ZStack {
+                Circle()
+                    .fill(palette.cardSurface)
+                    .frame(width: side, height: side)
+                    .shadow(color: palette.elevationShadow(dayOpacity: 0.10, nightOpacity: 0.36), radius: 22, y: 8)
+                    .overlay(
+                        Circle()
+                            .strokeBorder(
+                                bandAccent.opacity(increased ? 0.85 : (vm.isResonancePlaying ? 0.34 : 0.14)),
+                                lineWidth: increased ? 2.0 : 1.2
                             )
-                        }
-
-                        // Subtle concentric porcelain dish grooves
-                        let grooveColor = palette.primaryInk.opacity(palette.isNight ? 0.08 : 0.06)
-                        for gIdx in 0..<4 {
-                            let gr = outerR * (0.60 + CGFloat(gIdx) * 0.085)
-                            ctx.stroke(
-                                Path(ellipseIn: CGRect(x: cx - gr, y: cy - gr, width: gr * 2, height: gr * 2)),
-                                with: .color(grooveColor),
-                                lineWidth: 1.0
-                            )
-                        }
-
-                        // Live Chladni standing-wave rings coupled to audio envelope
-                        let baseR = outerR * 0.62 * scale
-                        let lobes = 4 + vm.selectedBand.bandIndex * 2
-                        for ring in 0..<3 {
-                            let rBase = baseR + CGFloat(ring) * 14.0
-                            let amp = CGFloat(3.8 - Double(ring) * 0.8) + CGFloat(env.shimmerEnergy * 4.2)
-                            let phaseOffset = now * (0.45 + Double(ring) * 0.22)
-                            var p = Path()
-                            let steps = 90
-                            for s in 0...steps {
-                                let theta = CGFloat(s) / CGFloat(steps) * CGFloat.pi * 2.0
-                                let wave = sin(theta * CGFloat(lobes) + CGFloat(phaseOffset)) * amp
-                                let r = rBase + wave
-                                let pt = CGPoint(x: cx + cos(theta) * r, y: cy + sin(theta) * r)
-                                if s == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
-                            }
-                            p.closeSubpath()
-                            let alpha = (vm.isResonancePlaying ? 0.44 : 0.18) - Double(ring) * 0.10
-                            ctx.stroke(p, with: .color(bandAccent.opacity(max(0.06, alpha))), lineWidth: ring == 0 ? 2.0 : 1.2)
-                        }
-
-                        // Active frequency arc gauge along perimeter (always faintly visible, bright on drag)
-                        if !vm.pureAmbientWashOnly {
-                            let gaugeR = outerR - 14.0
-                            let startDeg = 135.0
-                            let sweepDeg = 270.0
-                            let norm = ResonanceKinematics.normalizedDialPosition(forBeatHz: vm.beatHz)
-
-                            var track = Path()
-                            track.addArc(
-                                center: CGPoint(x: cx, y: cy),
-                                radius: gaugeR,
-                                startAngle: .degrees(startDeg),
-                                endAngle: .degrees(startDeg + sweepDeg),
-                                clockwise: false
-                            )
-                            ctx.stroke(track, with: .color(bandAccent.opacity(isDraggingDialGesture ? 0.24 : 0.10)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-
-                            var activeArc = Path()
-                            activeArc.addArc(
-                                center: CGPoint(x: cx, y: cy),
-                                radius: gaugeR,
-                                startAngle: .degrees(startDeg),
-                                endAngle: .degrees(startDeg + sweepDeg * norm),
-                                clockwise: false
-                            )
-                            ctx.stroke(activeArc, with: .color(bandAccent.opacity(isDraggingDialGesture ? 0.90 : 0.55)), style: StrokeStyle(lineWidth: isDraggingDialGesture ? 3.5 : 2.5, lineCap: .round))
-
-                            let knobRad = CGFloat((startDeg + sweepDeg * norm) * Double.pi / 180.0)
-                            let knobPt = CGPoint(x: cx + cos(knobRad) * gaugeR, y: cy + sin(knobRad) * gaugeR)
-                            let knobR: CGFloat = isDraggingDialGesture ? 6.0 : 4.5
-                            ctx.fill(Path(ellipseIn: CGRect(x: knobPt.x - knobR, y: knobPt.y - knobR, width: knobR * 2, height: knobR * 2)), with: .color(bandAccent))
-                            ctx.fill(Path(ellipseIn: CGRect(x: knobPt.x - 2.0, y: knobPt.y - 2.0, width: 4.0, height: 4.0)), with: .color(palette.cardSurface))
-                        }
-
-                        // Frisson shockwave ring
-                        if burstProgress > 0.001 && burstProgress < 1.0 {
-                            let burstR = outerR * 0.35 + CGFloat(burstProgress) * outerR * 0.65
-                            let burstAlpha = (1.0 - burstProgress) * 0.70
-                            ctx.stroke(
-                                Path(ellipseIn: CGRect(x: cx - burstR, y: cy - burstR, width: burstR * 2, height: burstR * 2)),
-                                with: .color(palette.nightLampGold.opacity(burstAlpha)),
-                                style: StrokeStyle(lineWidth: 3.4 * (1.0 - CGFloat(burstProgress) * 0.5), lineCap: .round)
-                            )
-                        }
-
-                        // Frisson charge ring
-                        if vm.frissonCharge > 0.01 {
-                            let chargeR = outerR * 0.78
-                            var arc = Path()
-                            arc.addArc(
-                                center: CGPoint(x: cx, y: cy),
-                                radius: chargeR,
-                                startAngle: .degrees(-90),
-                                endAngle: .degrees(-90 + 360 * vm.frissonCharge),
-                                clockwise: false
-                            )
-                            ctx.stroke(arc, with: .color(palette.nightLampGold), style: StrokeStyle(lineWidth: 3.8, lineCap: .round))
-                        }
-                    }
-                    .frame(width: dialSide, height: dialSide)
-                    .allowsHitTesting(false)
-
-                    // Center typographic readout — Human State First, Acoustic Physics Second
-                    VStack(spacing: 5) {
-                        Text(vm.pureAmbientWashOnly
-                             ? vm.washKind.title
-                             : vm.selectedBand.chineseSubtitle)
-                            .font(.system(size: max(26, clampedHzSize * 0.72), weight: .bold, design: .rounded))
-                            .foregroundStyle(palette.primaryInk)
-                            .minimumScaleFactor(0.72)
-                            .lineLimit(1)
-
-                        Text(vm.pureAmbientWashOnly
-                             ? String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲")
-                             : String(format: String(localized: "field_beat_rate_fmt", defaultValue: "%.1f 拍/秒 · %@"), vm.beatHz, vm.selectedBand.title))
-                            .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
-                            .foregroundStyle(bandAccent)
-                            .lineLimit(1)
-
-                        if vm.matchedHumHz == nil && !vm.pureAmbientWashOnly {
-                            Text(vm.isAmbientWashMuted
-                                 ? String(localized: "field_mix_pure_wave", defaultValue: "纯声波脉动 · 已关闭环境噪")
-                                 : (vm.activePreset?.title ?? String(format: String(localized: "field_mix_wave_and_wash_fmt", defaultValue: "声波 + %@"), vm.washKind.title)))
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(palette.secondaryInk)
-                                .lineLimit(1)
-                                .padding(.top, 2)
-                        }
-                    }
-                    .padding(.horizontal, 26)
-                }
-                .contentShape(Circle())
-                .gesture(
-                    DragGesture(minimumDistance: 8)
-                        .updating($isDraggingDialGesture) { _, state, _ in
-                            state = true
-                        }
-                        .onChanged { value in
-                            guard !vm.pureAmbientWashOnly else { return }
-                            let anchorHz = dragStartBeatHz ?? vm.beatHz
-                            if dragStartBeatHz == nil {
-                                dragStartBeatHz = anchorHz
-                            }
-                            let deltaHz = Double(value.translation.width) * 0.14
-                            let next = ResonanceKinematics.clampedBeatHz(anchorHz + deltaHz)
-                            let rounded = (next * 2.0).rounded() / 2.0
-                            if abs(rounded - vm.beatHz) >= 0.49 {
-                                vm.updateInteractiveDial(beatHz: rounded)
-                            }
-                        }
-                        .onEnded { _ in
-                            dragStartBeatHz = nil
-                        }
-                )
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(String(localized: "field_dial_vo_label", defaultValue: "声波共鸣表盘"))
-                .accessibilityValue(
-                    vm.pureAmbientWashOnly
-                        ? "\(vm.washKind.title)，\(String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲"))，\(vm.isResonancePlaying ? String(localized: "state_playing", defaultValue: "正在播放") : String(localized: "state_paused", defaultValue: "已暂停"))"
-                        : String(
-                            format: String(localized: "field_dial_vo_value", defaultValue: "%.1f 赫兹，%@，%@"),
-                            vm.beatHz,
-                            vm.selectedBand.title,
-                            vm.isResonancePlaying ? String(localized: "state_playing", defaultValue: "正在播放") : String(localized: "state_paused", defaultValue: "已暂停")
-                        )
-                )
-                .accessibilityAdjustableAction { dir in
-                    guard !vm.pureAmbientWashOnly else { return }
-                    let delta = dir == .increment ? 0.5 : -0.5
-                    vm.updateInteractiveDial(beatHz: ResonanceKinematics.clampedBeatHz(vm.beatHz + delta))
-                }
-                .accessibilityAction(
-                    named: String(localized: "field_clear_hum_vo", defaultValue: "清除个人轻哼定频")
-                ) {
-                    if vm.matchedHumHz != nil {
-                        vm.clearMatchedHum()
-                    }
-                }
-
-                // Breath caption or hum badge cleanly below dial
-                if let customHz = vm.matchedHumHz {
-                    HStack(spacing: 6) {
-                        Text(String(format: String(localized: "field_hum_badge_fmt", defaultValue: "轻哼同频 %.0f Hz"), customHz))
-                            .font(.caption.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(bandAccent)
-                            .padding(.leading, 14)
-
-                        Button {
-                            vm.clearMatchedHum()
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .font(.subheadline)
-                                .foregroundStyle(palette.secondaryInk)
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                        .accessibilityLabel(String(localized: "field_clear_hum_vo", defaultValue: "清除个人轻哼定频"))
-                    }
-                    .background(Capsule().fill(palette.insetStageSurface))
-                } else {
-                    Text(
-                        vm.isResonancePlaying
-                            ? breath.label
-                            : (vm.pureAmbientWashOnly
-                                ? String(localized: "field_pure_wash_hint", defaultValue: "纯自然声床模式 · 轻点下方声床按钮可恢复声波脉冲")
-                                : String(localized: "field_dial_drag_hint", defaultValue: "左右轻拖表盘微调声波频率 (1.5–42 Hz)"))
                     )
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(palette.secondaryInk)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
+
+                Canvas { ctx, size in
+                    let outerR = min(size.width, size.height) * 0.485
+                    drawRimTicks(in: ctx, size: size, outerR: outerR)
+                    if noiseLvl > 0.02 {
+                        drawNoiseLayer(in: ctx, size: size, outerR: outerR, noiseLvl: noiseLvl, now: now)
+                    }
+                    if waveLvl > 0.02 {
+                        drawWaveLayer(
+                            in: ctx,
+                            size: size,
+                            outerR: outerR,
+                            waveLvl: waveLvl,
+                            scale: scale,
+                            shimmerEnergy: env.shimmerEnergy,
+                            now: now
+                        )
+                    }
+                    drawMusicAndRipples(
+                        in: ctx,
+                        size: size,
+                        outerR: outerR,
+                        musicLvl: musicLvl,
+                        now: now,
+                        noteRippleProgress: noteRippleProgress,
+                        burstProgress: burstProgress
+                    )
                 }
+                .frame(width: side, height: side)
+                .allowsHitTesting(false)
+
+                // Clean visual core: Play/Pause glyph + single 2-char mood label
+                VStack(spacing: 6) {
+                    ZStack {
+                        Circle()
+                            .fill(vm.isResonancePlaying ? bandAccent.opacity(palette.isNight ? 0.20 : 0.12) : palette.insetStageSurface)
+                            .frame(width: 58, height: 58)
+                        Image(systemName: vm.isResonancePlaying ? "pause.fill" : "play.fill")
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(vm.isResonancePlaying ? bandAccent : palette.primaryInk)
+                            .offset(x: vm.isResonancePlaying ? 0 : 1.5)
+                    }
+
+                    Text(centerTitle)
+                        .font(.system(.title3, design: .rounded).weight(.bold))
+                        .foregroundStyle(palette.primaryInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+
+                    // 3 tiny visual activity dots: Noise / Wave / Music
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(noiseLvl > 0.02 ? palette.celadonAccent : palette.divider)
+                            .frame(width: 6, height: 6)
+                        Circle()
+                            .fill(waveLvl > 0.02 ? bandAccent : palette.divider)
+                            .frame(width: 6, height: 6)
+                        Circle()
+                            .fill(musicLvl > 0.02 ? palette.nightLampGold : palette.divider)
+                            .frame(width: 6, height: 6)
+                    }
+                    .padding(.top, 1)
+                }
+                .allowsHitTesting(false)
+            }
+            .contentShape(Circle())
+            .onTapGesture {
+                vm.toggleResonancePlayback()
+            }
+            .onLongPressGesture(minimumDuration: 0.55) {
+                vm.triggerGentleMusicalSpark()
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 14)
+                    .updating($isDraggingCanvas) { _, state, _ in
+                        state = true
+                    }
+                    .onChanged { value in
+                        guard vm.effectiveWaveLevel > 0.02 else { return }
+                        let anchorHz = dragStartBeatHz ?? vm.beatHz
+                        if dragStartBeatHz == nil {
+                            dragStartBeatHz = anchorHz
+                        }
+                        let deltaHz = Double(value.translation.width) * 0.14
+                        let next = ResonanceKinematics.clampedBeatHz(anchorHz + deltaHz)
+                        let rounded = (next * 2.0).rounded() / 2.0
+                        if abs(rounded - vm.beatHz) >= 0.49 {
+                            vm.updateInteractiveDial(beatHz: rounded)
+                        }
+                    }
+                    .onEnded { _ in
+                        dragStartBeatHz = nil
+                    }
+            )
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "field_dial_vo_label", defaultValue: "声音画布"))
+            .accessibilityValue(
+                String(
+                    format: String(localized: "trio_canvas_vo_fmt", defaultValue: "%@，%@"),
+                    centerTitle,
+                    vm.isResonancePlaying ? String(localized: "state_playing", defaultValue: "正在播放") : String(localized: "state_paused", defaultValue: "已暂停")
+                )
+            )
+            .accessibilityHint(String(localized: "trio_canvas_vo_hint", defaultValue: "轻点播放或暂停，长按弹出一串轻柔琴声"))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction {
+                vm.toggleResonancePlayback()
+            }
+            .accessibilityAction(named: String(localized: "trio_spark_vo", defaultValue: "弹一串轻柔琴声")) {
+                vm.triggerGentleMusicalSpark()
             }
         }
     }
 
-    // MARK: - Unified Recessed 4-Band Segmented Rail (Zero Box-in-Box)
+    private func drawRimTicks(in ctx: GraphicsContext, size: CGSize, outerR: CGFloat) {
+        let cx = size.width * 0.5
+        let cy = size.height * 0.5
+        let tickColor = palette.primaryInk.opacity(palette.isNight ? 0.16 : 0.11)
+        let majorTickColor = palette.primaryInk.opacity(palette.isNight ? 0.32 : 0.22)
+        for i in 0..<60 {
+            let angle = CGFloat(i) * (CGFloat.pi * 2.0 / 60.0) - CGFloat.pi * 0.5
+            let isMajor = (i % 5 == 0)
+            let innerR = outerR - (isMajor ? 7.5 : 4.0)
+            var tick = Path()
+            tick.move(to: CGPoint(x: cx + cos(angle) * innerR, y: cy + sin(angle) * innerR))
+            tick.addLine(to: CGPoint(x: cx + cos(angle) * outerR, y: cy + sin(angle) * outerR))
+            ctx.stroke(
+                tick,
+                with: .color(isMajor ? majorTickColor : tickColor),
+                style: StrokeStyle(lineWidth: isMajor ? 1.5 : 0.9, lineCap: .round)
+            )
+        }
+    }
+
+    private func drawNoiseLayer(
+        in ctx: GraphicsContext,
+        size: CGSize,
+        outerR: CGFloat,
+        noiseLvl: Double,
+        now: Double
+    ) {
+        let w = size.width
+        let h = size.height
+        let cx = w * 0.5
+        let cy = h * 0.5
+        let clipCircle = Path(ellipseIn: CGRect(x: cx - outerR, y: cy - outerR, width: outerR * 2, height: outerR * 2))
+        var clipped = ctx
+        clipped.clip(to: clipCircle)
+
+        let noiseColor = palette.celadonAccent
+        let nAlpha = (vm.isResonancePlaying ? 0.46 : 0.22) * noiseLvl
+
+        switch vm.washKind {
+        case .rainBrown:
+            let dropCount = max(8, Int(26 * noiseLvl))
+            for idx in 0..<dropCount {
+                let seed = Double(idx) * 1.6180339
+                let xFrac = seed.truncatingRemainder(dividingBy: 1.0) * 0.86 + 0.07
+                let speed = 0.28 + Double(idx % 5) * 0.07
+                let yFrac = (seed * 3.1 + now * speed).truncatingRemainder(dividingBy: 1.2) - 0.1
+                let x0 = w * CGFloat(xFrac)
+                let y0 = h * CGFloat(yFrac)
+                let len = CGFloat(10 + (idx % 4) * 4)
+                var drop = Path()
+                drop.move(to: CGPoint(x: x0, y: y0))
+                drop.addLine(to: CGPoint(x: x0 - 3.5, y: y0 + len))
+                clipped.stroke(drop, with: .color(noiseColor.opacity(nAlpha)), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+            }
+
+        case .breezePink:
+            for idx in 0..<3 {
+                let yBase = cy + CGFloat(idx - 1) * outerR * 0.36
+                var ribbon = Path()
+                let steps = 40
+                for s in 0...steps {
+                    let u = CGFloat(s) / CGFloat(steps)
+                    let x = (cx - outerR) + u * outerR * 2.0
+                    let phase = u * .pi * 2.4 + CGFloat(now * 0.9) + CGFloat(idx) * 1.4
+                    let waveY = sin(phase) * (10.0 * CGFloat(noiseLvl))
+                    let pt = CGPoint(x: x, y: yBase + waveY)
+                    if s == 0 { ribbon.move(to: pt) } else { ribbon.addLine(to: pt) }
+                }
+                clipped.stroke(ribbon, with: .color(noiseColor.opacity(nAlpha * 0.85)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            }
+
+        case .kilnOvertone:
+            for idx in 0..<2 {
+                let r = outerR * (0.76 - CGFloat(idx) * 0.14) + CGFloat(sin(now * 0.65 + Double(idx))) * 3.0
+                let rect = CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)
+                clipped.stroke(
+                    Path(ellipseIn: rect),
+                    with: .color(palette.nightLampGold.opacity(nAlpha * 0.72)),
+                    style: StrokeStyle(lineWidth: 3.5 * CGFloat(noiseLvl), dash: [14, 10])
+                )
+            }
+
+        case .mistWhite:
+            let moteCount = max(10, Int(24 * noiseLvl))
+            for idx in 0..<moteCount {
+                let seed = Double(idx) * 2.39996
+                let ang = CGFloat(seed + now * (0.08 + Double(idx % 3) * 0.04))
+                let rad = outerR * CGFloat(0.42 + Double(idx % 7) / 7.0 * 0.44)
+                let px = cx + cos(ang) * rad
+                let py = cy + sin(ang) * rad
+                let mr = CGFloat(2.0 + Double(idx % 3) * 1.1)
+                let rect = CGRect(x: px - mr, y: py - mr, width: mr * 2, height: mr * 2)
+                clipped.fill(Path(ellipseIn: rect), with: .color(noiseColor.opacity(nAlpha * 0.75)))
+            }
+        }
+    }
+
+    private func drawWaveLayer(
+        in ctx: GraphicsContext,
+        size: CGSize,
+        outerR: CGFloat,
+        waveLvl: Double,
+        scale: CGFloat,
+        shimmerEnergy: Double,
+        now: Double
+    ) {
+        let cx = size.width * 0.5
+        let cy = size.height * 0.5
+        let baseR = outerR * 0.56 * scale
+        let lobes = CGFloat(4 + vm.selectedBand.bandIndex * 2)
+        let speedFactor = max(0.35, min(2.2, vm.beatHz * 0.08))
+
+        for ring in 0..<3 {
+            let rBase = baseR + CGFloat(ring) * 12.0
+            let amp = CGFloat((2.4 + waveLvl * 4.4) - Double(ring) * 0.7 + shimmerEnergy * 3.2)
+            let phaseOffset = CGFloat(now * (speedFactor + Double(ring) * 0.25))
+            var p = Path()
+            let steps = 84
+            for s in 0...steps {
+                let theta = CGFloat(s) / CGFloat(steps) * CGFloat.pi * 2.0
+                let r = rBase + sin(theta * lobes + phaseOffset) * amp
+                let pt = CGPoint(x: cx + cos(theta) * r, y: cy + sin(theta) * r)
+                if s == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+            }
+            p.closeSubpath()
+            let baseAlpha = vm.isResonancePlaying ? 0.52 : 0.22
+            let alpha = max(0.06, (baseAlpha - Double(ring) * 0.11) * max(0.28, waveLvl))
+            ctx.stroke(p, with: .color(bandAccent.opacity(alpha)), lineWidth: ring == 0 ? 2.2 : 1.2)
+        }
+    }
+
+    private func drawMusicAndRipples(
+        in ctx: GraphicsContext,
+        size: CGSize,
+        outerR: CGFloat,
+        musicLvl: Double,
+        now: Double,
+        noteRippleProgress: Double,
+        burstProgress: Double
+    ) {
+        let cx = size.width * 0.5
+        let cy = size.height * 0.5
+
+        if musicLvl > 0.02 {
+            let orbCount = 5
+            let orbitR = outerR * 0.72
+            let baseAlpha = (vm.isResonancePlaying ? 0.85 : 0.35) * max(0.3, musicLvl)
+            let dotR = CGFloat(2.8 + musicLvl * 2.6)
+            let haloR = dotR * 2.2
+            for idx in 0..<orbCount {
+                let angle = CGFloat(now * 0.28) + CGFloat(idx) * (.pi * 2.0 / CGFloat(orbCount))
+                let radialWave = sin(CGFloat(now * 0.9) + CGFloat(idx) * 1.3) * 6.0 * CGFloat(musicLvl)
+                let r = orbitR + radialWave
+                let px = cx + cos(angle) * r
+                let py = cy + sin(angle) * r
+                let orbColor = idx.isMultiple(of: 2) ? palette.nightLampGold : palette.harmonyWash
+                let haloRect = CGRect(x: px - haloR, y: py - haloR, width: haloR * 2, height: haloR * 2)
+                let dotRect = CGRect(x: px - dotR, y: py - dotR, width: dotR * 2, height: dotR * 2)
+                ctx.fill(Path(ellipseIn: haloRect), with: .color(orbColor.opacity(baseAlpha * 0.24)))
+                ctx.fill(Path(ellipseIn: dotRect), with: .color(orbColor.opacity(baseAlpha)))
+            }
+        }
+
+        if noteRippleProgress > 0.001 && noteRippleProgress < 1.0 {
+            let r = outerR * (0.34 + CGFloat(noteRippleProgress) * 0.44)
+            let alpha = (1.0 - noteRippleProgress) * 0.36 * musicLvl
+            let rect = CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)
+            ctx.stroke(Path(ellipseIn: rect), with: .color(palette.nightLampGold.opacity(alpha)), lineWidth: 1.8)
+        }
+
+        if burstProgress > 0.001 && burstProgress < 1.0 {
+            let burstR = outerR * (0.32 + CGFloat(burstProgress) * 0.64)
+            let burstAlpha = (1.0 - burstProgress) * 0.72
+            let rect = CGRect(x: cx - burstR, y: cy - burstR, width: burstR * 2, height: burstR * 2)
+            let lw = 3.2 * (1.0 - CGFloat(burstProgress) * 0.5)
+            ctx.stroke(
+                Path(ellipseIn: rect),
+                with: .color(palette.nightLampGold.opacity(burstAlpha)),
+                style: StrokeStyle(lineWidth: lw, lineCap: .round)
+            )
+        }
+    }
+
+    // MARK: - 4-Mood Visual Selector Rail (Icon + 2-Char Word, Zero Jargon)
 
     @ViewBuilder
-    private var bandSelectorRail: some View {
+    private var moodSelectorRail: some View {
         let increased = (contrast == .increased)
 
-        let cards = ForEach(BrainwaveBand.allCases) { band in
-            let selected = (!vm.pureAmbientWashOnly && vm.selectedBand == band)
+        let pills = ForEach(BrainwaveBand.allCases) { band in
+            let selected = (vm.effectiveWaveLevel > 0.02 && vm.selectedBand == band)
             let color = band.accentColor(isNight: palette.isNight)
 
             Button {
-                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.74)) {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.76)) {
                     vm.selectBand(band, startPlayingIfIdle: true)
                 }
             } label: {
-                VStack(spacing: 2) {
+                HStack(spacing: 5) {
+                    Image(systemName: band.iconName)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(selected ? palette.contrastInkOnAccent : color)
                     Text(band.shortActionLabel)
                         .font(.system(.subheadline, design: .rounded).weight(.bold))
                         .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                    Text(band.title)
-                        .font(.caption2.weight(.medium))
-                        .foregroundStyle(selected ? palette.contrastInkOnAccent.opacity(0.88) : palette.secondaryInk)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 46)
-                .padding(.vertical, 4)
-                .padding(.horizontal, 4)
+                .frame(minHeight: 44)
+                .padding(.horizontal, 6)
                 .background {
                     if selected {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: 13, style: .continuous)
                             .fill(color)
-                            .matchedGeometryEffect(id: "ActiveBandPill", in: bandNamespace)
+                            .matchedGeometryEffect(id: "ActiveMoodPill", in: moodNamespace)
                             .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.30), radius: 6, y: 2)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                RoundedRectangle(cornerRadius: 13, style: .continuous)
                                     .strokeBorder(increased ? palette.primaryInk : Color.clear, lineWidth: increased ? 2.0 : 0)
                             )
                     }
                 }
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .accessibilityLabel(String(format: String(localized: "band_pill_vo_fmt", defaultValue: "%@，%@，%@"), band.title, band.chineseSubtitle, band.hzRangeLabel))
+            .accessibilityLabel(band.shortActionLabel)
             .accessibilityAddTraits(selected ? .isSelected : [])
         }
 
         if type >= .xxLarge {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
-                cards
+                pills
             }
-            .padding(5)
-            .background(RoundedRectangle(cornerRadius: 19, style: .continuous).fill(palette.insetStageSurface))
+            .padding(4)
+            .background(RoundedRectangle(cornerRadius: 17, style: .continuous).fill(palette.insetStageSurface))
         } else {
             HStack(spacing: 4) {
-                cards
+                pills
             }
-            .padding(5)
-            .background(RoundedRectangle(cornerRadius: 19, style: .continuous).fill(palette.insetStageSurface))
+            .padding(4)
+            .background(RoundedRectangle(cornerRadius: 17, style: .continuous).fill(palette.insetStageSurface))
         }
     }
 
-    // MARK: - Primary Play/Pause & Frisson Charge Control
+    // MARK: - Core 3-Track Visual Mixer (White Noise · Sound Wave · Music)
+
+    private var trioMixerPanel: some View {
+        VStack(spacing: 0) {
+            // Track 1: White Noise (Rain / Wind / Warm / Mist)
+            VisualTrioFaderRow(
+                iconName: vm.washKind.iconName,
+                shortLabel: vm.washKind.title,
+                value: vm.noiseLevel,
+                accent: palette.celadonAccent,
+                pattern: .noise(vm.washKind),
+                palette: palette,
+                onIconTap: {
+                    vm.cycleWashKind()
+                },
+                onValueChange: { next in
+                    vm.setNoiseLevel(next, autoStart: true)
+                },
+                trailingAction: nil,
+                iconAccessibilityLabel: String(format: String(localized: "trio_noise_switch_vo", defaultValue: "切换自然声，当前：%@"), vm.washKind.title),
+                sliderAccessibilityLabel: String(localized: "trio_noise_label", defaultValue: "白噪音音量")
+            )
+
+            Divider().overlay(palette.divider).padding(.horizontal, 14)
+
+            // Track 2: Sound Wave (Rhythm Pulse)
+            VisualTrioFaderRow(
+                iconName: "waveform.path",
+                shortLabel: String(localized: "trio_wave_short", defaultValue: "声波"),
+                value: vm.effectiveWaveLevel,
+                accent: bandAccent,
+                pattern: .wave(lobes: 2 + vm.selectedBand.bandIndex),
+                palette: palette,
+                onIconTap: {
+                    vm.toggleWaveTrack()
+                },
+                onValueChange: { next in
+                    vm.setWaveLevel(next, autoStart: true)
+                },
+                trailingAction: nil,
+                iconAccessibilityLabel: String(localized: "trio_wave_toggle_vo", defaultValue: "开启或关闭柔和声波"),
+                sliderAccessibilityLabel: String(localized: "trio_wave_label", defaultValue: "声波强度")
+            )
+
+            Divider().overlay(palette.divider).padding(.horizontal, 14)
+
+            // Track 3: Music (Chamber Melody + Instant Chord Spark)
+            VisualTrioFaderRow(
+                iconName: "music.note",
+                shortLabel: vm.currentMusicCapsule.shortName,
+                value: vm.musicLevel,
+                accent: palette.nightLampGold,
+                pattern: .music(vm.currentMusicCapsule.sparklinePoints),
+                palette: palette,
+                onIconTap: {
+                    vm.cycleMusicTrack()
+                },
+                onValueChange: { next in
+                    vm.setMusicLevel(next, autoStart: true)
+                },
+                trailingAction: (
+                    icon: "sparkles",
+                    label: String(localized: "trio_spark_vo", defaultValue: "弹一串轻柔琴声"),
+                    handler: {
+                        vm.triggerGentleMusicalSpark()
+                    }
+                ),
+                iconAccessibilityLabel: String(format: String(localized: "trio_music_switch_vo", defaultValue: "切换轻音乐，当前：%@"), vm.currentMusicCapsule.shortName),
+                sliderAccessibilityLabel: String(localized: "trio_music_label", defaultValue: "轻音乐音量")
+            )
+        }
+        .padding(.vertical, 4)
+        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
+    }
+
+    // MARK: - Minimal Bottom Control Bar (Play/Pause + Sleep Timer)
 
     @ViewBuilder
-    private var transportAndFrissonRow: some View {
+    private var primaryBottomBar: some View {
         let playButton = Button {
             vm.toggleResonancePlayback()
         } label: {
@@ -613,11 +709,10 @@ public struct ResonanceFieldView: View {
                 Image(systemName: vm.isResonancePlaying ? "pause.fill" : "play.fill")
                     .font(.body.weight(.bold))
                 Text(vm.isResonancePlaying
-                     ? String(localized: "action_pause", defaultValue: "暂停声场")
-                     : String(localized: "action_start", defaultValue: "开启共鸣"))
+                     ? String(localized: "action_pause", defaultValue: "暂停")
+                     : String(localized: "action_start", defaultValue: "播放"))
                     .font(.system(.headline, design: .rounded).weight(.bold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
             .frame(minHeight: 52)
@@ -625,195 +720,25 @@ public struct ResonanceFieldView: View {
             .background(
                 Capsule()
                     .fill(bandAccent)
-                    .shadow(color: bandAccent.opacity(palette.isNight ? 0.28 : 0.24), radius: 10, y: 4)
+                    .shadow(color: bandAccent.opacity(palette.isNight ? 0.28 : 0.22), radius: 10, y: 4)
             )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.4))
         .accessibilityLabel(vm.isResonancePlaying
-                            ? String(localized: "action_pause_sound", defaultValue: "暂停声场")
-                            : String(localized: "action_play_sound", defaultValue: "开启声场"))
+                            ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
+                            : String(localized: "action_play_sound", defaultValue: "开始播放"))
 
-        if type >= .xxLarge {
-            VStack(spacing: 10) {
-                playButton
-                frissonHoldButton.frame(maxWidth: .infinity)
-            }
-        } else {
-            HStack(spacing: 10) {
-                playButton
-                frissonHoldButton
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func frissonLabelContent(textColor: Color, active: Bool) -> some View {
-        ZStack {
-            Text(String(localized: "frisson_hold_btn", defaultValue: "按住释怀"))
-                .opacity(0)
-                .accessibilityHidden(true)
-            Text(String(localized: "frisson_charging", defaultValue: "蓄力释怀..."))
-                .opacity(0)
-                .accessibilityHidden(true)
-            Text(active
-                 ? String(localized: "frisson_charging", defaultValue: "蓄力释怀...")
-                 : String(localized: "frisson_hold_btn", defaultValue: "按住释怀"))
-        }
-        .font(.system(.subheadline, design: .rounded).weight(.bold))
-        .foregroundStyle(textColor)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .padding(.horizontal, 18)
-        .frame(minHeight: 52)
-    }
-
-    private var frissonHoldButton: some View {
-        let active = vm.isFrissonCharging
-        let increased = (contrast == .increased)
-
-        return ZStack {
-            Capsule()
-                .fill(palette.insetStageSurface)
-                .overlay(frissonLabelContent(textColor: palette.primaryInk, active: active))
-
-            if vm.frissonCharge > 0.005 {
-                Capsule()
-                    .fill(palette.nightLampGold)
-                    .overlay(frissonLabelContent(textColor: palette.contrastInkOnAccent, active: active))
-                    .mask(alignment: .leading) {
-                        GeometryReader { proxy in
-                            Rectangle()
-                                .frame(width: proxy.size.width * CGFloat(max(0.0, min(1.0, vm.frissonCharge))))
-                        }
-                    }
-            }
-        }
-        .overlay(
-            Capsule()
-                .strokeBorder(active ? palette.nightLampGold : (increased ? palette.primaryInk.opacity(0.6) : palette.divider), lineWidth: active ? 1.8 : 1.0)
-        )
-        .frame(minWidth: 112, minHeight: 52)
-        .fixedSize(horizontal: type < .xxLarge, vertical: true)
-        .contentShape(Capsule())
-        .onLongPressGesture(
-            minimumDuration: 1.45,
-            maximumDistance: 28,
-            perform: {},
-            onPressingChanged: { pressing in
-                if pressing {
-                    vm.beginFrissonHold()
-                } else {
-                    vm.releaseFrissonHold()
-                }
-            }
-        )
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(String(localized: "frisson_vo_label", defaultValue: "声学和声张力释放"))
-        .accessibilityHint(String(localized: "frisson_vo_hint", defaultValue: "长按蓄力后松手，释放柔和室内乐泛音涟漪"))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction {
-            vm.releaseFrissonBloom(charged: 0.88)
-        }
-    }
-
-    // MARK: - Unified Single-Bar Utility Dock (Hum · Wash · Timer)
-
-    @ViewBuilder
-    private var utilityDockBar: some View {
-        if type >= .xxLarge {
-            VStack(spacing: 0) {
-                humDockButton
-                Divider().overlay(palette.divider).padding(.horizontal, 14)
-                washDockButton
-                Divider().overlay(palette.divider).padding(.horizontal, 14)
-                sleepTimerDockButton
-            }
-            .padding(.vertical, 2)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(palette.cardSurface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(palette.divider, lineWidth: 1)
-                    )
-            )
-        } else {
-            HStack(spacing: 0) {
-                humDockButton
-                Rectangle().fill(palette.divider).frame(width: 1, height: 20)
-                washDockButton
-                Rectangle().fill(palette.divider).frame(width: 1, height: 20)
-                sleepTimerDockButton
-            }
-            .padding(.vertical, 2)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(palette.cardSurface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(palette.divider, lineWidth: 1)
-                    )
-            )
-        }
-    }
-
-    private var humDockButton: some View {
-        Button {
-            vm.isHumSheetPresented = true
-        } label: {
-            HStack(spacing: 5) {
-                ChimmoCraftMark(.humWave, color: vm.matchedHumHz != nil ? bandAccent : palette.secondaryInk)
-                    .frame(width: 15, height: 15)
-                Text(String(localized: "field_btn_hum", defaultValue: "轻哼找同频"))
-                    .font(.system(.caption, design: .rounded).weight(.semibold))
-                    .foregroundStyle(vm.matchedHumHz != nil ? bandAccent : palette.primaryInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-    }
-
-    private var washDockButton: some View {
-        let washLabel = vm.pureAmbientWashOnly
-            ? String(localized: "wash_pure_badge", defaultValue: "纯自然声床")
-            : (vm.isAmbientWashMuted
-               ? String(localized: "wash_muted_short", defaultValue: "纯声波")
-               : vm.washKind.title)
-
-        return Button {
-            isWashSheetPresented = true
-        } label: {
-            HStack(spacing: 5) {
-                ChimmoCraftMark(.washDroplet, color: vm.pureAmbientWashOnly ? bandAccent : palette.secondaryInk)
-                    .frame(width: 14, height: 14)
-                Text(washLabel)
-                    .font(.system(.caption, design: .rounded).weight(.semibold))
-                    .foregroundStyle(vm.pureAmbientWashOnly ? bandAccent : palette.primaryInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-        .accessibilityLabel(String(localized: "field_wash_vo", defaultValue: "调节自然声床与暖泛音"))
-        .accessibilityValue(washLabel)
-    }
-
-    private var sleepTimerDockButton: some View {
         let timerActive = (vm.sleepTimerMinutes != nil && vm.sleepRemainingSeconds > 0)
-        let labelText: String = {
+        let timerText: String = {
             if timerActive {
-                let mins = max(1, (vm.sleepRemainingSeconds + 59) / 60)
-                return String(format: String(localized: "field_timer_rem_fmt", defaultValue: "约 %lld 分后渐弱"), mins)
+                let m = vm.sleepRemainingSeconds / 60
+                let s = vm.sleepRemainingSeconds % 60
+                return String(format: "%02d:%02d", m, s)
             }
-            return String(localized: "field_timer_off", defaultValue: "睡眠定时")
+            return String(localized: "field_timer_off", defaultValue: "定时")
         }()
 
-        return Menu {
+        let timerMenu = Menu {
             ForEach([15, 30, 45, 60], id: \.self) { mins in
                 Button {
                     vm.setSleepTimer(minutes: mins)
@@ -831,28 +756,229 @@ public struct ResonanceFieldView: View {
                 Button(role: .destructive) {
                     vm.setSleepTimer(minutes: nil)
                 } label: {
-                    Text(String(localized: "timer_menu_cancel", defaultValue: "取消睡眠定时"))
+                    Text(String(localized: "timer_menu_cancel", defaultValue: "取消定时"))
                 }
             }
         } label: {
-            HStack(spacing: 5) {
-                ChimmoCraftMark(.sleepTimer, color: timerActive ? bandAccent : palette.secondaryInk)
-                    .frame(width: 14, height: 14)
-                Text(labelText)
-                    .font(.system(.caption, design: .rounded).weight(.semibold))
+            HStack(spacing: 6) {
+                ChimmoCraftMark(.sleepTimer, color: timerActive ? bandAccent : palette.primaryInk)
+                    .frame(width: 16, height: 16)
+                Text(timerText)
+                    .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
                     .foregroundStyle(timerActive ? bandAccent : palette.primaryInk)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
-            .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 18)
+            .frame(minWidth: 96, minHeight: 52)
+            .background(
+                Capsule()
+                    .fill(palette.cardSurface)
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(timerActive ? bandAccent.opacity(0.45) : palette.divider, lineWidth: 1)
+                    )
+            )
         }
-        .accessibilityLabel(String(localized: "field_timer_vo", defaultValue: "设置睡前渐弱关机定时"))
-        .accessibilityValue(labelText)
+        .accessibilityLabel(String(localized: "field_timer_vo", defaultValue: "设置定时关闭"))
+        .accessibilityValue(timerText)
+
+        if type >= .xxLarge {
+            VStack(spacing: 10) {
+                playButton
+                timerMenu.frame(maxWidth: .infinity)
+            }
+        } else {
+            HStack(spacing: 10) {
+                playButton
+                timerMenu
+            }
+        }
     }
 }
 
-// MARK: - Live Hum Capture & Root Calibration Sheet
+// MARK: - Tactile Visual Fader Row (Icon Switcher + Custom Textured Scrub Bar)
+
+private struct VisualTrioFaderRow: View {
+    enum VisualPattern {
+        case noise(AcousticWashKind)
+        case wave(lobes: Int)
+        case music([Double])
+    }
+
+    let iconName: String
+    let shortLabel: String
+    let value: Double
+    let accent: Color
+    let pattern: VisualPattern
+    let palette: ChimmoPalette
+    let onIconTap: () -> Void
+    let onValueChange: (Double) -> Void
+    let trailingAction: (icon: String, label: String, handler: () -> Void)?
+    let iconAccessibilityLabel: String
+    let sliderAccessibilityLabel: String
+
+    @State private var lastHapticBucket: Int = -1
+    @Environment(\.dynamicTypeSize) private var type
+
+    private var isActive: Bool { value > 0.02 }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button(action: onIconTap) {
+                HStack(spacing: 5) {
+                    Image(systemName: iconName)
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(isActive ? accent : palette.secondaryInk)
+                    Text(shortLabel)
+                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .foregroundStyle(isActive ? palette.primaryInk : palette.secondaryInk)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .padding(.horizontal, 10)
+                .frame(width: type >= .xxLarge ? 98 : 80, height: 38, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(isActive ? accent.opacity(palette.isNight ? 0.18 : 0.11) : palette.insetStageSurface)
+                )
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityLabel(iconAccessibilityLabel)
+
+            GeometryReader { geo in
+                let width = max(1, geo.size.width)
+                let height = geo.size.height
+                let clamped = max(0.0, min(1.0, value))
+                let fillW = max(clamped > 0.02 ? 16 : 0, width * CGFloat(clamped))
+
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        .fill(palette.insetStageSurface)
+
+                    // Textured visual meter showing the live sonic character of each track
+                    Canvas { ctx, size in
+                        let w = size.width
+                        let h = size.height
+                        let midY = h * 0.5
+                        let activeRect = CGRect(x: 0, y: 0, width: fillW, height: h)
+                        let pill = RoundedRectangle(cornerRadius: 11, style: .continuous).path(in: activeRect)
+
+                        if clamped > 0.02 {
+                            ctx.fill(pill, with: .color(accent.opacity(palette.isNight ? 0.28 : 0.18)))
+                        }
+
+                        var clipped = ctx
+                        clipped.clip(to: RoundedRectangle(cornerRadius: 11, style: .continuous).path(in: CGRect(origin: .zero, size: size)))
+
+                        switch pattern {
+                        case .noise:
+                            let count = 16
+                            for idx in 0..<count {
+                                let x = (CGFloat(idx) + 0.5) / CGFloat(count) * w
+                                let inside = x <= fillW
+                                let lineH: CGFloat = idx.isMultiple(of: 2) ? 10 : 6
+                                var drop = Path()
+                                drop.move(to: CGPoint(x: x + 1.5, y: midY - lineH * 0.5))
+                                drop.addLine(to: CGPoint(x: x - 1.5, y: midY + lineH * 0.5))
+                                clipped.stroke(
+                                    drop,
+                                    with: .color(inside ? accent.opacity(0.85) : palette.secondaryInk.opacity(0.22)),
+                                    style: StrokeStyle(lineWidth: 1.6, lineCap: .round)
+                                )
+                            }
+
+                        case .wave(let lobes):
+                            var wave = Path()
+                            let steps = 48
+                            let amp = max(2.2, (h * 0.28) * CGFloat(max(0.18, clamped)))
+                            for s in 0...steps {
+                                let u = CGFloat(s) / CGFloat(steps)
+                                let x = u * w
+                                let y = midY + sin(u * .pi * 2.0 * CGFloat(lobes)) * amp
+                                if s == 0 { wave.move(to: CGPoint(x: x, y: y)) } else { wave.addLine(to: CGPoint(x: x, y: y)) }
+                            }
+                            clipped.stroke(
+                                wave,
+                                with: .color(clamped > 0.02 ? accent.opacity(0.82) : palette.secondaryInk.opacity(0.26)),
+                                style: StrokeStyle(lineWidth: 1.8, lineCap: .round)
+                            )
+
+                        case .music(let points):
+                            let count = max(1, points.count)
+                            let barW: CGFloat = 3.0
+                            for (idx, ptVal) in points.enumerated() {
+                                let x = (CGFloat(idx) + 0.5) / CGFloat(count) * w
+                                let inside = x <= fillW
+                                let barH = max(5.0, (h - 12.0) * CGFloat(ptVal))
+                                let rect = CGRect(x: x - barW * 0.5, y: midY - barH * 0.5, width: barW, height: barH)
+                                clipped.fill(
+                                    Capsule().path(in: rect),
+                                    with: .color(inside ? accent.opacity(0.90) : palette.secondaryInk.opacity(0.24))
+                                )
+                            }
+                        }
+                    }
+                    .allowsHitTesting(false)
+
+                    // Precision handle thumb
+                    let thumbX = max(10, min(width - 10, width * CGFloat(clamped)))
+                    Capsule()
+                        .fill(isActive ? accent : palette.secondaryInk.opacity(0.45))
+                        .frame(width: 5, height: max(16, height * 0.52))
+                        .position(x: thumbX, y: height * 0.5)
+                        .allowsHitTesting(false)
+                }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { drag in
+                            let raw = Double(drag.location.x / width)
+                            let snapped = raw < 0.05 ? 0.0 : min(1.0, raw)
+                            onValueChange(snapped)
+                            let bucket = Int((snapped * 5.0).rounded())
+                            if bucket != lastHapticBucket {
+                                lastHapticBucket = bucket
+                                AcousticHapticsEngine.shared.playScrubTick()
+                            }
+                        }
+                        .onEnded { _ in
+                            lastHapticBucket = -1
+                        }
+                )
+            }
+            .frame(height: 38)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(sliderAccessibilityLabel)
+            .accessibilityValue("\(Int((value * 100).rounded()))%")
+            .accessibilityAdjustableAction { dir in
+                let delta = dir == .increment ? 0.15 : -0.15
+                onValueChange(max(0.0, min(1.0, value + delta)))
+            }
+
+            if let trailing = trailingAction {
+                Button(action: trailing.handler) {
+                    Image(systemName: trailing.icon)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(accent)
+                        .frame(width: 38, height: 38)
+                        .background(
+                            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                .fill(accent.opacity(palette.isNight ? 0.18 : 0.11))
+                        )
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+                .frame(minWidth: 40, minHeight: ChimmoAffordance.minHitTarget)
+                .accessibilityLabel(trailing.label)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 4)
+    }
+}
+
+// MARK: - Live Hum Capture & Root Calibration Sheet (Housed in Tab 3 Tools)
 
 struct HumResonanceSheet: View {
     @ObservedObject var vm: ResonanceViewModel
@@ -861,10 +987,10 @@ struct HumResonanceSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private let quickPresets: [(hz: Double, key: String, fallback: String)] = [
-        (131.0, "hum_preset_low", "131 Hz 深男低音"),
-        (174.0, "hum_preset_warm", "174 Hz 中性暖嗓"),
-        (220.0, "hum_preset_soft", "220 Hz 柔和女声"),
-        (256.0, "hum_preset_bright", "256 Hz 清亮轻声")
+        (131.0, "hum_preset_low", "低沉暖音"),
+        (174.0, "hum_preset_warm", "柔和中音"),
+        (220.0, "hum_preset_soft", "轻柔女声"),
+        (256.0, "hum_preset_bright", "清亮高音")
     ]
 
     var body: some View {
@@ -939,7 +1065,7 @@ struct HumResonanceSheet: View {
                                             }
                                         }
                                     } label: {
-                                        Text(String(localized: "hum_btn_finish", defaultValue: "完成锁定同频"))
+                                        Text(String(localized: "hum_btn_finish", defaultValue: "完成匹配"))
                                             .font(.system(.subheadline, design: .rounded).weight(.bold))
                                             .frame(maxWidth: .infinity)
                                     }
@@ -959,7 +1085,7 @@ struct HumResonanceSheet: View {
                                         Label(
                                             capturePipeline.isStartingCapture
                                                 ? String(localized: "hum_btn_starting", defaultValue: "正在准备麦克风...")
-                                                : String(localized: "hum_btn_start", defaultValue: "开始捕捉轻哼"),
+                                                : String(localized: "hum_btn_start", defaultValue: "开始轻哼"),
                                             systemImage: "mic.fill"
                                         )
                                         .font(.system(.subheadline, design: .rounded).weight(.bold))
@@ -974,7 +1100,7 @@ struct HumResonanceSheet: View {
                         .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
 
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(String(localized: "hum_quick_vocal_header", defaultValue: "常用人声定频参考（无需麦克风）"))
+                            Text(String(localized: "hum_quick_vocal_header", defaultValue: "直接选一种舒服的音高（无需麦克风）"))
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(palette.secondaryInk)
 
@@ -995,7 +1121,7 @@ struct HumResonanceSheet: View {
                     .padding(18)
                 }
             }
-            .navigationTitle(String(localized: "hum_sheet_title", defaultValue: "轻哼找同频"))
+            .navigationTitle(String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1014,7 +1140,7 @@ struct HumResonanceSheet: View {
     }
 }
 
-// MARK: - Async PNG Resonance Postcard Share Sheet
+// MARK: - Async PNG Keepsake Card Share Sheet (Housed in Tab 3 Tools)
 
 struct ResonanceCardShareSheet: View {
     @ObservedObject var vm: ResonanceViewModel
@@ -1038,7 +1164,7 @@ struct ResonanceCardShareSheet: View {
             totalMinutes: vm.stats.snapshot.totalMinutes,
             isNight: palette.isNight,
             generatedDate: generatedDate,
-            pureAmbientWashOnly: vm.pureAmbientWashOnly
+            pureAmbientWashOnly: vm.pureAmbientWashOnly || vm.effectiveWaveLevel <= 0.02
         )
     }
 
@@ -1059,9 +1185,9 @@ struct ResonanceCardShareSheet: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
                                     .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
                                     .accessibilityLabel(
-                                        vm.pureAmbientWashOnly
-                                            ? "\(vm.washKind.title) · \(String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲"))"
-                                            : String(format: String(localized: "card_preview_vo_fmt", defaultValue: "今日共鸣明信片预览，%@ %.1f 赫兹，%@"), vm.selectedBand.title, vm.beatHz, vm.activeMasterTitle)
+                                        spec.pureAmbientWashOnly
+                                            ? vm.washKind.title
+                                            : String(format: String(localized: "card_preview_vo_fmt", defaultValue: "今日聆听卡片预览，%@"), vm.activeMasterTitle)
                                     )
                             } else {
                                 RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -1084,7 +1210,7 @@ struct ResonanceCardShareSheet: View {
                     .padding(18)
                 }
             }
-            .navigationTitle(String(localized: "card_sheet_title", defaultValue: "今日共振明信片"))
+            .navigationTitle(String(localized: "card_sheet_title", defaultValue: "今日聆听卡片"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1120,7 +1246,7 @@ struct ResonanceCardShareSheet: View {
             Task {
                 do {
                     try await ResonanceCardExporter.saveImageToPhotos(img)
-                    feedbackMessage = String(localized: "card_saved_ok", defaultValue: "已保存高清 PNG 明信片到手机相册")
+                    feedbackMessage = String(localized: "card_saved_ok", defaultValue: "已保存到手机相册")
                 } catch {
                     feedbackMessage = error.localizedDescription
                 }
@@ -1176,133 +1302,7 @@ struct ResonanceCardShareSheet: View {
     }
 }
 
-// MARK: - Wash Texture, Unmodulated Mode & Overtone Depth Drawer Sheet
-
-struct WashTextureDrawerSheet: View {
-    @ObservedObject var vm: ResonanceViewModel
-    let palette: ChimmoPalette
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        let accent = vm.selectedBand.accentColor(isNight: palette.isNight)
-        let noisePct = Int((vm.noiseGain / 0.24 * 100.0).rounded())
-        let warmthPct = Int((vm.overtoneWarmth * 100.0).rounded())
-
-        NavigationStack {
-            ZStack {
-                AmbientPaperBackdrop(palette: palette, tint: accent)
-
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text(vm.washKind.companionNote)
-                            .font(.subheadline)
-                            .foregroundStyle(palette.secondaryInk)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
-                            Button {
-                                vm.muteAmbientWashForPureWave()
-                            } label: {
-                                Text(String(localized: "wash_mute_btn", defaultValue: "关闭环境噪（纯听声波）"))
-                                    .font(.system(.subheadline, design: .rounded).weight(.bold))
-                            }
-                            .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: vm.isAmbientWashMuted))
-                            .accessibilityAddTraits(vm.isAmbientWashMuted ? .isSelected : [])
-
-                            ForEach(AcousticWashKind.allCases) { kind in
-                                let selected = (!vm.isAmbientWashMuted && vm.washKind == kind)
-                                Button {
-                                    vm.applyWashKind(kind)
-                                } label: {
-                                    Text(kind.title)
-                                        .font(.system(.subheadline, design: .rounded).weight(.bold))
-                                }
-                                .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: selected))
-                                .accessibilityAddTraits(selected ? .isSelected : [])
-                            }
-                        }
-
-                        Toggle(isOn: $vm.pureAmbientWashOnly) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(String(localized: "wash_pure_toggle_title", defaultValue: "纯自然声床（零声波脉冲）"))
-                                    .font(.system(.subheadline, design: .rounded).weight(.bold))
-                                    .foregroundStyle(palette.primaryInk)
-                                Text(String(localized: "wash_pure_toggle_sub", defaultValue: "仅聆听棕红雨声与粉红溪风环境声床，完全关闭双耳差频与等时脉动"))
-                                    .font(.caption)
-                                    .foregroundStyle(palette.secondaryInk)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .tint(accent)
-                        .padding(16)
-                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: vm.pureAmbientWashOnly ? accent : nil)
-
-                        VStack(alignment: .leading, spacing: 14) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(String(localized: "wash_slider_noise", defaultValue: "自然声床湿度"))
-                                        .font(.system(.subheadline, design: .rounded).weight(.bold))
-                                        .foregroundStyle(palette.primaryInk)
-                                    Spacer()
-                                    Text("\(noisePct)%")
-                                        .font(.caption.weight(.semibold).monospacedDigit())
-                                        .foregroundStyle(accent)
-                                }
-                                Slider(
-                                    value: Binding(
-                                        get: { vm.noiseGain },
-                                        set: { vm.setNoiseGain($0) }
-                                    ),
-                                    in: 0.0...0.24
-                                )
-                                .tint(accent)
-                                .accessibilityLabel(String(localized: "wash_slider_noise", defaultValue: "自然声床湿度"))
-                                .accessibilityValue("\(noisePct)%")
-                            }
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack {
-                                    Text(String(localized: "wash_slider_warmth", defaultValue: "暖泛音厚度"))
-                                        .font(.system(.subheadline, design: .rounded).weight(.bold))
-                                        .foregroundStyle(palette.primaryInk)
-                                    Spacer()
-                                    Text("\(warmthPct)%")
-                                        .font(.caption.weight(.semibold).monospacedDigit())
-                                        .foregroundStyle(accent)
-                                }
-                                Slider(
-                                    value: Binding(
-                                        get: { vm.overtoneWarmth },
-                                        set: { vm.setOvertoneWarmth($0) }
-                                    ),
-                                    in: 0.0...1.0
-                                )
-                                .tint(accent)
-                                .accessibilityLabel(String(localized: "wash_slider_warmth", defaultValue: "暖泛音厚度"))
-                                .accessibilityValue("\(warmthPct)%")
-                            }
-                        }
-                        .padding(16)
-                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
-                    }
-                    .padding(18)
-                }
-            }
-            .navigationTitle(String(localized: "wash_drawer_title", defaultValue: "自然声床与暖泛音"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(String(localized: "action_done", defaultValue: "完成")) {
-                        dismiss()
-                    }
-                    .frame(minWidth: 44, minHeight: 44)
-                }
-            }
-        }
-    }
-}
-
-// MARK: - 5-Second First-Launch Intent Picker (Otto's Hometown Welcome)
+// MARK: - 5-Second Visual-First Intent Picker
 
 struct OnboardingIntentSheet: View {
     @ObservedObject var vm: ResonanceViewModel
@@ -1318,19 +1318,19 @@ struct OnboardingIntentSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · Otto 来的声波山谷"))
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(accent)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 5)
-                            .background(Capsule().fill(palette.insetStageSurface))
+                        HStack(spacing: 8) {
+                            KilnDuoBrandCrestView(palette: palette, size: 22)
+                            Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · 100% 本地离线"))
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(accent)
+                        }
 
-                        Text(String(localized: "onboard_title", defaultValue: "此刻想听哪种声音？"))
+                        Text(String(localized: "onboard_title", defaultValue: "此刻想听什么？"))
                             .font(.system(.title, design: .rounded).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .fixedSize(horizontal: false, vertical: true)
 
-                        Text(String(localized: "onboard_sub", defaultValue: "选一个状态立刻出声，1 秒听出声波节奏与纯白噪音的差别。100% 本地离线。"))
+                        Text(String(localized: "onboard_sub", defaultValue: "点一张卡片立即出声，雨声、声波与轻音乐都可自由调配。"))
                             .font(.subheadline)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
@@ -1341,29 +1341,33 @@ struct OnboardingIntentSheet: View {
                         intentCard(
                             intent: .sleep,
                             icon: "moon.stars.fill",
-                            title: String(localized: "onboard_sleep_title", defaultValue: "快点入睡"),
-                            subtitle: String(localized: "onboard_sleep_sub", defaultValue: "极缓深睡慢波（2.5 拍/秒）+ 轻雨"),
+                            title: String(localized: "onboard_sleep_title", defaultValue: "准备入睡"),
+                            subtitle: String(localized: "onboard_sleep_sub", defaultValue: "绵密雨声 · 慢波 · 轻柔钢琴"),
+                            bars: BrainwaveBand.delta.defaultTrioBalance,
                             tint: BrainwaveBand.delta.accentColor(isNight: palette.isNight)
                         )
                         intentCard(
                             intent: .unwind,
                             icon: "wind",
                             title: String(localized: "onboard_unwind_title", defaultValue: "放空歇会儿"),
-                            subtitle: String(localized: "onboard_unwind_sub", defaultValue: "温柔浅眠摇摆（6 拍/秒）+ 暖泛音"),
+                            subtitle: String(localized: "onboard_unwind_sub", defaultValue: "轻柔暖鸣 · 缓波 · 舒缓大提琴"),
+                            bars: BrainwaveBand.theta.defaultTrioBalance,
                             tint: BrainwaveBand.theta.accentColor(isNight: palette.isNight)
                         )
                         intentCard(
                             intent: .focus,
                             icon: "sparkles",
-                            title: String(localized: "onboard_focus_title", defaultValue: "专注做事"),
-                            subtitle: String(localized: "onboard_focus_sub", defaultValue: "清澈高频微振（40 拍/秒）+ 轻雾"),
+                            title: String(localized: "onboard_focus_title", defaultValue: "安静专注"),
+                            subtitle: String(localized: "onboard_focus_sub", defaultValue: "清透薄雾 · 轻快节律 · 极淡琴音"),
+                            bars: BrainwaveBand.gamma.defaultTrioBalance,
                             tint: BrainwaveBand.gamma.accentColor(isNight: palette.isNight)
                         )
                         intentCard(
                             intent: .pureRain,
                             icon: "cloud.rain.fill",
-                            title: String(localized: "onboard_rain_title", defaultValue: "只听雨风声"),
-                            subtitle: String(localized: "onboard_rain_sub", defaultValue: "纯自然环境声床 · 零声波脉冲"),
+                            title: String(localized: "onboard_rain_title", defaultValue: "只听雨声"),
+                            subtitle: String(localized: "onboard_rain_sub", defaultValue: "纯粹雨声 · 不加声波与音乐"),
+                            bars: (noise: 0.78, wave: 0.0, music: 0.0),
                             tint: BrainwaveBand.alpha.accentColor(isNight: palette.isNight)
                         )
                     }
@@ -1377,14 +1381,21 @@ struct OnboardingIntentSheet: View {
                             .foregroundStyle(palette.secondaryInk)
                             .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
                     }
-                    .padding(.top, 4)
+                    .padding(.top, 2)
                 }
                 .padding(20)
             }
         }
     }
 
-    private func intentCard(intent: ResonanceViewModel.OnboardingIntent, icon: String, title: String, subtitle: String, tint: Color) -> some View {
+    private func intentCard(
+        intent: ResonanceViewModel.OnboardingIntent,
+        icon: String,
+        title: String,
+        subtitle: String,
+        bars: (noise: Double, wave: Double, music: Double),
+        tint: Color
+    ) -> some View {
         Button {
             vm.applyOnboardingIntent(intent)
             dismiss()
@@ -1409,14 +1420,66 @@ struct OnboardingIntentSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                 }
-                Spacer()
-                Image(systemName: "play.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(tint)
+                Spacer(minLength: 8)
+                MiniTrioBarsView(
+                    noise: bars.noise,
+                    wave: bars.wave,
+                    music: bars.music,
+                    noiseColor: palette.celadonAccent,
+                    waveColor: tint,
+                    musicColor: palette.nightLampGold,
+                    trackColor: palette.insetStageSurface
+                )
             }
             .padding(14)
             .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: tint)
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+    }
+}
+
+/// Compact 3-bar visual signature (White Noise · Wave · Music) reusable across onboarding & library tiles.
+public struct MiniTrioBarsView: View {
+    public let noise: Double
+    public let wave: Double
+    public let music: Double
+    public let noiseColor: Color
+    public let waveColor: Color
+    public let musicColor: Color
+    public let trackColor: Color
+
+    public init(
+        noise: Double,
+        wave: Double,
+        music: Double,
+        noiseColor: Color,
+        waveColor: Color,
+        musicColor: Color,
+        trackColor: Color
+    ) {
+        self.noise = noise
+        self.wave = wave
+        self.music = music
+        self.noiseColor = noiseColor
+        self.waveColor = waveColor
+        self.musicColor = musicColor
+        self.trackColor = trackColor
+    }
+
+    public var body: some View {
+        HStack(alignment: .bottom, spacing: 4) {
+            bar(value: noise, color: noiseColor)
+            bar(value: wave, color: waveColor)
+            bar(value: music, color: musicColor)
+        }
+        .frame(height: 24, alignment: .bottom)
+        .accessibilityHidden(true)
+    }
+
+    private func bar(value: Double, color: Color) -> some View {
+        let clamped = max(0.0, min(1.0, value))
+        return RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+            .fill(clamped > 0.02 ? color : trackColor)
+            .frame(width: 5, height: max(5, 24 * CGFloat(clamped)))
     }
 }

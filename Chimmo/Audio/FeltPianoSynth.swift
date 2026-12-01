@@ -128,6 +128,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var voices: [Voice]
         var voiceSoftMuteGain: Double = 1.0
         var voiceSoftMuteTarget: Double = 1.0
+        var musicMixGain: Double = 1.0
+        var targetMusicMixGain: Double = 1.0
 
         var noiseActive: Bool = false
         var targetNoiseGain: Double = 0.0
@@ -339,6 +341,17 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let clamped = multiplier.isFinite ? max(0.0, min(1.0, multiplier)) : 1.0
         binauralLock.withLock { $0.targetSleepFadeMultiplier = clamped }
         chamberLock.withLock { $0.targetSleepFadeMultiplier = clamped }
+    }
+
+    /// Smoothly scales chamber instrument voice output (0.0...1.0) independently from ambient wash noise & dry binaural wave.
+    public func setMusicMixGain(_ gain: Double) {
+        let clamped = gain.isFinite ? max(0.0, min(1.0, gain)) : 1.0
+        chamberLock.withLock { st in
+            st.targetMusicMixGain = clamped
+            if clamped > 0.001 {
+                st.voiceSoftMuteTarget = 1.0
+            }
+        }
     }
 
     public func currentAcousticEnvelope() -> AcousticEnvelopeSnapshot {
@@ -1139,6 +1152,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     var washMixR = 0.0
 
                     state.voiceSoftMuteGain += (state.voiceSoftMuteTarget - state.voiceSoftMuteGain) * voiceSoftAlpha
+                    state.musicMixGain += (state.targetMusicMixGain - state.musicMixGain) * bwGainAlpha
                     if state.voiceSoftMuteTarget == 0.0 && state.voiceSoftMuteGain < 0.001 {
                         for vIdx in 0..<state.voices.count {
                             state.voices[vIdx].active = false
@@ -1258,8 +1272,9 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
                         let pan = max(-0.68, min(0.68, state.voices[vIdx].pan * state.stereoSpread))
                         let split = stereoSplit * state.stereoSpread
-                        voiceMixL += (sample * (0.5 - pan * 0.5) - split) * state.voiceSoftMuteGain
-                        voiceMixR += (sample * (0.5 + pan * 0.5) + split) * state.voiceSoftMuteGain
+                        let voiceGain = state.voiceSoftMuteGain * state.musicMixGain
+                        voiceMixL += (sample * (0.5 - pan * 0.5) - split) * voiceGain
+                        voiceMixR += (sample * (0.5 + pan * 0.5) + split) * voiceGain
 
                         let step = twoPi * instFreq * invSR
                         state.voices[vIdx].phase += step
