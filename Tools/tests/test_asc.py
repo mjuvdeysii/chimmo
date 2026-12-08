@@ -178,6 +178,37 @@ class ASCHelperTests(unittest.TestCase):
         self.assertEqual(asc.next_build_number(client, "app.chimmo", min_build=101), 177)
         self.assertEqual(asc.next_build_number(client, "app.chimmo", min_build=250), 250)
 
+    def test_find_app_and_next_build_fallback_on_asc_500(self) -> None:
+        fallback_client = _StubASCClient(
+            {
+                ("GET", "/apps?filter"): asc.ASCHttpError("GET", "/apps?filter[bundleId]=app.chimmo", 500, "UNEXPECTED_ERROR"),
+                ("GET", "/apps?limit=200"): {
+                    "data": [
+                        {"id": "other1", "attributes": {"bundleId": "app.other"}},
+                        {"id": "app1", "attributes": {"bundleId": "app.chimmo", "name": "咩哞"}},
+                    ]
+                },
+                ("GET", "/builds?"): {
+                    "data": [{"id": "b180", "attributes": {"version": "180"}}]
+                },
+            }
+        )
+        found = asc.find_app(fallback_client, "app.chimmo")
+        self.assertIsNotNone(found)
+        assert found is not None
+        self.assertEqual(found["id"], "app1")
+        self.assertEqual(asc.check_app(fallback_client, "app.chimmo"), 0)
+        self.assertEqual(asc.next_build_number(fallback_client, "app.chimmo", min_build=195), 195)
+        self.assertEqual(asc.next_build_number(fallback_client, "app.chimmo", min_build=150), 181)
+
+        total_outage_client = _StubASCClient(
+            {
+                ("GET", "/apps?filter"): asc.ASCHttpError("GET", "/apps?filter", 500, "UNEXPECTED_ERROR"),
+                ("GET", "/apps?limit=200"): asc.ASCHttpError("GET", "/apps?limit=200", 502, "Bad Gateway"),
+            }
+        )
+        self.assertEqual(asc.next_build_number(total_outage_client, "app.chimmo", min_build=218), 218)
+
     def test_sync_whats_new_single_poll_multi_locale(self) -> None:
         client = _StubASCClient(
             {

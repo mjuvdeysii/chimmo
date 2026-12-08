@@ -16,7 +16,7 @@ public struct AtelierSettingsView: View {
     }
 
     private var appVersionLabel: String {
-        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0"
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.1.0"
         return String(format: String(localized: "atelier_version_fmt", defaultValue: "咩哞 · Mie & Mou %@ · 100%% 本地离线"), short)
     }
 
@@ -268,7 +268,24 @@ public struct AtelierSettingsView: View {
                             .font(.system(.subheadline, design: .serif).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
-                        Text(String(localized: "atelier_haptics_sub", defaultValue: "切换心情或滑音时轻柔振动"))
+                        Text(String(localized: "atelier_haptics_sub", defaultValue: "切换心情、拨动潮尺或新石浮出时轻柔振动"))
+                            .font(.caption)
+                            .foregroundStyle(palette.secondaryInk)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .tint(accent)
+
+                Divider().overlay(palette.divider)
+
+                Toggle(isOn: $vm.tidalMilestoneChimesEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "atelier_chimes_title", defaultValue: "潮汐节点泛音"))
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
+                            .foregroundStyle(palette.primaryInk)
+                            .multilineTextAlignment(.leading)
+                        Text(String(localized: "atelier_chimes_sub", defaultValue: "半潮露第二石、潮尽三石连岸时轻响一缕不惊扰的泛音"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
                             .multilineTextAlignment(.leading)
@@ -528,7 +545,7 @@ public struct AtelierSettingsView: View {
             .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
 
             VStack(spacing: 6) {
-                KilnDuoBrandCrestView(palette: palette, size: 28)
+                TidestoneBrandCrestView(isNight: palette.isNight, size: 28)
                 Text(appVersionLabel)
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(palette.secondaryInk)

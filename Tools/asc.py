@@ -251,23 +251,43 @@ def resolve_key_file(key_path: str | None) -> tuple[str, str | None]:
 
 def find_app(client: ASCClient, bundle_id: str) -> dict | None:
     q = urllib.parse.urlencode({"filter[bundleId]": bundle_id})
+    try:
+        candidates = client.request("GET", f"/apps?{q}").get("data", [])
+    except ASCHttpError as e:
+        if e.code not in RETRYABLE_HTTP_STATUS:
+            raise
+        print(
+            f"::warning title=ASC /apps filter fallback::GET /apps?{q} returned HTTP {e.code}; "
+            "falling back to unfiltered /apps?limit=200",
+            flush=True,
+        )
+        candidates = client.request("GET", "/apps?limit=200").get("data", [])
     apps = [
-        a for a in client.request("GET", f"/apps?{q}").get("data", [])
+        a for a in candidates
         if a.get("attributes", {}).get("bundleId") == bundle_id
     ]
     return apps[0] if apps else None
 
 
 def next_build_number(client: ASCClient, bundle_id: str, min_build: int = 101) -> int:
-    app = find_app(client, bundle_id)
     highest = 0
-    if app:
-        q = urllib.parse.urlencode({"filter[app]": app["id"], "limit": "50", "sort": "-uploadedDate"})
-        builds = client.request("GET", f"/builds?{q}").get("data", [])
-        for b in builds:
-            raw_ver = str(b.get("attributes", {}).get("version", "")).strip()
-            if raw_ver.isdigit():
-                highest = max(highest, int(raw_ver))
+    try:
+        app = find_app(client, bundle_id)
+        if app:
+            q = urllib.parse.urlencode({"filter[app]": app["id"], "limit": "50", "sort": "-uploadedDate"})
+            builds = client.request("GET", f"/builds?{q}").get("data", [])
+            for b in builds:
+                raw_ver = str(b.get("attributes", {}).get("version", "")).strip()
+                if raw_ver.isdigit():
+                    highest = max(highest, int(raw_ver))
+    except ASCHttpError as e:
+        if e.code not in RETRYABLE_HTTP_STATUS:
+            raise
+        print(
+            f"::warning title=ASC next-build-number fallback::ASC returned HTTP {e.code}; "
+            f"using monotonic floor {int(min_build)}",
+            flush=True,
+        )
     return max(int(min_build), highest + 1)
 
 
@@ -384,25 +404,25 @@ def extract_changelog(changelog_path: str, version: str | None = None, build: st
 
 
 def build_zh_whats_new(version: str | None = None, build: str | None = None) -> str:
-    ver = version or "3.0.0"
+    ver = version or "3.1.0"
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "• 石候版画核心与平静技术升级：融合《石候 · Tidestone》木刻潮间带底版与平静技术四维美学，以三块礁石（满潮、半潮、潮尽）取代紧迫读秒，支持 50 刻潮尺试读、按需看余时与 24 秒试映\n"
-        "• 满屏静观与三合一潮汐节律：轻点版画即入横竖屏自适应常亮的桌边满屏潮汐钟，一键切换「专注退潮」「番茄潮汐（退潮专注·涨潮休整）」与「常伴白噪音」，并可印制 1200x1540 木刻潮笺\n"
-        "• 桌面/锁屏交互小组件与灵动岛：新增桌面与待机交互 Widget、锁屏三石组件、无读秒灵动岛礁石实时活动及控制中心开关，同时完整保留 6 种自然声、44 声部室内乐与琥珀夜灯"
+        "• 亚像素木刻版画与和纸光学引擎：升级 320x224 双线性预计算潮间带地形场、水下暗礁潜影、和纸纤维肌理与实时声波微澜耦合，礁石海岸线精度提升 9.3 倍\n"
+        "• 潮汐声学开阔度与三石触觉签名：声场空间随满潮至潮尽自然舒展，半潮二石、潮尽三石与番茄涨潮配备可开关的温和泛音及触感反馈，锁屏同步呈现实时潮位木刻版画封面\n"
+        "• 满屏微光纱幕、防烧屏与防误触撤销：满屏静观支持上下滑动 15%-100% 光学调光与夜间 OLED 亚像素微漂移保护，复归满潮新增 5 秒一键撤销"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
 
 def build_en_whats_new(version: str | None = None, build: str | None = None) -> str:
-    ver = version or "3.0.0"
+    ver = version or "3.1.0"
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "- Tidestone Calm Technology Core: unified the intertidal woodcut print (Lone Reef & Causeway) so time unfolds peripherally across three emerging stones (Full Tide, Half Tide, Low Strand) with a 50-tick Tide Ruler and on-demand Remaining Time\n"
-        "- Full-Screen Quiet Viewing & Three Tidal Modes: tap the print for an adaptive portrait/landscape desk tidal clock with one-tap Focus Ebb, Pomodoro Tidal Cycles (ebb focus & flood rest), continuous White Noise, and 1200x1540 Tide Postcard export\n"
-        "- Interactive Widgets & Dynamic Island: added Home Screen, StandBy, Lock Screen, Control Center, and non-numeric Dynamic Island reef widgets while preserving all 6 physical-modeled natural sounds, 28 chamber pieces, and OLED Night Lamp"
+        "- Sub-Pixel Woodcut & Washi Print Engine: upgraded to a 320x224 bilinear intertidal lookup field with submerged reef ghosting, cotton paper fiber grain, and live audio-coupled water shimmer (9.3x finer contour fidelity)\n"
+        "- Tidal Acoustic Horizon & Three-Stone Signatures: spatial chamber air opens naturally from Full Tide to Low Strand with optional harmonic milestone chimes, tactile reef haptics, and live woodcut Lock Screen artwork\n"
+        "- Full-Screen Optical Dimmer, OLED Drift & Undo Protection: vertical swipe dims Full-Screen Quiet Viewing down to 15%, paired with imperceptible OLED pixel-shift protection and a 5-second non-modal reset Undo"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

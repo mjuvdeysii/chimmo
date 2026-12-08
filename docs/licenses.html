@@ -4,25 +4,27 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>公版谱源与致谢 · 咩哞（Mie &amp; Mou）</title>
+  <link rel="icon" type="image/png" href="assets/miemou-day.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="assets/miemou-dark.png" media="(prefers-color-scheme: dark)">
   <style>
     :root {
-      --bg: #F5F7FA;
-      --surface: #ECEFF6;
-      --card: #FFFFFF;
-      --ink: #141821;
-      --muted: #4B5568;
-      --border: rgba(15, 23, 42, 0.12);
-      --accent: #2B6865;
+      --bg: #F3F1E9;
+      --surface: #EAE6DA;
+      --card: #FAF8F1;
+      --ink: #223630;
+      --muted: #5A6B63;
+      --border: rgba(34, 54, 48, 0.13);
+      --accent: #244D49;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #080B12;
-        --surface: #0E1422;
-        --card: #121826;
-        --ink: #F1F5F9;
-        --muted: #94A3B8;
-        --border: rgba(241, 245, 249, 0.14);
-        --accent: #7ECBC5;
+        --bg: #0A0F10;
+        --surface: #151E20;
+        --card: #121A1B;
+        --ink: #EAE6DC;
+        --muted: #9BA9A4;
+        --border: rgba(234, 230, 220, 0.14);
+        --accent: #76B5AE;
       }
     }
     * { box-sizing: border-box; }
@@ -30,8 +32,12 @@
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
       line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2 {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Times New Roman", serif;
     }
     .wrap { max-width: 780px; margin: 0 auto; padding: 28px 20px 56px; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -49,16 +55,17 @@
       text-decoration: none;
       cursor: pointer;
     }
-    h1 { margin: 0 0 8px; font-size: 1.9rem; }
-    .meta { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
+    .pill-link:hover, .lang-btn:hover { border-color: var(--accent); }
+    h1 { margin: 0 0 8px; font-size: 1.92rem; letter-spacing: -0.01em; }
+    .meta { color: var(--muted); font-size: 0.91rem; margin-bottom: 24px; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 20px;
+      border-radius: 18px;
+      padding: 20px 22px;
       margin-bottom: 14px;
     }
-    h2 { margin: 0 0 8px; font-size: 1.12rem; }
+    h2 { margin: 0 0 8px; font-size: 1.14rem; color: var(--ink); }
     p { margin: 0 0 8px; color: var(--muted); }
     footer {
       margin-top: 28px;
@@ -72,6 +79,7 @@
       justify-content: space-between;
     }
     footer a { color: var(--muted); font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    footer a:hover { color: var(--ink); }
   </style>
 </head>
 <body>
@@ -80,26 +88,26 @@
       <a class="pill-link" href="index.html" data-zh="返回咩哞主页" data-en="Back to Home">返回咩哞主页</a>
       <button id="langToggle" class="lang-btn" type="button">EN</button>
     </div>
-    <h1 data-zh="公版谱源与音频架构致谢" data-en="Public-Domain Sources &amp; Credits">公版谱源与音频架构致谢</h1>
-    <p class="meta" data-zh="更新日期：2026-11-30 · 咩哞（Mie &amp; Mou）" data-en="Updated: 2026-11-30 · Mie &amp; Mou">更新日期：2026-11-30 · 咩哞（Mie &amp; Mou）</p>
+    <h1 data-zh="公版谱源与音频版画致谢" data-en="Public-Domain Sources &amp; Credits">公版谱源与音频版画致谢</h1>
+    <p class="meta" data-zh="更新日期：2026-12-08 · 咩哞（Mie &amp; Mou v3.1）" data-en="Updated: 2026-12-08 · Mie &amp; Mou v3.1">更新日期：2026-12-08 · 咩哞（Mie &amp; Mou v3.1）</p>
 
     <article class="card">
-      <h2 data-zh="一、纯原生自研声学引擎" data-en="1. Native On-Device Acoustic Engine">一、纯原生自研声学引擎</h2>
-      <p data-zh="「咩哞 · Mie &amp; Mou」不内置任何外部预训练模型或第三方闭源音频库。44 声部物理建模室乐合成引擎（FeltPianoSynth）、纯 Swift / Apple Accelerate vDSP 音高检测模块（YINvDSPPitchDetector）以及矢量视觉组件全部为原生代码实现。" data-en="Mie &amp; Mou bundles no third-party SDKs, closed binaries, or pre-trained external weights. Its 44-voice chamber synth, pure Swift / Accelerate vDSP pitch detector, and vector graphics are implemented natively.">「咩哞 · Mie &amp; Mou」不内置任何外部预训练模型或第三方闭源音频库。44 声部物理建模室乐合成引擎（FeltPianoSynth）、纯 Swift / Apple Accelerate vDSP 音高检测模块（YINvDSPPitchDetector）以及矢量视觉组件全部为原生代码实现。</p>
+      <h2 data-zh="一、纯原生自研声学与版画引擎" data-en="1. Native On-Device Acoustic &amp; Woodcut Engine">一、纯原生自研声学与版画引擎</h2>
+      <p data-zh="「咩哞 · Mie &amp; Mou」不内置任何外部预训练模型或第三方闭源音频库。石候二维潮间带套色木刻地形引擎（IntertidalTopographyLUT）、44 声部物理建模室乐合成器（FeltPianoSynth）与纯 Swift / Apple Accelerate vDSP 音高检测模块（YINvDSPPitchDetector）全部为原生自研代码实现。" data-en="Mie &amp; Mou bundles no third-party SDKs, closed binaries, or pre-trained external weights. Its 2D intertidal mokuhanga relief engine, 44-voice chamber synth, and pure Swift / Accelerate vDSP pitch detector are implemented natively.">「咩哞 · Mie &amp; Mou」不内置任何外部预训练模型或第三方闭源音频库。石候二维潮间带套色木刻地形引擎（IntertidalTopographyLUT）、44 声部物理建模室乐合成器（FeltPianoSynth）与纯 Swift / Apple Accelerate vDSP 音高检测模块（YINvDSPPitchDetector）全部为原生自研代码实现。</p>
     </article>
 
     <article class="card">
       <h2 data-zh="二、公版古典名作与原创室内乐精选" data-en="2. Public-Domain Classics &amp; Originals">二、公版古典名作与原创室内乐精选</h2>
-      <p data-zh="声库中收录的巴赫、帕赫贝尔、圣桑、德彪西、萨蒂与李斯特等经典室内乐范例均取材自确认处于全球公版领域（Public Domain）的早期版本旋律片段，并由本应用实时生成原创和声与织体渲染；现代夏日、星尘对谈与海岸夜色示范曲目为本作品 100% 原创制作。" data-en="Classical excerpts from Bach, Pachelbel, Saint-Saens, Debussy, Satie, Liszt, Tchaikovsky, Chopin, Schubert, Mozart, Dvorak, and Beethoven are drawn strictly from verified Public Domain works with custom real-time chamber realizations; all 8 contemporary studies are 100% original.">声库中收录的巴赫、帕赫贝尔、圣桑、德彪西、萨蒂与李斯特等经典室内乐范例均取材自确认处于全球公版领域（Public Domain）的早期版本旋律片段，并由本应用实时生成原创和声与织体渲染；现代夏日、星尘对谈与海岸夜色示范曲目为本作品 100% 原创制作。</p>
+      <p data-zh="曲库中收录的巴赫、帕赫贝尔、圣桑、德彪西、萨蒂与李斯特等经典室内乐范例均取材自确认处于全球公版领域（Public Domain）的早期版本旋律片段，并由本应用实时生成原创和声与织体渲染；现代夏日、星尘对谈与海岸夜色示范曲目为本作品 100% 原创制作。" data-en="Classical excerpts from Bach, Pachelbel, Saint-Saens, Debussy, Satie, Liszt, Tchaikovsky, Chopin, Schubert, Mozart, Dvorak, and Beethoven are drawn strictly from verified Public Domain works with custom real-time chamber realizations; all 8 contemporary studies are 100% original.">曲库中收录的巴赫、帕赫贝尔、圣桑、德彪西、萨蒂与李斯特等经典室内乐范例均取材自确认处于全球公版领域（Public Domain）的早期版本旋律片段，并由本应用实时生成原创和声与织体渲染；现代夏日、星尘对谈与海岸夜色示范曲目为本作品 100% 原创制作。</p>
     </article>
 
     <article class="card">
       <h2 data-zh="三、系统框架致谢" data-en="3. Apple Native Frameworks">三、系统框架致谢</h2>
-      <p data-zh="感谢 Apple iOS 原生框架生态：SwiftUI、AVFAudio、Accelerate/vDSP、CoreHaptics、MediaPlayer 与 Photos，支撑本应用在离线单机环境下实现低功耗与无障碍包容体验。" data-en="Built on native Apple frameworks: SwiftUI, AVFAudio, Accelerate/vDSP, CoreHaptics, MediaPlayer, and Photos.">感谢 Apple iOS 原生框架生态：SwiftUI、AVFAudio、Accelerate/vDSP、CoreHaptics、MediaPlayer 与 Photos，支撑本应用在离线单机环境下实现低功耗与无障碍包容体验。</p>
+      <p data-zh="感谢 Apple iOS 原生框架生态：SwiftUI、WidgetKit、ActivityKit、AppIntents、AVFAudio、Accelerate/vDSP、CoreHaptics、MediaPlayer 与 Photos，支撑本应用在纯离线单机环境下实现桌面组件、灵动岛与无障碍包容体验。" data-en="Built on native Apple frameworks: SwiftUI, WidgetKit, ActivityKit, AppIntents, AVFAudio, Accelerate/vDSP, CoreHaptics, MediaPlayer, and Photos.">感谢 Apple iOS 原生框架生态：SwiftUI、WidgetKit、ActivityKit、AppIntents、AVFAudio、Accelerate/vDSP、CoreHaptics、MediaPlayer 与 Photos，支撑本应用在纯离线单机环境下实现桌面组件、灵动岛与无障碍包容体验。</p>
     </article>
 
     <footer>
-      <span style="display:inline-flex;align-items:center;gap:8px;"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mosto-works-mark-dark.svg"><img src="brand/mosto-works-mark.svg" alt="磨石工坊 · Mosto Works" width="18" height="18" style="border-radius:4.5px;display:block;"></picture><span data-zh="© 2026 磨石工坊 · Mosto Works · 咩哞（Mie &amp; Mou）" data-en="© 2026 Mosto Works · Mie &amp; Mou">© 2026 磨石工坊 · Mosto Works · 咩哞（Mie &amp; Mou）</span></span>
+      <span style="display:inline-flex;align-items:center;gap:8px;"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/mosto-works-mark-dark.svg"><img src="brand/mosto-works-mark.svg" alt="磨石工坊 · Mosto Works" width="18" height="18" style="border-radius:4.5px;display:block;"></picture><span data-zh="© 2026 磨石工坊 · Mosto Works · 咩哞（Mie &amp; Mou v3.1）" data-en="© 2026 Mosto Works · Mie &amp; Mou v3.1">© 2026 磨石工坊 · Mosto Works · 咩哞（Mie &amp; Mou v3.1）</span></span>
       <div>
         <a href="privacy.html" data-zh="隐私声明" data-en="Privacy Policy">隐私声明</a> ·
         <a href="terms.html" data-zh="使用条款" data-en="Terms">使用条款</a>

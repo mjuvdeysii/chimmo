@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0 - 2026-12-08
+- Sub-Pixel Woodcut Craft, Cross-Sensory Tidal Acoustics & Bedside Optical Polish:
+  - Rebuilt the intertidal mokuhanga woodcut engine around a precomputed 320x224 (71,680-point) bilinear elevation and NW directional relief LUT with 7-layer overprint classification (submerged reef ghosting, shoal meniscus, coastline foam rim, carved rock facets, sunlit stone crowns, and 84 deterministic cotton washi paper fibers).
+  - Re-rendered the Dark and Tinted 1024x1024 AppIcon variants with floating-point TPDF interleaved-gradient dithering (eliminating 8-bit chamber banding) and analytical sub-pixel circular SDF sound arcs, paired with a crisp in-app Tidestone woodcut seal crest.
+  - Coupled tidal water recession (Full Tide -> Half Tide -> Low Strand) to chamber early-reflection air, stereo panorama width, coastal surf filter breathing, live water-meniscus audio shimmer, Core Haptics stone-emergence ripples, and 4 optional non-startling harmonic milestone chimes.
+  - Upgraded Lock Screen and Control Center Now Playing artwork to render a live gallery-mounted woodcut intertidal print reflecting the active tide level and natural sound.
+  - Added a vertical-swipe bedside optical dimmer (15%-100% pure black veil without altering system iOS brightness), 4-minute sub-pixel Lissajous OLED pixel-shift protection, hardware keyboard shortcuts, and a non-modal 5-second Undo pill for Reset to Full Tide.
+  - Hardened App Store Connect TestFlight CI delivery against transient Apple HTTP 5xx `/v1/apps?filter[bundleId]` indexing errors after extension Bundle ID registration.
+
 ## 3.0.0 - 2026-12-08
 - Tidestone Calm Technology Core Upgrade:
   - Unified the Tidestone intertidal woodcut clock and Mark Weiser & Amber Case Calm Technology philosophy into the core of Mie & Mou across warm printmaking paper (#F3F1E9) and deep basalt night (#0A0F10) themes.

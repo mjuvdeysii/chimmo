@@ -48,7 +48,7 @@ public enum ChimmoAppearanceMode: String, CaseIterable, Codable, Sendable, Ident
     }
 }
 
-/// Top-level 3-tab IA anchored on Tidestone (石候 / 声库 / 工坊).
+/// Top-level 3-tab IA anchored on Tidestone (石候 / 曲库 / 我的).
 public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable {
     case field
     case library
@@ -73,9 +73,10 @@ public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable
     }
 }
 
-/// Unified single-source-of-truth ViewModel for Mie & Mou v3.0 · Tidestone (石候):
+/// Unified single-source-of-truth ViewModel for Mie & Mou v3.1 · Tidestone (石候):
 /// Coordinates the 3-stone intertidal clock (Focus Ebb, Pomodoro Ebb/Flood, White Noise),
-/// Full-Screen quiet viewing, WidgetKit & Dynamic Island Live Activity sync, and 44-voice offline DSP audio.
+/// Full-Screen quiet viewing with optical dimmer & OLED shift, non-modal 5s undo poka-yoke,
+/// WidgetKit & Dynamic Island Live Activity sync, Lock Screen woodcut print, and 44-voice offline DSP audio.
 @MainActor
 public final class ResonanceViewModel: ObservableObject {
     public let router: HalfDuplexAudioRouter
@@ -119,6 +120,31 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var isTidestoneGuidePresented: Bool = false
     @Published public var isCustomDurationSheetPresented: Bool = false
     @Published public var tidestonePostcardInscription: String = ""
+
+    /// Real-time lock-free foreground acoustic shimmer energy [0.0...1.0] driving subtle water meniscus micro-light.
+    @Published public private(set) var liveAcousticEnergy: Double = 0.0
+
+    /// Non-modal 5-second Poka-Yoke undo state after tapping `复归满潮` (`Reset`).
+    @Published public private(set) var canUndoTidestoneReset: Bool = false
+
+    /// Full-Screen Quiet Viewing optical dimmer (`0.15...1.0`, `1.0` = full natural luminance).
+    @Published public var fullScreenLuminance: Double {
+        didSet {
+            let clamped = fullScreenLuminance.isFinite ? max(0.15, min(1.0, fullScreenLuminance)) : 1.0
+            if abs(fullScreenLuminance - clamped) > 0.0001 {
+                fullScreenLuminance = clamped
+                return
+            }
+            preferences.set(clamped, forKey: Keys.fullScreenLuminance)
+        }
+    }
+
+    /// Optional non-startling harmonic chimes when crossing Half Tide (Stone 2) and Low Strand (Stone 3).
+    @Published public var tidalMilestoneChimesEnabled: Bool {
+        didSet {
+            preferences.set(tidalMilestoneChimesEnabled, forKey: Keys.tidalMilestoneChimesEnabled)
+        }
+    }
 
     @Published public var pureAmbientWashOnly: Bool {
         didSet {
@@ -182,9 +208,27 @@ public final class ResonanceViewModel: ObservableObject {
         public var id: String { rawValue }
     }
 
+    private struct TidestoneResetUndoSnapshot {
+        let capturedAtMonotonic: Double
+        let mode: TidestoneMode
+        let phase: TidestonePhase
+        let elapsedBeforeReset: Double
+        let phaseDurationSeconds: Double
+        let pausedFraction: Double
+        let manualScrub: Double
+        let ebbProgress: Double
+        let remainingSeconds: Int
+        let pomodoroCycleIndex: Int
+        let lastAnnouncedStage: TidestoneStage
+        let wasPlayingAudio: Bool
+        let wasDemo24s: Bool
+    }
+
     private enum Keys {
         static let appearanceMode = "app.chimmo.appearanceMode"
         static let hapticsEnabled = "app.chimmo.hapticsEnabled"
+        static let tidalMilestoneChimesEnabled = "app.chimmo.tidalMilestoneChimesEnabled"
+        static let fullScreenLuminance = "app.chimmo.fullScreenLuminance"
         static let pureAmbientWashOnly = "app.chimmo.pureAmbientWashOnly"
         static let hasCompletedOnboarding = "app.chimmo.hasCompletedOnboarding.v1"
     }
@@ -198,11 +242,15 @@ public final class ResonanceViewModel: ObservableObject {
     private var tidestonePhaseDurationSeconds: Double = 25.0 * 60.0
     private var tidestonePausedFraction: Double = 0.0
     private var tidestoneManualScrub: Double = 0.0
+    private var lastAnnouncedEbbStage: TidestoneStage = .flood
+    private var pendingResetUndoSnapshot: TidestoneResetUndoSnapshot?
+    private var resetUndoExpireTask: Task<Void, Never>?
     private var revealTimeHideTask: Task<Void, Never>?
     private var frissonChargeTask: Task<Void, Never>?
     private var specimenPlaybackTask: Task<Void, Never>?
     private var ambientMusicTask: Task<Void, Never>?
     private var lastAcousticTickMonotonic: Double = CACurrentMediaTime()
+    private var isSceneActive: Bool = true
     private var routeObserverToken: NSObjectProtocol?
     private var statsCancellable: AnyCancellable?
     private var audioReady: Bool = false
@@ -238,6 +286,19 @@ public final class ResonanceViewModel: ObservableObject {
             self.hapticsEnabled = true
         }
 
+        if preferences.object(forKey: Keys.tidalMilestoneChimesEnabled) != nil {
+            self.tidalMilestoneChimesEnabled = preferences.bool(forKey: Keys.tidalMilestoneChimesEnabled)
+        } else {
+            self.tidalMilestoneChimesEnabled = true
+        }
+
+        if preferences.object(forKey: Keys.fullScreenLuminance) != nil {
+            let savedLum = preferences.double(forKey: Keys.fullScreenLuminance)
+            self.fullScreenLuminance = savedLum.isFinite ? max(0.15, min(1.0, savedLum)) : 1.0
+        } else {
+            self.fullScreenLuminance = 1.0
+        }
+
         self.pureAmbientWashOnly = preferences.bool(forKey: Keys.pureAmbientWashOnly)
         self.hasCompletedOnboarding = preferences.bool(forKey: Keys.hasCompletedOnboarding)
         AcousticHapticsEngine.shared.isEnabled = self.hapticsEnabled
@@ -255,6 +316,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
 
         restorePersistedTidestoneState(from: preferences)
+        s.setTidalHorizonProgress(self.tidestoneEbbProgress)
         installRouteObserver()
         bindRemoteCommands()
         if enableSystemNowPlaying {
@@ -311,6 +373,26 @@ public final class ResonanceViewModel: ObservableObject {
         return String(format: String(localized: "ts_rem_minutes_fmt", defaultValue: "余 %lld 分"), mins)
     }
 
+    /// Smoothly sets the Full-Screen Quiet Viewing optical dimmer (`0.15...1.0`).
+    public func setFullScreenLuminance(_ value: Double) {
+        let clamped = value.isFinite ? max(0.15, min(1.0, value)) : 1.0
+        fullScreenLuminance = clamped
+    }
+
+    /// Cycles Full-Screen luminance across 4 desk/bedside presets (`100% -> 68% -> 38% -> 18% -> 100%`).
+    public func cycleFullScreenLuminancePreset() {
+        let presets: [Double] = [1.0, 0.68, 0.38, 0.18]
+        let current = fullScreenLuminance
+        if let idx = presets.firstIndex(where: { abs($0 - current) < 0.09 }) {
+            fullScreenLuminance = presets[(idx + 1) % presets.count]
+        } else {
+            fullScreenLuminance = 1.0
+        }
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
     /// Toggles `看余时` on-demand remaining time readout, automatically fading back to non-numeric calm after 6 seconds.
     public func toggleRevealRemainingTime() {
         revealTimeHideTask?.cancel()
@@ -333,10 +415,12 @@ public final class ResonanceViewModel: ObservableObject {
     /// Scrubs the Tide Ruler (`拖动潮尺试读`) when idle or in White Noise mode.
     public func scrubTidestoneRuler(to progress: Double) {
         guard !isTidestoneRulerLocked else { return }
+        clearResetUndoBanner()
         let clamped = progress.isFinite ? max(0.0, min(1.0, progress)) : 0.0
         let prevStage = currentTidestoneStage
         tidestoneManualScrub = clamped
         tidestoneEbbProgress = clamped
+        synth.setTidalHorizonProgress(clamped)
         if tidestonePhase == .completedStrand {
             tidestonePhase = .idle
         }
@@ -349,6 +433,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     /// Selects between Focus Ebb, Pomodoro Tidal Cycles, and Untimed White Noise.
     public func selectTidestoneMode(_ mode: TidestoneMode, autoStart: Bool = false) {
+        clearResetUndoBanner()
         isDemo24sActive = false
         tidestoneMode = mode
         switch mode {
@@ -360,6 +445,7 @@ public final class ResonanceViewModel: ObservableObject {
                 tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
                 tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
                 tidestoneEbbProgress = tidestoneManualScrub
+                lastAnnouncedEbbStage = TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
             }
         case .pomodoro:
             if let preset = TidestonePomodoroPreset.all.first(where: { $0.id == tidestonePomodoroPresetID }) {
@@ -370,6 +456,7 @@ public final class ResonanceViewModel: ObservableObject {
                 tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
                 tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
                 tidestoneEbbProgress = 0.0
+                lastAnnouncedEbbStage = .flood
             }
         case .whiteNoise:
             tidestonePhase = .idle
@@ -380,7 +467,9 @@ public final class ResonanceViewModel: ObservableObject {
             }
             tidestoneEbbProgress = tidestoneManualScrub
             tidestoneRemainingSeconds = 0
+            lastAnnouncedEbbStage = TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
         }
+        synth.setTidalHorizonProgress(tidestoneEbbProgress)
 
         if autoStart {
             startTidestoneSession()
@@ -393,6 +482,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func setFocusDuration(minutes: Int) {
+        clearResetUndoBanner()
         let clamped = max(1, min(180, minutes))
         isDemo24sActive = false
         tidestoneFocusMinutes = clamped
@@ -404,8 +494,10 @@ public final class ResonanceViewModel: ObservableObject {
         tidestonePausedFraction = 0.0
         tidestoneManualScrub = 0.0
         tidestoneEbbProgress = 0.0
+        lastAnnouncedEbbStage = .flood
         tidestonePhaseDurationSeconds = Double(clamped * 60)
         tidestoneRemainingSeconds = clamped * 60
+        synth.setTidalHorizonProgress(0.0)
         syncTidestoneSharedSnapshot()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playScrubTick()
@@ -413,6 +505,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func selectPomodoroPreset(_ preset: TidestonePomodoroPreset) {
+        clearResetUndoBanner()
         isDemo24sActive = false
         tidestoneMode = .pomodoro
         tidestonePomodoroPresetID = preset.id
@@ -423,8 +516,10 @@ public final class ResonanceViewModel: ObservableObject {
         tidestonePhaseStartEpoch = nil
         tidestonePausedFraction = 0.0
         tidestoneEbbProgress = 0.0
+        lastAnnouncedEbbStage = .flood
         tidestonePhaseDurationSeconds = Double(preset.focusMinutes * 60)
         tidestoneRemainingSeconds = preset.focusMinutes * 60
+        synth.setTidalHorizonProgress(0.0)
         syncTidestoneSharedSnapshot()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playScrubTick()
@@ -433,6 +528,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     /// `试映 24 秒` — runs a complete Full-Tide -> Half-Tide -> Low-Strand recession in 24 seconds with live soundscape.
     public func startTidestoneDemo24Seconds() {
+        clearResetUndoBanner()
         isDemo24sActive = true
         if tidestoneMode == .whiteNoise {
             tidestoneMode = .focus
@@ -444,7 +540,9 @@ public final class ResonanceViewModel: ObservableObject {
         tidestonePausedFraction = 0.0
         tidestoneManualScrub = 0.0
         tidestoneEbbProgress = 0.0
+        lastAnnouncedEbbStage = .flood
         tidestoneRemainingSeconds = 24
+        synth.setTidalHorizonProgress(0.0)
         startResonancePlayback()
         syncTidestoneSharedSnapshot()
         if hapticsEnabled {
@@ -467,6 +565,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func startTidestoneSession() {
+        clearResetUndoBanner()
         if tidestoneMode == .whiteNoise {
             startResonancePlayback()
             syncTidestoneSharedSnapshot()
@@ -483,11 +582,13 @@ public final class ResonanceViewModel: ObservableObject {
             tidestonePausedFraction = 0.0
             tidestoneManualScrub = 0.0
             tidestoneEbbProgress = 0.0
+            lastAnnouncedEbbStage = .flood
             tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
         case .pausedEbb:
             let clamped = max(0.0, min(0.999, tidestonePausedFraction))
             tidestonePhase = .runningEbb
             tidestonePhaseStartEpoch = nowEpoch - clamped * tidestonePhaseDurationSeconds
+            lastAnnouncedEbbStage = TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
         case .pausedFloodRest:
             let clamped = max(0.0, min(0.999, tidestonePausedFraction))
             tidestonePhase = .runningFloodRest
@@ -496,6 +597,7 @@ public final class ResonanceViewModel: ObservableObject {
             break
         }
 
+        synth.setTidalHorizonProgress(tidestoneEbbProgress)
         startResonancePlayback()
         syncTidestoneSharedSnapshot()
     }
@@ -514,16 +616,47 @@ public final class ResonanceViewModel: ObservableObject {
         syncTidestoneSharedSnapshot()
     }
 
+    /// Resets Tidestone to Full Tide (`复归满潮`) with a non-modal 5-second Poka-Yoke Undo window.
     public func resetTidestoneToFullTide() {
+        let now = Date()
+        let hasActiveProgress = tidestonePhase != .idle || tidestoneEbbProgress > 0.01
+        if hasActiveProgress {
+            let elapsedBeforeReset: Double = {
+                if let start = tidestonePhaseStartEpoch, tidestonePhase.isRunning {
+                    return max(0.0, now.timeIntervalSince1970 - start)
+                }
+                return tidestonePausedFraction * tidestonePhaseDurationSeconds
+            }()
+            pendingResetUndoSnapshot = TidestoneResetUndoSnapshot(
+                capturedAtMonotonic: CACurrentMediaTime(),
+                mode: tidestoneMode,
+                phase: tidestonePhase,
+                elapsedBeforeReset: elapsedBeforeReset,
+                phaseDurationSeconds: tidestonePhaseDurationSeconds,
+                pausedFraction: tidestonePausedFraction,
+                manualScrub: tidestoneManualScrub,
+                ebbProgress: tidestoneEbbProgress,
+                remainingSeconds: tidestoneRemainingSeconds,
+                pomodoroCycleIndex: pomodoroCycleIndex,
+                lastAnnouncedStage: lastAnnouncedEbbStage,
+                wasPlayingAudio: isResonancePlaying,
+                wasDemo24s: isDemo24sActive
+            )
+            canUndoTidestoneReset = true
+            armResetUndoExpiryTimer()
+        }
+
         isDemo24sActive = false
         tidestonePhase = .idle
         tidestonePhaseStartEpoch = nil
         tidestonePausedFraction = 0.0
         tidestoneManualScrub = 0.0
         tidestoneEbbProgress = 0.0
+        lastAnnouncedEbbStage = .flood
         pomodoroCycleIndex = 1
         tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
         tidestoneRemainingSeconds = tidestoneMode == .whiteNoise ? 0 : tidestoneFocusMinutes * 60
+        synth.setTidalHorizonProgress(0.0)
         pauseResonancePlayback()
         syncTidestoneSharedSnapshot()
         if hapticsEnabled {
@@ -531,8 +664,67 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    /// Restores the exact tidal state within 5 seconds of tapping `复归满潮`.
+    public func undoResetTidestone() {
+        guard let snap = pendingResetUndoSnapshot else { return }
+        clearResetUndoBanner()
+
+        let undoDelay = max(0.0, min(6.0, CACurrentMediaTime() - snap.capturedAtMonotonic))
+        tidestoneMode = snap.mode
+        tidestonePhase = snap.phase
+        tidestonePhaseDurationSeconds = snap.phaseDurationSeconds
+        tidestonePausedFraction = snap.pausedFraction
+        tidestoneManualScrub = snap.manualScrub
+        tidestoneEbbProgress = snap.ebbProgress
+        tidestoneRemainingSeconds = snap.remainingSeconds
+        pomodoroCycleIndex = snap.pomodoroCycleIndex
+        lastAnnouncedEbbStage = snap.lastAnnouncedStage
+        isDemo24sActive = snap.wasDemo24s
+
+        if snap.phase.isRunning {
+            let resumedElapsed = min(max(0.0, snap.phaseDurationSeconds - 0.5), snap.elapsedBeforeReset + undoDelay)
+            tidestonePhaseStartEpoch = Date().timeIntervalSince1970 - resumedElapsed
+            stepTidestoneWallClock(now: Date())
+        } else {
+            tidestonePhaseStartEpoch = nil
+        }
+
+        synth.setTidalHorizonProgress(tidestoneEbbProgress)
+        if snap.wasPlayingAudio {
+            startResonancePlayback()
+        } else {
+            syncTidestoneSharedSnapshot()
+            syncNowPlaying()
+        }
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playConsonantGlow(intensity: 0.45)
+        }
+    }
+
+    private func armResetUndoExpiryTimer() {
+        resetUndoExpireTask?.cancel()
+        resetUndoExpireTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            guard !Task.isCancelled, let self else { return }
+            withAnimation(.easeInOut(duration: 0.22)) {
+                self.canUndoTidestoneReset = false
+                self.pendingResetUndoSnapshot = nil
+            }
+        }
+    }
+
+    private func clearResetUndoBanner() {
+        resetUndoExpireTask?.cancel()
+        resetUndoExpireTask = nil
+        pendingResetUndoSnapshot = nil
+        if canUndoTidestoneReset {
+            canUndoTidestoneReset = false
+        }
+    }
+
     /// Advances Pomodoro phase (Focus Ebb <-> Rest Flood) or resets a single Focus tide.
     public func advanceTidestonePhase() {
+        clearResetUndoBanner()
         let nowEpoch = Date().timeIntervalSince1970
         isDemo24sActive = false
         if tidestoneMode == .pomodoro {
@@ -543,9 +735,15 @@ public final class ResonanceViewModel: ObservableObject {
                 tidestonePhaseStartEpoch = nowEpoch
                 tidestonePausedFraction = 0.0
                 tidestoneEbbProgress = 0.0
+                lastAnnouncedEbbStage = .flood
                 tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
+                synth.setTidalHorizonProgress(0.0)
                 if !isResonancePlaying {
                     startResonancePlayback()
+                }
+                if tidalMilestoneChimesEnabled {
+                    prepareAudioEngineIfNeeded()
+                    synth.playTidalMilestoneChime(.halfEbbStone2, rootHz: carrierHz)
                 }
             } else {
                 completedTidesToday += 1
@@ -555,12 +753,20 @@ public final class ResonanceViewModel: ObservableObject {
                 tidestonePausedFraction = 0.0
                 tidestoneEbbProgress = 1.0
                 tidestoneRemainingSeconds = tidestoneRestMinutes * 60
+                synth.setTidalHorizonProgress(1.0)
                 if !isResonancePlaying {
                     startResonancePlayback()
                 }
+                if tidalMilestoneChimesEnabled {
+                    prepareAudioEngineIfNeeded()
+                    synth.playTidalMilestoneChime(.floodRestBegin, rootHz: carrierHz)
+                }
             }
-            triggerGentleMusicalSpark()
+            if hapticsEnabled {
+                AcousticHapticsEngine.shared.playResolutionExhale()
+            }
             syncTidestoneSharedSnapshot()
+            syncNowPlaying()
         } else {
             resetTidestoneToFullTide()
         }
@@ -608,6 +814,16 @@ public final class ResonanceViewModel: ObservableObject {
         return max(0.0, min(1.0, elapsed / tidestonePhaseDurationSeconds))
     }
 
+    private func announceTidalMilestone(kind: TidestoneMilestoneChimeKind, stoneCount: Int?) {
+        if tidalMilestoneChimesEnabled {
+            prepareAudioEngineIfNeeded()
+            synth.playTidalMilestoneChime(kind, rootHz: carrierHz)
+        }
+        if let count = stoneCount, hapticsEnabled {
+            AcousticHapticsEngine.shared.playTidalStoneEmergence(stoneCount: count)
+        }
+    }
+
     private func stepTidestoneWallClock(now: Date = Date()) {
         guard tidestoneMode != .whiteNoise, tidestonePhase.isRunning, let start = tidestonePhaseStartEpoch else {
             return
@@ -616,45 +832,53 @@ public final class ResonanceViewModel: ObservableObject {
         let dur = max(1.0, tidestonePhaseDurationSeconds)
 
         if elapsed >= dur {
-            // Phase completed!
             if tidestonePhase == .runningEbb {
                 tidestoneEbbProgress = 1.0
                 tidestoneRemainingSeconds = 0
+                lastAnnouncedEbbStage = .lowStrand
+                synth.setTidalHorizonProgress(1.0)
                 if !isDemo24sActive {
                     completedTidesToday += 1
                     stats.recordSessionCompleted(band: selectedBand)
                 }
+                let completedFullPomodoroSet = (tidestoneMode == .pomodoro && pomodoroCycleIndex >= totalPomodoroCycles)
                 isDemo24sActive = false
 
-                // Calm resolution chime (warm felt piano fifth bloom, zero jarring alarm!)
-                triggerGentleMusicalSpark()
+                announceTidalMilestone(
+                    kind: completedFullPomodoroSet ? .pomodoroSetComplete : .lowStrandThreeStones,
+                    stoneCount: 3
+                )
 
                 if tidestoneMode == .pomodoro {
-                    // Automatically transition into gentle Flood Rest tide!
                     tidestonePhase = .runningFloodRest
                     tidestonePhaseDurationSeconds = Double(tidestoneRestMinutes * 60)
                     tidestonePhaseStartEpoch = now.timeIntervalSince1970
                     tidestonePausedFraction = 0.0
                     tidestoneRemainingSeconds = tidestoneRestMinutes * 60
                 } else {
-                    // Single Focus tide settles peacefully at Low Strand (`潮尽 · 三石连岸`).
                     tidestonePhase = .completedStrand
                     tidestonePhaseStartEpoch = nil
                     tidestonePausedFraction = 1.0
                     pauseResonancePlayback()
                 }
                 syncTidestoneSharedSnapshot()
+                syncNowPlaying()
             } else if tidestonePhase == .runningFloodRest {
-                // Pomodoro Rest Flood reached Full Tide -> advance cycle & begin next Focus Ebb!
                 pomodoroCycleIndex = (pomodoroCycleIndex % totalPomodoroCycles) + 1
                 tidestonePhase = .runningEbb
                 tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
                 tidestonePhaseStartEpoch = now.timeIntervalSince1970
                 tidestonePausedFraction = 0.0
                 tidestoneEbbProgress = 0.0
+                lastAnnouncedEbbStage = .flood
                 tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
-                triggerGentleMusicalSpark()
+                synth.setTidalHorizonProgress(0.0)
+                announceTidalMilestone(kind: .halfEbbStone2, stoneCount: nil)
+                if hapticsEnabled {
+                    AcousticHapticsEngine.shared.playResolutionExhale()
+                }
                 syncTidestoneSharedSnapshot()
+                syncNowPlaying()
             }
             return
         }
@@ -664,8 +888,19 @@ public final class ResonanceViewModel: ObservableObject {
         tidestoneRemainingSeconds = rem
         if tidestonePhase == .runningEbb {
             tidestoneEbbProgress = frac
+            synth.setTidalHorizonProgress(frac)
+            let stageNow = TidestoneStage.from(ebbProgress: frac)
+            if lastAnnouncedEbbStage == .flood && stageNow == .halfEbb {
+                lastAnnouncedEbbStage = .halfEbb
+                announceTidalMilestone(kind: .halfEbbStone2, stoneCount: 2)
+                syncNowPlaying()
+            } else if stageNow == .lowStrand && lastAnnouncedEbbStage != .lowStrand {
+                lastAnnouncedEbbStage = .lowStrand
+            }
         } else if tidestonePhase == .runningFloodRest {
-            tidestoneEbbProgress = 1.0 - frac
+            let floodProgress = 1.0 - frac
+            tidestoneEbbProgress = floodProgress
+            synth.setTidalHorizonProgress(floodProgress)
         }
     }
 
@@ -689,20 +924,22 @@ public final class ResonanceViewModel: ObservableObject {
 
         let now = Date()
         if tidestonePhase.isRunning {
-            // Reconnect seamlessly to wall-clock elapsed time ("重新打开，时钟按经过的时间接上")
             if let start = tidestonePhaseStartEpoch, now.timeIntervalSince1970 >= start + tidestonePhaseDurationSeconds {
                 tidestonePhase = .completedStrand
                 tidestonePhaseStartEpoch = nil
                 tidestoneEbbProgress = 1.0
                 tidestoneRemainingSeconds = 0
+                lastAnnouncedEbbStage = .lowStrand
             } else {
                 tidestoneEbbProgress = saved.ebbProgress(at: now)
                 tidestoneRemainingSeconds = saved.remainingSeconds(at: now)
+                lastAnnouncedEbbStage = TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
                 ensureAcousticProgressLoopIfPlaying()
             }
         } else {
             tidestoneEbbProgress = saved.ebbProgress(at: now)
             tidestoneRemainingSeconds = saved.remainingSeconds(at: now)
+            lastAnnouncedEbbStage = TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
         }
     }
 
@@ -730,6 +967,8 @@ public final class ResonanceViewModel: ObservableObject {
         let now = Date()
         tidestoneEbbProgress = ext.ebbProgress(at: now)
         tidestoneRemainingSeconds = ext.remainingSeconds(at: now)
+        lastAnnouncedEbbStage = TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
+        synth.setTidalHorizonProgress(tidestoneEbbProgress)
         if ext.isPlayingAudio && !isResonancePlaying {
             startResonancePlayback()
         } else if !ext.isPlayingAudio && isResonancePlaying && !ext.phase.isRunning {
@@ -889,17 +1128,22 @@ public final class ResonanceViewModel: ObservableObject {
     public func handleScenePhase(_ phase: ScenePhase) {
         switch phase {
         case .active:
+            isSceneActive = true
             refreshHeadphonesState()
             AcousticHapticsEngine.shared.isEnabled = hapticsEnabled
             stepTidestoneWallClock(now: Date())
             updateScreenIdleTimerPolicy()
         case .inactive:
+            isSceneActive = false
+            liveAcousticEnergy = 0.0
             AcousticHapticsEngine.shared.stopForBackground()
             stats.flush()
             if capturePipeline.isRecording || capturePipeline.isStartingCapture {
                 cancelHumCapture()
             }
         case .background:
+            isSceneActive = false
+            liveAcousticEnergy = 0.0
             AcousticHapticsEngine.shared.stopForBackground()
             stats.flush()
             syncTidestoneSharedSnapshot()
@@ -935,6 +1179,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
         isResonancePlaying = false
         isSpecimenPlaying = false
+        liveAcousticEnergy = 0.0
         specimenPlaybackTask?.cancel()
         specimenPlaybackTask = nil
         ambientMusicTask?.cancel()
@@ -993,6 +1238,7 @@ public final class ResonanceViewModel: ObservableObject {
         lastAcousticTickMonotonic = CACurrentMediaTime()
         resumeArmedSleepDeadlineIfNeeded()
         synth.setSleepFadeMultiplier(1.0)
+        synth.setTidalHorizonProgress(tidestoneEbbProgress)
         pushSynthBedState()
         updateAmbientMusicLoopForCurrentState(restartTrack: true)
         stats.recordRecentPreset(preset.id)
@@ -1022,6 +1268,7 @@ public final class ResonanceViewModel: ObservableObject {
         } else {
             synth.setSleepFadeMultiplier(1.0)
         }
+        synth.setTidalHorizonProgress(tidestoneEbbProgress)
         pushSynthBedState()
         updateAmbientMusicLoopForCurrentState(restartTrack: false)
         ensureAcousticProgressLoopIfPlaying()
@@ -1032,6 +1279,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func pauseResonancePlayback() {
         isResonancePlaying = false
+        liveAcousticEnergy = 0.0
         stopAmbientMusicLoop()
         stopSpecimenPlayback()
         synth.stopBrainwaveBed()
@@ -1513,6 +1761,16 @@ public final class ResonanceViewModel: ObservableObject {
                     self.stepTidestoneWallClock(now: Date())
                 }
 
+                if self.isSceneActive && (self.isResonancePlaying || self.isSpecimenPlaying) {
+                    let env = self.synth.currentAcousticEnvelope()
+                    let targetEnergy = min(1.0, max(0.0, env.rmsEnergy * 0.65 + env.shimmerEnergy * 0.35))
+                    if abs(targetEnergy - self.liveAcousticEnergy) > 0.015 {
+                        self.liveAcousticEnergy = self.liveAcousticEnergy * 0.35 + targetEnergy * 0.65
+                    }
+                } else if self.liveAcousticEnergy > 0.0 {
+                    self.liveAcousticEnergy = 0.0
+                }
+
                 if let deadline = self.sleepMonotonicDeadline {
                     let remDouble = deadline - nowMono
                     if remDouble <= 0 {
@@ -1737,6 +1995,7 @@ public final class ResonanceViewModel: ObservableObject {
         specimenPlaybackTask = nil
         if isSpecimenPlaying {
             isSpecimenPlaying = false
+            liveAcousticEnergy = 0.0
             activeCapsule = nil
             synth.softStopChamberVoices()
             syncNowPlaying()
@@ -1998,7 +2257,9 @@ public final class ResonanceViewModel: ObservableObject {
             durationSeconds: duration,
             elapsedSeconds: elapsed,
             accentHex: isNight ? 0x7ECBC5 : 0x244D49,
-            isNight: isNight
+            isNight: isNight,
+            ebbProgress: tidestoneEbbProgress,
+            wash: washKind
         )
     }
 }

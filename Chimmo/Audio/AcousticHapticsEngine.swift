@@ -535,6 +535,80 @@ public final class AcousticHapticsEngine {
         #endif
     }
 
+    /// Peripheral cross-sensory tactile signature when Stone 2 (Half Tide) or Stone 3 (Low Strand) emerges above the tide.
+    public func playTidalStoneEmergence(stoneCount: Int) {
+        guard canFireHaptics() else { return }
+        let clamped = max(1, min(3, stoneCount))
+        #if os(iOS)
+        guard supportsHaptics && isEngineRunning else {
+            if clamped >= 3 {
+                mediumImpact.impactOccurred(intensity: 0.68)
+            } else {
+                softImpact.impactOccurred(intensity: 0.45)
+            }
+            ensureEngineAsync()
+            return
+        }
+        if clamped == 2 {
+            let breach = CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.36),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.22)
+                ],
+                relativeTime: 0.0
+            )
+            let swell = CHHapticEvent(
+                eventType: .hapticContinuous,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.22),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.10)
+                ],
+                relativeTime: 0.03,
+                duration: 0.16
+            )
+            let curve = CHHapticParameterCurve(
+                parameterID: .hapticIntensityControl,
+                controlPoints: [
+                    .init(relativeTime: 0.03, value: 1.0),
+                    .init(relativeTime: 0.19, value: 0.0)
+                ],
+                relativeTime: 0.0
+            )
+            playPattern(events: [breach, swell], curves: [curve])
+        } else {
+            let steps: [CHHapticEvent] = [0.0, 0.11, 0.24].enumerated().map { idx, t in
+                CHHapticEvent(
+                    eventType: .hapticTransient,
+                    parameters: [
+                        CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.40 + Float(idx) * 0.14),
+                        CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.18 + Float(idx) * 0.06)
+                    ],
+                    relativeTime: t
+                )
+            }
+            let exhale = CHHapticEvent(
+                eventType: .hapticContinuous,
+                parameters: [
+                    CHHapticEventParameter(parameterID: .hapticIntensity, value: 0.34),
+                    CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.10)
+                ],
+                relativeTime: 0.24,
+                duration: 0.34
+            )
+            let curve = CHHapticParameterCurve(
+                parameterID: .hapticIntensityControl,
+                controlPoints: [
+                    .init(relativeTime: 0.24, value: 1.0),
+                    .init(relativeTime: 0.58, value: 0.0)
+                ],
+                relativeTime: 0.0
+            )
+            playPattern(events: steps + [exhale], curves: [curve])
+        }
+        #endif
+    }
+
     #if os(iOS)
     private func playPattern(events: [CHHapticEvent], curves: [CHHapticParameterCurve]) {
         guard let engine else {

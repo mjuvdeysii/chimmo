@@ -392,6 +392,40 @@
         }
       }
     },
+    "atelier_chimes_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft non-startling overtone chime when Stone 2 emerges at Half Tide and Stone 3 connects at Low Strand"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半潮露第二石、潮尽三石连岸时轻响一缕不惊扰的泛音"
+          }
+        }
+      }
+    },
+    "atelier_chimes_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidal Milestone Harmonics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潮汐节点泛音"
+          }
+        }
+      }
+    },
     "atelier_footprint_empty": {
       "extractionState": "manual",
       "localizations": {
@@ -466,13 +500,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle vibration while switching moods or sliding tracks"
+            "value": "Gentle tactile pulse when scrubbing the Tide Ruler or as reef stones emerge"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换心情或滑音时轻柔振动"
+            "value": "切换心情、拨动潮尺或新石浮出时轻柔振动"
           }
         }
       }
@@ -3033,13 +3067,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Microphone access is used strictly on-demand inside Hum Pitch Match to compute your vocal fundamental (Hz) in RAM—never saved or uploaded.\n2. Photos Add-Only access is requested solely when you tap Save to Photos to export a static PNG card or Tide Postcard.\n3. Only CA92.1 / 1C8F.1 (UserDefaults & App/Widget local state) and 35F9.1 (SystemBootTime) Required Reason APIs are declared in PrivacyInfo.xcprivacy."
+            "value": "1. Microphone access is used strictly on-demand during Hum Pitch Tuning to compute vocal fundamental (Hz) in RAM—never written to disk or uploaded.\n2. Photos add-only access is used strictly when you tap Save Tide Postcard to write a locally rendered 1200x1540 static PNG, never reading existing photos.\n3. Both the main app and Tidestone Widget declare only Required Reason APIs CA92.1 (app preferences), 1C8F.1 (on-device App Group tidal sync), and 35F9.1 (monotonic timer calibration)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. 麦克风仅在您主动开启「轻哼找同频」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「存入相册」或「保存潮笺」时将生成的静态 PNG 卡片写入相册，绝不读取既有照片。\n3. 本机与桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1 / 1C8F.1（本机与小组件状态偏好）与 35F9.1（系统运行时间片统计）必要 API。"
+            "value": "1. 麦克风仅在您主动开启「跟着轻哼调音高」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「保存潮笺」时将本地绘制的 1200×1540 静态 PNG 潮笺写入相册，绝不读取既有照片。\n3. 主应用与石候桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1（应用内偏好）、1C8F.1（主应用与本机 Widget 扩展共享潮汐状态）与 35F9.1（单调时钟运行时间片校准）三项本机必要 API。"
           }
         }
       }
@@ -3203,13 +3237,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You may freely save and share generated static PNG postcards personally; do not represent any audio or card output as medical therapy."
+            "value": "You may freely save and share 1200x1540 static PNG Tide Postcards imprinted locally on device; do not use generated cards or audio for misleading medical claims."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "您可自由导出保存本地生成的静态共鸣 PNG 卡片并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。"
+            "value": "您可自由导出保存本地印制的 1200×1540 静态 PNG 潮笺并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。"
           }
         }
       }
@@ -7957,6 +7991,40 @@
         }
       }
     },
+    "ts_dimmer_pct_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambient Brightness %lld%%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静观亮度 %lld%%"
+          }
+        }
+      }
+    },
+    "ts_dimmer_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycle Full-Screen optical dimmer (or swipe vertically to dim smoothly)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换满屏静观光学亮度（亦可上下轻滑画面无级调暗）"
+          }
+        }
+      }
+    },
     "ts_duration_custom": {
       "extractionState": "manual",
       "localizations": {
@@ -9374,13 +9442,47 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap anywhere for controls"
+            "value": "Tap for controls · Swipe vertically to dim"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点画面唤出控制"
+            "value": "轻点唤出控制 · 上下滑调暗"
+          }
+        }
+      }
+    },
+    "ts_undo_action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
+          }
+        }
+      }
+    },
+    "ts_undo_reset_msg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to Full Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复归满潮"
           }
         }
       }

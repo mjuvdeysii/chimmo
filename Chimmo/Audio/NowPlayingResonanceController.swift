@@ -4,7 +4,7 @@ import MediaPlayer
 import UIKit
 #endif
 
-/// Offline lock-screen & Control Center media transport controller.
+/// Offline lock-screen & Control Center media transport controller rendering live intertidal woodcut artwork.
 @MainActor
 public final class NowPlayingResonanceController {
     private let enabled: Bool
@@ -102,7 +102,9 @@ public final class NowPlayingResonanceController {
         durationSeconds: Double?,
         elapsedSeconds: Double?,
         accentHex: UInt32,
-        isNight: Bool
+        isNight: Bool,
+        ebbProgress: Double = 0.0,
+        wash: TidestoneWashDescriptor = .kilnOvertone
     ) {
         guard enabled else { return }
         #if os(iOS)
@@ -120,15 +122,20 @@ public final class NowPlayingResonanceController {
             info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsedSeconds
         }
 
-        let key = "\(accentHex)-\(isNight)"
+        let clampedEbb = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
+        let stage = TidestoneStage.from(ebbProgress: clampedEbb)
+        let bucket = Int((clampedEbb * 10.0).rounded())
+        let key = "\(accentHex)-\(isNight)-\(stage.rawValue)-\(bucket)-\(wash.rawValue)"
         if key != cachedArtworkKey || cachedArtwork == nil {
             cachedArtworkKey = key
-            cachedArtwork = MPMediaItemArtwork(boundsSize: CGSize(width: 240, height: 240)) { size in
-                let side = max(64.0, min(512.0, min(size.width, size.height)))
+            cachedArtwork = MPMediaItemArtwork(boundsSize: CGSize(width: 320, height: 320)) { size in
+                let side = max(96.0, min(512.0, min(size.width, size.height)))
                 return Self.renderLockscreenArtwork(
                     size: CGSize(width: side, height: side),
                     accentHex: accentHex,
-                    isNight: isNight
+                    isNight: isNight,
+                    ebbProgress: clampedEbb,
+                    wash: wash
                 )
             }
         }
@@ -176,10 +183,13 @@ public final class NowPlayingResonanceController {
     }
 
     #if os(iOS)
-    nonisolated private static func renderLockscreenArtwork(
+    /// Renders a gallery-mounted Tidestone woodcut print matching the exact live intertidal water level & natural soundscape.
+    nonisolated public static func renderLockscreenArtwork(
         size: CGSize,
         accentHex: UInt32,
-        isNight: Bool
+        isNight: Bool,
+        ebbProgress: Double = 0.48,
+        wash: TidestoneWashDescriptor = .kilnOvertone
     ) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1.0
@@ -188,61 +198,67 @@ public final class NowPlayingResonanceController {
         return renderer.image { ctx in
             let cg = ctx.cgContext
             let rect = CGRect(origin: .zero, size: size)
-            let bgColor = isNight
-                ? UIColor(red: 8 / 255.0, green: 11 / 255.0, blue: 18 / 255.0, alpha: 1.0)
-                : UIColor(red: 245 / 255.0, green: 247 / 255.0, blue: 250 / 255.0, alpha: 1.0)
-            let dishColor = isNight
-                ? UIColor(red: 18 / 255.0, green: 24 / 255.0, blue: 38 / 255.0, alpha: 1.0)
-                : UIColor(red: 236 / 255.0, green: 239 / 255.0, blue: 246 / 255.0, alpha: 1.0)
-            let grooveInk = isNight
-                ? UIColor(red: 241 / 255.0, green: 245 / 255.0, blue: 249 / 255.0, alpha: 0.16)
-                : UIColor(red: 15 / 255.0, green: 23 / 255.0, blue: 42 / 255.0, alpha: 0.12)
-            bgColor.setFill()
-            ctx.fill(rect)
+            let pal = TidestonePrintColors(isNight: isNight)
 
-            let r = CGFloat((accentHex >> 16) & 0xFF) / 255.0
-            let g = CGFloat((accentHex >> 8) & 0xFF) / 255.0
-            let b = CGFloat(accentHex & 0xFF) / 255.0
-            let accent = UIColor(red: r, green: g, blue: b, alpha: 1.0)
+            TidestoneCoreGraphicsRenderer.setFill(cg, hex: pal.mountPaperHex)
+            cg.fill(rect)
 
-            let center = CGPoint(x: rect.midX, y: rect.midY)
-            let minSide = min(size.width, size.height)
+            let pad = max(8.0, min(size.width, size.height) * 0.068)
+            let bottomMat = max(14.0, min(size.width, size.height) * 0.145)
+            let plateRect = CGRect(
+                x: pad,
+                y: pad,
+                width: max(32.0, size.width - pad * 2.0),
+                height: max(32.0, size.height - pad - bottomMat)
+            )
 
-            // Recessed porcelain acoustic resonance chamber (matching Direction B icon)
-            let dishR = minSide * 0.37
-            dishColor.setFill()
-            UIBezierPath(ovalIn: CGRect(x: center.x - dishR, y: center.y - dishR, width: dishR * 2, height: dishR * 2)).fill()
+            TidestoneCoreGraphicsRenderer.drawPlate(
+                in: cg,
+                rect: plateRect,
+                ebbProgress: ebbProgress,
+                isNight: isNight,
+                phaseTime: 1.2,
+                wash: wash,
+                isPlaying: true,
+                compactDetail: sideIsCompact(size)
+            )
 
-            // Precision concentric standing-wave grooves
-            for idx in 0..<5 {
-                let rad = minSide * (0.14 + CGFloat(idx) * 0.052)
-                let ring = UIBezierPath(ovalIn: CGRect(x: center.x - rad, y: center.y - rad, width: rad * 2, height: rad * 2))
-                (idx == 0 ? accent.withAlphaComponent(0.45) : grooveInk).setStroke()
-                ring.lineWidth = max(1.2, minSide * (idx == 0 ? 0.012 : 0.007))
-                ring.stroke()
+            TidestoneCoreGraphicsRenderer.setStroke(cg, hex: pal.borderLineHex, alpha: 0.92)
+            cg.setLineWidth(max(1.0, min(size.width, size.height) * 0.004))
+            cg.stroke(plateRect)
+
+            // Bottom colophon tide ruler line + cinnabar chop mark
+            let rulerY = plateRect.maxY + (size.height - plateRect.maxY) * 0.52
+            let chopSide = max(10.0, min(size.width, size.height) * 0.062)
+            let chopCenter = CGPoint(x: plateRect.maxX - chopSide * 0.55, y: rulerY)
+
+            let rulerEnd = chopCenter.x - chopSide * 0.95
+            if rulerEnd > plateRect.minX + 16 {
+                TidestoneCoreGraphicsRenderer.setStroke(cg, hex: pal.borderLineHex, alpha: 0.85)
+                cg.setLineWidth(max(1.0, size.width * 0.004))
+                cg.move(to: CGPoint(x: plateRect.minX, y: rulerY))
+                cg.addLine(to: CGPoint(x: rulerEnd, y: rulerY))
+                cg.strokePath()
+
+                let markerX = plateRect.minX + CGFloat(max(0.0, min(1.0, ebbProgress))) * (rulerEnd - plateRect.minX)
+                TidestoneCoreGraphicsRenderer.setFill(cg, hex: accentHex)
+                let dotR = max(2.2, size.width * 0.014)
+                cg.fillEllipse(in: CGRect(x: markerX - dotR, y: rulerY - dotR, width: dotR * 2, height: dotR * 2))
             }
 
-            // 12 radial calibration ticks around the porcelain dial perimeter
-            let tickOuter = minSide * 0.445
-            let tickInner = minSide * 0.405
-            cg.setStrokeColor(grooveInk.cgColor)
-            cg.setLineWidth(max(1.2, minSide * 0.008))
-            cg.setLineCap(.round)
-            for i in 0..<12 {
-                let angle = CGFloat(i) * (CGFloat.pi * 2.0 / 12.0) - CGFloat.pi * 0.5
-                cg.move(to: CGPoint(x: center.x + cos(angle) * tickInner, y: center.y + sin(angle) * tickInner))
-                cg.addLine(to: CGPoint(x: center.x + cos(angle) * tickOuter, y: center.y + sin(angle) * tickOuter))
-            }
-            cg.strokePath()
-
-            // Center glazed ceramic resonance bead
-            let beadR = minSide * 0.095
-            accent.setFill()
-            UIBezierPath(ovalIn: CGRect(x: center.x - beadR, y: center.y - beadR, width: beadR * 2, height: beadR * 2)).fill()
-            let innerBeadR = beadR * 0.58
-            UIColor(red: 20 / 255.0, green: 36 / 255.0, blue: 92 / 255.0, alpha: isNight ? 0.45 : 0.65).setFill()
-            UIBezierPath(ovalIn: CGRect(x: center.x - innerBeadR, y: center.y - innerBeadR, width: innerBeadR * 2, height: innerBeadR * 2)).fill()
+            // Cinnabar artist chop square
+            cg.saveGState()
+            cg.translateBy(x: chopCenter.x, y: chopCenter.y)
+            cg.rotate(by: -4.0 * .pi / 180.0)
+            let chopBox = CGRect(x: -chopSide * 0.5, y: -chopSide * 0.5, width: chopSide, height: chopSide)
+            TidestoneCoreGraphicsRenderer.setFill(cg, hex: pal.chopRustHex)
+            cg.fill(chopBox)
+            cg.restoreGState()
         }
+    }
+
+    nonisolated private static func sideIsCompact(_ size: CGSize) -> Bool {
+        min(size.width, size.height) < 180.0
     }
     #endif
 }

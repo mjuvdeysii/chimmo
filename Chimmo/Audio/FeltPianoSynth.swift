@@ -49,6 +49,13 @@ public struct OfflineSynthNoteEvent: Sendable {
 /// - Dry Binaural Bus (`binauralSourceNode -> mainMixerNode`): pure L/R binaural differential isolation with 0% reverb crosstalk.
 /// - Wet Chamber Bus (`chamberSourceNode -> AVAudioUnitReverb -> mainMixerNode`): 44-voice instruments, early wood reflections, ambient wash noise, and frisson bloom cascades.
 /// All audio engine construction runs asynchronously on a dedicated serial queue without blocking MainActor.
+public enum TidestoneMilestoneChimeKind: String, CaseIterable, Sendable {
+    case halfEbbStone2
+    case lowStrandThreeStones
+    case floodRestBegin
+    case pomodoroSetComplete
+}
+
 public final class FeltPianoSynth: @unchecked Sendable {
 
     public enum Timbre: Int, Sendable {
@@ -226,6 +233,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var warmthDamping: Double = 1.0
         var stereoSpread: Double = 1.0
         var reverbWetMix: Float = 28.0
+        var targetTidalHorizon: Double = 0.0
+        var currentTidalHorizon: Double = 0.0
         var reflectionBufL: [Double] = Array(repeating: 0.0, count: 2048)
         var reflectionBufR: [Double] = Array(repeating: 0.0, count: 2048)
         var reflectionIdx: Int = 0
@@ -445,6 +454,19 @@ public final class FeltPianoSynth: @unchecked Sendable {
         }
     }
 
+    /// Smoothly couples the Tidestone intertidal recession [0.0 = Full Tide, 1.0 = Low Strand]
+    /// to spatial air reflections, stereo horizon width, and coastal surf breathing.
+    public func setTidalHorizonProgress(_ progress: Double) {
+        let clamped = progress.isFinite ? max(0.0, min(1.0, progress)) : 0.0
+        chamberLock.withLock { state in
+            state.targetTidalHorizon = clamped
+        }
+    }
+
+    public func currentTidalHorizonProgress() -> Double {
+        chamberLock.withLock { $0.targetTidalHorizon }
+    }
+
     /// Softly fades out active 44-voice chamber notes over ~12ms without cutting ambient bed or causing clicks.
     public func softStopChamberVoices() {
         chamberLock.withLock { state in
@@ -521,6 +543,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
             st.envShimmer = 0.0
             st.lpWarmthState = 0.0
             st.prevMono = 0.0
+            st.targetTidalHorizon = 0.0
+            st.currentTidalHorizon = 0.0
             st.reflectionIdx = 0
             st.reflectionLPL = 0.0
             st.reflectionLPR = 0.0
@@ -638,6 +662,71 @@ public final class FeltPianoSynth: @unchecked Sendable {
             delaySeconds: 0.0,
             pan: panTable[idx]
         )
+    }
+
+    /// Handcrafted non-startling acoustic signatures for the 4 intertidal milestones.
+    public static func milestoneChimeEvents(
+        for kind: TidestoneMilestoneChimeKind,
+        rootHz: Double = 196.0
+    ) -> [OfflineSynthNoteEvent] {
+        let base = rootHz.isFinite ? max(110.0, min(330.0, rootHz)) : 196.0
+        switch kind {
+        case .halfEbbStone2:
+            // Second stone breaching water meniscus: quiet liquid-harp open fifth + soft water-bead overtone
+            return [
+                OfflineSynthNoteEvent(timeSec: 0.0, frequency: base * 1.5, velocity: 0.21, decay: 1.85, brightness: 0.82, timbre: .liquidHarp, pan: -0.18),
+                OfflineSynthNoteEvent(timeSec: 0.085, frequency: min(2400.0, base * 2.25), velocity: 0.15, decay: 1.45, brightness: 0.94, timbre: .celesta, pan: 0.22)
+            ]
+        case .lowStrandThreeStones:
+            // Three stones connected at Low Strand: grounded warm bass + felt piano fifth + major ninth bloom
+            return [
+                OfflineSynthNoteEvent(timeSec: 0.0, frequency: max(55.0, base * 0.5), velocity: 0.28, decay: 2.8, brightness: 0.56, timbre: .warmBass, pan: 0.0),
+                OfflineSynthNoteEvent(timeSec: 0.035, frequency: base, velocity: 0.26, decay: 2.4, brightness: 0.80, timbre: .feltPiano, pan: -0.16),
+                OfflineSynthNoteEvent(timeSec: 0.095, frequency: base * 1.5, velocity: 0.23, decay: 2.2, brightness: 0.88, timbre: .liquidHarp, pan: 0.20),
+                OfflineSynthNoteEvent(timeSec: 0.175, frequency: min(2600.0, base * 2.25), velocity: 0.18, decay: 1.9, brightness: 0.98, timbre: .celesta, pan: -0.26)
+            ]
+        case .floodRestBegin:
+            // Pomodoro flood rest rising: gentle descending cello fifth -> warm felt-piano tonic exhale
+            return [
+                OfflineSynthNoteEvent(timeSec: 0.0, frequency: base * 1.5, velocity: 0.22, decay: 2.1, brightness: 0.68, timbre: .singingCello, pan: 0.16),
+                OfflineSynthNoteEvent(timeSec: 0.11, frequency: base * 1.25, velocity: 0.19, decay: 2.0, brightness: 0.74, timbre: .liquidHarp, pan: -0.14),
+                OfflineSynthNoteEvent(timeSec: 0.23, frequency: base, velocity: 0.23, decay: 2.5, brightness: 0.72, timbre: .feltPiano, pan: 0.0)
+            ]
+        case .pomodoroSetComplete:
+            // 4-cycle Pomodoro tidal set completed: serene full chamber consonance
+            return [
+                OfflineSynthNoteEvent(timeSec: 0.0, frequency: max(55.0, base * 0.5), velocity: 0.32, decay: 3.1, brightness: 0.62, timbre: .singingCello, pan: 0.0),
+                OfflineSynthNoteEvent(timeSec: 0.03, frequency: base, velocity: 0.29, decay: 2.7, brightness: 0.82, timbre: .feltPiano, pan: -0.14),
+                OfflineSynthNoteEvent(timeSec: 0.08, frequency: base * 1.25, velocity: 0.25, decay: 2.5, brightness: 0.88, timbre: .feltPiano, pan: 0.18),
+                OfflineSynthNoteEvent(timeSec: 0.14, frequency: base * 1.5, velocity: 0.24, decay: 2.4, brightness: 0.94, timbre: .liquidHarp, pan: -0.32),
+                OfflineSynthNoteEvent(timeSec: 0.22, frequency: min(2800.0, base * 2.0), velocity: 0.20, decay: 2.1, brightness: 1.04, timbre: .celesta, pan: 0.34)
+            ]
+        }
+    }
+
+    public func playTidalMilestoneChime(_ kind: TidestoneMilestoneChimeKind, rootHz: Double = 196.0) {
+        ensureRunning(clearUserInterruption: true)
+        let events = Self.milestoneChimeEvents(for: kind, rootHz: rootHz)
+        chamberLock.withLock { state in
+            state.voiceSoftMuteGain = 1.0
+            state.voiceSoftMuteTarget = 1.0
+            if state.musicMixGain < 0.72 {
+                state.musicMixGain = 0.72
+                state.targetMusicMixGain = max(state.targetMusicMixGain, 0.72)
+            }
+            for ev in events {
+                Self.enqueueVoice(
+                    into: &state,
+                    frequency: ev.frequency,
+                    velocity: ev.velocity,
+                    decay: ev.decay,
+                    brightness: ev.brightness,
+                    timbre: ev.timbre,
+                    delaySeconds: ev.timeSec,
+                    pan: ev.pan
+                )
+            }
+        }
     }
 
     /// Triggers an Acoustic Frisson harmonic cascade across wide-stereo cello, felt piano, harp, and celesta shimmer.
@@ -1223,10 +1312,13 @@ public final class FeltPianoSynth: @unchecked Sendable {
                 var sumDiffSq = 0.0
                 var lpWarm = state.lpWarmthState
                 var prevMono = state.prevMono
+                state.currentTidalHorizon += (state.targetTidalHorizon - state.currentTidalHorizon) * 0.045
+                let tidalAir = max(0.0, min(1.0, state.currentTidalHorizon))
+                let effectiveSpread = state.stereoSpread * (1.0 + tidalAir * 0.12)
                 let refCap = state.reflectionBufL.count
                 let refDelayL = min(refCap - 2, max(64, Int(0.011 * sr)))
                 let refDelayR = min(refCap - 2, max(96, Int(0.017 * sr)))
-                let refGain = 0.085 * max(0.7, min(1.3, Double(state.reverbWetMix) / 28.0))
+                let refGain = 0.085 * max(0.7, min(1.3, Double(state.reverbWetMix) / 28.0)) * (1.0 + tidalAir * 0.18)
 
                 for i in 0..<count {
                     var voiceMixL = 0.0
@@ -1353,8 +1445,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
                             ) * env
                         }
 
-                        let pan = max(-0.68, min(0.68, state.voices[vIdx].pan * state.stereoSpread))
-                        let split = stereoSplit * state.stereoSpread
+                        let pan = max(-0.72, min(0.72, state.voices[vIdx].pan * effectiveSpread))
+                        let split = stereoSplit * effectiveSpread
                         let voiceGain = state.voiceSoftMuteGain * state.musicMixGain
                         voiceMixL += (sample * (0.5 - pan * 0.5) - split) * voiceGain
                         voiceMixR += (sample * (0.5 + pan * 0.5) + split) * voiceGain
@@ -1589,7 +1681,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
                                     let u = (state.waveCyclePhase - 0.337) / 0.663
                                     crest = pow(cos(u * Double.pi * 0.5), 1.45)
                                 }
-                                let waveHz = 190.0 + crest * 1160.0
+                                let waveHz = max(148.0, (190.0 - tidalAir * 26.0) + crest * (1160.0 - tidalAir * 110.0))
                                 let waveAlpha = 1.0 - exp(-twoPi * waveHz * invSR)
                                 state.waveLpL += (state.pinkL * 0.90 + wA * 0.25 - state.waveLpL) * waveAlpha
                                 state.waveLpR += (state.pinkR * 0.90 + wB * 0.25 - state.waveLpR) * waveAlpha
@@ -1891,6 +1983,31 @@ public final class FeltPianoSynth: @unchecked Sendable {
             rmsByMode[mode] = totalSamples > 0 ? sqrt(sumSq / Double(totalSamples)) : 0.0
         }
         return rmsByMode
+    }
+
+    public func verifyTidalMilestoneChimeOffline(
+        kind: TidestoneMilestoneChimeKind,
+        rootHz: Double = 196.0,
+        sampleRate: Double = 48_000.0
+    ) throws -> (peak: Float, duringEnvelope: AcousticEnvelopeSnapshot, afterStopEnvelope: AcousticEnvelopeSnapshot) {
+        let events = Self.milestoneChimeEvents(for: kind, rootHz: rootHz)
+        let res = try runOfflineDualBusRender(sampleRate: sampleRate, blocks: 24, blockSize: 512) { _, chamber in
+            chamber.targetTidalHorizon = 0.65
+            chamber.currentTidalHorizon = 0.65
+            for ev in events {
+                Self.enqueueVoice(
+                    into: &chamber,
+                    frequency: ev.frequency,
+                    velocity: ev.velocity,
+                    decay: ev.decay,
+                    brightness: ev.brightness,
+                    timbre: ev.timbre,
+                    delaySeconds: min(0.05, ev.timeSec * 0.25),
+                    pan: ev.pan
+                )
+            }
+        }
+        return (res.peak, res.envelopeDuringRender, res.envelopeAfterSilence)
     }
 
     public func verifyFrissonReleaseOfflineTelemetry(

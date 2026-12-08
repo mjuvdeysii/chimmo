@@ -132,7 +132,7 @@ public struct AcousticLibraryView: View {
                 HStack(spacing: 6) {
                     Circle().fill(recAccent).frame(width: 7, height: 7)
                     Text(banner.title)
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .font(.system(.subheadline, design: .serif).weight(.bold))
                         .foregroundStyle(palette.primaryInk)
                 }
                 Text(recommended?.title ?? banner.subtitle)
@@ -256,7 +256,7 @@ public struct AcousticLibraryView: View {
                     }
 
                     Text(preset.title)
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .font(.system(.subheadline, design: .serif).weight(.bold))
                         .foregroundStyle(palette.primaryInk)
                         .lineLimit(type.isAccessibilitySize ? 3 : 2)
                         .multilineTextAlignment(.leading)
@@ -342,7 +342,7 @@ public struct AcousticLibraryView: View {
                                 VStack(alignment: .leading, spacing: 3) {
                                     HStack(spacing: 6) {
                                         Text(cap.title)
-                                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                                            .font(.system(.subheadline, design: .serif).weight(.bold))
                                             .foregroundStyle(palette.primaryInk)
                                             .lineLimit(1)
                                         Text(cap.badgeTag)
@@ -404,7 +404,7 @@ public struct AcousticLibraryView: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(localized: "lib_friends_title", defaultValue: "音符朋友（7 位）"))
-                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -438,7 +438,7 @@ public struct AcousticLibraryView: View {
                     }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(localized: "lib_archive_link_title", defaultValue: "全部 28 首轻音乐"))
-                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)

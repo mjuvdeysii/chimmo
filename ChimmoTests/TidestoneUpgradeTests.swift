@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class TidestoneUpgradeTests: XCTestCase {
 
-    func testThreeStoneTopographyAndMonotonicWaterRecession() {
+    func testThreeStoneTopographyLUTPrecisionAndMonotonicWaterRecession() {
         let wFlood = IntertidalTerrainField.waterElevation(forEbbProgress: 0.0)
         let wHalf = IntertidalTerrainField.waterElevation(forEbbProgress: 0.50)
         let wStrand = IntertidalTerrainField.waterElevation(forEbbProgress: 1.0)
@@ -28,6 +28,16 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertGreaterThan(stone2Peak, wHalf)
         XCTAssertLessThan(stone3Peak, wHalf)
         XCTAssertGreaterThan(stone3Peak, wStrand)
+
+        // Verify 320x224 bilinear IntertidalTopographyLUT matches analytical terrain within sub-pixel accuracy
+        let lut = IntertidalTopographyLUT.shared
+        XCTAssertEqual(lut.fibers.count, 84)
+        for samplePoint in [(0.14, 0.22), (0.27, 0.35), (0.50, 0.55), (0.69, 0.73), (0.85, 0.88)] {
+            let exact = IntertidalTerrainField.elevation(u: samplePoint.0, v: samplePoint.1)
+            let bilinear = lut.sample(u: samplePoint.0, v: samplePoint.1)
+            XCTAssertEqual(bilinear.elevation, exact, accuracy: 0.015)
+            XCTAssertTrue(bilinear.lightSlope.isFinite)
+        }
 
         XCTAssertEqual(TidestoneStage.from(ebbProgress: 0.05), .flood)
         XCTAssertEqual(TidestoneStage.from(ebbProgress: 0.05).exposedStoneCount, 1)
@@ -82,26 +92,45 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(dates.last?.timeIntervalSince1970 ?? 0, t0.addingTimeInterval(1500.0).timeIntervalSince1970, accuracy: 1.0)
     }
 
-    func testViewModelTidestoneModesDeepLinksAndPostcard1200x1540() async throws {
-        let suiteName = "app.chimmo.tests.tidestone.\(UUID().uuidString)"
+    func testTidalMilestoneChimesHorizonCouplingUndoAndOpticalDimmer() async throws {
+        let suiteName = "app.chimmo.tests.tidestone.v31.\(UUID().uuidString)"
         let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defs.removePersistentDomain(forName: suiteName) }
 
         let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
 
-        // Idle Tide Ruler scrubbing
+        // 1. Optical dimmer clamping & preset cycling (0.15...1.0)
+        XCTAssertEqual(vm.fullScreenLuminance, 1.0, accuracy: 0.001)
+        vm.setFullScreenLuminance(0.02)
+        XCTAssertEqual(vm.fullScreenLuminance, 0.15, accuracy: 0.001)
+        vm.setFullScreenLuminance(1.4)
+        XCTAssertEqual(vm.fullScreenLuminance, 1.0, accuracy: 0.001)
+        vm.cycleFullScreenLuminancePreset()
+        XCTAssertEqual(vm.fullScreenLuminance, 0.68, accuracy: 0.001)
+
+        // 2. Idle Tide Ruler scrubbing + 5-second non-modal Undo recovery + tidal horizon DSP sync
         vm.scrubTidestoneRuler(to: 0.62)
         XCTAssertEqual(vm.tidestoneEbbProgress, 0.62, accuracy: 0.001)
+        XCTAssertEqual(vm.synth.currentTidalHorizonProgress(), 0.62, accuracy: 0.001)
         XCTAssertEqual(vm.currentTidestoneStage, .halfEbb)
 
-        // Progressive disclosure (`看余时`) defaults to false and toggles cleanly
+        vm.resetTidestoneToFullTide()
+        XCTAssertTrue(vm.canUndoTidestoneReset)
+        XCTAssertEqual(vm.tidestoneEbbProgress, 0.0, accuracy: 0.001)
+
+        vm.undoResetTidestone()
+        XCTAssertFalse(vm.canUndoTidestoneReset)
+        XCTAssertEqual(vm.tidestoneEbbProgress, 0.62, accuracy: 0.001)
+        XCTAssertEqual(vm.synth.currentTidalHorizonProgress(), 0.62, accuracy: 0.001)
+
+        // 3. Progressive disclosure (`看余时`) defaults to false and toggles cleanly
         XCTAssertFalse(vm.isShowingRemainingTime)
         vm.toggleRevealRemainingTime()
         XCTAssertTrue(vm.isShowingRemainingTime)
         vm.toggleRevealRemainingTime()
         XCTAssertFalse(vm.isShowingRemainingTime)
 
-        // Pomodoro selection & phase advance (Ebb Focus -> Flood Rest -> Next Cycle Ebb)
+        // 4. Pomodoro selection & phase advance (Ebb Focus -> Flood Rest -> Next Cycle Ebb)
         vm.selectPomodoroPreset(TidestonePomodoroPreset.all[0])
         XCTAssertEqual(vm.tidestoneMode, .pomodoro)
         XCTAssertEqual(vm.tidestoneFocusMinutes, 25)
@@ -121,16 +150,34 @@ final class TidestoneUpgradeTests: XCTestCase {
         vm.pauseTidestoneSession()
         XCTAssertEqual(vm.tidestonePhase, .pausedEbb)
 
-        // Widget deep link routing (`chimmo://fullscreen` & `chimmo://whitenoise`)
+        // 5. Offline DSP verification for all 4 intertidal milestone harmonic signatures
+        for kind in TidestoneMilestoneChimeKind.allCases {
+            let res = try vm.synth.verifyTidalMilestoneChimeOffline(kind: kind, rootHz: 196.0)
+            XCTAssertGreaterThan(res.peak, 0.02, "Milestone chime \(kind.rawValue) must render audible bounded wave")
+            XCTAssertLessThan(res.peak, 0.98, "Milestone chime \(kind.rawValue) must never clip")
+            XCTAssertEqual(res.afterStopEnvelope, .silent)
+        }
+
+        // 6. Widget deep link routing (`chimmo://whitenoise`)
         vm.handleDeepLink(TidestoneLinks.whiteNoise)
         XCTAssertEqual(vm.tidestoneMode, .whiteNoise)
         XCTAssertTrue(vm.isTidestoneFullScreenPresented)
         vm.pauseTidestoneSession()
 
-        // Calm aesthetic pillars completeness
+        // 7. Calm aesthetic pillars completeness
         XCTAssertEqual(CalmAestheticPillar.all.count, 4)
 
         #if canImport(UIKit)
+        // 8. Lock Screen live woodcut artwork & 1200x1540 Tide Postcard export
+        let lockArt = NowPlayingResonanceController.renderLockscreenArtwork(
+            accentHex: 0x244D49,
+            isNight: false,
+            ebbProgress: 0.56,
+            wash: .kilnOvertone
+        )
+        XCTAssertEqual(lockArt.size.width * lockArt.scale, 320.0, accuracy: 0.5)
+        XCTAssertEqual(lockArt.size.height * lockArt.scale, 320.0, accuracy: 0.5)
+
         for night in [false, true] {
             let spec = ResonanceCardExporter.TidestonePostcardSpec(
                 mode: .pomodoro,

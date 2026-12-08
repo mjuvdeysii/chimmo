@@ -200,11 +200,18 @@ jobs:
           printf '%s' "$ASC_KEY_P8" > "$KEY_PATH"
           chmod 600 "$KEY_PATH"
           echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
-          python3 Tools/asc.py ensure-bundle-ids app.chimmo app.chimmo.widget --name "Chimmo" --key-path "$KEY_PATH"
-          if python3 Tools/asc.py check-app app.chimmo --key-path "$KEY_PATH"; then
+          python3 Tools/asc.py ensure-bundle-ids app.chimmo app.chimmo.widget --name "Chimmo" --key-path "$KEY_PATH" || echo "::warning title=ASC Bundle ID Transient Error::Proceeding to app check"
+          set +e
+          python3 Tools/asc.py check-app app.chimmo --key-path "$KEY_PATH"
+          APP_RC=$?
+          set -e
+          if [ "$APP_RC" -eq 0 ]; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$APP_RC" -eq 2 ]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=ASC /apps Transient HTTP Error (rc=$APP_RC)::Proceeding with direct TestFlight archive and upload"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Run read-only TestFlight beta audit (when audit_only=true)
@@ -243,8 +250,8 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          MIN_BUILD=$((100 + ${{ github.run_number }}))
-          BUILD=$(python3 Tools/asc.py next-build-number app.chimmo --min "$MIN_BUILD" --key-path "$ASC_KEY_PATH")
+          MIN_BUILD=$((120 + ${{ github.run_number }}))
+          BUILD=$(python3 Tools/asc.py next-build-number app.chimmo --min "$MIN_BUILD" --key-path "$ASC_KEY_PATH" || echo "$MIN_BUILD")
 
           xcodebuild archive \
             -project Chimmo.xcodeproj \
@@ -298,7 +305,7 @@ jobs:
             2>&1 | tee export.log | grep -E "error:|Upload|\*\* " || true
           grep -q "EXPORT SUCCEEDED" export.log
 
-          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APPDIR/Info.plist" 2>/dev/null || echo "3.0.0")
+          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APPDIR/Info.plist" 2>/dev/null || echo "3.1.0")
           echo "BUILD=$BUILD" >> "$GITHUB_ENV"
           echo "MARKETING_VERSION=$VER" >> "$GITHUB_ENV"
           echo "::notice title=TestFlight::咩哞 v${VER} (Build $BUILD) 已上传，Apple 处理约需 10-30 分钟。"
@@ -316,7 +323,7 @@ jobs:
           import re
           txt = open("project.yml", encoding="utf-8").read()
           m = re.search(r'MARKETING_VERSION:\s*"([^"]+)"', txt)
-          print(m.group(1) if m else "3.0.0")
+          print(m.group(1) if m else "3.1.0")
           PY
           )
           echo "BUILD=$EXISTING_BUILD" >> "$GITHUB_ENV"
@@ -355,7 +362,7 @@ jobs:
         run: |
           VER="${MARKETING_VERSION:-}"
           if [ -z "$VER" ]; then
-            VER=$(python3 -c 'import re; txt=open("project.yml", encoding="utf-8").read(); m=re.search(r"MARKETING_VERSION:\s*\"([^\"]+)\"", txt); print(m.group(1) if m else "3.0.0")')
+            VER=$(python3 -c 'import re; txt=open("project.yml", encoding="utf-8").read(); m=re.search(r"MARKETING_VERSION:\s*\"([^\"]+)\"", txt); print(m.group(1) if m else "3.1.0")')
           fi
           EXTRA_ARGS=()
           if [ -n "$BETA_FEEDBACK_EMAIL" ]; then

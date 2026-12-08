@@ -138,7 +138,7 @@ public struct SpecimenArchiveSheet: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(doc.title)
-                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .font(.system(.subheadline, design: .serif).weight(.bold))
                         .foregroundStyle(isPlayingThis ? accent : palette.primaryInk)
                         .lineLimit(type.isAccessibilitySize ? 3 : 1)
                         .multilineTextAlignment(.leading)

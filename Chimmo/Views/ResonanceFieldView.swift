@@ -74,6 +74,10 @@ public struct ResonanceFieldView: View {
 
                     collapsibleTrioMixerSection
 
+                    if vm.canUndoTidestoneReset {
+                        undoResetBanner
+                    }
+
                     primaryActionRow
                 }
                 .padding(.horizontal, 18)
@@ -97,8 +101,8 @@ public struct ResonanceFieldView: View {
 
     private var editorialHeaderBar: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 9) {
-                KilnDuoBrandCrestView(palette: palette, size: 22)
+            HStack(spacing: 10) {
+                TidestoneBrandCrestView(isNight: palette.isNight, size: 26)
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(String(localized: "ts_brand_short", defaultValue: "石候"))
@@ -221,6 +225,7 @@ public struct ResonanceFieldView: View {
                         phaseTime: phaseT,
                         wash: washDesc,
                         isPlaying: vm.isResonancePlaying,
+                        audioEnergy: vm.liveAcousticEnergy,
                         showSignature: true,
                         compactDetail: false
                     )
@@ -656,7 +661,38 @@ public struct ResonanceFieldView: View {
         .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
     }
 
-    // MARK: - 7. Primary Bottom Action Row (1 Isolated Primary CTA + `收在此刻` Postcard Imprint)
+    // MARK: - 7. Non-Modal 5-Second Poka-Yoke Undo & Primary Bottom Action Row
+
+    private var undoResetBanner: some View {
+        HStack(spacing: 10) {
+            ChimmoCraftMark(.tideRuler, color: palette.homeAnchor)
+                .frame(width: 16, height: 16)
+            Text(String(localized: "ts_undo_reset_msg", defaultValue: "已复归满潮"))
+                .font(.system(.caption, design: .serif).weight(.medium))
+                .foregroundStyle(palette.primaryInk)
+            Spacer(minLength: 8)
+            Button {
+                vm.undoResetTidestone()
+            } label: {
+                Text(String(localized: "ts_undo_action", defaultValue: "撤销"))
+                    .font(.system(.caption, design: .serif).weight(.bold))
+                    .foregroundStyle(seaAccent)
+                    .padding(.horizontal, 12)
+                    .frame(minHeight: 34)
+                    .background(Capsule().fill(palette.insetStageSurface))
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 8)
+        .frame(minHeight: 44)
+        .background(
+            Capsule()
+                .fill(palette.cardSurface)
+                .overlay(Capsule().strokeBorder(palette.homeAnchor.opacity(0.32), lineWidth: 1))
+        )
+        .transition(.opacity.combined(with: .move(edge: .bottom)))
+    }
 
     private var primaryActionRow: some View {
         let isRunning: Bool = (vm.tidestoneMode == .whiteNoise) ? vm.isResonancePlaying : vm.tidestonePhase.isRunning
@@ -1439,8 +1475,8 @@ struct OnboardingIntentSheet: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 8) {
-                            KilnDuoBrandCrestView(palette: palette, size: 22)
+                        HStack(spacing: 9) {
+                            TidestoneBrandCrestView(isNight: palette.isNight, size: 26)
                             Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · 100% 本地离线"))
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(accent)
