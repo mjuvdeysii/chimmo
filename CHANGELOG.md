@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 - 2026-12-08
+- Tidestone Calm Technology Core Upgrade:
+  - Unified the Tidestone intertidal woodcut clock and Mark Weiser & Amber Case Calm Technology philosophy into the core of Mie & Mou across warm printmaking paper (#F3F1E9) and deep basalt night (#0A0F10) themes.
+  - Replaced anxious digital countdown dials with one shared 2D continuous intertidal heightmap plate (Lone Reef & Causeway) where time is read peripherally by three emerging reef stones (Full Tide, Half Tide, Low Strand), paired with a 50-tick Tide Ruler, on-demand Remaining Time disclosure, and 24-second fast preview.
+  - Added three calm everyday modes in one tap: Focus Ebb (15/25/45/60/custom minutes), Pomodoro Tidal Cycles (ebb focus and flood rest with gentle fifth felt-piano transitions), and continuous offline White Noise companionship.
+  - Built Full-Screen Quiet Viewing (portrait and landscape desk-stand tidal clock with mounted or full-bleed framing, screen wake lock while active, peripheral three-stone footer, and auto-hiding paper control dock).
+  - Added native iOS ChimmoWidget extension: interactive Home Screen and StandBy widgets (Small, Medium, Large), Lock Screen three-stone accessory widgets, Dynamic Island and Lock Screen Live Activity peripheral reef indicators without ticking countdown seconds, and Control Center / Action Button quick toggles.
+  - Added offline 1200x1540 woodcut Tide Postcard export with custom 80-character colophon inscription and cinnabar artist chop, while preserving 100% of the 44-voice chamber synth, 6 physical-modeled natural soundscapes, stereo/speaker waves, 28 bilingual chamber pieces, 7 note friends, YIN-vDSP hum tuning, and OLED Night Lamp.
+
 ## 2.2.0 - 2026-11-27
 - Unified Three-Tab Kiln Ceramic Architecture:
   - Streamlined the app around Acoustic Field, Sound Library, and Kiln Atelier using cotton paper (#FBF7F0) and deep indigo night ink (#0E1326) palettes with darkened WCAG AA+ accents.

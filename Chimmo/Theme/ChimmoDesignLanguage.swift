@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Bespoke minimalist kiln ceramic symbol primitives rendered directly with SwiftUI vector paths.
+/// Bespoke minimalist printmaking & kiln symbol primitives rendered directly with 1.5px SwiftUI vector paths (zero emojis).
 public enum ChimmoCraftSymbol: String, CaseIterable, Sendable {
     case soundLibrary
     case nightLampHalo
@@ -11,6 +11,11 @@ public enum ChimmoCraftSymbol: String, CaseIterable, Sendable {
     case frissonSeed
     case washDroplet
     case speakerHeadphones
+    case tidestoneReef
+    case fullScreenFrame
+    case tideRuler
+    case readingGuide
+    case pomodoroCycle
 }
 
 public struct ChimmoCraftMark: View {
@@ -31,7 +36,7 @@ public struct ChimmoCraftMark: View {
             let s = min(w, h)
             let cx = w * 0.5
             let cy = h * 0.5
-            let lw = max(1.4, s * 0.088)
+            let lw = max(1.4, s * 0.085)
             let style = StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round)
             let accent = secondaryColor ?? color.opacity(0.45)
 
@@ -96,7 +101,7 @@ public struct ChimmoCraftMark: View {
 
             case .cardSeal:
                 let rect = CGRect(x: cx - s * 0.30, y: cy - s * 0.36, width: s * 0.60, height: s * 0.72)
-                ctx.stroke(RoundedRectangle(cornerRadius: s * 0.12, style: .continuous).path(in: rect), with: .color(color), style: style)
+                ctx.stroke(RoundedRectangle(cornerRadius: s * 0.10, style: .continuous).path(in: rect), with: .color(color), style: style)
                 let orbR = s * 0.13
                 ctx.fill(Path(ellipseIn: CGRect(x: cx - orbR, y: cy - orbR - s * 0.04, width: orbR * 2, height: orbR * 2)), with: .color(accent))
                 var line = Path()
@@ -165,6 +170,92 @@ public struct ChimmoCraftMark: View {
                 let rightCup = RoundedRectangle(cornerRadius: s * 0.06, style: .continuous).path(in: CGRect(x: cx + s * 0.20, y: cy - s * 0.02, width: cupW, height: cupH))
                 ctx.fill(leftCup, with: .color(color))
                 ctx.fill(rightCup, with: .color(color))
+
+            case .tidestoneReef:
+                // Iconic Tidestone mark (#i-mark: emerging reef silhouette + 2 woodcut tidal lines)
+                var reef = Path()
+                reef.move(to: CGPoint(x: cx - s * 0.34, y: cy + s * 0.08))
+                reef.addQuadCurve(
+                    to: CGPoint(x: cx + s * 0.10, y: cy + s * 0.08),
+                    control: CGPoint(x: cx - s * 0.13, y: cy - s * 0.42)
+                )
+                reef.closeSubpath()
+                ctx.fill(reef, with: .color(color))
+
+                var smallStone = Path()
+                smallStone.move(to: CGPoint(x: cx + s * 0.08, y: cy + s * 0.08))
+                smallStone.addQuadCurve(
+                    to: CGPoint(x: cx + s * 0.36, y: cy + s * 0.08),
+                    control: CGPoint(x: cx + s * 0.22, y: cy - s * 0.18)
+                )
+                smallStone.closeSubpath()
+                ctx.fill(smallStone, with: .color(accent))
+
+                for row in 0..<2 {
+                    let wy = cy + s * (0.20 + CGFloat(row) * 0.14)
+                    var wave = Path()
+                    wave.move(to: CGPoint(x: cx - s * 0.38, y: wy))
+                    wave.addQuadCurve(to: CGPoint(x: cx, y: wy), control: CGPoint(x: cx - s * 0.19, y: wy - s * 0.06))
+                    wave.addQuadCurve(to: CGPoint(x: cx + s * 0.38, y: wy), control: CGPoint(x: cx + s * 0.19, y: wy + s * 0.06))
+                    ctx.stroke(wave, with: .color(color), style: style)
+                }
+
+            case .fullScreenFrame:
+                // Corner framing brackets for Full-Screen Quiet Viewing (#i-window)
+                let d = s * 0.34
+                let arm = s * 0.16
+                var corners = Path()
+                for (sx, sy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+                    let px = cx + CGFloat(sx) * d
+                    let py = cy + CGFloat(sy) * d
+                    corners.move(to: CGPoint(x: px, y: py - CGFloat(sy) * arm))
+                    corners.addLine(to: CGPoint(x: px, y: py))
+                    corners.addLine(to: CGPoint(x: px - CGFloat(sx) * arm, y: py))
+                }
+                ctx.stroke(corners, with: .color(color), style: style)
+
+            case .tideRuler:
+                var base = Path()
+                base.move(to: CGPoint(x: cx - s * 0.38, y: cy + s * 0.16))
+                base.addLine(to: CGPoint(x: cx + s * 0.38, y: cy + s * 0.16))
+                for idx in 0...4 {
+                    let tx = cx - s * 0.32 + CGFloat(idx) * s * 0.16
+                    let th = idx.isMultiple(of: 2) ? s * 0.24 : s * 0.13
+                    base.move(to: CGPoint(x: tx, y: cy + s * 0.16))
+                    base.addLine(to: CGPoint(x: tx, y: cy + s * 0.16 - th))
+                }
+                ctx.stroke(base, with: .color(color), style: style)
+                var pointer = Path()
+                pointer.move(to: CGPoint(x: cx - s * 0.08, y: cy - s * 0.28))
+                pointer.addLine(to: CGPoint(x: cx + s * 0.08, y: cy - s * 0.28))
+                pointer.addLine(to: CGPoint(x: cx, y: cy - s * 0.13))
+                pointer.closeSubpath()
+                ctx.fill(pointer, with: .color(accent))
+
+            case .readingGuide:
+                // Open booklet icon (#i-book)
+                var book = Path()
+                book.move(to: CGPoint(x: cx, y: cy - s * 0.26))
+                book.addLine(to: CGPoint(x: cx, y: cy + s * 0.28))
+                book.move(to: CGPoint(x: cx, y: cy - s * 0.24))
+                book.addQuadCurve(to: CGPoint(x: cx - s * 0.36, y: cy - s * 0.20), control: CGPoint(x: cx - s * 0.18, y: cy - s * 0.30))
+                book.addLine(to: CGPoint(x: cx - s * 0.36, y: cy + s * 0.24))
+                book.addQuadCurve(to: CGPoint(x: cx, y: cy + s * 0.28), control: CGPoint(x: cx - s * 0.18, y: cy + s * 0.20))
+                book.move(to: CGPoint(x: cx, y: cy - s * 0.24))
+                book.addQuadCurve(to: CGPoint(x: cx + s * 0.36, y: cy - s * 0.20), control: CGPoint(x: cx + s * 0.18, y: cy - s * 0.30))
+                book.addLine(to: CGPoint(x: cx + s * 0.36, y: cy + s * 0.24))
+                book.addQuadCurve(to: CGPoint(x: cx, y: cy + s * 0.28), control: CGPoint(x: cx + s * 0.18, y: cy + s * 0.20))
+                ctx.stroke(book, with: .color(color), style: style)
+
+            case .pomodoroCycle:
+                // Ebb & flood dual tidal cycle arc
+                let r = s * 0.32
+                var ebbArc = Path()
+                ebbArc.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: .degrees(-150), endAngle: .degrees(-20), clockwise: false)
+                ctx.stroke(ebbArc, with: .color(color), style: style)
+                var floodArc = Path()
+                floodArc.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: .degrees(30), endAngle: .degrees(160), clockwise: false)
+                ctx.stroke(floodArc, with: .color(accent), style: style)
             }
         }
         .accessibilityHidden(true)
@@ -192,18 +283,18 @@ public enum StorybookSurfaceClarityPolicy: Sendable {
             return isNight ? 0.42 : 0.34
         }
         if reduceTransparency {
-            return isNight ? 0.24 : 0.18
+            return isNight ? 0.24 : 0.20
         }
-        return isNight ? 0.14 : 0.11
+        return isNight ? 0.15 : 0.14
     }
 }
 
 /// Nested radius scale descending cleanly from stage to tile.
 public enum ChimmoRadius {
-    public static let stage: CGFloat = 28
-    public static let card: CGFloat = 22
-    public static let inner: CGFloat = 16
-    public static let tile: CGFloat = 14
+    public static let stage: CGFloat = 24
+    public static let card: CGFloat = 18
+    public static let inner: CGFloat = 14
+    public static let tile: CGFloat = 12
     public static let chip: CGFloat = 10
 }
 
@@ -224,13 +315,13 @@ public struct StorybookTactileButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed && !reduceMotion
         configuration.label
             .offset(y: pressed ? sinkY : 0)
-            .scaleEffect(pressed ? 0.975 : 1.0)
+            .scaleEffect(pressed ? 0.978 : 1.0)
             .opacity(configuration.isPressed && reduceMotion ? 0.78 : 1.0)
-            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.64), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.66), value: configuration.isPressed)
     }
 }
 
-/// Minimal kiln glaze bead accent for section anchors.
+/// Minimal mineral seal bead accent for section anchors.
 public struct ChimmoResonanceBead: View {
     public var size: CGFloat
     public var isNight: Bool
@@ -246,18 +337,16 @@ public struct ChimmoResonanceBead: View {
         let beadTheme = ChimmoPalette(isNight: isNight)
         let core = tint ?? (isNight ? beadTheme.nightLampGold : beadTheme.homeAnchor)
         ZStack {
-            Circle().fill(core)
-            Circle()
-                .fill(Color.white.opacity(isNight ? 0.45 : 0.68))
-                .frame(width: size * 0.28, height: size * 0.28)
-                .offset(x: -size * 0.16, y: -size * 0.18)
+            RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
+                .fill(core)
+                .rotationEffect(.degrees(-4))
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
     }
 }
 
-/// Unified section heading with combined VoiceOver `.isHeader` semantics and AX1-AX5 flow.
+/// Unified editorial section heading with combined VoiceOver `.isHeader` semantics and AX1-AX5 flow.
 public struct ChimmoSectionTitle: View {
     public let title: String
     public var detail: String?
@@ -283,9 +372,9 @@ public struct ChimmoSectionTitle: View {
             if type.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .center, spacing: 8) {
-                        ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
+                        ChimmoResonanceBead(size: 9, isNight: isNight, tint: tint)
                         Text(title)
-                            .font(.system(.title3, design: .rounded).weight(.bold))
+                            .font(.system(.title3, design: .serif).weight(.bold))
                             .foregroundStyle(sectionTheme.primaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -294,16 +383,16 @@ public struct ChimmoSectionTitle: View {
                             .font(.footnote)
                             .foregroundStyle(sectionTheme.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.leading, 18)
+                            .padding(.leading, 17)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 8) {
-                        ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
+                        ChimmoResonanceBead(size: 9, isNight: isNight, tint: tint)
                         Text(title)
-                            .font(.system(.title3, design: .rounded).weight(.bold))
+                            .font(.system(.title3, design: .serif).weight(.bold))
                             .foregroundStyle(sectionTheme.primaryInk)
                             .fixedSize(horizontal: true, vertical: false)
                         Spacer(minLength: 8)
@@ -317,9 +406,9 @@ public struct ChimmoSectionTitle: View {
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(alignment: .center, spacing: 8) {
-                            ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
+                            ChimmoResonanceBead(size: 9, isNight: isNight, tint: tint)
                             Text(title)
-                                .font(.system(.title3, design: .rounded).weight(.bold))
+                                .font(.system(.title3, design: .serif).weight(.bold))
                                 .foregroundStyle(sectionTheme.primaryInk)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -328,7 +417,7 @@ public struct ChimmoSectionTitle: View {
                                 .font(.footnote)
                                 .foregroundStyle(sectionTheme.secondaryInk)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.leading, 18)
+                                .padding(.leading, 17)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -388,7 +477,6 @@ public struct ChimmoFlowRow: Layout {
             let ideal = subview.sizeThatFits(ProposedViewSize(width: maxW, height: nil))
             let cappedW = min(maxW, ideal.width)
             let s = CGSize(width: cappedW, height: ideal.height)
-            // `x` already includes trailing `spacing` from previous item, so do NOT add `spacing` again.
             if x > bounds.minX && (x - bounds.minX) + s.width > maxW {
                 x = bounds.minX
                 y += rowH + lineSpacing
@@ -405,7 +493,7 @@ public struct ChimmoFlowRow: Layout {
     }
 }
 
-/// Cotton paper & deep indigo matte kiln card modifier.
+/// Editorial printmaking paper & basalt stone matte card modifier.
 public struct ChimmoAtelierCardModifier: ViewModifier {
     public let palette: ChimmoPalette
     public var radius: CGFloat
@@ -434,24 +522,24 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
             reduceTransparency: reduceTransparency,
             increasedContrast: increased
         )
-        let cardShadow = palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.26)
+        let cardShadow = palette.elevationShadow(dayOpacity: 0.06, nightOpacity: 0.28)
 
         content
             .background {
                 shape
                     .fill(palette.cardSurface)
-                    .shadow(color: cardShadow, radius: dark ? 10 : 8, y: 3)
+                    .shadow(color: cardShadow, radius: dark ? 10 : 7, y: 3)
                     .overlay {
                         if let tint,
                            StorybookSurfaceClarityPolicy.showsTranslucentTintWash(reduceTransparency: reduceTransparency) {
-                            shape.fill(tint.opacity(dark ? 0.14 : 0.07))
+                            shape.fill(tint.opacity(dark ? 0.13 : 0.06))
                         }
                     }
                     .overlay {
                         shape.strokeBorder(
                             (tint != nil && increased)
                                 ? tint!.opacity(0.75)
-                                : (dark ? palette.primaryInk.opacity(borderOpacity) : Color(hex: 0x0F172A).opacity(borderOpacity)),
+                                : (dark ? palette.primaryInk.opacity(borderOpacity) : Color(hex: 0x263D39).opacity(borderOpacity)),
                             lineWidth: borderWidth
                         )
                     }
@@ -460,7 +548,7 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
     }
 }
 
-/// Accessible matte-glaze pill button with guaranteed foreground contrast in both light and dark themes.
+/// Accessible matte mineral pill button with guaranteed foreground contrast in both light and dark themes.
 public struct ChimmoVinylButtonStyle: ButtonStyle {
     public let palette: ChimmoPalette
     public var tint: Color?
@@ -486,25 +574,24 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         let dark = palette.isNight
-        let resolvedTint = tint ?? palette.prominentFill
+        let resolvedTint = tint ?? palette.celadonAccent
         let pressed = configuration.isPressed
         let increased = (contrast == .increased)
         let highClarity = reduceTransparency || increased
         let shape = RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
 
         let bodyFill: Color = prominent ? resolvedTint : palette.cardSurface
-
         let labelColor: Color = prominent ? palette.contrastInkOnAccent : palette.primaryInk
 
         let strokeColor: Color = {
             if prominent {
                 return increased ? palette.primaryInk : resolvedTint.opacity(0.45)
             }
-            return increased ? resolvedTint.opacity(0.95) : resolvedTint.opacity(dark ? 0.55 : 0.40)
+            return increased ? resolvedTint.opacity(0.95) : resolvedTint.opacity(dark ? 0.55 : 0.36)
         }()
 
         let shadowColor = prominent
-            ? palette.elevationShadow(dayOpacity: 0.16, nightOpacity: 0.34)
+            ? palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.34)
             : palette.elevationShadow(dayOpacity: 0.05, nightOpacity: 0.16)
 
         configuration.label
@@ -517,7 +604,7 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
                     .fill(bodyFill)
                     .overlay {
                         if !prominent && !highClarity {
-                            shape.fill(resolvedTint.opacity(dark ? 0.12 : 0.07))
+                            shape.fill(resolvedTint.opacity(dark ? 0.12 : 0.06))
                         }
                     }
                     .shadow(color: shadowColor, radius: pressed ? 1.5 : (prominent ? 6 : 2.5), y: pressed ? 0.8 : (prominent ? 3 : 1.5))
@@ -535,8 +622,8 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
             .contentShape(shape)
             .opacity(enabled ? (pressed && reduceMotion ? 0.82 : 1.0) : 0.45)
             .offset(y: !reduceMotion && pressed ? 1.5 : 0)
-            .scaleEffect(!reduceMotion && pressed ? 0.975 : 1.0)
-            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.62), value: pressed)
+            .scaleEffect(!reduceMotion && pressed ? 0.978 : 1.0)
+            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.64), value: pressed)
     }
 }
 

@@ -3,52 +3,50 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咩哞 · Mie &amp; Mou｜100% 离线声波共振与室内乐工坊</title>
-  <meta name="description" content="咩哞（Mie &amp; Mou）是一款纯本机离线的声波共振与室内乐听觉艺术工具：四重声波频段、个人轻哼调频、琥珀夜灯暗屏与静态明信片分享。" />
+  <title>咩哞 · Mie &amp; Mou｜石候版画潮汐钟 · 100% 离线白噪音与室内乐工坊</title>
+  <meta name="description" content="咩哞（Mie &amp; Mou）v3.0 融合《石候 · Tidestone》木刻潮间带版画与平静技术哲学：三块礁石安静读潮、桌面与锁屏交互小组件、屏幕满屏静观、番茄潮汐与 6 种纯本机离线白噪音。" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="磨石工坊 · Mosto Works">
-  <meta property="og:title" content="咩哞 · Mie &amp; Mou｜100% 离线声波共振与室内乐工坊">
-  <meta property="og:description" content="咩哞（Mie &amp; Mou）是一款纯本机离线的声波共振与室内乐听觉艺术工具：四重声波频段、个人轻哼调频、琥珀夜灯暗屏与静态明信片分享。">
+  <meta property="og:title" content="咩哞 · Mie &amp; Mou｜石候版画潮汐钟 · 100% 离线白噪音与室内乐工坊">
+  <meta property="og:description" content="把这片海放在视野一角。三块石头，足够读出一段时间。支持桌面交互 Widget、满屏静观、专注退潮、番茄潮汐与 28 首离线室内乐。">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://miemou.mostoworks.com/">
-  <link rel="icon" type="image/svg+xml" href="assets/miemou-day.png" media="(prefers-color-scheme: light)">
-  <link rel="icon" type="image/svg+xml" href="assets/miemou-day.png" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" href="assets/miemou-day.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/png" href="assets/miemou-dark.png" media="(prefers-color-scheme: dark)">
   <style>
     :root {
-      --bg: #F5F7FA;
-      --surface: #E9EEF5;
-      --card: #FFFFFF;
-      --ink: #0F172A;
-      --muted: #475569;
-      --border: rgba(15, 23, 42, 0.10);
-      --accent: #2B6865;
-      --accent-ink: #FFFFFF;
-      --terracotta: #A63C28;
-      --cobalt: #256291;
-      --violet: #6246A8;
-      --amber: #7D4806;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
-      --device-shadow: 0 36px 72px -20px rgba(15, 23, 42, 0.28), 0 8px 20px rgba(15, 23, 42, 0.12);
-      --radius-stage: 28px;
-      --radius-card: 22px;
-      --radius-inner: 16px;
+      --bg: #F3F1E9;
+      --surface: #EAE6DA;
+      --mount: #FAF8F1;
+      --card: #FAF8F1;
+      --ink: #223630;
+      --muted: #5A6B63;
+      --border: rgba(34, 54, 48, 0.12);
+      --accent: #244D49;
+      --accent-ink: #FAF8F1;
+      --rust: #9C4B32;
+      --sand: #E6DFCE;
+      --shadow: 0 16px 38px rgba(34, 54, 48, 0.08);
+      --device-shadow: 0 36px 74px -18px rgba(24, 38, 34, 0.28), 0 8px 20px rgba(24, 38, 34, 0.12);
+      --radius-stage: 24px;
+      --radius-card: 18px;
+      --radius-inner: 13px;
     }
 
     html[data-theme="night"] {
-      --bg: #080B12;
-      --surface: #0E1422;
-      --card: #121826;
-      --ink: #F1F5F9;
-      --muted: #B8C4DA;
-      --border: rgba(241, 245, 249, 0.14);
-      --accent: #7ECBC5;
-      --accent-ink: #080B12;
-      --terracotta: #F29476;
-      --cobalt: #78BAFA;
-      --violet: #BAA3FF;
-      --amber: #FFB84D;
-      --shadow: 0 16px 40px rgba(2, 4, 12, 0.48);
-      --device-shadow: 0 42px 88px -18px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.10);
+      --bg: #0A0F10;
+      --surface: #151E20;
+      --mount: #121A1B;
+      --card: #121A1B;
+      --ink: #EAE6DC;
+      --muted: #9BA9A4;
+      --border: rgba(234, 230, 220, 0.13);
+      --accent: #76B5AE;
+      --accent-ink: #0A0F10;
+      --rust: #D88368;
+      --sand: #1C2627;
+      --shadow: 0 18px 44px rgba(0, 0, 0, 0.54);
+      --device-shadow: 0 42px 88px -16px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.10);
     }
 
     * { box-sizing: border-box; }
@@ -58,31 +56,35 @@
       padding: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       overflow-x: clip;
     }
+    .serif {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, "Times New Roman", serif;
+    }
     a { color: var(--accent); text-decoration: none; }
     a:hover, a:focus-visible { text-decoration: underline; }
-    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-    button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
 
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
-    section { padding: 38px 0; scroll-margin-top: 76px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    section { padding: 40px 0; scroll-margin-top: 76px; }
 
     .skip-link {
-      position: fixed; top: -100px; left: 16px; z-index: 100;
-      padding: 10px 16px; border-radius: 999px; background: #0F172A; color: #FFFFFF;
-      font-size: 13px; font-weight: 600; text-decoration: none;
+      position: fixed; top: -100px; left: 16px; z-index: 200;
+      padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--mount);
+      font-size: 13px; font-weight: 700; text-decoration: none;
     }
     .skip-link:focus { top: 14px; }
 
     header {
       position: sticky; top: 0; z-index: 40;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border-bottom: 1px solid var(--border);
     }
     .nav-bar {
@@ -91,16 +93,20 @@
     }
     .brand {
       display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
-      padding: 4px 2px; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.015em; color: var(--ink);
+      padding: 4px 2px; font-weight: 800; font-size: 1.04rem; letter-spacing: -0.01em; color: var(--ink);
     }
     .brand:hover { text-decoration: none; }
     .brand img { width: 30px; height: 30px; border-radius: 8px; display: block; object-fit: cover; }
+    .chop-tag {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 1px 6px; border-radius: 4px; border: 1.2px solid var(--rust);
+      color: var(--rust); font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+    }
 
     .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .nav-link {
-      display: inline-flex; align-items: center; min-height: 40px; padding: 0 11px;
-      font-size: 0.9rem; font-weight: 600; color: var(--muted); border-radius: 999px;
-      position: relative;
+      display: inline-flex; align-items: center; min-height: 38px; padding: 0 11px;
+      font-size: 0.88rem; font-weight: 600; color: var(--muted); border-radius: 999px;
     }
     .nav-link:hover { color: var(--ink); text-decoration: none; background: var(--surface); }
     .nav-link.active { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
@@ -110,192 +116,291 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       min-height: 40px; min-width: 40px; padding: 0 14px; border-radius: 999px;
       background: var(--card); border: 1px solid var(--border);
-      font-size: 0.86rem; font-weight: 700; color: var(--ink);
+      font-size: 0.85rem; font-weight: 700; color: var(--ink);
       transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
     }
     .pill-btn:hover { transform: translateY(-1px); border-color: var(--accent); text-decoration: none; }
     .pill-btn[aria-pressed="true"], .pill-btn[aria-selected="true"], .pill-btn.primary {
       background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
     }
-    .charge-fill {
-      position: absolute; inset: 0; width: 0%; background: var(--amber); opacity: 0.28;
-      pointer-events: none; transition: width 60ms linear;
-    }
+    .pill-btn.rust-outline { border-color: color-mix(in srgb, var(--rust) 50%, var(--border)); color: var(--rust); }
 
-    /* Hero + Interactive Resonance Field */
+    /* Hero + Live Tidestone Print Studio */
     .hero {
-      padding: 40px 0 32px;
-      display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 30px; align-items: center;
+      padding: 36px 0 28px;
+      display: grid; grid-template-columns: 0.94fr 1.06fr; gap: 32px; align-items: start;
     }
-    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 24px; } }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 22px; } }
     .hero-icon-row { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 14px; }
     .hero-app-icon {
       width: 54px; height: 54px; border-radius: 14px; display: block; object-fit: cover;
-      box-shadow: 0 12px 26px -8px rgba(15, 23, 42, 0.24); border: 1px solid var(--border);
+      box-shadow: 0 12px 24px -8px rgba(34, 54, 48, 0.24); border: 1px solid var(--border);
     }
     .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px;
       background: var(--surface); border: 1px solid var(--border);
-      font-size: 0.84rem; font-weight: 700; color: var(--accent);
+      font-size: 0.82rem; font-weight: 700; color: var(--accent);
     }
     h1 {
-      font-family: "Fraunces", "Noto Serif SC", Georgia, serif;
-      margin: 0 0 14px; font-size: clamp(2.0rem, 4.1vw, 3.0rem);
-      line-height: 1.16; letter-spacing: -0.025em;
+      margin: 0 0 14px; font-size: clamp(1.95rem, 3.8vw, 2.82rem);
+      line-height: 1.2; letter-spacing: -0.02em; font-weight: 700;
     }
-    .lead { margin: 0 0 20px; color: var(--muted); font-size: 1.03rem; max-width: 52ch; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
-    .meta-tag { padding: 7px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
-    .hero-cta-row { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; }
-
-    .studio-card {
+    .lead { margin: 0 0 18px; color: var(--muted); font-size: 1.0rem; max-width: 52ch; }
+    .three-stones-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 20px;
+    }
+    .stone-stage-chip {
+      padding: 10px 11px; border-radius: var(--radius-inner);
       background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-stage); padding: 20px; box-shadow: var(--shadow);
+      text-align: left; transition: border-color 150ms ease, background 150ms ease;
+    }
+    .stone-stage-chip.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 9%, var(--card));
+    }
+    .stone-stage-chip strong { display: block; font-size: 0.9rem; }
+    .stone-stage-chip small { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.82rem; font-weight: 600; color: var(--muted); }
+    .meta-tag { padding: 6px 11px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); }
+    .hero-cta-row { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Mounted Woodcut Plate Card */
+    .studio-card {
+      background: var(--mount); border: 1px solid var(--border);
+      border-radius: var(--radius-stage); padding: 18px; box-shadow: var(--shadow);
+    }
+    .plate-topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px; font-size: 0.82rem; color: var(--muted);
+    }
+    .plate-title-group { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); }
+    .mount-frame {
+      position: relative;
+      padding: 13px;
+      border-radius: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
     .canvas-shell {
-      position: relative; height: 246px; border-radius: var(--radius-card);
-      background: var(--surface); border: 1px solid var(--border);
-      overflow: hidden; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center;
-      margin-bottom: 14px; cursor: ew-resize;
+      position: relative;
+      aspect-ratio: 16 / 10;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--mount);
+      border: 1px solid var(--border);
+      cursor: pointer;
     }
-    #waveCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .vessel-readout { position: relative; z-index: 2; pointer-events: none; padding: 12px; }
-    .vessel-hz {
-      font-family: "JetBrains Mono", monospace;
-      font-size: clamp(2.0rem, 3.8vw, 2.55rem); font-weight: 700;
-      font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+    #tideCanvas { width: 100%; height: 100%; display: block; }
+    .plate-caption-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 10px; font-size: 0.84rem;
     }
-    .vessel-band { font-size: 0.96rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
-    .vessel-sub { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
-    .drag-hint {
-      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-      font-size: 11.5px; font-weight: 600; color: var(--muted);
-      background: color-mix(in srgb, var(--card) 84%, transparent);
-      padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); pointer-events: none;
-    }
-    .controls-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    @media (max-width: 480px) { .controls-grid { grid-template-columns: repeat(2, 1fr); } }
-    .band-btn {
-      min-height: 48px; padding: 6px 8px; border-radius: var(--radius-inner);
-      background: var(--surface); border: 1px solid var(--border);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 0.86rem;
-    }
-    .band-btn span.sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
-    .band-btn[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-    .band-btn[aria-selected="true"] span.sub { color: var(--accent-ink); opacity: 0.9; }
-    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .action-row .primary-flex { flex: 1 1 148px; min-height: 46px; }
-    .wash-row {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px;
-      border-top: 1px solid var(--border);
+    .plate-stage-readout { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .plate-stage-name { font-weight: 800; font-size: 1.02rem; color: var(--ink); }
+    .plate-stage-desc { color: var(--muted); font-size: 0.83rem; }
+    .rem-badge {
+      font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.8rem;
+      color: var(--rust); padding: 2px 9px; border-radius: 999px;
+      background: color-mix(in srgb, var(--rust) 10%, transparent);
     }
 
-    /* Interactive 3-Tab iOS Device Preview */
+    /* 50-Tick Tide Ruler */
+    .ruler-wrap {
+      padding: 8px 10px 10px; border-radius: var(--radius-inner);
+      background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px;
+      user-select: none; touch-action: none; cursor: ew-resize;
+    }
+    .ruler-labels {
+      display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700;
+      color: var(--muted); margin-bottom: 5px;
+    }
+    #rulerSvg { width: 100%; height: 24px; display: block; }
+
+    /* Mode Selector + Presets + Sound Pebbles */
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .mode-btn {
+      min-height: 44px; padding: 6px 8px; border-radius: var(--radius-inner);
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.85rem;
+    }
+    .mode-btn small { font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+    .mode-btn[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .mode-btn[aria-selected="true"] small { color: var(--accent-ink); opacity: 0.88; }
+
+    .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .chip-sm {
+      min-height: 34px; padding: 0 11px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.79rem; font-weight: 700; color: var(--ink);
+    }
+    .chip-sm[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+      border-color: var(--accent); color: var(--accent);
+    }
+
+    .pebble-row {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) { .pebble-row { grid-template-columns: repeat(3, 1fr); } }
+    .pebble-btn {
+      min-height: 38px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.8rem; font-weight: 700; color: var(--muted);
+    }
+    .pebble-btn[aria-pressed="true"] {
+      background: var(--ink); color: var(--mount); border-color: var(--ink);
+    }
+
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .action-row .primary-flex { flex: 1 1 150px; min-height: 44px; }
+
+    /* Postcard Modal / Drawer */
+    .postcard-drawer {
+      margin-top: 12px; padding: 14px; border-radius: var(--radius-inner);
+      background: var(--bg); border: 1px solid var(--border); display: none;
+    }
+    .postcard-drawer.open { display: block; }
+    .postcard-input-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .postcard-input {
+      flex: 1 1 200px; min-height: 40px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--mount); font-size: 0.88rem;
+    }
+
+    /* Full-Screen Quiet Viewing Overlay */
+    .ambient-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      background: var(--bg); color: var(--ink);
+      display: none; flex-direction: column; justify-content: space-between;
+      padding: 20px;
+    }
+    .ambient-overlay.open { display: flex; }
+    .ambient-stage {
+      flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 0;
+    }
+    .ambient-mount {
+      width: min(94vw, 1180px); height: min(74vh, 720px);
+      padding: 18px; border-radius: 20px; background: var(--mount);
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+      display: flex; flex-direction: column;
+    }
+    #ambientCanvas { width: 100%; height: 100%; border-radius: 12px; display: block; }
+    .ambient-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 16px; border-radius: 999px;
+      background: color-mix(in srgb, var(--mount) 92%, transparent);
+      border: 1px solid var(--border);
+    }
+
+    /* Section Headers & Showcase */
     .sec-head { margin-bottom: 20px; }
-    .sec-head h2 { margin: 0 0 6px; font-size: clamp(1.4rem, 2.6vw, 1.95rem); letter-spacing: -0.02em; }
-    .sec-head p { margin: 0; color: var(--muted); max-width: 62ch; }
+    .sec-head h2 { margin: 0 0 6px; font-size: clamp(1.38rem, 2.5vw, 1.9rem); letter-spacing: -0.015em; }
+    .sec-head p { margin: 0; color: var(--muted); max-width: 66ch; }
 
     .preview-grid {
       display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 32px; align-items: center;
+      gap: 30px; align-items: center;
       background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-stage); padding: 28px; box-shadow: var(--shadow);
+      border-radius: var(--radius-stage); padding: 26px; box-shadow: var(--shadow);
     }
-    @media (max-width: 840px) { .preview-grid { grid-template-columns: 1fr; padding: 20px; } }
-    .preview-tabs { display: grid; gap: 12px; }
+    @media (max-width: 840px) { .preview-grid { grid-template-columns: 1fr; padding: 18px; } }
+    .preview-tabs { display: grid; gap: 10px; }
     .preview-tab-card {
-      text-align: left; padding: 16px 18px; border-radius: 18px;
-      background: var(--surface); border: 1.5px solid transparent;
-      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+      text-align: left; padding: 15px 17px; border-radius: 16px;
+      background: var(--bg); border: 1.5px solid transparent;
+      transition: border-color .18s ease, transform .18s ease;
     }
     .preview-tab-card:hover { transform: translateX(2px); }
     .preview-tab-card.active {
-      background: var(--card); border-color: var(--accent);
-      box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--accent) 45%, transparent);
+      background: var(--mount); border-color: var(--accent);
     }
-    .preview-tab-card strong { display: block; font-size: 1rem; margin-bottom: 4px; color: var(--ink); }
-    .preview-tab-card span { display: block; font-size: 0.88rem; color: var(--muted); line-height: 1.55; }
+    .preview-tab-card strong { display: block; font-size: 0.98rem; margin-bottom: 3px; color: var(--ink); }
+    .preview-tab-card span { display: block; font-size: 0.86rem; color: var(--muted); line-height: 1.55; }
 
     .ios-mock-wrap { display: flex; justify-content: center; }
     .ios-device {
-      width: 274px; aspect-ratio: 9 / 19; border-radius: 42px; padding: 10px;
-      background: linear-gradient(145deg, #343A46 0%, #171A21 50%, #0B0D12 100%);
+      width: 282px; aspect-ratio: 9 / 19; border-radius: 42px; padding: 10px;
+      background: linear-gradient(145deg, #2E3533 0%, #171C1B 50%, #0B0E0E 100%);
       box-shadow: var(--device-shadow); position: relative;
     }
     .ios-island {
       position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
-      width: 72px; height: 20px; border-radius: 999px; background: #050608; z-index: 4;
+      width: 96px; height: 22px; border-radius: 999px; background: #050707; z-index: 4;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 9px;
+      color: #8CC8C1; font-size: 9.5px; font-weight: 700;
     }
+    .island-dots { display: inline-flex; gap: 3px; align-items: center; }
+    .island-dots i { width: 5px; height: 5px; border-radius: 50%; background: #8CC8C1; display: inline-block; }
+    .island-dots i.dim { opacity: 0.28; }
     .ios-screen {
       width: 100%; height: 100%; border-radius: 32px; overflow: hidden;
       background: var(--bg); color: var(--ink);
       display: flex; flex-direction: column; justify-content: space-between;
-      padding: 46px 16px 14px; transition: background .3s ease, color .3s ease;
+      padding: 48px 14px 14px; transition: background .3s ease, color .3s ease;
     }
     .ios-screen.oled-night { background: #000000; color: #F2C97D; }
-    .ios-screen-panel { display: none; flex-direction: column; gap: 12px; flex: 1; }
+    .ios-screen-panel { display: none; flex-direction: column; gap: 10px; flex: 1; }
     .ios-screen-panel.active { display: flex; }
 
-    .mock-dial-ring {
-      width: 158px; height: 158px; margin: 12px auto 6px; border-radius: 50%;
-      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, var(--surface)) 0%, var(--surface) 70%);
-      border: 1px solid var(--border); display: flex; flex-direction: column;
-      align-items: center; justify-content: center; position: relative;
+    .widget-mock-card {
+      border-radius: 18px; padding: 11px; background: var(--mount);
+      border: 1px solid var(--border); box-shadow: 0 6px 16px rgba(34, 54, 48, 0.08);
     }
-    .mock-dial-ring::after {
-      content: ""; position: absolute; inset: 14px; border-radius: 50%;
-      border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+    .widget-mini-sea {
+      height: 76px; border-radius: 10px; position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #244D49 0%, #2D5D58 58%, #E6DFCE 59%, #F3F1E9 100%);
+      margin-bottom: 8px; border: 1px solid var(--border);
     }
-    .mock-dial-icon { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; }
+    .widget-stone {
+      position: absolute; border-radius: 50%; background: #EAE4D6; border: 1.5px solid #223630;
+    }
     .mock-track-row {
-      padding: 10px 12px; border-radius: 14px; background: var(--surface);
+      padding: 9px 11px; border-radius: 12px; background: var(--mount);
       border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
-      font-size: 12.5px;
+      font-size: 12px;
     }
-    .mock-track-row strong { display: block; font-size: 13px; }
-    .mock-track-row small { color: var(--muted); font-size: 11px; }
-    .mock-postcard {
-      border-radius: 16px; padding: 16px 12px; text-align: center;
-      background: linear-gradient(160deg, #0A101E 0%, #141C30 100%);
-      border: 1px solid rgba(242, 201, 125, 0.28); color: #F2C97D;
-    }
-    .mock-postcard img { width: 58px; height: 58px; border-radius: 14px; margin: 0 auto 8px; display: block; }
+    .mock-track-row strong { display: block; font-size: 12.5px; }
+    .mock-track-row small { color: var(--muted); font-size: 10.5px; }
     .ios-tabbar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      padding-top: 10px; border-top: 1px solid var(--border); text-align: center; font-size: 11px; font-weight: 700;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      padding-top: 9px; border-top: 1px solid var(--border); text-align: center; font-size: 10.5px; font-weight: 700;
     }
-    .ios-tabbar span { opacity: 0.55; }
-    .ios-tabbar span.on { opacity: 1; color: var(--accent); }
-    .ios-screen.oled-night .ios-tabbar { border-top-color: rgba(242, 201, 125, 0.2); }
-    .ios-screen.oled-night .ios-tabbar span.on { color: #F2C97D; }
+    .ios-tabbar button { opacity: 0.56; padding: 4px 0; font-weight: 700; font-size: 10.5px; }
+    .ios-tabbar button.on { opacity: 1; color: var(--accent); }
+    .ios-screen.oled-night .ios-tabbar { border-top-color: rgba(242, 201, 125, 0.22); }
+    .ios-screen.oled-night .ios-tabbar button.on { color: #F2C97D; }
 
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 920px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .grid-4 { grid-template-columns: 1fr; } }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-card); padding: 20px; box-shadow: var(--shadow);
     }
-    .card-icon {
-      width: 44px; height: 44px; border-radius: 14px; background: var(--surface);
-      display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;
+    .card-kicker {
+      font-size: 0.74rem; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; color: var(--rust); margin-bottom: 6px;
     }
-    .card h3 { margin: 0 0 8px; font-size: 1.08rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .card h3 { margin: 0 0 8px; font-size: 1.06rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.91rem; }
 
     .disclaimer-box {
       background: var(--surface); border: 1px solid var(--border);
-      border-left: 4px solid var(--terracotta); border-radius: var(--radius-inner);
-      padding: 18px 20px; color: var(--muted); font-size: 0.94rem;
+      border-left: 4px solid var(--rust); border-radius: var(--radius-inner);
+      padding: 18px 20px; color: var(--muted); font-size: 0.92rem;
     }
     .disclaimer-box strong { color: var(--ink); }
 
     footer {
       margin-top: 24px; padding: 28px 0 42px; border-top: 1px solid var(--border);
-      color: var(--muted); font-size: 0.90rem;
+      color: var(--muted); font-size: 0.89rem;
     }
     .footer-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
@@ -305,171 +410,262 @@
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#field">跳至正文</a>
+  <a class="skip-link" href="#tidestone">跳至石候版画</a>
   <header>
     <div class="wrap nav-bar">
-      <a class="brand" href="#field" id="brandLink" aria-label="咩哞 · Mie &amp; Mou">
-        <img class="miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞声学共振盘图标" width="30" height="30">
+      <a class="brand" href="#tidestone" aria-label="咩哞 · Mie &amp; Mou">
+        <img class="miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞图标" width="30" height="30">
         <span data-i18n="brandTitle">咩哞 · Mie &amp; Mou</span>
+        <span class="chop-tag">石候</span>
       </a>
 
-      <nav class="nav-actions" id="primaryNav" aria-label="主导航">
+      <nav class="nav-actions" aria-label="主导航">
         <a class="nav-link" href="https://mostoworks.com/" style="font-weight:700;color:var(--ink);" data-i18n="navStudio">← 磨石工坊</a>
-        <a class="nav-link active" href="#field" data-i18n="navField">声场试听</a>
-        <a class="nav-link" href="#preview" data-i18n="navPreview">实机预览</a>
-        <a class="nav-link" href="#pillars" data-i18n="navPillars">三页架构</a>
+        <a class="nav-link active" href="#tidestone" data-i18n="navTide">石候读潮</a>
+        <a class="nav-link" href="#surfaces" data-i18n="navSurfaces">组件与满屏</a>
+        <a class="nav-link" href="#calm" data-i18n="navCalm">平静技术</a>
         <a class="nav-link" href="#safety" data-i18n="navSafety">非医疗声明</a>
         <button id="langToggle" class="pill-btn" type="button" aria-label="Switch to English">EN</button>
         <button id="themeToggle" class="pill-btn" type="button" aria-pressed="false" aria-label="切换夜色主题">
-          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
-          <span data-i18n="themeBtn">夜色</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
+          <span data-i18n="themeBtn">玄武夜</span>
         </button>
-        <a class="pill-btn primary" href="https://testflight.apple.com/join/n47przmf" target="_blank" rel="noopener noreferrer" data-i18n="tfNav">TestFlight</a>
+        <a class="pill-btn primary" href="https://testflight.apple.com/join/n47przmf" target="_blank" rel="noopener noreferrer">TestFlight</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero" id="field">
+    <section class="hero" id="tidestone">
       <div>
         <div class="hero-icon-row">
           <img class="hero-app-icon miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞应用图标" width="54" height="54">
-          <div class="eyebrow"><span data-i18n="eyebrow">iOS 纯离线伴眠白噪音与轻音乐</span></div>
+          <div class="eyebrow"><span data-i18n="eyebrow">v3.0 石候核心 · 平静技术潮汐声景钟</span></div>
         </div>
-        <h1 data-i18n="heroTitle">纯离线伴眠声波与轻音乐，睡前专注随时听。</h1>
+        <h1 class="serif" data-i18n="heroTitle">把这片海放在视野一角。三块石头，足够读出一段时间。</h1>
         <p class="lead" data-i18n="heroLead">
-          不用注册、不连网，点开就能听见柔和的舒缓声波与 28 首钢琴大提琴纯音乐。对着手机轻哼一声，本机即刻配出舒服音调，陪你白天专注、睡前放松。
+          不靠跳动催促的倒计时读秒。咩哞将原创潮间带木刻版画《石候》与 100% 本地离线的 6 种自然白噪音、番茄潮汐与 28 首室内乐融为一体：通过桌面 Widget 或屏幕满屏静观，在余光里安静陪伴专注、休整与伴眠。
         </p>
+
+        <div class="three-stones-strip" aria-label="三石读潮阶段">
+          <button type="button" class="stone-stage-chip active" data-jump-ebb="0.08">
+            <strong class="serif" data-i18n="st1Title">01 满潮 · 一礁</strong>
+            <small data-i18n="st1Desc">孤礁初露水面，专注或白噪音刚开启</small>
+          </button>
+          <button type="button" class="stone-stage-chip" data-jump-ebb="0.54">
+            <strong class="serif" data-i18n="st2Title">02 半潮 · 二石</strong>
+            <small data-i18n="st2Desc">中间石脊显露，时间已安稳行至中途</small>
+          </button>
+          <button type="button" class="stone-stage-chip" data-jump-ebb="0.96">
+            <strong class="serif" data-i18n="st3Title">03 潮尽 · 三石连岸</strong>
+            <small data-i18n="st3Desc">三石与岸相连，画面安静停驻等你抬眼</small>
+          </button>
+        </div>
+
         <div class="hero-meta">
-          <span class="meta-tag" data-i18n="metaOffline">100% 离线运行</span>
-          <span class="meta-tag" data-i18n="metaAudio">28 首室内乐 · 44 声部</span>
-          <span class="meta-tag" data-i18n="metaLamp">OLED 琥珀暗屏</span>
+          <span class="meta-tag" data-i18n="metaWidget">桌面 / 待机 / 灵动岛 Widget</span>
+          <span class="meta-tag" data-i18n="metaFull">横竖屏满屏静观</span>
+          <span class="meta-tag" data-i18n="metaOffline">100% 离线零追踪</span>
         </div>
         <div class="hero-cta-row">
-          <a class="pill-btn primary" href="https://testflight.apple.com/join/n47przmf" target="_blank" rel="noopener noreferrer" data-i18n="tfBtn">加入 TestFlight 公测</a>
-          <a class="pill-btn" href="#preview" data-i18n="previewBtn">查看三页实机预览</a>
+          <a class="pill-btn primary" href="https://testflight.apple.com/join/n47przmf" target="_blank" rel="noopener noreferrer" data-i18n="tfBtn">加入 iOS TestFlight 公测</a>
+          <button id="openAmbientHeroBtn" class="pill-btn" type="button" data-i18n="fullHeroBtn">开启网页满屏静观</button>
         </div>
       </div>
 
+      <!-- Live Interactive Tidestone Woodcut Plate + Web Audio Soundscape -->
       <div class="studio-card" aria-labelledby="studioHeading">
-        <h2 id="studioHeading" class="sr-only" data-i18n="studioHeading">在线声学共振交互预览</h2>
-        <div class="canvas-shell" id="vesselPanel" role="tabpanel" aria-labelledby="tab-alpha">
-          <canvas id="waveCanvas" aria-hidden="true"></canvas>
-          <div class="vessel-readout">
-            <div class="vessel-hz" id="hzValue">10.0 Hz</div>
-            <div class="vessel-band" id="bandTitle">Alpha · 松弛心流</div>
-            <div class="vessel-sub" id="washReadout">溪风粉红 · 载波 216 Hz</div>
+        <h2 id="studioHeading" class="sr-only">石候在线版画与离线声景台</h2>
+        <div class="plate-topbar">
+          <div class="plate-title-group">
+            <span class="chop-tag">石候</span>
+            <span class="serif" data-i18n="plateTitle">孤礁与石径 · Intertidal Study</span>
           </div>
-          <span class="drag-hint" data-i18n="dragHint">左右拖动调频 · 1.5–42 Hz</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="revealTimeBtn" class="chip-sm" type="button" aria-pressed="false" data-i18n="revealBtn">看余时</button>
+            <button id="demo24Btn" class="chip-sm" type="button" aria-pressed="false" data-i18n="demoBtn">24秒试映</button>
+            <button id="openAmbientBtn" class="chip-sm" type="button" data-i18n="fullShortBtn">满屏静观</button>
+          </div>
         </div>
 
-        <div class="controls-grid" id="bandTabs" role="tablist" aria-label="选择声波频段">
-          <button class="band-btn" id="tab-delta" role="tab" aria-selected="false" aria-controls="vesselPanel" data-band="delta" type="button" tabindex="-1">
-            <span>Delta</span><span class="sub" data-i18n="subDelta">睡前放松</span>
+        <div class="mount-frame">
+          <div class="canvas-shell" id="plateShell" title="点击进入满屏静观">
+            <canvas id="tideCanvas" width="800" height="500"></canvas>
+          </div>
+          <div class="plate-caption-bar">
+            <div class="plate-stage-readout">
+              <span class="plate-stage-name serif" id="stageName">满潮</span>
+              <span class="plate-stage-desc" id="stageCaption">孤礁露在水面。</span>
+            </div>
+            <span class="rem-badge" id="remainingBadge" style="display:none;">余 25 分</span>
+          </div>
+        </div>
+
+        <!-- 50-Tick Tide Ruler -->
+        <div class="ruler-wrap" id="tideRuler" role="slider" aria-label="拖动潮尺试读水位" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" tabindex="0">
+          <div class="ruler-labels">
+            <span data-i18n="rulerLeft">满潮（1 石）</span>
+            <span id="rulerHintText" data-i18n="rulerMid">拖动潮尺试读三石露水</span>
+            <span data-i18n="rulerRight">潮尽（3 石连岸）</span>
+          </div>
+          <svg id="rulerSvg" viewBox="0 0 500 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+
+        <!-- 3 Modes: Focus Ebb / Pomodoro Tide / White Noise -->
+        <div class="mode-grid" role="tablist" aria-label="切换石候模式">
+          <button type="button" class="mode-btn" role="tab" data-mode="focus" aria-selected="true">
+            <span data-i18n="modeFocus">专注退潮</span>
+            <small data-i18n="modeFocusSub">潮退至三石连岸</small>
           </button>
-          <button class="band-btn" id="tab-theta" role="tab" aria-selected="false" aria-controls="vesselPanel" data-band="theta" type="button" tabindex="-1">
-            <span>Theta</span><span class="sub" data-i18n="subTheta">午休放空</span>
+          <button type="button" class="mode-btn" role="tab" data-mode="pomodoro" aria-selected="false">
+            <span data-i18n="modePomo">番茄潮汐</span>
+            <small data-i18n="modePomoSub">退潮专注 · 涨潮休整</small>
           </button>
-          <button class="band-btn" id="tab-alpha" role="tab" aria-selected="true" aria-controls="vesselPanel" data-band="alpha" type="button" tabindex="0">
-            <span>Alpha</span><span class="sub" data-i18n="subAlpha">看书专注</span>
-          </button>
-          <button class="band-btn" id="tab-gamma" role="tab" aria-selected="false" aria-controls="vesselPanel" data-band="gamma" type="button" tabindex="-1">
-            <span>Gamma</span><span class="sub" data-i18n="subGamma">清醒提神</span>
+          <button type="button" class="mode-btn" role="tab" data-mode="whitenoise" aria-selected="false">
+            <span data-i18n="modeWn">常伴白噪音</span>
+            <small data-i18n="modeWnSub">不设倒计时静听</small>
           </button>
         </div>
+
+        <div class="preset-row" id="presetRow" aria-label="时长或番茄节律预设"></div>
+
+        <!-- 6 Physical-Modeled Natural Sounds -->
+        <div class="pebble-row" id="pebbleGroup" role="group" aria-label="6 种自然白噪音"></div>
 
         <div class="action-row">
-          <button id="playToggle" class="pill-btn primary primary-flex" type="button" aria-pressed="false" data-i18n="playBtn">开启离线试听</button>
-          <button id="frissonBtn" class="pill-btn primary-flex" type="button">
-            <span class="charge-fill" id="frissonFill"></span>
-            <span data-i18n="frissonBtn">按住释放和声</span>
-          </button>
-          <button id="routeToggle" class="pill-btn" type="button" aria-pressed="true" data-i18n="routeHeadphone">耳机立体声</button>
+          <button id="playToggle" class="pill-btn primary primary-flex" type="button" aria-pressed="false" data-i18n="playBtn">开始退潮并试听</button>
+          <button id="chordBtn" class="pill-btn" type="button" data-i18n="chordBtn">轻弹五度琴音</button>
+          <button id="imprintToggleBtn" class="pill-btn rust-outline" type="button" aria-expanded="false" data-i18n="imprintBtn">收在此刻 · 潮笺</button>
         </div>
 
-        <div class="wash-row" id="washGroup" role="group" aria-label="声床质地"></div>
+        <div class="postcard-drawer" id="postcardDrawer">
+          <div style="font-size:0.84rem;font-weight:700;" data-i18n="postcardLabel">给此刻的水位留一句话（可选，最多 80 字，生成 1200×1540 离线木刻潮笺 PNG）：</div>
+          <div class="postcard-input-row">
+            <input id="postcardNote" class="postcard-input" type="text" maxlength="80" placeholder="也可以留白。" />
+            <button id="downloadPostcardBtn" class="pill-btn primary" type="button" data-i18n="downloadPostcard">导出高清潮笺 PNG</button>
+          </div>
+        </div>
         <div id="liveAnnounce" class="sr-only" aria-live="polite"></div>
       </div>
     </section>
 
-    <!-- Visual Interactive 3-Tab iOS Device Showcase -->
-    <section id="preview">
+    <!-- Primary Interaction Surfaces: Widget Suite + Full-Screen + Dynamic Island + Night Lamp -->
+    <section id="surfaces">
       <div class="sec-head">
-        <h2 data-i18n="previewTitle">打开 iPhone 的三页声学工坊</h2>
-        <p data-i18n="previewLead">点选左侧任意标签，在右侧实机框里直观预览「声场 / 声库 / 工坊」界面与夜灯模式。</p>
+        <h2 class="serif" data-i18n="surfTitle">以小组件与满屏静观为核心交互</h2>
+        <p data-i18n="surfLead">无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄潮汐，或把手机横放桌边化作常亮版画潮汐钟。</p>
       </div>
+
       <div class="preview-grid">
-        <div class="preview-tabs" role="tablist" aria-label="切换咩哞 iOS 三页预览">
-          <button type="button" class="preview-tab-card active" data-mock="field" aria-selected="true">
-            <strong data-i18n="m1Title">01 声场 · 共振驻波盘</strong>
-            <span data-i18n="m1Desc">冷白瓷质感共振主盘，1.5–42 Hz 无级微调；戴耳机自动立体声差频，外放自动切换柔和脉动。</span>
+        <div class="preview-tabs" role="tablist" aria-label="切换咩哞 iOS 交互形态预览">
+          <button type="button" class="preview-tab-card active" data-mock="widget" aria-selected="true">
+            <strong data-i18n="m1Title">01 桌面与待机交互小组件（Widget）</strong>
+            <span data-i18n="m1Desc">支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开始退潮、切番茄或换细雨海浪白噪音。</span>
+          </button>
+          <button type="button" class="preview-tab-card" data-mock="fullscreen" aria-selected="false">
+            <strong data-i18n="m2Title">02 屏幕满屏静观（横竖屏常亮）</strong>
+            <span data-i18n="m2Desc">90% 画面留给呼吸的木刻海水与三块礁石，支持纸框装裱与无界满屏，轻点任意处唤出宣纸半透控制坞。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="library" aria-selected="false">
-            <strong data-i18n="m2Title">02 声库 · 28 首双语室内乐</strong>
-            <span data-i18n="m2Desc">12 组昼夜配方、8 枚古典和声胶囊，以及 28 首毛毡钢琴、大提琴与竖琴纯离线作品。</span>
+            <strong data-i18n="m3Title">03 灵动岛礁石与 28 首双语室内乐</strong>
+            <span data-i18n="m3Desc">灵动岛默认不跳秒催促，仅以 1–3 块礁石提示进度；曲库完整保留 7 位音符朋友与 28 首毛毡钢琴大提琴作品。</span>
           </button>
-          <button type="button" class="preview-tab-card" data-mock="atelier" aria-selected="false">
-            <strong data-i18n="m3Title">03 工坊 · OLED 琥珀夜灯与明信片</strong>
-            <span data-i18n="m3Desc">纯黑 #000000 低眩光暗屏盲操，支持单次离线导出 1080×1350 静态共振明信片。</span>
+          <button type="button" class="preview-tab-card" data-mock="night" aria-selected="false">
+            <strong data-i18n="m4Title">04 纯黑 OLED 琥珀夜灯与离线潮笺</strong>
+            <span data-i18n="m4Desc">夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前真实潮位印制成 1200×1540 静态潮笺。</span>
           </button>
         </div>
 
         <div class="ios-mock-wrap">
-          <div class="ios-device" aria-label="咩哞 iOS 界面实机预览">
-            <div class="ios-island" aria-hidden="true"></div>
+          <div class="ios-device" aria-label="咩哞 iOS 交互预览">
+            <div class="ios-island" aria-hidden="true">
+              <span>石候</span>
+              <span class="island-dots" id="mockIslandDots"><i></i><i></i><i class="dim"></i></span>
+            </div>
             <div class="ios-screen" id="iosMockScreen">
-              <!-- Panel 1: Field -->
-              <div class="ios-screen-panel active" data-mock-panel="field">
-                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.7">
-                  <span>声场 · Field</span><span>216 Hz</span>
+              <!-- Panel 1: Home Screen Interactive Widget -->
+              <div class="ios-screen-panel active" data-mock-panel="widget">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;opacity:.72">
+                  <span>iOS 桌面交互组件</span><span>StandBy</span>
                 </div>
-                <div class="mock-dial-ring">
-                  <img class="mock-dial-icon miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="声场共振盘">
-                  <strong style="font-size:20px;font-family:'JetBrains Mono',monospace">10.0 Hz</strong>
-                  <small style="font-size:11px;opacity:.7">Alpha · 松弛心流</small>
+                <div class="widget-mock-card">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;">
+                    <span class="serif">石候 · 半潮</span>
+                    <span style="color:var(--rust);">番茄 第2潮</span>
+                  </div>
+                  <div class="widget-mini-sea">
+                    <span class="widget-stone" style="width:24px;height:17px;left:22%;top:42%;"></span>
+                    <span class="widget-stone" style="width:20px;height:14px;left:50%;top:49%;"></span>
+                    <span class="widget-stone" style="width:15px;height:11px;left:74%;top:62%;opacity:0.45;"></span>
+                  </div>
+                  <div style="display:flex;gap:5px;justify-content:space-between;">
+                    <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">退潮中</span>
+                    <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">细雨</span>
+                    <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">切模式</span>
+                  </div>
                 </div>
                 <div class="mock-track-row">
-                  <div><strong>溪风粉红 · 轻柔声床</strong><small>耳机双耳差频已开启</small></div>
-                  <span style="color:var(--accent);font-weight:700">运行中</span>
+                  <div><strong>锁屏三石组件 + 控制中心</strong><small>不解锁即可一键启停白噪音</small></div>
+                  <span style="color:var(--accent);font-weight:700">已就绪</span>
                 </div>
               </div>
 
-              <!-- Panel 2: Library -->
+              <!-- Panel 2: Full-Screen Quiet Viewing -->
+              <div class="ios-screen-panel" data-mock-panel="fullscreen">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;opacity:.72">
+                  <span>满屏静观 · 常亮桌钟</span><span>横竖屏</span>
+                </div>
+                <div class="widget-mock-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
+                  <div style="font-size:11px;color:var(--muted);" class="serif">孤礁与石径 · 纸框装裱</div>
+                  <div class="widget-mini-sea" style="height:126px;background:linear-gradient(180deg,#244D49 0%,#244D49 44%,#E6DFCE 45%,#F3F1E9 100%);">
+                    <span class="widget-stone" style="width:28px;height:20px;left:20%;top:30%;"></span>
+                    <span class="widget-stone" style="width:22px;height:16px;left:49%;top:37%;"></span>
+                    <span class="widget-stone" style="width:18px;height:13px;left:73%;top:43%;"></span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;">
+                    <span>潮尽 · 三石连岸</span>
+                    <span style="color:var(--rust);">收在此刻</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Panel 3: Sound Library & 7 Note Friends -->
               <div class="ios-screen-panel" data-mock-panel="library">
-                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.7">
-                  <span>声库 · Library</span><span>点曲目试听</span>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;opacity:.72">
+                  <span>曲库 · 28 首双语室内乐</span><span>点曲试听</span>
                 </div>
                 <button type="button" class="mock-track-row" data-track-hz="261.6" style="width:100%;text-align:left;">
-                  <div><strong>毛毡钢琴 · 暮色前奏</strong><small>Felt Piano · 44 声部实时合成</small></div>
-                  <span style="color:var(--accent);font-weight:700">04:12</span>
+                  <div><strong>毛毡钢琴 · 吉诺佩蒂</strong><small>44 声部实时物理建模合成</small></div>
+                  <span style="color:var(--accent);font-weight:700">试听</span>
                 </button>
                 <button type="button" class="mock-track-row" data-track-hz="196.0" style="width:100%;text-align:left;">
-                  <div><strong>大提琴独奏 · 静夜赋格</strong><small>Cello · 低频温润共振</small></div>
-                  <span style="color:var(--accent);font-weight:700">05:28</span>
+                  <div><strong>大提琴独奏 · 天鹅湖畔</strong><small>温润低频陪伴退潮阅读</small></div>
+                  <span style="color:var(--accent);font-weight:700">试听</span>
                 </button>
                 <button type="button" class="mock-track-row" data-track-hz="329.6" style="width:100%;text-align:left;">
-                  <div><strong>竖琴泛音 · 檐下细雨</strong><small>Harp · 定时渐弱伴眠</small></div>
-                  <span style="color:var(--accent);font-weight:700">03:45</span>
+                  <div><strong>七位音符朋友 · 合奏和弦</strong><small>Do · Mi · Sol 一键温柔共鸣</small></div>
+                  <span style="color:var(--accent);font-weight:700">合奏</span>
                 </button>
               </div>
 
-              <!-- Panel 3: Atelier -->
-              <div class="ios-screen-panel" data-mock-panel="atelier">
-                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;opacity:.8">
-                  <span>工坊 · OLED 夜灯</span><span>#000000</span>
+              <!-- Panel 4: OLED Night Lamp & Postcard -->
+              <div class="ios-screen-panel" data-mock-panel="night">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;opacity:.82">
+                  <span>琥珀夜灯 · #000000</span><span>低眩光</span>
                 </div>
-                <div class="mock-postcard">
-                  <img src="assets/miemou-dark.png" alt="共振明信片徽标" width="58" height="58">
-                  <strong style="display:block;font-size:15px">今晚静听 · 25 分钟</strong>
-                  <small style="opacity:.8;font-size:11.5px">432 Hz · 1080×1350 静态 PNG</small>
+                <div style="border-radius:16px;padding:18px 12px;text-align:center;background:#090909;border:1px solid rgba(242,201,125,0.28);color:#F2C97D;margin:auto 0;">
+                  <img src="assets/miemou-dark.png" alt="咩哞夜灯图标" width="52" height="52" style="border-radius:13px;display:block;margin:0 auto 8px;">
+                  <strong style="display:block;font-size:14.5px" class="serif">夜雨伴眠 · 渐弱定时</strong>
+                  <small style="opacity:.82;font-size:11px">上下盲滑调节 · 1200×1540 离线潮笺</small>
                 </div>
-                <div style="font-size:11.5px;text-align:center;opacity:.75">纯黑低眩光暗屏 · 不保存云端记录</div>
+                <div style="font-size:11px;text-align:center;opacity:.75">全程本机运行 · 零云端记录</div>
               </div>
 
-              <div class="ios-tabbar" id="iosMockTabbar">
-                <button type="button" class="on" data-mock-ind="field" style="font-weight:700;font-size:11px;padding:4px 0;">声场</button>
-                <button type="button" data-mock-ind="library" style="font-weight:700;font-size:11px;padding:4px 0;">声库</button>
-                <button type="button" data-mock-ind="atelier" style="font-weight:700;font-size:11px;padding:4px 0;">工坊</button>
+              <div class="ios-tabbar">
+                <button type="button" class="on" data-mock-ind="widget">组件</button>
+                <button type="button" data-mock-ind="fullscreen">满屏</button>
+                <button type="button" data-mock-ind="library">曲库</button>
+                <button type="button" data-mock-ind="night">夜灯</button>
               </div>
             </div>
           </div>
@@ -477,35 +673,67 @@
       </div>
     </section>
 
-    <section id="pillars">
+    <!-- Calm Technology & 4 Design Languages -->
+    <section id="calm">
       <div class="sec-head">
-        <h2 data-i18n="pillarsTitle">三页一体的纯声学体验</h2>
-        <p data-i18n="pillarsLead">对应 iOS 端「声场 / 声库 / 工坊」统一架构，打开即直达共振驻波盘。</p>
+        <h2 class="serif" data-i18n="calmTitle">平静技术（Calm Technology）与四维设计语言</h2>
+        <p data-i18n="calmLead">技术应该尽可能少地占据人的注意力，让人把注意力留给真正重要的事情。</p>
       </div>
-      <div class="grid-3" id="pillarsGrid"></div>
+      <div class="grid-4" id="calmGrid"></div>
     </section>
 
     <section id="details">
       <div class="sec-head">
-        <h2 data-i18n="techTitle">手工艺质感与隐私边界</h2>
-        <p data-i18n="techLead">所有数学运算、音高追踪与静心明信片渲染均在设备端直接完成。</p>
+        <h2 class="serif" data-i18n="craftTitle">纯本机声学工艺与隐私底线</h2>
+        <p data-i18n="craftLead">从二维连续潮间带地形场、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。</p>
       </div>
-      <div class="grid-2" id="detailsGrid"></div>
+      <div class="grid-3" id="craftGrid"></div>
     </section>
 
     <section id="safety">
       <div class="disclaimer-box">
         <strong data-i18n="safetyStrong">非医疗艺术边界与收听留意（App Store 1.4.1）：</strong>
-        <span data-i18n="safetyText">咩哞（Mie &amp; Mou）为纯离线感官声音艺术与日常放松陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请在声床抽屉内选用「纯自然声床（零声波脉冲）」或遵医嘱收听 40 Hz 频段；驾驶与机械作业时切勿开启睡前静息或夜灯模式。</span>
+        <span data-i18n="safetyText">咩哞（Mie &amp; Mou）为基于平静技术的纯离线潮汐时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。</span>
       </div>
     </section>
   </main>
+
+  <!-- Full-Screen Quiet Viewing Modal -->
+  <div class="ambient-overlay" id="ambientOverlay" role="dialog" aria-modal="true" aria-label="石候满屏静观">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;">
+        <span class="chop-tag">石候</span>
+        <strong class="serif" id="ambientStageTitle">满潮 · 孤礁初露</strong>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="ambientRevealBtn" class="pill-btn" type="button" data-i18n="revealBtn">看余时</button>
+        <button id="closeAmbientBtn" class="pill-btn" type="button" data-i18n="exitFullBtn">退出满屏</button>
+      </div>
+    </div>
+    <div class="ambient-stage">
+      <div class="ambient-mount">
+        <canvas id="ambientCanvas" width="1100" height="680"></canvas>
+      </div>
+    </div>
+    <div class="ambient-bar">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ambientModeRow">
+        <button type="button" class="chip-sm" data-amb-mode="focus">专注退潮</button>
+        <button type="button" class="chip-sm" data-amb-mode="pomodoro">番茄潮汐</button>
+        <button type="button" class="chip-sm" data-amb-mode="whitenoise">白噪音</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="ambientRemText" style="font-size:0.84rem;font-weight:700;color:var(--rust);"></span>
+        <button id="ambientSoundBtn" class="pill-btn" type="button">细雨</button>
+        <button id="ambientPlayBtn" class="pill-btn primary" type="button">开始</button>
+      </div>
+    </div>
+  </div>
 
   <footer>
     <div class="wrap footer-flex">
       <div style="display:inline-flex;align-items:center;gap:10px;">
         <img class="miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞图标" width="22" height="22" style="border-radius:6px;display:block;">
-        <span data-i18n="footerCopy">© 2026 磨石工坊 · Mosto Works · 咩哞 Mie &amp; Mou</span>
+        <span data-i18n="footerCopy">© 2026 磨石工坊 · Mosto Works · 咩哞 Mie &amp; Mou（石候核心 v3.0）</span>
       </div>
       <div class="footer-links">
         <a href="https://mostoworks.com/" data-i18n="linkStudio">← 磨石工坊总站</a>
@@ -520,108 +748,188 @@
 
   <script>
     (() => {
-      const BANDS = {
-        delta: { beat: 2.5, carrier: 136.1, lobes: 4, zh: "Delta · 深睡休整", en: "Delta · Deep Settling", colorLight: "#6246A8", colorNight: "#BAA3FF" },
-        theta: { beat: 6.0, carrier: 174.0, lobes: 6, zh: "Theta · 浅眠冥想", en: "Theta · Soft Drift", colorLight: "#A63C28", colorNight: "#F29476" },
-        alpha: { beat: 10.0, carrier: 216.0, lobes: 8, zh: "Alpha · 松弛心流", en: "Alpha · Calm Flow", colorLight: "#2B6865", colorNight: "#7ECBC5" },
-        gamma: { beat: 40.0, carrier: 256.0, lobes: 10, zh: "Gamma · 清澈聚焦", en: "Gamma · Crisp Focus", colorLight: "#256291", colorNight: "#78BAFA" }
-      };
+      /* Shared 2D continuous intertidal heightmap matching Tidestone.html & Shared/TidestonePrintCanvas.swift */
+      function g2(x, y, cx, cy, rx, ry, rot) {
+        const c = Math.cos(rot), s = Math.sin(rot);
+        const dx = x - cx, dy = y - cy;
+        const u = (dx * c + dy * s) / rx;
+        const v = (-dx * s + dy * c) / ry;
+        return Math.exp(-(u * u + v * v));
+      }
 
-      const WASHES = [
-        { id: "rain", zh: "檐雨棕红", en: "Roofline Brown", cutoff: 340, gain: 0.16, pure: false },
-        { id: "breeze", zh: "溪风粉红", en: "Stream Pink", cutoff: 950, gain: 0.12, pure: false },
-        { id: "kiln", zh: "陶窑泛音", en: "Kiln Fifths", cutoff: 620, gain: 0.08, pure: false },
-        { id: "pure", zh: "纯自然声床", en: "Pure Wash", cutoff: 420, gain: 0.15, pure: true }
+      function terrainHeight(nx, ny) {
+        let h = 0.04;
+        const shoreBase = 0.80 - 0.05 * Math.sin(nx * 3.6 - 0.5) - 0.025 * Math.cos(nx * 7.2 + 0.8);
+        if (ny > shoreBase - 0.14) {
+          const t = Math.max(0, Math.min(1, (ny - (shoreBase - 0.14)) / 0.30));
+          h += t * t * 0.62;
+        }
+        /* Stone 1: Outer Lone Reef (always partly above water even at Full Tide) */
+        h += 0.92 * g2(nx, ny, 0.28, 0.34, 0.095, 0.068, -0.24);
+        h += 0.34 * g2(nx, ny, 0.33, 0.36, 0.065, 0.045, 0.35);
+        /* Stone 2: Middle Ridge (emerges around Half Tide) */
+        h += 0.58 * g2(nx, ny, 0.53, 0.50, 0.088, 0.056, 0.28);
+        h += 0.22 * g2(nx, ny, 0.48, 0.53, 0.060, 0.042, -0.18);
+        /* Stone 3: Nearshore Stepping Stone + submerged causeway saddle (connects at Low Strand) */
+        h += 0.39 * g2(nx, ny, 0.72, 0.64, 0.072, 0.048, -0.20);
+        h += 0.24 * g2(nx, ny, 0.41, 0.43, 0.085, 0.046, 0.52);
+        h += 0.23 * g2(nx, ny, 0.63, 0.58, 0.082, 0.044, 0.48);
+        h += 0.24 * g2(nx, ny, 0.78, 0.73, 0.090, 0.055, 0.40);
+        /* Subtle organic printmaking grain contour perturbation */
+        h += 0.018 * Math.sin(nx * 19.0 + ny * 11.0) * Math.cos(ny * 15.0 - nx * 7.0);
+        return h;
+      }
+
+      function waterLevelForEbb(ebb) {
+        const clamped = Math.max(0, Math.min(1, ebb));
+        return 0.64 - clamped * 0.44;
+      }
+
+      function stageForEbb(ebb) {
+        if (ebb < 0.38) return "flood";
+        if (ebb < 0.84) return "half";
+        return "strand";
+      }
+
+      const SOUNDS = [
+        { id: "rain", zh: "细雨", en: "Rain", cutoff: 520, q: 0.7, gain: 0.22, waveRate: 0 },
+        { id: "stream", zh: "溪流", en: "Stream", cutoff: 1180, q: 1.3, gain: 0.17, waveRate: 0.35 },
+        { id: "wind", zh: "山风", en: "Wind", cutoff: 680, q: 2.1, gain: 0.18, waveRate: 0.16 },
+        { id: "thunder", zh: "远雷", en: "Thunder", cutoff: 210, q: 0.9, gain: 0.28, waveRate: 0.09 },
+        { id: "ocean", zh: "海浪", en: "Waves", cutoff: 760, q: 1.0, gain: 0.22, waveRate: 0.11 },
+        { id: "white", zh: "白噪", en: "White", cutoff: 2400, q: 0.5, gain: 0.13, waveRate: 0 }
       ];
 
-      const PILLAR_PATHS = [
-        '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/>',
-        '<rect x="4" y="4" width="6.5" height="6.5" rx="2" fill="currentColor"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.65"/>',
-        '<path d="M13.5 5a7 7 0 1 0 5.5 11.3A5.8 5.8 0 0 1 13.5 5Z" fill="currentColor"/><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 3" opacity="0.55"/>'
-      ];
-
-      const PILLARS = [
+      const CALM_PILLARS = [
         {
-          zhTitle: "01 声场 · 共振主盘",
-          zhBody: "左右拖动即可在 1.5–42 Hz 柔和调节节律：戴耳机自动切立体声，外放自动切轻柔脉动，也能一键切到纯自然声床。",
-          enTitle: "01 Field · Standing-Wave Dial",
-          enBody: "Slide across 1.5–42 Hz with dry stereo binaural isolation, automatic speaker pulses, zero-pulse ambient wash mode, and hum tuning."
+          enKicker: "Humanistic Minimalism",
+          zhTitle: "人文主义极简", enTitle: "Humanistic Minimalism",
+          zhBody: "极简但不冷漠，克制但不失去个性。以三块礁石、6 枚自然声圆石与 7 位音符朋友取代冰冷仪表。",
+          enBody: "Minimal yet warm, restrained yet personal—replacing cold gauges with three reef stones and chamber warmth."
         },
         {
-          zhTitle: "02 声库 · 配方与双语室乐",
-          zhBody: "依昼夜时段推荐 12 组质感配方与 8 枚古典和声胶囊，支持中英双语检索 28 首毛毡钢琴、大提琴与竖琴作品。",
-          enTitle: "02 Library · Scenes & Bilingual Archive",
-          enBody: "Discover 12 circadian scenes, 8 harmonic capsules, and a bilingual 28-piece chamber library."
+          enKicker: "Editorial Design",
+          zhTitle: "编辑式设计", enTitle: "Editorial Design",
+          zhBody: "借鉴书籍、画册与木刻版画装裱的排版秩序，留出安静呼吸的宣纸框、衬线题记与 1200×1540 离线潮笺。",
+          enBody: "Inspired by fine bookmaking and woodcut print mounting, with generous paper margins, serif colophons, and Tide Postcards."
         },
         {
-          zhTitle: "03 工坊 · 夜灯与明信片",
-          zhBody: "本地记录专注时长与常停频段，进入纯黑 OLED 琥珀夜灯盲操模式，或单次离线导出 1080×1350 静态 PNG 明信片。",
-          enTitle: "03 Atelier · Night Lamp & Cards",
-          enBody: "Review local listening insights, launch pure black #000000 Night Lamp control, or export 1080×1350 static PNG keepsake cards offline."
+          enKicker: "Warm Minimalism",
+          zhTitle: "温暖极简主义", enTitle: "Warm Minimalism",
+          zhBody: "通过手工棉宣纸色（#F3F1E9）、矿石海青（#244D49）、朱砂印泥与毛毡琴音建立真实可触的情感温度。",
+          enBody: "Builds tactile warmth from printmaking paper (#F3F1E9), mineral sea teal (#244D49), cinnabar seal ink, and felt piano."
+        },
+        {
+          enKicker: "Wabi-Sabi Aesthetics",
+          zhTitle: "侘寂美学", enTitle: "Wabi-Sabi Aesthetics",
+          zhBody: "接纳手工纸框、不规则等高岩纹与木刻刀触水纹痕迹，允许潮笺留白，让时间随潮水自然显露。",
+          enBody: "Embraces organic rock contours, woodcut water lines, and unhurried blank colophons so time reveals itself naturally."
         }
       ];
 
-      const DETAILS = [
+      const CRAFT_CARDS = [
         {
-          zhTitle: "轻哼一声，自动配出舒服的音调",
-          zhBody: "对着手机轻轻哼两秒，App 在内存里瞬间算出最贴合你嗓音的舒缓音调；声音用完即丢，不保存录音、不上传网络。",
-          enTitle: "Hum Once to Match Your Tone",
-          enBody: "Hum gently for two seconds to tune the sound to your voice. Audio stays in RAM momentarily and is never saved or uploaded."
+          zhTitle: "桌面交互 Widget + 灵动岛无读秒陪伴",
+          zhBody: "支持 iOS 桌面与待机屏小/中/大号交互组件、锁屏三石组件与控制中心开关；灵动岛紧凑态不跳秒催促，只以礁石数量安静提示。",
+          enTitle: "Interactive Widgets & Non-Ticking Dynamic Island",
+          enBody: "Control ebb focus, Pomodoro, and white noise right from Home Screen, StandBy, Lock Screen, or Control Center while Dynamic Island shows calm reef stones."
         },
         {
-          zhTitle: "不联网、不录音、不看相册",
-          zhBody: "全程离线运行，没有广告和账号登录；只有当你主动想把纪念明信片存进相册时，才会申请保存权限。",
-          enTitle: "Offline, Private, No Account",
-          enBody: "Runs completely offline with no sign-up or ads. Photos access is requested only when you save a keepsake card."
+          zhTitle: "番茄潮汐：退潮专注 · 涨潮休整",
+          zhBody: "用大自然的涨退潮重塑番茄钟：退潮时沉心做事，三石连岸后潮水缓缓回漫提醒松肩休整，段间仅以一缕五度毛毡琴音温和衔接。",
+          enTitle: "Pomodoro Tide: Ebb Focus, Flood Rest",
+          enBody: "Reimagines Pomodoro as a natural tide: focus as water ebbs to Low Strand, rest your eyes as the flood tide rises back with a soft felt-piano fifth."
+        },
+        {
+          zhTitle: "100% 本地离线 DSP 与轻哼找同频",
+          zhBody: "内置 44 声部毛毡钢琴/大提琴合成器、6 种物理建模自然声与内存 YIN-vDSP 轻哼基频匹配；不联网、无账号、零数据收集。",
+          enTitle: "100% Offline 44-Voice Synth & Hum Tuning",
+          enBody: "All 6 physical-modeled soundscapes, 28 bilingual chamber pieces, YIN-vDSP vocal pitch matching, and PNG rendering run strictly on device."
         }
       ];
 
       const COPY = {
         zh: {
           brandTitle: "咩哞 · Mie & Mou",
-          navField: "声场试听", navPreview: "实机预览", navPillars: "三页架构", navSafety: "非医疗声明", navStudio: "磨石工坊", tfNav: "TestFlight",
-          themeBtn: "夜色", themeDayBtn: "昼瓷",
-          eyebrow: "iOS 纯离线伴眠白噪音与轻音乐",
-          heroTitle: "纯离线伴眠声波与轻音乐，睡前专注随时听。",
-          heroLead: "不用注册、不连网，点开就能听见柔和的舒缓声波与 28 首钢琴大提琴纯音乐。对着手机轻哼一声，本机即刻配出舒服音调，陪你白天专注、睡前放松。",
-          metaOffline: "100% 离线运行", metaAudio: "28 首室内乐 · 44 声部", metaLamp: "OLED 琥珀暗屏",
-          tfBtn: "加入 TestFlight 公测", previewBtn: "查看三页实机预览", dragHint: "左右拖动调频 · 1.5–42 Hz",
-          subDelta: "睡前放松", subTheta: "午休放空", subAlpha: "看书专注", subGamma: "清醒提神",
-          playBtn: "开启离线试听", pauseBtn: "暂停试听", frissonBtn: "按住释放和声", frissonCharging: "蓄力和声中...",
-          routeHeadphone: "耳机立体声", routeSpeaker: "外放轻柔脉动",
-          previewTitle: "打开 iPhone 的三页声学工坊", previewLead: "点选左侧任意标签，在右侧实机框里直观预览「声场 / 声库 / 工坊」界面与夜灯模式。",
-          m1Title: "01 声场 · 共振驻波盘", m1Desc: "冷白瓷质感共振主盘，1.5–42 Hz 无级微调；戴耳机自动立体声差频，外放自动切换柔和脉动。",
-          m2Title: "02 声库 · 28 首双语室内乐", m2Desc: "12 组昼夜配方、8 枚古典和声胶囊，以及 28 首毛毡钢琴、大提琴与竖琴纯离线作品。",
-          m3Title: "03 工坊 · OLED 琥珀夜灯与明信片", m3Desc: "纯黑 #000000 低眩光暗屏盲操，支持单次离线导出 1080×1350 静态共振明信片。",
-          pillarsTitle: "三页一体的纯声学体验", pillarsLead: "对应 iOS 端「声场 / 声库 / 工坊」统一架构，打开即直达共振驻波盘。",
-          techTitle: "手工艺质感与隐私边界", techLead: "所有数学运算、音高追踪与静心明信片渲染均在设备端直接完成。",
+          navStudio: "← 磨石工坊", navTide: "石候读潮", navSurfaces: "组件与满屏", navCalm: "平静技术", navSafety: "非医疗声明",
+          themeBtn: "玄武夜", themeDayBtn: "宣纸昼",
+          eyebrow: "v3.0 石候核心 · 平静技术潮汐声景钟",
+          heroTitle: "把这片海放在视野一角。三块石头，足够读出一段时间。",
+          heroLead: "不靠跳动催促的倒计时读秒。咩哞将原创潮间带木刻版画《石候》与 100% 本地离线的 6 种自然白噪音、番茄潮汐与 28 首室内乐融为一体：通过桌面 Widget 或屏幕满屏静观，在余光里安静陪伴专注、休整与伴眠。",
+          st1Title: "01 满潮 · 一礁", st1Desc: "孤礁初露水面，专注或白噪音刚开启",
+          st2Title: "02 半潮 · 二石", st2Desc: "中间石脊显露，时间已安稳行至中途",
+          st3Title: "03 潮尽 · 三石连岸", st3Desc: "三石与岸相连，画面安静停驻等你抬眼",
+          metaWidget: "桌面 / 待机 / 灵动岛 Widget", metaFull: "横竖屏满屏静观", metaOffline: "100% 离线零追踪",
+          tfBtn: "加入 iOS TestFlight 公测", fullHeroBtn: "开启网页满屏静观",
+          plateTitle: "孤礁与石径 · Intertidal Study",
+          revealBtn: "看余时", demoBtn: "24秒试映", fullShortBtn: "满屏静观", exitFullBtn: "退出满屏",
+          rulerLeft: "满潮（1 石）", rulerMid: "拖动潮尺试读三石露水", rulerRight: "潮尽（3 石连岸）",
+          modeFocus: "专注退潮", modeFocusSub: "潮退至三石连岸",
+          modePomo: "番茄潮汐", modePomoSub: "退潮专注 · 涨潮休整",
+          modeWn: "常伴白噪音", modeWnSub: "不设倒计时静听",
+          playBtnFocus: "开始退潮并试听", playBtnPomo: "开启番茄潮并试听", playBtnWn: "开启白噪音试听", pauseBtn: "暂停潮汐与声音",
+          chordBtn: "轻弹五度琴音", imprintBtn: "收在此刻 · 潮笺",
+          postcardLabel: "给此刻的水位留一句话（可选，最多 80 字，生成 1200×1540 离线木刻潮笺 PNG）：",
+          downloadPostcard: "导出高清潮笺 PNG",
+          stage_flood: "满潮", stage_flood_cap: "孤礁露在水面。",
+          stage_half: "半潮", stage_half_cap: "中间的石脊露出，近岸的小石仍在水中。",
+          stage_strand: "潮尽", stage_strand_cap: "三块石头与岸相连。画面停在这里，等你抬眼。",
+          stage_rest: "涨潮休整", stage_rest_cap: "潮水正缓缓回漫，放松视线与肩膀，等下一轮退潮。",
+          surfTitle: "以小组件与满屏静观为核心交互",
+          surfLead: "无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄潮汐，或把手机横放桌边化作常亮版画潮汐钟。",
+          m1Title: "01 桌面与待机交互小组件（Widget）", m1Desc: "支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开始退潮、切番茄或换细雨海浪白噪音。",
+          m2Title: "02 屏幕满屏静观（横竖屏常亮）", m2Desc: "90% 画面留给呼吸的木刻海水与三块礁石，支持纸框装裱与无界满屏，轻点任意处唤出宣纸半透控制坞。",
+          m3Title: "03 灵动岛礁石与 28 首双语室内乐", m3Desc: "灵动岛默认不跳秒催促，仅以 1–3 块礁石提示进度；曲库完整保留 7 位音符朋友与 28 首毛毡钢琴大提琴作品。",
+          m4Title: "04 纯黑 OLED 琥珀夜灯与离线潮笺", m4Desc: "夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前真实潮位印制成 1200×1540 静态潮笺。",
+          calmTitle: "平静技术（Calm Technology）与四维设计语言",
+          calmLead: "技术应该尽可能少地占据人的注意力，让人把注意力留给真正重要的事情。",
+          craftTitle: "纯本机声学工艺与隐私底线",
+          craftLead: "从二维连续潮间带地形场、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。",
           safetyStrong: "非医疗艺术边界与收听留意（App Store 1.4.1）：",
-          safetyText: "咩哞（Mie & Mou）为纯离线感官声音艺术与日常放松陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请在声床抽屉内选用「纯自然声床（零声波脉冲）」或遵医嘱收听 40 Hz 频段；驾驶与机械作业时切勿开启睡前静息或夜灯模式。",
-          footerCopy: "© 2026 磨石工坊 · Mosto Works · 咩哞 Mie & Mou",
-          linkStudio: "磨石工坊总站", linkPrivacy: "隐私声明", linkTerms: "使用条款", linkLicenses: "公版致谢"
+          safetyText: "咩哞（Mie & Mou）为基于平静技术的纯离线潮汐时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。",
+          footerCopy: "© 2026 磨石工坊 · Mosto Works · 咩哞 Mie & Mou（石候核心 v3.0）",
+          linkStudio: "← 磨石工坊总站", linkPrivacy: "隐私声明", linkTerms: "使用条款", linkLicenses: "公版致谢"
         },
         en: {
-          brandTitle: "Mie & Mou · 咩哞",
-          navField: "Sound Field", navPreview: "iOS Preview", navPillars: "Architecture", navSafety: "Safety", navStudio: "Studio", tfNav: "TestFlight",
-          themeBtn: "Night", themeDayBtn: "Day",
-          eyebrow: "100% Offline · Native iOS Acoustic Atelier",
-          heroTitle: "Quiet standing waves on cool architectural porcelain.",
-          heroLead: "Fully on-device with no accounts or cloud tracking. Dual-bus dry stereo binaural tones, local hum pitch tuning, and 28 bilingual chamber specimens.",
-          metaOffline: "100% On-Device", metaAudio: "28 Chamber Pieces · 44-Voice", metaLamp: "OLED Amber Night Lamp",
-          tfBtn: "Join TestFlight Beta", previewBtn: "Preview 3 iOS Tabs", dragHint: "Drag horizontally · 1.5–42 Hz",
-          subDelta: "2.5 Hz Rest", subTheta: "6.0 Hz Drift", subAlpha: "10 Hz Flow", subGamma: "40 Hz Focus",
-          playBtn: "Preview Sound", pauseBtn: "Pause Sound", frissonBtn: "Hold Harmonic Bloom", frissonCharging: "Gathering Bloom...",
-          routeHeadphone: "Binaural Stereo", routeSpeaker: "Speaker Pulse",
-          previewTitle: "Three-Tab iOS Acoustic Atelier", previewLead: "Select any tab on the left to preview Field, Library, and OLED Night Lamp Atelier on iPhone.",
-          m1Title: "01 Field · Standing-Wave Dial", m1Desc: "Cool porcelain resonance dial with 1.5–42 Hz scrubbing, stereo binaural isolation, and speaker pulse.",
-          m2Title: "02 Library · 28 Bilingual Chamber Pieces", m2Desc: "12 circadian scenes, 8 harmonic capsules, and 28 felt piano, cello, and harp offline pieces.",
-          m3Title: "03 Atelier · OLED Night Lamp & Postcards", m3Desc: "Pure black #000000 eye-safe screen with offline 1080×1350 static PNG resonance postcards.",
-          pillarsTitle: "Unified Three-Tab Sanctuary", pillarsLead: "Mirrors the streamlined iOS app: Field, Library, and Atelier.",
-          techTitle: "Craft & Privacy Boundaries", techLead: "All synthesis, vocal fundamental extraction, and PNG rendering stay strictly on device.",
+          brandTitle: "Mie & Mou · Tidestone",
+          navStudio: "← Mosto Works", navTide: "Tidestone", navSurfaces: "Widgets & Full Screen", navCalm: "Calm Tech", navSafety: "Safety",
+          themeBtn: "Basalt Night", themeDayBtn: "Print Paper",
+          eyebrow: "v3.0 Tidestone Core · Calm Technology Tidal Soundscape",
+          heroTitle: "Set this sea at the corner of your view. Three stones are enough to read a span of time.",
+          heroLead: "No ticking countdown anxiety. Mie & Mou unifies the original Tidestone intertidal woodcut clock with 6 physical-modeled offline white noises, Pomodoro tidal cycles, and 28 chamber pieces across interactive Widgets and Full-Screen Quiet Viewing.",
+          st1Title: "01 Full Tide · 1 Stone", st1Desc: "Only the outer reef stands above water as focus begins",
+          st2Title: "02 Half Tide · 2 Stones", st2Desc: "The middle ridge emerges halfway through your span",
+          st3Title: "03 Low Strand · 3 Stones", st3Desc: "All three stones connect to shore, waiting quietly",
+          metaWidget: "Home / StandBy / Dynamic Island", metaFull: "Full-Screen Desk Clock", metaOffline: "100% On-Device & Private",
+          tfBtn: "Join iOS TestFlight Beta", fullHeroBtn: "Open Full-Screen Quiet View",
+          plateTitle: "Lone Reef & Causeway · Intertidal Study",
+          revealBtn: "Remaining", demoBtn: "24s Preview", fullShortBtn: "Full Screen", exitFullBtn: "Exit Full Screen",
+          rulerLeft: "Full Tide (1)", rulerMid: "Drag Tide Ruler to preview water level", rulerRight: "Low Strand (3)",
+          modeFocus: "Focus Ebb", modeFocusSub: "Recedes to Low Strand",
+          modePomo: "Pomodoro Tide", modePomoSub: "Ebb Focus · Flood Rest",
+          modeWn: "White Noise", modeWnSub: "Continuous calm sea",
+          playBtnFocus: "Begin Ebb & Listen", playBtnPomo: "Start Pomodoro Tide", playBtnWn: "Start White Noise", pauseBtn: "Pause Tide & Sound",
+          chordBtn: "Play Fifth Chord", imprintBtn: "Imprint Postcard",
+          postcardLabel: "Leave an optional line for this water level (exports a 1200×1540 woodcut Tide Postcard PNG):",
+          downloadPostcard: "Download 1200×1540 PNG",
+          stage_flood: "Full Tide", stage_flood_cap: "Only the outer lone reef stands above the water.",
+          stage_half: "Half Tide", stage_half_cap: "The middle ridge emerges while the nearshore stone stays submerged.",
+          stage_strand: "Low Strand", stage_strand_cap: "All three stones connect to shore. The print rests here until you look up.",
+          stage_rest: "Rising Rest", stage_rest_cap: "The tide is rising gently back. Rest your eyes until the next ebb.",
+          surfTitle: "Built Around Widgets & Full-Screen Viewing",
+          surfLead: "Skip deep menus: start white noise or Pomodoro cycles straight from your Home Screen widget, or prop your phone sideways as an ambient woodcut clock.",
+          m1Title: "01 Interactive Home & StandBy Widgets", m1Desc: "Small, Medium, and Large interactive prints let you start an ebb, switch Pomodoro, or cycle rain and ocean white noise on your Home Screen.",
+          m2Title: "02 Full-Screen Quiet Viewing (Portrait & Landscape)", m2Desc: "90% living woodcut water and reef stones with Mounted or Full-Bleed framing and an auto-hiding paper dock.",
+          m3Title: "03 Dynamic Island Reef & 28 Chamber Pieces", m3Desc: "Dynamic Island skips ticking seconds in favor of 1–3 reef stones, backed by 7 note friends and 28 bilingual chamber works.",
+          m4Title: "04 Pure Black OLED Night Lamp & Tide Postcards", m4Desc: "True #000000 low-glare bedside touch gestures and one-tap 1200×1540 offline woodcut postcard imprinting.",
+          calmTitle: "Calm Technology & Four Design Languages",
+          calmLead: "Technology should require the smallest possible amount of attention, leaving your mind free for what matters.",
+          craftTitle: "100% On-Device Acoustic Craft & Privacy",
+          craftLead: "Every intertidal contour, 44-voice felt piano note, and YIN-vDSP vocal pitch match runs locally with zero network traffic.",
           safetyStrong: "Non-Medical Art Notice (App Store 1.4.1):",
-          safetyText: "Mie & Mou is an offline sensory sound-art tool, not a medical device. Consult a clinician before 40 Hz listening or choose Pure Ambient Wash (No Pulse) if you experience epilepsy, active tinnitus, or wear a hearing implant; never use sleep or Night Lamp modes while driving.",
-          footerCopy: "© 2026 Mosto Works · Mie & Mou",
-          linkStudio: "Mosto Works", linkPrivacy: "Privacy Policy", linkTerms: "Terms", linkLicenses: "Credits"
+          safetyText: "Mie & Mou is an offline Calm Technology tidal timer, white noise soundscape, and chamber music companion—not a medical device. Consult a clinician before 40 Hz listening or choose pure natural white noise if you have epilepsy, active tinnitus, or a hearing implant; never use sleep or Night Lamp modes while driving.",
+          footerCopy: "© 2026 Mosto Works · Mie & Mou (Tidestone Core v3.0)",
+          linkStudio: "← Mosto Works", linkPrivacy: "Privacy Policy", linkTerms: "Terms", linkLicenses: "Credits"
         }
       };
 
@@ -631,173 +939,332 @@
       const initNight = savedTheme ? savedTheme === "dark" : Boolean(prefersDark);
       if (initNight) document.documentElement.setAttribute("data-theme", "night");
 
-      const isMobileDevice = Boolean(
-        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ||
-        /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "")
-      );
       const SILENT_WAV_DATA_URI =
         "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
       const state = {
-        lang: "zh", night: initNight, band: "alpha", beatHz: 10.0, wash: "breeze",
-        headphones: !isMobileDevice, playing: false, burstPhase: 0, charging: false,
-        chargeTimer: null, chargeProgress: 0, ctx: null, unlockAudioEl: null, master: null, toneGain: null,
-        oscL: null, oscR: null, oscHarmL: null, oscHarmR: null, oscFifthL: null, oscFifthR: null,
-        isoLFO: null, isoGain: null, noiseSource: null, noiseFilter: null, noiseGain: null
+        lang: "zh",
+        night: initNight,
+        mode: "focus",          // focus | pomodoro | whitenoise
+        phase: "ebb",           // ebb | floodRest
+        ebb: 0.08,              // 0.0 (Full Tide) -> 1.0 (Low Strand)
+        focusMinutes: 25,
+        pomoPreset: "25-5",     // 15-3 | 25-5 | 45-10
+        pomoCycle: 1,
+        wnTimerMins: 0,         // 0 = continuous, 30, 60
+        sound: "rain",
+        playing: false,
+        demo24s: false,
+        revealTime: false,
+        revealTimerId: null,
+        ambientOpen: false,
+        phaseStartMs: 0,
+        phaseDurationSec: 25 * 60,
+        savedProgressBeforePlay: 0.08,
+        ctx: null,
+        unlockAudioEl: null,
+        master: null,
+        noiseFilter: null,
+        noiseGain: null,
+        waveLfo: null,
+        waveLfoGain: null,
+        droneOscL: null,
+        droneOscR: null,
+        droneGain: null
       };
 
       const $ = (id) => document.getElementById(id);
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-      function activeAccent() {
-        const b = BANDS[state.band];
-        return state.night ? b.colorNight : b.colorLight;
+      /* Cached offscreen terrain grid for crisp real-time woodcut rendering */
+      let cachedGridW = 0, cachedGridH = 0, cachedHeights = null;
+      function ensureHeightGrid(gw, gh) {
+        if (cachedHeights && cachedGridW === gw && cachedGridH === gh) return cachedHeights;
+        cachedGridW = gw; cachedGridH = gh;
+        cachedHeights = new Float32Array(gw * gh);
+        for (let y = 0; y < gh; y++) {
+          const ny = (y + 0.5) / gh;
+          for (let x = 0; x < gw; x++) {
+            const nx = (x + 0.5) / gw;
+            cachedHeights[y * gw + x] = terrainHeight(nx, ny);
+          }
+        }
+        return cachedHeights;
       }
 
-      function syncIcons() {
-        document.querySelectorAll(".miemou-icon-sync").forEach((img) => {
-          img.src = state.night ? img.getAttribute("data-dark") : img.getAttribute("data-day");
+      function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        const isNight = opts && typeof opts.night === "boolean" ? opts.night : state.night;
+        const paper = isNight ? [18, 26, 27] : [248, 246, 237];
+        const sea = isNight ? [33, 74, 72] : [36, 77, 73];
+        const deepSea = isNight ? [21, 51, 51] : [27, 61, 58];
+        const wetSand = isNight ? [30, 42, 42] : [224, 217, 200];
+        const stoneTone = isNight ? [214, 210, 198] : [241, 237, 226];
+        const ink = isNight ? [226, 222, 210] : [34, 54, 48];
+
+        const gw = 240, gh = 150;
+        const grid = ensureHeightGrid(gw, gh);
+        const off = renderWoodcutPlate._off || (renderWoodcutPlate._off = document.createElement("canvas"));
+        if (off.width !== gw || off.height !== gh) { off.width = gw; off.height = gh; }
+        const octx = off.getContext("2d");
+        const img = octx.createImageData(gw, gh);
+        const d = img.data;
+
+        const breathe = (!reducedMotion.matches && (state.playing || state.demo24s))
+          ? Math.sin(timeSec * 0.85) * 0.007
+          : 0;
+        const wl = waterLevelForEbb(ebbVal) + breathe;
+
+        for (let y = 0; y < gh; y++) {
+          const ny = (y + 0.5) / gh;
+          for (let x = 0; x < gw; x++) {
+            const idx = y * gw + x;
+            const p = idx * 4;
+            const th = grid[idx];
+            const diff = th - wl;
+
+            if (diff >= 0) {
+              /* Exposed reef stone or dry shore */
+              const isWetRim = diff < 0.032;
+              const isContour = Math.abs((diff * 18) - Math.round(diff * 18)) < 0.075 && diff > 0.05;
+              let r = isWetRim ? wetSand[0] : (th > 0.36 ? stoneTone[0] : paper[0]);
+              let g = isWetRim ? wetSand[1] : (th > 0.36 ? stoneTone[1] : paper[1]);
+              let b = isWetRim ? wetSand[2] : (th > 0.36 ? stoneTone[2] : paper[2]);
+              if (Math.abs(diff) < 0.011) {
+                r = ink[0]; g = ink[1]; b = ink[2];
+              } else if (isContour) {
+                r = Math.round(r * 0.78 + ink[0] * 0.22);
+                g = Math.round(g * 0.78 + ink[1] * 0.22);
+                b = Math.round(b * 0.78 + ink[2] * 0.22);
+              }
+              d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
+            } else {
+              /* Submerged mineral sea + subtle woodcut horizontal water lines */
+              const depth = Math.min(1, -diff / 0.48);
+              let r = Math.round(sea[0] * (1 - depth * 0.45) + deepSea[0] * (depth * 0.45));
+              let g = Math.round(sea[1] * (1 - depth * 0.45) + deepSea[1] * (depth * 0.45));
+              let b = Math.round(sea[2] * (1 - depth * 0.45) + deepSea[2] * (depth * 0.45));
+              /* Shallow submerged reef ghosting */
+              if (-diff < 0.045) {
+                r = Math.round(r * 0.74 + paper[0] * 0.26);
+                g = Math.round(g * 0.74 + paper[1] * 0.26);
+                b = Math.round(b * 0.74 + paper[2] * 0.26);
+              }
+              /* Woodcut horizontal ripple gouges */
+              const waveLine = Math.sin(ny * 105 + Math.sin(x * 0.14 + timeSec * 0.7) * 1.4);
+              if (waveLine > 0.86 && (x + y) % 3 !== 0) {
+                r = Math.round(r * 0.80 + paper[0] * 0.20);
+                g = Math.round(g * 0.80 + paper[1] * 0.20);
+                b = Math.round(b * 0.80 + paper[2] * 0.20);
+              }
+              d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
+            }
+          }
+        }
+        octx.putImageData(img, 0, 0);
+
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, 0, 0, w, h);
+
+        /* Inner woodblock border hairline & cinnabar artist chop */
+        ctx.strokeStyle = isNight ? "rgba(234,230,220,0.22)" : "rgba(34,54,48,0.24)";
+        ctx.lineWidth = Math.max(1, w * 0.0022);
+        ctx.strokeRect(w * 0.018, h * 0.026, w * 0.964, h * 0.948);
+
+        const chopSize = Math.max(22, Math.round(w * 0.038));
+        const cx = w - w * 0.036 - chopSize;
+        const cy = h - h * 0.048 - chopSize;
+        ctx.fillStyle = isNight ? "#C96F55" : "#9C4B32";
+        ctx.fillRect(cx, cy, chopSize, chopSize);
+        ctx.fillStyle = "#FAF8F1";
+        ctx.font = `700 ${Math.round(chopSize * 0.44)}px "Songti SC", "Noto Serif SC", serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("石", cx + chopSize * 0.5, cy + chopSize * 0.33);
+        ctx.fillText("候", cx + chopSize * 0.5, cy + chopSize * 0.73);
+        ctx.restore();
+      }
+
+      function renderRuler() {
+        const svg = $("rulerSvg");
+        if (!svg) return;
+        svg.replaceChildren();
+        const activeTick = Math.round(state.ebb * 50);
+        for (let i = 0; i <= 50; i++) {
+          const x = 8 + (i / 50) * 484;
+          const isMajor = i === 0 || i === 19 || i === 42 || i === 50 || i % 10 === 0;
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", x.toFixed(1));
+          line.setAttribute("x2", x.toFixed(1));
+          line.setAttribute("y1", isMajor ? "4" : "9");
+          line.setAttribute("y2", "22");
+          line.setAttribute("stroke", i <= activeTick ? "var(--accent)" : "var(--muted)");
+          line.setAttribute("stroke-opacity", i <= activeTick ? "0.95" : "0.35");
+          line.setAttribute("stroke-width", i === activeTick ? "3" : (isMajor ? "1.8" : "1.1"));
+          svg.appendChild(line);
+        }
+        const markerX = 8 + state.ebb * 484;
+        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        dot.setAttribute("cx", markerX.toFixed(1));
+        dot.setAttribute("cy", "5");
+        dot.setAttribute("r", "3.6");
+        dot.setAttribute("fill", "var(--rust)");
+        svg.appendChild(dot);
+        $("tideRuler").setAttribute("aria-valuenow", String(Math.round(state.ebb * 100)));
+      }
+
+      function currentPhaseSeconds() {
+        if (state.demo24s) return 24;
+        if (state.mode === "focus") return state.focusMinutes * 60;
+        if (state.mode === "pomodoro") {
+          const [f, r] = state.pomoPreset.split("-").map(Number);
+          return (state.phase === "floodRest" ? r : f) * 60;
+        }
+        return state.wnTimerMins > 0 ? state.wnTimerMins * 60 : 0;
+      }
+
+      function remainingText() {
+        const total = currentPhaseSeconds();
+        if (total <= 0) return state.lang === "zh" ? "常伴无倒计时" : "Continuous";
+        let rem = total;
+        if (state.playing || state.demo24s) {
+          const elapsed = (performance.now() - state.phaseStartMs) / 1000;
+          rem = Math.max(0, Math.ceil(total - elapsed));
+        } else if (state.mode !== "whitenoise") {
+          const frac = state.phase === "floodRest" ? state.ebb : (1 - state.ebb);
+          rem = Math.max(0, Math.ceil(total * frac));
+        }
+        if (state.demo24s || rem < 60) {
+          return state.lang === "zh" ? `余 ${rem} 秒` : `${rem}s left`;
+        }
+        const mins = Math.ceil(rem / 60);
+        return state.lang === "zh" ? `余 ${mins} 分` : `${mins}m left`;
+      }
+
+      function renderPresets() {
+        const row = $("presetRow");
+        row.replaceChildren();
+        if (state.mode === "focus") {
+          [15, 25, 45, 60].forEach((m) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "chip-sm";
+            b.setAttribute("aria-pressed", String(state.focusMinutes === m));
+            b.textContent = state.lang === "zh" ? `${m} 分钟` : `${m} min`;
+            b.addEventListener("click", () => {
+              state.focusMinutes = m;
+              if (state.playing) state.phaseStartMs = performance.now() - state.ebb * m * 60 * 1000;
+              updateUI();
+            });
+            row.appendChild(b);
+          });
+        } else if (state.mode === "pomodoro") {
+          [
+            { id: "15-3", zh: "轻快 15·3", en: "Brisk 15·3" },
+            { id: "25-5", zh: "经典 25·5", en: "Classic 25·5" },
+            { id: "45-10", zh: "深度 45·10", en: "Deep 45·10" }
+          ].forEach((p) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "chip-sm";
+            b.setAttribute("aria-pressed", String(state.pomoPreset === p.id));
+            b.textContent = state.lang === "zh" ? p.zh : p.en;
+            b.addEventListener("click", () => {
+              state.pomoPreset = p.id;
+              state.phase = "ebb";
+              state.ebb = 0.06;
+              state.phaseStartMs = performance.now();
+              updateUI();
+            });
+            row.appendChild(b);
+          });
+          const badge = document.createElement("span");
+          badge.style.fontSize = "0.78rem";
+          badge.style.fontWeight = "700";
+          badge.style.color = "var(--rust)";
+          badge.style.marginLeft = "auto";
+          badge.textContent = state.lang === "zh"
+            ? `第 ${state.pomoCycle}/4 潮 · ${state.phase === "floodRest" ? "涨潮休整" : "退潮专注"}`
+            : `Tide ${state.pomoCycle}/4 · ${state.phase === "floodRest" ? "Flood Rest" : "Ebb Focus"}`;
+          row.appendChild(badge);
+        } else {
+          [
+            { m: 0, zh: "常伴不限时", en: "Continuous" },
+            { m: 30, zh: "30 分渐弱", en: "30m Fade" },
+            { m: 60, zh: "60 分渐弱", en: "60m Fade" }
+          ].forEach((t) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "chip-sm";
+            b.setAttribute("aria-pressed", String(state.wnTimerMins === t.m));
+            b.textContent = state.lang === "zh" ? t.zh : t.en;
+            b.addEventListener("click", () => {
+              state.wnTimerMins = t.m;
+              state.phaseStartMs = performance.now();
+              updateUI();
+            });
+            row.appendChild(b);
+          });
+        }
+      }
+
+      function renderSoundPebbles() {
+        const grp = $("pebbleGroup");
+        if (!grp.children.length) {
+          SOUNDS.forEach((s) => {
+            const b = document.createElement("button");
+            b.type = "button"; b.className = "pebble-btn"; b.dataset.sound = s.id;
+            b.addEventListener("click", () => {
+              state.sound = s.id;
+              updateAudioParams();
+              updateUI();
+            });
+            grp.appendChild(b);
+          });
+        }
+        Array.from(grp.children).forEach((btn) => {
+          const s = SOUNDS.find((x) => x.id === btn.dataset.sound);
+          if (!s) return;
+          btn.setAttribute("aria-pressed", String(state.sound === s.id));
+          btn.textContent = state.lang === "zh" ? s.zh : s.en;
         });
       }
 
-      function renderCards() {
-        const pGrid = $("pillarsGrid");
-        pGrid.replaceChildren();
-        PILLARS.forEach((p, idx) => {
+      function renderCalmAndCraftSections() {
+        const cg = $("calmGrid");
+        cg.replaceChildren();
+        CALM_PILLARS.forEach((p) => {
           const card = document.createElement("article");
           card.className = "card";
-          const iconWrap = document.createElement("div");
-          iconWrap.className = "card-icon";
-          iconWrap.style.color = activeAccent();
-          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-          svg.setAttribute("width", "22"); svg.setAttribute("height", "22");
-          svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
-          svg.innerHTML = PILLAR_PATHS[idx] || PILLAR_PATHS[0];
-          iconWrap.appendChild(svg);
+          const kicker = document.createElement("div");
+          kicker.className = "card-kicker";
+          kicker.textContent = p.enKicker;
           const h3 = document.createElement("h3");
+          h3.className = "serif";
           h3.textContent = state.lang === "zh" ? p.zhTitle : p.enTitle;
           const body = document.createElement("p");
           body.textContent = state.lang === "zh" ? p.zhBody : p.enBody;
-          card.append(iconWrap, h3, body);
-          pGrid.appendChild(card);
+          card.append(kicker, h3, body);
+          cg.appendChild(card);
         });
 
-        const dGrid = $("detailsGrid");
-        dGrid.replaceChildren();
-        DETAILS.forEach((d) => {
+        const dg = $("craftGrid");
+        dg.replaceChildren();
+        CRAFT_CARDS.forEach((c) => {
           const card = document.createElement("article");
           card.className = "card";
           const h3 = document.createElement("h3");
-          h3.textContent = state.lang === "zh" ? d.zhTitle : d.enTitle;
+          h3.className = "serif";
+          h3.textContent = state.lang === "zh" ? c.zhTitle : c.enTitle;
           const body = document.createElement("p");
-          body.textContent = state.lang === "zh" ? d.zhBody : d.enBody;
+          body.textContent = state.lang === "zh" ? c.zhBody : c.enBody;
           card.append(h3, body);
-          dGrid.appendChild(card);
+          dg.appendChild(card);
         });
       }
 
-      function syncWashButtons() {
-        const group = $("washGroup");
-        if (!group.children.length) {
-          WASHES.forEach((w) => {
-            const btn = document.createElement("button");
-            btn.type = "button"; btn.className = "pill-btn"; btn.dataset.wash = w.id;
-            btn.addEventListener("click", () => { state.wash = w.id; updateUI(); updateAudioParams(); });
-            group.appendChild(btn);
-          });
-        }
-        Array.from(group.children).forEach((btn) => {
-          const w = WASHES.find((x) => x.id === btn.dataset.wash);
-          if (!w) return;
-          btn.setAttribute("aria-pressed", String(state.wash === w.id));
-          btn.textContent = state.lang === "zh" ? w.zh : w.en;
-        });
-      }
-
-      function updateUI() {
-        const dict = COPY[state.lang];
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
-          const key = el.getAttribute("data-i18n");
-          if (dict[key]) el.textContent = dict[key];
-        });
-        $("playToggle").textContent = state.playing ? dict.pauseBtn : dict.playBtn;
-        $("playToggle").setAttribute("aria-pressed", String(state.playing));
-        $("frissonBtn").querySelector("[data-i18n]").textContent = state.charging ? dict.frissonCharging : dict.frissonBtn;
-        $("routeToggle").textContent = state.headphones ? dict.routeHeadphone : dict.routeSpeaker;
-        $("routeToggle").setAttribute("aria-pressed", String(state.headphones));
-        $("themeToggle").setAttribute("aria-pressed", String(state.night));
-        $("themeToggle").querySelector("span").textContent = state.night ? dict.themeDayBtn : dict.themeBtn;
-        $("langToggle").textContent = state.lang === "zh" ? "EN" : "中文";
-
-        const b = BANDS[state.band];
-        const w = WASHES.find((x) => x.id === state.wash);
-        $("hzValue").textContent = w.pure ? (state.lang === "zh" ? w.zh : w.en) : `${state.beatHz.toFixed(1)} Hz`;
-        $("bandTitle").textContent = w.pure
-          ? (state.lang === "zh" ? "纯自然声床 · 无脉冲" : "Pure Ambient Wash · No Pulse")
-          : (state.lang === "zh" ? b.zh : b.en);
-        const wLabel = state.lang === "zh" ? w.zh : w.en;
-        $("washReadout").textContent = w.pure
-          ? (state.lang === "zh" ? `${wLabel} · 零周期脉冲` : `${wLabel} · Zero Pulse`)
-          : (state.lang === "zh" ? `${wLabel} · 载波 ${b.carrier} Hz` : `${wLabel} · Carrier ${b.carrier} Hz`);
-
-        document.querySelectorAll(".band-btn").forEach((btn) => {
-          const selected = btn.dataset.band === state.band;
-          btn.setAttribute("aria-selected", String(selected));
-          btn.setAttribute("tabindex", selected ? "0" : "-1");
-        });
-        document.documentElement.style.setProperty("--accent", activeAccent());
-        syncIcons();
-        renderCards();
-        syncWashButtons();
-      }
-
-      /* Interactive 3-Tab iOS Device Preview Switcher (left cards + bottom tabbar + track preview) */
-      const iosScreen = $("iosMockScreen");
-      function switchMockTab(tab) {
-        document.querySelectorAll("[data-mock]").forEach((b) => {
-          const on = b.getAttribute("data-mock") === tab;
-          b.classList.toggle("active", on);
-          b.setAttribute("aria-selected", String(on));
-        });
-        document.querySelectorAll("[data-mock-panel]").forEach((p) => {
-          p.classList.toggle("active", p.getAttribute("data-mock-panel") === tab);
-        });
-        document.querySelectorAll("[data-mock-ind]").forEach((s) => {
-          s.classList.toggle("on", s.getAttribute("data-mock-ind") === tab);
-        });
-        if (iosScreen) iosScreen.classList.toggle("oled-night", tab === "atelier");
-      }
-      document.querySelectorAll("[data-mock]").forEach((btn) => {
-        btn.addEventListener("click", () => switchMockTab(btn.getAttribute("data-mock")));
-      });
-      document.querySelectorAll("[data-mock-ind]").forEach((btn) => {
-        btn.addEventListener("click", () => switchMockTab(btn.getAttribute("data-mock-ind")));
-      });
-      document.querySelectorAll("[data-track-hz]").forEach((row) => {
-        row.addEventListener("click", () => {
-          const freq = parseFloat(row.getAttribute("data-track-hz") || "261.6");
-          document.querySelectorAll("[data-track-hz]").forEach((r) => { r.style.borderColor = r === row ? "var(--accent)" : "var(--border)"; });
-          ensureAudioGraph();
-          if (state.ctx && state.ctx.state === "suspended") state.ctx.resume().catch(() => {});
-          if (state.ctx && state.master) {
-            [1, 1.25, 1.5].forEach((m, idx) => {
-              const t = state.ctx.currentTime + idx * 0.08;
-              const o = state.ctx.createOscillator(), g = state.ctx.createGain();
-              o.type = "sine"; o.frequency.value = freq * m;
-              g.gain.setValueAtTime(0.0001, t);
-              g.gain.exponentialRampToValueAtTime(0.07 / (idx + 1), t + 0.05);
-              g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
-              o.connect(g).connect(state.master); o.start(t); o.stop(t + 1.15);
-            });
-            if (!state.playing) {
-              state.master.gain.setTargetAtTime(0.85, state.ctx.currentTime, 0.03);
-              setTimeout(() => { if (!state.playing && state.ctx && state.master) state.master.gain.setTargetAtTime(0.0001, state.ctx.currentTime, 0.12); }, 1150);
-            }
-          }
-        });
-      });
-
-      function unlockMobileAudioSession() {
+      /* Web Audio Offline Natural Soundscapes + Gentle Fifth Drone + Felt Piano Chime */
+      function unlockMobileAudio() {
         try {
           if (navigator.audioSession && navigator.audioSession.type !== "playback") {
             navigator.audioSession.type = "playback";
@@ -809,7 +1276,6 @@
             el.setAttribute("playsinline", "");
             el.setAttribute("webkit-playsinline", "");
             el.loop = true;
-            el.preload = "auto";
             el.src = SILENT_WAV_DATA_URI;
             state.unlockAudioEl = el;
           }
@@ -818,246 +1284,507 @@
         } catch (_) {}
       }
 
-      function makePanner(ctx, panVal) {
-        if (typeof ctx.createStereoPanner === "function") {
-          const p = ctx.createStereoPanner();
-          p.pan.value = panVal;
-          return p;
-        }
-        const g = ctx.createGain();
-        g.gain.value = 1.0;
-        return g;
-      }
-
-      function ensureAudioGraph() {
-        unlockMobileAudioSession();
+      function ensureAudio() {
+        unlockMobileAudio();
         if (state.ctx) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         const ctx = new AC();
-        try {
-          const primeBuf = ctx.createBuffer(1, 1, 22050);
-          const primeSrc = ctx.createBufferSource();
-          primeSrc.buffer = primeBuf;
-          primeSrc.connect(ctx.destination);
-          primeSrc.start(0);
-        } catch (_) {}
         const master = ctx.createGain();
         master.gain.value = 0.0001;
         master.connect(ctx.destination);
-        const panL = makePanner(ctx, -0.92);
-        const panR = makePanner(ctx, 0.92);
-        const isoGain = ctx.createGain(); isoGain.gain.value = 1.0;
-        const oscL = ctx.createOscillator(), oscR = ctx.createOscillator();
-        const oscHarmL = ctx.createOscillator(), oscHarmR = ctx.createOscillator();
-        const oscFifthL = ctx.createOscillator(), oscFifthR = ctx.createOscillator();
-        const harmGainL = ctx.createGain(), harmGainR = ctx.createGain();
-        const fifthGainL = ctx.createGain(), fifthGainR = ctx.createGain();
-        harmGainL.gain.value = 0.26; harmGainR.gain.value = 0.26;
-        fifthGainL.gain.value = 0.18; fifthGainR.gain.value = 0.18;
-        const toneGain = ctx.createGain(); toneGain.gain.value = 0.30;
-        oscL.connect(panL);
-        oscHarmL.connect(harmGainL).connect(panL);
-        oscFifthL.connect(fifthGainL).connect(panL);
-        oscR.connect(panR);
-        oscHarmR.connect(harmGainR).connect(panR);
-        oscFifthR.connect(fifthGainR).connect(panR);
-        panL.connect(isoGain); panR.connect(isoGain);
-        isoGain.connect(toneGain).connect(master);
-        const isoLFO = ctx.createOscillator(), isoDepth = ctx.createGain();
-        isoDepth.gain.value = 0.0;
-        isoLFO.connect(isoDepth).connect(isoGain.gain);
 
-        const bufLen = ctx.sampleRate * 4;
-        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-        const data = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < bufLen; i++) {
-          const white = Math.random() * 2 - 1;
-          last = (last + 0.03 * white) / 1.03;
-          data[i] = last * 1.4 + white * 0.06;
+        /* Warm Pink/Brown noise bed */
+        const len = ctx.sampleRate * 5;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + w * 0.029;
+          b1 = 0.985 * b1 + w * 0.032;
+          b2 = 0.950 * b2 + w * 0.048;
+          ch[i] = (b0 + b1 + b2 + w * 0.018) * 0.55;
         }
-        const nSrc = ctx.createBufferSource(); nSrc.buffer = buf; nSrc.loop = true;
-        const nFilter = ctx.createBiquadFilter(); nFilter.type = "lowpass";
+        const nSrc = ctx.createBufferSource();
+        nSrc.buffer = buf; nSrc.loop = true;
+        const nFilter = ctx.createBiquadFilter();
+        nFilter.type = "lowpass";
         const nGain = ctx.createGain();
+        nGain.gain.value = 0.18;
         nSrc.connect(nFilter).connect(nGain).connect(master);
-        oscL.start(); oscR.start(); oscHarmL.start(); oscHarmR.start(); oscFifthL.start(); oscFifthR.start(); isoLFO.start(); nSrc.start();
-        Object.assign(state, { ctx, master, toneGain, oscL, oscR, oscHarmL, oscHarmR, oscFifthL, oscFifthR, isoLFO, isoGain: isoDepth, noiseSource: nSrc, noiseFilter: nFilter, noiseGain: nGain });
+
+        /* Slow wave LFO modulating filter frequency for Ocean / Wind / Stream breathing */
+        const waveLfo = ctx.createOscillator();
+        const waveLfoGain = ctx.createGain();
+        waveLfo.frequency.value = 0.11;
+        waveLfoGain.gain.value = 0;
+        waveLfo.connect(waveLfoGain).connect(nFilter.frequency);
+
+        /* Ultra-gentle warm sinusoidal fifth undertone */
+        const droneOscL = ctx.createOscillator();
+        const droneOscR = ctx.createOscillator();
+        droneOscL.type = "sine"; droneOscR.type = "sine";
+        droneOscL.frequency.value = 174.0;
+        droneOscR.frequency.value = 261.0;
+        const droneGain = ctx.createGain();
+        droneGain.gain.value = 0.035;
+        droneOscL.connect(droneGain);
+        droneOscR.connect(droneGain);
+        droneGain.connect(master);
+
+        nSrc.start(); waveLfo.start(); droneOscL.start(); droneOscR.start();
+        Object.assign(state, {
+          ctx, master, noiseFilter: nFilter, noiseGain: nGain,
+          waveLfo, waveLfoGain, droneOscL, droneOscR, droneGain
+        });
       }
 
       function updateAudioParams() {
         if (!state.ctx) return;
         const now = state.ctx.currentTime;
-        const b = BANDS[state.band];
-        const w = WASHES.find((x) => x.id === state.wash);
-        const hzL = Math.max(40, b.carrier - state.beatHz * 0.5);
-        const hzR = b.carrier + state.beatHz * 0.5;
-        state.oscL.frequency.setTargetAtTime(hzL, now, 0.06);
-        state.oscR.frequency.setTargetAtTime(hzR, now, 0.06);
-        state.oscHarmL.frequency.setTargetAtTime(hzL * 2.0, now, 0.06);
-        state.oscHarmR.frequency.setTargetAtTime(hzR * 2.0, now, 0.06);
-        state.oscFifthL.frequency.setTargetAtTime(hzL * 1.5, now, 0.06);
-        state.oscFifthR.frequency.setTargetAtTime(hzR * 1.5, now, 0.06);
-        state.isoLFO.frequency.setTargetAtTime(state.beatHz, now, 0.06);
-        state.toneGain.gain.setTargetAtTime(w.pure ? 0.0 : 0.30, now, 0.06);
-        state.isoGain.gain.setTargetAtTime(w.pure ? 0.0 : (state.headphones ? 0.08 : 0.48), now, 0.06);
-        state.noiseFilter.frequency.setTargetAtTime(w.cutoff, now, 0.08);
-        state.noiseGain.gain.setTargetAtTime(w.pure ? w.gain : w.gain * 0.42, now, 0.08);
-        state.master.gain.setTargetAtTime(state.playing ? 0.90 : 0.0001, now, 0.06);
+        const s = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
+        state.noiseFilter.frequency.setTargetAtTime(s.cutoff, now, 0.12);
+        state.noiseFilter.Q.setTargetAtTime(s.q, now, 0.12);
+        state.noiseGain.gain.setTargetAtTime(s.gain, now, 0.12);
+        state.waveLfo.frequency.setTargetAtTime(Math.max(0.05, s.waveRate || 0.1), now, 0.1);
+        state.waveLfoGain.gain.setTargetAtTime(s.waveRate > 0 ? s.cutoff * 0.42 : 0.0, now, 0.15);
+        state.master.gain.setTargetAtTime(state.playing ? 0.88 : 0.0001, now, 0.08);
       }
 
-      function triggerFrissonBloom(intensity = 0.85) {
-        state.burstPhase = 1.0;
-        if (!state.ctx) ensureAudioGraph();
+      function playFeltFifthChord(baseHz = 261.6) {
+        ensureAudio();
         if (state.ctx && state.ctx.state === "suspended") state.ctx.resume().catch(() => {});
-        if (state.ctx && state.master) {
-          const base = BANDS[state.band].carrier;
-          [1.0, 1.5, 2.0, 2.5].forEach((mult, idx) => {
-            const t = state.ctx.currentTime + idx * 0.06;
-            const o = state.ctx.createOscillator(), g = state.ctx.createGain();
-            o.type = "sine"; o.frequency.value = base * mult;
-            g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime((0.08 * intensity) / (idx + 1), t + 0.06);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-            o.connect(g).connect(state.master); o.start(t); o.stop(t + 1.45);
+        if (!state.ctx || !state.master) return;
+        [1.0, 1.5, 2.0].forEach((mult, idx) => {
+          const t = state.ctx.currentTime + idx * 0.09;
+          const osc = state.ctx.createOscillator();
+          const flt = state.ctx.createBiquadFilter();
+          const g = state.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = baseHz * mult;
+          flt.type = "lowpass";
+          flt.frequency.value = 920;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.075 / (idx + 1), t + 0.05);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.65);
+          osc.connect(flt).connect(g).connect(state.master);
+          osc.start(t);
+          osc.stop(t + 1.7);
+        });
+        if (!state.playing) {
+          state.master.gain.setTargetAtTime(0.85, state.ctx.currentTime, 0.02);
+          setTimeout(() => {
+            if (!state.playing && state.ctx && state.master) {
+              state.master.gain.setTargetAtTime(0.0001, state.ctx.currentTime, 0.15);
+            }
+          }, 1650);
+        }
+      }
+
+      function syncIcons() {
+        document.querySelectorAll(".miemou-icon-sync").forEach((img) => {
+          img.src = state.night ? img.getAttribute("data-dark") : img.getAttribute("data-day");
+        });
+      }
+
+      function updateUI() {
+        const dict = COPY[state.lang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+
+        $("langToggle").textContent = state.lang === "zh" ? "EN" : "中文";
+        $("themeToggle").setAttribute("aria-pressed", String(state.night));
+        $("themeToggle").querySelector("span").textContent = state.night ? dict.themeDayBtn : dict.themeBtn;
+
+        const playBtn = $("playToggle");
+        if (state.playing) {
+          playBtn.textContent = dict.pauseBtn;
+        } else if (state.mode === "pomodoro") {
+          playBtn.textContent = dict.playBtnPomo;
+        } else if (state.mode === "whitenoise") {
+          playBtn.textContent = dict.playBtnWn;
+        } else {
+          playBtn.textContent = dict.playBtnFocus;
+        }
+        playBtn.setAttribute("aria-pressed", String(state.playing));
+
+        document.querySelectorAll(".mode-btn").forEach((b) => {
+          b.setAttribute("aria-selected", String(b.dataset.mode === state.mode));
+        });
+
+        const stg = stageForEbb(state.ebb);
+        const isRest = state.mode === "pomodoro" && state.phase === "floodRest";
+        $("stageName").textContent = isRest ? dict.stage_rest : dict["stage_" + stg];
+        $("stageCaption").textContent = isRest ? dict.stage_rest_cap : dict["stage_" + stg + "_cap"];
+
+        document.querySelectorAll(".stone-stage-chip").forEach((chip, idx) => {
+          const active = (stg === "flood" && idx === 0) || (stg === "half" && idx === 1) || (stg === "strand" && idx === 2);
+          chip.classList.toggle("active", active);
+        });
+
+        /* Dynamic Island Mock Reef Dots */
+        const dotsWrap = $("mockIslandDots");
+        if (dotsWrap) {
+          const count = stg === "flood" ? 1 : (stg === "half" ? 2 : 3);
+          Array.from(dotsWrap.children).forEach((dot, idx) => {
+            dot.classList.toggle("dim", idx >= count);
           });
-          if (!state.playing) {
-            state.master.gain.setTargetAtTime(0.85, state.ctx.currentTime, 0.03);
-            setTimeout(() => { if (!state.playing && state.ctx && state.master) state.master.gain.setTargetAtTime(0.0001, state.ctx.currentTime, 0.12); }, 1350);
-          }
         }
-        kickAnimation();
+
+        const remBadge = $("remainingBadge");
+        $("revealTimeBtn").setAttribute("aria-pressed", String(state.revealTime));
+        $("demo24Btn").setAttribute("aria-pressed", String(state.demo24s));
+        if (state.revealTime || state.demo24s) {
+          remBadge.style.display = "inline-flex";
+          remBadge.textContent = remainingText();
+        } else {
+          remBadge.style.display = "none";
+        }
+
+        /* Ambient Overlay Sync */
+        $("ambientStageTitle").textContent = `${$("stageName").textContent} · ${$("stageCaption").textContent}`;
+        $("ambientRemText").textContent = (state.revealTime || state.demo24s) ? remainingText() : "";
+        const curSound = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
+        $("ambientSoundBtn").textContent = state.lang === "zh" ? curSound.zh : curSound.en;
+        $("ambientPlayBtn").textContent = state.playing
+          ? (state.lang === "zh" ? "暂停" : "Pause")
+          : (state.lang === "zh" ? "开始" : "Start");
+        document.querySelectorAll("[data-amb-mode]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-amb-mode") === state.mode));
+        });
+
+        syncIcons();
+        renderPresets();
+        renderSoundPebbles();
+        renderRuler();
+        renderCalmAndCraftSections();
       }
 
-      function startFrissonCharge() {
-        if (state.charging) return;
-        state.charging = true; state.chargeProgress = 0; updateUI();
-        const startTs = performance.now();
-        clearInterval(state.chargeTimer);
-        state.chargeTimer = setInterval(() => {
-          if (!state.charging) return;
-          const pct = Math.min(1, (performance.now() - startTs) / 900);
-          state.chargeProgress = pct;
-          $("frissonFill").style.width = `${Math.round(pct * 100)}%`;
-          if (pct >= 1) releaseFrissonCharge(1.0);
-        }, 40);
-      }
-      function releaseFrissonCharge(forced) {
-        if (!state.charging) return;
-        const pct = forced ?? Math.max(0.55, state.chargeProgress);
-        state.charging = false; state.chargeProgress = 0;
-        clearInterval(state.chargeTimer); state.chargeTimer = null;
-        $("frissonFill").style.width = "0%"; updateUI(); triggerFrissonBloom(pct);
-      }
-
-      const canvas = $("waveCanvas"), cCtx = canvas.getContext("2d");
-      let canvasVisible = true, rafId = null;
-      function resizeCanvas() {
-        const rect = canvas.parentElement.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawFrame(performance.now());
-      }
-      function drawFrame(ts) {
+      /* Animation & Tidal Clock Loop */
+      let rafId = null;
+      function tickFrame(nowMs) {
         rafId = null;
-        const w = canvas.parentElement.clientWidth || 320, h = canvas.parentElement.clientHeight || 240;
-        cCtx.clearRect(0, 0, w, h);
-        const accent = activeAccent(), b = BANDS[state.band];
-        const t = state.playing && !reducedMotion.matches ? ts * 0.001 : 0.0;
-        if (state.burstPhase > 0.005) state.burstPhase *= 0.94; else state.burstPhase = 0;
-        const cx = w * 0.5, cy = h * 0.5, baseR = Math.min(w, h) * 0.30;
-        for (let ring = 0; ring < 4; ring++) {
-          const rBase = baseR + ring * 18 + state.burstPhase * 12;
-          const amp = (4 - ring * 0.7) * (state.playing ? 1.15 : 0.5) + state.burstPhase * 6;
-          cCtx.beginPath();
-          for (let i = 0; i <= 90; i++) {
-            const ang = (i / 90) * Math.PI * 2;
-            const r = rBase + Math.sin(ang * b.lobes + t * (0.8 + ring * 0.25)) * amp;
-            const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
-            if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+        const tSec = nowMs * 0.001;
+        if (state.demo24s) {
+          const p = Math.min(1, (nowMs - state.phaseStartMs) / 24000);
+          state.ebb = p;
+          if (p >= 1) {
+            state.demo24s = false;
+            playFeltFifthChord(261.6);
           }
-          cCtx.closePath();
-          cCtx.strokeStyle = accent;
-          cCtx.globalAlpha = Math.max(0.08, (state.playing ? 0.36 : 0.16) - ring * 0.06);
-          cCtx.lineWidth = ring === 0 ? 2.2 : 1.3;
-          cCtx.stroke();
+          updateUI();
+        } else if (state.playing) {
+          if (state.mode === "whitenoise") {
+            /* Gentle breathing tide around Half Tide */
+            state.ebb = 0.44 + 0.08 * Math.sin(tSec * 0.12);
+          } else {
+            const dur = currentPhaseSeconds();
+            const p = dur > 0 ? Math.min(1, (nowMs - state.phaseStartMs) / (dur * 1000)) : 1;
+            if (state.mode === "pomodoro" && state.phase === "floodRest") {
+              state.ebb = 1 - p;
+              if (p >= 1) {
+                state.phase = "ebb";
+                state.pomoCycle = state.pomoCycle >= 4 ? 1 : state.pomoCycle + 1;
+                state.phaseStartMs = nowMs;
+                playFeltFifthChord(293.66);
+              }
+            } else {
+              state.ebb = p;
+              if (p >= 1) {
+                if (state.mode === "pomodoro") {
+                  state.phase = "floodRest";
+                  state.phaseStartMs = nowMs;
+                  playFeltFifthChord(261.63);
+                } else {
+                  state.playing = false;
+                  updateAudioParams();
+                  playFeltFifthChord(261.63);
+                }
+              }
+            }
+          }
+          renderRuler();
+          if (state.revealTime) $("remainingBadge").textContent = remainingText();
+          const stg = stageForEbb(state.ebb);
+          const dict = COPY[state.lang];
+          const isRest = state.mode === "pomodoro" && state.phase === "floodRest";
+          $("stageName").textContent = isRest ? dict.stage_rest : dict["stage_" + stg];
+          $("stageCaption").textContent = isRest ? dict.stage_rest_cap : dict["stage_" + stg + "_cap"];
+          if (state.ambientOpen) {
+            $("ambientStageTitle").textContent = `${$("stageName").textContent} · ${$("stageCaption").textContent}`;
+            $("ambientRemText").textContent = state.revealTime ? remainingText() : "";
+          }
         }
-        cCtx.globalAlpha = 1.0;
-        if ((state.playing || state.burstPhase > 0.01) && canvasVisible && !document.hidden && !reducedMotion.matches) kickAnimation();
-      }
-      function kickAnimation() {
-        if (!rafId && canvasVisible && !document.hidden && !reducedMotion.matches) rafId = requestAnimationFrame(drawFrame);
-      }
-      new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
 
-      $("playToggle").addEventListener("click", () => {
-        ensureAudioGraph();
+        renderWoodcutPlate($("tideCanvas"), state.ebb, tSec);
+        if (state.ambientOpen) {
+          renderWoodcutPlate($("ambientCanvas"), state.ebb, tSec);
+        }
+
+        if ((state.playing || state.demo24s) && !document.hidden) {
+          rafId = requestAnimationFrame(tickFrame);
+        }
+      }
+
+      function kickLoop() {
+        if (!rafId) rafId = requestAnimationFrame(tickFrame);
+      }
+
+      /* 1200x1540 Offline Woodcut Tide Postcard PNG Exporter */
+      function exportTidePostcardPNG() {
+        const exp = document.createElement("canvas");
+        exp.width = 1200; exp.height = 1540;
+        const ctx = exp.getContext("2d");
+        const isNight = state.night;
+        ctx.fillStyle = isNight ? "#0A0F10" : "#F3F1E9";
+        ctx.fillRect(0, 0, 1200, 1540);
+
+        /* Mounted card inner sheet */
+        ctx.fillStyle = isNight ? "#121A1B" : "#FAF8F1";
+        ctx.fillRect(64, 64, 1072, 1412);
+        ctx.strokeStyle = isNight ? "rgba(234,230,220,0.18)" : "rgba(34,54,48,0.16)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(64, 64, 1072, 1412);
+
+        /* Header */
+        ctx.fillStyle = isNight ? "#9BA9A4" : "#5A6B63";
+        ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText(state.lang === "zh" ? "咩哞 · 石候潮笺" : "MIE & MOU · TIDESTONE IMPRINT", 116, 134);
+
+        /* Render high-res woodcut plate onto sub-canvas */
+        const plateCanvas = document.createElement("canvas");
+        plateCanvas.width = 968; plateCanvas.height = 680;
+        renderWoodcutPlate(plateCanvas, state.ebb, performance.now() * 0.001, { night: isNight });
+        ctx.drawImage(plateCanvas, 116, 174);
+
+        /* Stage title & poetic inscription */
+        const dict = COPY[state.lang];
+        const stg = stageForEbb(state.ebb);
+        ctx.fillStyle = isNight ? "#EAE6DC" : "#223630";
+        ctx.font = '700 52px "Songti SC", "Noto Serif SC", Georgia, serif';
+        ctx.fillText(`${dict["stage_" + stg]} · ${state.lang === "zh" ? "孤礁与石径" : "Lone Reef & Causeway"}`, 116, 944);
+
+        ctx.fillStyle = isNight ? "#9BA9A4" : "#5A6B63";
+        ctx.font = '400 28px "Songti SC", "Noto Serif SC", Georgia, serif';
+        const userNote = ($("postcardNote").value || "").trim();
+        const lineText = userNote || dict["stage_" + stg + "_cap"];
+        ctx.fillText(lineText.slice(0, 42), 116, 1012);
+        if (lineText.length > 42) {
+          ctx.fillText(lineText.slice(42, 80), 116, 1054);
+        }
+
+        /* Metadata & Cinnabar Footer */
+        const curSound = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
+        const dateStr = new Date().toISOString().slice(0, 10);
+        ctx.fillStyle = isNight ? "#D88368" : "#9C4B32";
+        ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+        const modeLabel = state.mode === "focus"
+          ? `${dict.modeFocus} ${state.focusMinutes}m`
+          : (state.mode === "pomodoro" ? `${dict.modePomo} ${state.pomoPreset}` : dict.modeWn);
+        ctx.fillText(`${dateStr}  ·  ${modeLabel}  ·  ${state.lang === "zh" ? curSound.zh : curSound.en}`, 116, 1346);
+
+        ctx.fillStyle = isNight ? "#9BA9A4" : "#5A6B63";
+        ctx.font = '600 21px -apple-system, "PingFang SC", sans-serif';
+        ctx.fillText("石候 · Tidestone in Mie & Mou · 100% 本地离线潮汐声景钟", 116, 1396);
+
+        const link = document.createElement("a");
+        link.download = `tidestone-${dateStr}.png`;
+        link.href = exp.toDataURL("image/png");
+        link.click();
+      }
+
+      /* Event Wiring */
+      function togglePlayback() {
+        ensureAudio();
+        state.demo24s = false;
         state.playing = !state.playing;
         if (state.playing) {
-          unlockMobileAudioSession();
+          unlockMobileAudio();
           if (state.ctx && state.ctx.state !== "running") {
             state.ctx.resume().then(() => updateAudioParams()).catch(() => {});
           }
+          if (state.ebb >= 0.99 && state.mode !== "whitenoise") state.ebb = 0.04;
+          const dur = currentPhaseSeconds();
+          state.phaseStartMs = performance.now() - (state.mode === "whitenoise" ? 0 : state.ebb * dur * 1000);
         } else if (state.unlockAudioEl) {
           try { state.unlockAudioEl.pause(); } catch (_) {}
         }
-        updateAudioParams(); updateUI(); kickAnimation();
-        if (!state.playing) drawFrame(performance.now());
+        updateAudioParams();
+        updateUI();
+        kickLoop();
+      }
+
+      $("playToggle").addEventListener("click", togglePlayback);
+      $("ambientPlayBtn").addEventListener("click", togglePlayback);
+      $("chordBtn").addEventListener("click", () => playFeltFifthChord(261.63));
+
+      function toggleRevealTime() {
+        state.revealTime = !state.revealTime;
+        clearTimeout(state.revealTimerId);
+        if (state.revealTime) {
+          state.revealTimerId = setTimeout(() => {
+            state.revealTime = false;
+            updateUI();
+          }, 6000);
+        }
+        updateUI();
+      }
+      $("revealTimeBtn").addEventListener("click", toggleRevealTime);
+      $("ambientRevealBtn").addEventListener("click", toggleRevealTime);
+
+      $("demo24Btn").addEventListener("click", () => {
+        state.demo24s = !state.demo24s;
+        if (state.demo24s) {
+          state.ebb = 0.0;
+          state.phaseStartMs = performance.now();
+        }
+        updateUI();
+        kickLoop();
       });
-      $("routeToggle").addEventListener("click", () => { state.headphones = !state.headphones; updateAudioParams(); updateUI(); });
 
-      const fBtn = $("frissonBtn");
-      fBtn.addEventListener("pointerdown", startFrissonCharge);
-      fBtn.addEventListener("pointerup", () => releaseFrissonCharge());
-      fBtn.addEventListener("pointerleave", () => { if (state.charging) releaseFrissonCharge(); });
+      function setAmbientOpen(open) {
+        state.ambientOpen = open;
+        $("ambientOverlay").classList.toggle("open", open);
+        document.body.style.overflow = open ? "hidden" : "";
+        updateUI();
+        kickLoop();
+      }
+      $("openAmbientBtn").addEventListener("click", () => setAmbientOpen(true));
+      $("openAmbientHeroBtn").addEventListener("click", () => setAmbientOpen(true));
+      $("plateShell").addEventListener("click", () => setAmbientOpen(true));
+      $("closeAmbientBtn").addEventListener("click", () => setAmbientOpen(false));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && state.ambientOpen) setAmbientOpen(false);
+      });
 
-      const bandBtns = Array.from($("bandTabs").querySelectorAll(".band-btn"));
-      bandBtns.forEach((btn) => {
+      $("ambientSoundBtn").addEventListener("click", () => {
+        const idx = SOUNDS.findIndex((x) => x.id === state.sound);
+        state.sound = SOUNDS[(idx + 1) % SOUNDS.length].id;
+        updateAudioParams();
+        updateUI();
+      });
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.band = btn.dataset.band; state.beatHz = BANDS[state.band].beat;
-          updateUI(); updateAudioParams(); drawFrame(performance.now());
+          state.mode = btn.dataset.mode;
+          state.phase = "ebb";
+          if (state.mode === "whitenoise") state.ebb = 0.44;
+          else if (state.ebb >= 0.98) state.ebb = 0.06;
+          state.phaseStartMs = performance.now() - state.ebb * currentPhaseSeconds() * 1000;
+          updateUI();
+          kickLoop();
         });
       });
 
-      (() => {
-        const panel = $("vesselPanel");
-        let dragging = false, startX = 0, startHz = 10.0;
-        function bandForHz(hz) { return hz < 4 ? "delta" : hz < 8 ? "theta" : hz < 20 ? "alpha" : "gamma"; }
-        panel.addEventListener("pointerdown", (e) => {
-          const w = WASHES.find((x) => x.id === state.wash);
-          if (w && w.pure) return;
-          dragging = true; startX = e.clientX; startHz = state.beatHz;
-          try { panel.setPointerCapture(e.pointerId); } catch (_) {}
+      document.querySelectorAll("[data-amb-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.getAttribute("data-amb-mode");
+          state.phase = "ebb";
+          state.phaseStartMs = performance.now();
+          updateUI();
+          kickLoop();
         });
-        panel.addEventListener("pointermove", (e) => {
-          if (!dragging) return;
-          const snapped = Math.round(Math.max(1.5, Math.min(42.0, startHz + (e.clientX - startX) * 0.14)) * 2) / 2;
-          if (Math.abs(snapped - state.beatHz) >= 0.49) {
-            state.beatHz = snapped; state.band = bandForHz(snapped);
-            updateUI(); updateAudioParams(); drawFrame(performance.now());
+      });
+
+      document.querySelectorAll("[data-jump-ebb]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.demo24s = false;
+          state.ebb = parseFloat(btn.getAttribute("data-jump-ebb") || "0.08");
+          if (state.playing && state.mode !== "whitenoise") {
+            state.phaseStartMs = performance.now() - state.ebb * currentPhaseSeconds() * 1000;
+          }
+          updateUI();
+          kickLoop();
+        });
+      });
+
+      /* 50-Tick Tide Ruler Pointer & Keyboard Scrubbing */
+      (() => {
+        const ruler = $("tideRuler");
+        let scrubbing = false;
+        function setFromClientX(clientX) {
+          const rect = ruler.getBoundingClientRect();
+          const p = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+          state.demo24s = false;
+          state.ebb = p;
+          if (state.playing && state.mode !== "whitenoise") {
+            state.phaseStartMs = performance.now() - p * currentPhaseSeconds() * 1000;
+          }
+          updateUI();
+          kickLoop();
+        }
+        ruler.addEventListener("pointerdown", (e) => {
+          scrubbing = true;
+          try { ruler.setPointerCapture(e.pointerId); } catch (_) {}
+          setFromClientX(e.clientX);
+        });
+        ruler.addEventListener("pointermove", (e) => { if (scrubbing) setFromClientX(e.clientX); });
+        ruler.addEventListener("pointerup", () => { scrubbing = false; });
+        ruler.addEventListener("pointercancel", () => { scrubbing = false; });
+        ruler.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            e.preventDefault(); state.ebb = Math.min(1, state.ebb + 0.05); updateUI(); kickLoop();
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            e.preventDefault(); state.ebb = Math.max(0, state.ebb - 0.05); updateUI(); kickLoop();
           }
         });
-        panel.addEventListener("pointerup", () => { dragging = false; });
-        panel.addEventListener("pointercancel", () => { dragging = false; });
       })();
+
+      $("imprintToggleBtn").addEventListener("click", () => {
+        const drawer = $("postcardDrawer");
+        const open = !drawer.classList.contains("open");
+        drawer.classList.toggle("open", open);
+        $("imprintToggleBtn").setAttribute("aria-expanded", String(open));
+      });
+      $("downloadPostcardBtn").addEventListener("click", exportTidePostcardPNG);
+
+      /* Interactive iOS Mock Switcher */
+      function switchMock(tab) {
+        document.querySelectorAll("[data-mock]").forEach((b) => {
+          const on = b.getAttribute("data-mock") === tab;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        document.querySelectorAll("[data-mock-panel]").forEach((p) => {
+          p.classList.toggle("active", p.getAttribute("data-mock-panel") === tab);
+        });
+        document.querySelectorAll("[data-mock-ind]").forEach((b) => {
+          b.classList.toggle("on", b.getAttribute("data-mock-ind") === tab);
+        });
+        $("iosMockScreen").classList.toggle("oled-night", tab === "night");
+      }
+      document.querySelectorAll("[data-mock]").forEach((b) => {
+        b.addEventListener("click", () => switchMock(b.getAttribute("data-mock")));
+      });
+      document.querySelectorAll("[data-mock-ind]").forEach((b) => {
+        b.addEventListener("click", () => switchMock(b.getAttribute("data-mock-ind")));
+      });
+      document.querySelectorAll("[data-track-hz]").forEach((row) => {
+        row.addEventListener("click", () => {
+          const freq = parseFloat(row.getAttribute("data-track-hz") || "261.6");
+          playFeltFifthChord(freq);
+        });
+      });
 
       $("themeToggle").addEventListener("click", () => {
         state.night = !state.night;
         try { localStorage.setItem("mosto-theme", state.night ? "dark" : "light"); } catch (_) {}
         if (state.night) document.documentElement.setAttribute("data-theme", "night");
         else document.documentElement.removeAttribute("data-theme");
-        updateUI(); drawFrame(performance.now());
+        updateUI();
+        kickLoop();
       });
       $("langToggle").addEventListener("click", () => {
         state.lang = state.lang === "zh" ? "en" : "zh";
         document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : "en";
         updateUI();
+        kickLoop();
       });
 
-      /* Scroll-spy nav anchoring */
-      const navIds = ["field", "preview", "pillars", "safety"];
+      const navIds = ["tidestone", "surfaces", "calm", "safety"];
       const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
       if ("IntersectionObserver" in window && navLinks.length) {
         const spy = new IntersectionObserver((entries) => {
@@ -1072,7 +1799,7 @@
       }
 
       updateUI();
-      resizeCanvas();
+      kickLoop();
     })();
   </script>
 </body>

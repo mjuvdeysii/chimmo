@@ -48,7 +48,7 @@ public enum ChimmoAppearanceMode: String, CaseIterable, Codable, Sendable, Ident
     }
 }
 
-/// Top-level 3-tab IA: Acoustic Field / Sound Library / Atelier.
+/// Top-level 3-tab IA anchored on Tidestone (石候 / 声库 / 工坊).
 public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable {
     case field
     case library
@@ -58,7 +58,7 @@ public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable
 
     public var title: String {
         switch self {
-        case .field: return String(localized: "tab_field", defaultValue: "聆听")
+        case .field: return String(localized: "tab_tidestone", defaultValue: "石候")
         case .library: return String(localized: "tab_library", defaultValue: "曲库")
         case .atelier: return String(localized: "tab_atelier", defaultValue: "我的")
         }
@@ -66,15 +66,16 @@ public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable
 
     public var iconName: String {
         switch self {
-        case .field: return "waveform.circle.fill"
+        case .field: return "water.waves"
         case .library: return "music.note.list"
         case .atelier: return "person.crop.circle"
         }
     }
 }
 
-/// Unified single-source-of-truth ViewModel for Mie & Mou acoustic field, specimen previews,
-/// offline hum resonance calibration, sleep timer pause/resume with smooth 15s taper, and lock-screen controls.
+/// Unified single-source-of-truth ViewModel for Mie & Mou v3.0 · Tidestone (石候):
+/// Coordinates the 3-stone intertidal clock (Focus Ebb, Pomodoro Ebb/Flood, White Noise),
+/// Full-Screen quiet viewing, WidgetKit & Dynamic Island Live Activity sync, and 44-voice offline DSP audio.
 @MainActor
 public final class ResonanceViewModel: ObservableObject {
     public let router: HalfDuplexAudioRouter
@@ -86,13 +87,38 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var selectedBand: BrainwaveBand = .alpha
     @Published public var beatHz: Double = BrainwaveBand.alpha.defaultBeatHz
     @Published public var carrierHz: Double = BrainwaveBand.alpha.defaultCarrierHz
-    @Published public var washKind: AcousticWashKind = .breezePink
-    @Published public var noiseGain: Double = AcousticWashKind.breezePink.noiseGain
-    @Published public var overtoneWarmth: Double = AcousticWashKind.breezePink.overtoneWarmth
+    @Published public var washKind: AcousticWashKind = .kilnOvertone
+    @Published public var noiseGain: Double = AcousticWashKind.kilnOvertone.noiseGain
+    @Published public var overtoneWarmth: Double = AcousticWashKind.kilnOvertone.overtoneWarmth
     @Published public var waveLevel: Double = BrainwaveBand.alpha.defaultTrioBalance.wave
     @Published public var musicLevel: Double = BrainwaveBand.alpha.defaultTrioBalance.music
     @Published public var selectedMusicIndex: Int = 2
     @Published public private(set) var musicNotePulse: Int = 0
+
+    // MARK: - Tidestone (石候) Core State
+
+    @Published public var tidestoneMode: TidestoneMode = .focus
+    @Published public private(set) var tidestonePhase: TidestonePhase = .idle
+    @Published public var tidestoneFocusMinutes: Int = 25
+    @Published public var tidestoneRestMinutes: Int = 5
+    @Published public var tidestonePomodoroPresetID: String = "classic_25_5"
+    @Published public private(set) var pomodoroCycleIndex: Int = 1
+    @Published public let totalPomodoroCycles: Int = 4
+    @Published public private(set) var completedTidesToday: Int = 0
+
+    /// Normalized water recession [0.0 = Full Tide / 1 stone, 1.0 = Low Strand / 3 stones connected].
+    @Published public private(set) var tidestoneEbbProgress: Double = 0.0
+    @Published public private(set) var tidestoneRemainingSeconds: Int = 25 * 60
+    @Published public var isDemo24sActive: Bool = false
+
+    /// Progressive disclosure (`看余时`): exact minutes stay hidden by default to prevent clock-watching pressure.
+    @Published public var isShowingRemainingTime: Bool = false
+
+    /// Primary Full-Screen Quiet Viewing (`满屏静观`) & Sheet presentations.
+    @Published public var isTidestoneFullScreenPresented: Bool = false
+    @Published public var isTidestoneGuidePresented: Bool = false
+    @Published public var isCustomDurationSheetPresented: Bool = false
+    @Published public var tidestonePostcardInscription: String = ""
 
     @Published public var pureAmbientWashOnly: Bool {
         didSet {
@@ -129,6 +155,7 @@ public final class ResonanceViewModel: ObservableObject {
         didSet {
             preferences.set(appearanceMode.rawValue, forKey: Keys.appearanceMode)
             resolvedDarkMode = resolvedIsNight(systemScheme: lastSystemScheme)
+            syncTidestoneSharedSnapshot()
             syncNowPlaying()
         }
     }
@@ -163,9 +190,15 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     private let preferences: UserDefaults
+    private let enableLiveSystemIntegration: Bool
     private let nowPlaying: NowPlayingResonanceController
     private var sleepTimerTask: Task<Void, Never>?
     private var sleepMonotonicDeadline: Double?
+    private var tidestonePhaseStartEpoch: Double?
+    private var tidestonePhaseDurationSeconds: Double = 25.0 * 60.0
+    private var tidestonePausedFraction: Double = 0.0
+    private var tidestoneManualScrub: Double = 0.0
+    private var revealTimeHideTask: Task<Void, Never>?
     private var frissonChargeTask: Task<Void, Never>?
     private var specimenPlaybackTask: Task<Void, Never>?
     private var ambientMusicTask: Task<Void, Never>?
@@ -182,6 +215,7 @@ public final class ResonanceViewModel: ObservableObject {
         enableSystemNowPlaying: Bool = true
     ) {
         self.preferences = preferences
+        self.enableLiveSystemIntegration = enableSystemNowPlaying
         let r = HalfDuplexAudioRouter()
         let s = FeltPianoSynth(router: r)
         let cap = HumCapturePipeline(router: r, synth: s)
@@ -220,8 +254,12 @@ public final class ResonanceViewModel: ObservableObject {
             }
         }
 
+        restorePersistedTidestoneState(from: preferences)
         installRouteObserver()
         bindRemoteCommands()
+        if enableSystemNowPlaying {
+            bindTidestoneWidgetRuntimeBridge()
+        }
     }
 
     deinit {
@@ -229,6 +267,534 @@ public final class ResonanceViewModel: ObservableObject {
             NotificationCenter.default.removeObserver(token)
         }
     }
+
+    // MARK: - Tidestone Computed Properties & Controls
+
+    public var currentTidestoneStage: TidestoneStage {
+        TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
+    }
+
+    public var isTidestoneRulerLocked: Bool {
+        tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused)
+    }
+
+    public var tidestoneStageHeadline: String {
+        if tidestoneMode == .whiteNoise {
+            return isResonancePlaying
+                ? "\(currentTidestoneStage.title) · \(washKind.title)"
+                : currentTidestoneStage.title
+        }
+        if tidestonePhase.isRestFlood {
+            return String(localized: "ts_status_flood_rest", defaultValue: "涨潮休整")
+        }
+        return currentTidestoneStage.title
+    }
+
+    public var tidestoneReadingDescription: String {
+        if tidestoneMode == .whiteNoise {
+            return isResonancePlaying
+                ? washKind.companionNote
+                : TidestoneMode.whiteNoise.invitationLine
+        }
+        if tidestonePhase.isRestFlood {
+            return String(localized: "ts_flood_rest_caption", defaultValue: "潮水正缓缓回漫，放松视线与肩膀，等下一轮退潮。")
+        }
+        return currentTidestoneStage.readingCaption
+    }
+
+    public var formattedRemainingMinutesLabel: String {
+        let secs = max(0, tidestoneRemainingSeconds)
+        if isDemo24sActive || secs < 60 {
+            return String(format: String(localized: "ts_rem_seconds_fmt", defaultValue: "余 %lld 秒"), Int64(secs))
+        }
+        let mins = Int64(ceil(Double(secs) / 60.0))
+        return String(format: String(localized: "ts_rem_minutes_fmt", defaultValue: "余 %lld 分"), mins)
+    }
+
+    /// Toggles `看余时` on-demand remaining time readout, automatically fading back to non-numeric calm after 6 seconds.
+    public func toggleRevealRemainingTime() {
+        revealTimeHideTask?.cancel()
+        revealTimeHideTask = nil
+        isShowingRemainingTime.toggle()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+        if isShowingRemainingTime {
+            revealTimeHideTask = Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                guard !Task.isCancelled, let self else { return }
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    self.isShowingRemainingTime = false
+                }
+            }
+        }
+    }
+
+    /// Scrubs the Tide Ruler (`拖动潮尺试读`) when idle or in White Noise mode.
+    public func scrubTidestoneRuler(to progress: Double) {
+        guard !isTidestoneRulerLocked else { return }
+        let clamped = progress.isFinite ? max(0.0, min(1.0, progress)) : 0.0
+        let prevStage = currentTidestoneStage
+        tidestoneManualScrub = clamped
+        tidestoneEbbProgress = clamped
+        if tidestonePhase == .completedStrand {
+            tidestonePhase = .idle
+        }
+        let nextStage = currentTidestoneStage
+        if nextStage != prevStage && hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+        syncTidestoneSharedSnapshot()
+    }
+
+    /// Selects between Focus Ebb, Pomodoro Tidal Cycles, and Untimed White Noise.
+    public func selectTidestoneMode(_ mode: TidestoneMode, autoStart: Bool = false) {
+        isDemo24sActive = false
+        tidestoneMode = mode
+        switch mode {
+        case .focus:
+            if tidestonePhase.isRestFlood {
+                tidestonePhase = .idle
+            }
+            if !tidestonePhase.isRunning && !tidestonePhase.isPaused {
+                tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
+                tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
+                tidestoneEbbProgress = tidestoneManualScrub
+            }
+        case .pomodoro:
+            if let preset = TidestonePomodoroPreset.all.first(where: { $0.id == tidestonePomodoroPresetID }) {
+                tidestoneFocusMinutes = preset.focusMinutes
+                tidestoneRestMinutes = preset.restMinutes
+            }
+            if !tidestonePhase.isRunning && !tidestonePhase.isPaused {
+                tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
+                tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
+                tidestoneEbbProgress = 0.0
+            }
+        case .whiteNoise:
+            tidestonePhase = .idle
+            tidestonePhaseStartEpoch = nil
+            tidestonePausedFraction = 0.0
+            if tidestoneManualScrub < 0.08 || tidestoneManualScrub > 0.92 {
+                tidestoneManualScrub = 0.48
+            }
+            tidestoneEbbProgress = tidestoneManualScrub
+            tidestoneRemainingSeconds = 0
+        }
+
+        if autoStart {
+            startTidestoneSession()
+        } else {
+            syncTidestoneSharedSnapshot()
+        }
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    public func setFocusDuration(minutes: Int) {
+        let clamped = max(1, min(180, minutes))
+        isDemo24sActive = false
+        tidestoneFocusMinutes = clamped
+        if tidestoneMode != .focus {
+            tidestoneMode = .focus
+        }
+        tidestonePhase = .idle
+        tidestonePhaseStartEpoch = nil
+        tidestonePausedFraction = 0.0
+        tidestoneManualScrub = 0.0
+        tidestoneEbbProgress = 0.0
+        tidestonePhaseDurationSeconds = Double(clamped * 60)
+        tidestoneRemainingSeconds = clamped * 60
+        syncTidestoneSharedSnapshot()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    public func selectPomodoroPreset(_ preset: TidestonePomodoroPreset) {
+        isDemo24sActive = false
+        tidestoneMode = .pomodoro
+        tidestonePomodoroPresetID = preset.id
+        tidestoneFocusMinutes = preset.focusMinutes
+        tidestoneRestMinutes = preset.restMinutes
+        pomodoroCycleIndex = 1
+        tidestonePhase = .idle
+        tidestonePhaseStartEpoch = nil
+        tidestonePausedFraction = 0.0
+        tidestoneEbbProgress = 0.0
+        tidestonePhaseDurationSeconds = Double(preset.focusMinutes * 60)
+        tidestoneRemainingSeconds = preset.focusMinutes * 60
+        syncTidestoneSharedSnapshot()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    /// `试映 24 秒` — runs a complete Full-Tide -> Half-Tide -> Low-Strand recession in 24 seconds with live soundscape.
+    public func startTidestoneDemo24Seconds() {
+        isDemo24sActive = true
+        if tidestoneMode == .whiteNoise {
+            tidestoneMode = .focus
+        }
+        let nowEpoch = Date().timeIntervalSince1970
+        tidestonePhase = .runningEbb
+        tidestonePhaseDurationSeconds = 24.0
+        tidestonePhaseStartEpoch = nowEpoch
+        tidestonePausedFraction = 0.0
+        tidestoneManualScrub = 0.0
+        tidestoneEbbProgress = 0.0
+        tidestoneRemainingSeconds = 24
+        startResonancePlayback()
+        syncTidestoneSharedSnapshot()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    /// Primary CTA on Tidestone: starts, pauses, or resumes the tidal clock + offline acoustic soundscape together.
+    public func toggleTidestoneSession() {
+        if tidestoneMode == .whiteNoise {
+            toggleResonancePlayback()
+            syncTidestoneSharedSnapshot()
+            return
+        }
+        if tidestonePhase.isRunning {
+            pauseTidestoneSession()
+        } else {
+            startTidestoneSession()
+        }
+    }
+
+    public func startTidestoneSession() {
+        if tidestoneMode == .whiteNoise {
+            startResonancePlayback()
+            syncTidestoneSharedSnapshot()
+            return
+        }
+
+        let nowEpoch = Date().timeIntervalSince1970
+        switch tidestonePhase {
+        case .idle, .completedStrand:
+            isDemo24sActive = false
+            tidestonePhase = .runningEbb
+            tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
+            tidestonePhaseStartEpoch = nowEpoch
+            tidestonePausedFraction = 0.0
+            tidestoneManualScrub = 0.0
+            tidestoneEbbProgress = 0.0
+            tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
+        case .pausedEbb:
+            let clamped = max(0.0, min(0.999, tidestonePausedFraction))
+            tidestonePhase = .runningEbb
+            tidestonePhaseStartEpoch = nowEpoch - clamped * tidestonePhaseDurationSeconds
+        case .pausedFloodRest:
+            let clamped = max(0.0, min(0.999, tidestonePausedFraction))
+            tidestonePhase = .runningFloodRest
+            tidestonePhaseStartEpoch = nowEpoch - clamped * tidestonePhaseDurationSeconds
+        case .runningEbb, .runningFloodRest:
+            break
+        }
+
+        startResonancePlayback()
+        syncTidestoneSharedSnapshot()
+    }
+
+    public func pauseTidestoneSession() {
+        if tidestonePhase == .runningEbb {
+            tidestonePausedFraction = currentRawTidestoneFraction(at: Date())
+            tidestonePhase = .pausedEbb
+            tidestonePhaseStartEpoch = nil
+        } else if tidestonePhase == .runningFloodRest {
+            tidestonePausedFraction = currentRawTidestoneFraction(at: Date())
+            tidestonePhase = .pausedFloodRest
+            tidestonePhaseStartEpoch = nil
+        }
+        pauseResonancePlayback()
+        syncTidestoneSharedSnapshot()
+    }
+
+    public func resetTidestoneToFullTide() {
+        isDemo24sActive = false
+        tidestonePhase = .idle
+        tidestonePhaseStartEpoch = nil
+        tidestonePausedFraction = 0.0
+        tidestoneManualScrub = 0.0
+        tidestoneEbbProgress = 0.0
+        pomodoroCycleIndex = 1
+        tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
+        tidestoneRemainingSeconds = tidestoneMode == .whiteNoise ? 0 : tidestoneFocusMinutes * 60
+        pauseResonancePlayback()
+        syncTidestoneSharedSnapshot()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    /// Advances Pomodoro phase (Focus Ebb <-> Rest Flood) or resets a single Focus tide.
+    public func advanceTidestonePhase() {
+        let nowEpoch = Date().timeIntervalSince1970
+        isDemo24sActive = false
+        if tidestoneMode == .pomodoro {
+            if tidestonePhase.isRestFlood {
+                pomodoroCycleIndex = (pomodoroCycleIndex % totalPomodoroCycles) + 1
+                tidestonePhase = .runningEbb
+                tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
+                tidestonePhaseStartEpoch = nowEpoch
+                tidestonePausedFraction = 0.0
+                tidestoneEbbProgress = 0.0
+                tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
+                if !isResonancePlaying {
+                    startResonancePlayback()
+                }
+            } else {
+                completedTidesToday += 1
+                tidestonePhase = .runningFloodRest
+                tidestonePhaseDurationSeconds = Double(tidestoneRestMinutes * 60)
+                tidestonePhaseStartEpoch = nowEpoch
+                tidestonePausedFraction = 0.0
+                tidestoneEbbProgress = 1.0
+                tidestoneRemainingSeconds = tidestoneRestMinutes * 60
+                if !isResonancePlaying {
+                    startResonancePlayback()
+                }
+            }
+            triggerGentleMusicalSpark()
+            syncTidestoneSharedSnapshot()
+        } else {
+            resetTidestoneToFullTide()
+        }
+    }
+
+    /// Handles deep links from Home/Lock/StandBy Widgets and Control Center (`chimmo://fullscreen`, etc.).
+    public func handleDeepLink(_ url: URL) {
+        guard url.scheme?.lowercased() == "chimmo" else { return }
+        let host = (url.host ?? url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))).lowercased()
+        refreshFromSharedWidgetStateIfNewer()
+
+        switch host {
+        case "fullscreen":
+            selectedTab = .field
+            isTidestoneFullScreenPresented = true
+        case "focus":
+            selectedTab = .field
+            selectTidestoneMode(.focus, autoStart: !tidestonePhase.isRunning)
+            isTidestoneFullScreenPresented = true
+        case "pomodoro":
+            selectedTab = .field
+            selectTidestoneMode(.pomodoro, autoStart: !tidestonePhase.isRunning)
+            isTidestoneFullScreenPresented = true
+        case "whitenoise":
+            selectedTab = .field
+            selectTidestoneMode(.whiteNoise, autoStart: !isResonancePlaying)
+            isTidestoneFullScreenPresented = true
+        case "postcard":
+            selectedTab = .field
+            isCardSharePresented = true
+        default:
+            selectedTab = .field
+        }
+    }
+
+    private func currentRawTidestoneFraction(at date: Date) -> Double {
+        guard tidestonePhaseDurationSeconds > 0 else { return 0.0 }
+        if tidestonePhase.isPaused {
+            return max(0.0, min(1.0, tidestonePausedFraction))
+        }
+        guard tidestonePhase.isRunning, let start = tidestonePhaseStartEpoch else {
+            return tidestonePhase == .completedStrand ? 1.0 : 0.0
+        }
+        let elapsed = max(0.0, date.timeIntervalSince1970 - start)
+        return max(0.0, min(1.0, elapsed / tidestonePhaseDurationSeconds))
+    }
+
+    private func stepTidestoneWallClock(now: Date = Date()) {
+        guard tidestoneMode != .whiteNoise, tidestonePhase.isRunning, let start = tidestonePhaseStartEpoch else {
+            return
+        }
+        let elapsed = max(0.0, now.timeIntervalSince1970 - start)
+        let dur = max(1.0, tidestonePhaseDurationSeconds)
+
+        if elapsed >= dur {
+            // Phase completed!
+            if tidestonePhase == .runningEbb {
+                tidestoneEbbProgress = 1.0
+                tidestoneRemainingSeconds = 0
+                if !isDemo24sActive {
+                    completedTidesToday += 1
+                    stats.recordSessionCompleted(band: selectedBand)
+                }
+                isDemo24sActive = false
+
+                // Calm resolution chime (warm felt piano fifth bloom, zero jarring alarm!)
+                triggerGentleMusicalSpark()
+
+                if tidestoneMode == .pomodoro {
+                    // Automatically transition into gentle Flood Rest tide!
+                    tidestonePhase = .runningFloodRest
+                    tidestonePhaseDurationSeconds = Double(tidestoneRestMinutes * 60)
+                    tidestonePhaseStartEpoch = now.timeIntervalSince1970
+                    tidestonePausedFraction = 0.0
+                    tidestoneRemainingSeconds = tidestoneRestMinutes * 60
+                } else {
+                    // Single Focus tide settles peacefully at Low Strand (`潮尽 · 三石连岸`).
+                    tidestonePhase = .completedStrand
+                    tidestonePhaseStartEpoch = nil
+                    tidestonePausedFraction = 1.0
+                    pauseResonancePlayback()
+                }
+                syncTidestoneSharedSnapshot()
+            } else if tidestonePhase == .runningFloodRest {
+                // Pomodoro Rest Flood reached Full Tide -> advance cycle & begin next Focus Ebb!
+                pomodoroCycleIndex = (pomodoroCycleIndex % totalPomodoroCycles) + 1
+                tidestonePhase = .runningEbb
+                tidestonePhaseDurationSeconds = Double(tidestoneFocusMinutes * 60)
+                tidestonePhaseStartEpoch = now.timeIntervalSince1970
+                tidestonePausedFraction = 0.0
+                tidestoneEbbProgress = 0.0
+                tidestoneRemainingSeconds = tidestoneFocusMinutes * 60
+                triggerGentleMusicalSpark()
+                syncTidestoneSharedSnapshot()
+            }
+            return
+        }
+
+        let frac = max(0.0, min(1.0, elapsed / dur))
+        let rem = max(0, Int(ceil(dur - elapsed)))
+        tidestoneRemainingSeconds = rem
+        if tidestonePhase == .runningEbb {
+            tidestoneEbbProgress = frac
+        } else if tidestonePhase == .runningFloodRest {
+            tidestoneEbbProgress = 1.0 - frac
+        }
+    }
+
+    private func restorePersistedTidestoneState(from defaults: UserDefaults) {
+        let saved = TidestoneSharedStore.load(from: enableLiveSystemIntegration ? nil : defaults)
+        tidestoneMode = saved.mode
+        tidestoneFocusMinutes = saved.focusMinutes
+        tidestoneRestMinutes = saved.restMinutes
+        pomodoroCycleIndex = saved.pomodoroCycleIndex
+        completedTidesToday = saved.completedTidesToday
+        tidestoneManualScrub = saved.manualScrubProgress
+        if let savedWash = AcousticWashKind(rawValue: saved.washRawValue) {
+            washKind = savedWash
+            noiseGain = savedWash.noiseGain
+            overtoneWarmth = savedWash.overtoneWarmth
+        }
+        tidestonePhase = saved.phase
+        tidestonePhaseStartEpoch = saved.phaseStartEpoch
+        tidestonePhaseDurationSeconds = saved.phaseDurationSeconds
+        tidestonePausedFraction = saved.pausedProgress
+
+        let now = Date()
+        if tidestonePhase.isRunning {
+            // Reconnect seamlessly to wall-clock elapsed time ("重新打开，时钟按经过的时间接上")
+            if let start = tidestonePhaseStartEpoch, now.timeIntervalSince1970 >= start + tidestonePhaseDurationSeconds {
+                tidestonePhase = .completedStrand
+                tidestonePhaseStartEpoch = nil
+                tidestoneEbbProgress = 1.0
+                tidestoneRemainingSeconds = 0
+            } else {
+                tidestoneEbbProgress = saved.ebbProgress(at: now)
+                tidestoneRemainingSeconds = saved.remainingSeconds(at: now)
+                ensureAcousticProgressLoopIfPlaying()
+            }
+        } else {
+            tidestoneEbbProgress = saved.ebbProgress(at: now)
+            tidestoneRemainingSeconds = saved.remainingSeconds(at: now)
+        }
+    }
+
+    public func refreshFromSharedWidgetStateIfNewer() {
+        guard enableLiveSystemIntegration else { return }
+        let ext = TidestoneSharedStore.load()
+        tidestoneMode = ext.mode
+        tidestoneFocusMinutes = ext.focusMinutes
+        tidestoneRestMinutes = ext.restMinutes
+        pomodoroCycleIndex = ext.pomodoroCycleIndex
+        completedTidesToday = ext.completedTidesToday
+        tidestonePhase = ext.phase
+        tidestonePhaseStartEpoch = ext.phaseStartEpoch
+        tidestonePhaseDurationSeconds = ext.phaseDurationSeconds
+        tidestonePausedFraction = ext.pausedProgress
+        tidestoneManualScrub = ext.manualScrubProgress
+        if let w = AcousticWashKind(rawValue: ext.washRawValue), w != washKind {
+            washKind = w
+            noiseGain = max(0.18, w.noiseGain)
+            overtoneWarmth = w.overtoneWarmth
+            if isResonancePlaying {
+                pushSynthBedState()
+            }
+        }
+        let now = Date()
+        tidestoneEbbProgress = ext.ebbProgress(at: now)
+        tidestoneRemainingSeconds = ext.remainingSeconds(at: now)
+        if ext.isPlayingAudio && !isResonancePlaying {
+            startResonancePlayback()
+        } else if !ext.isPlayingAudio && isResonancePlaying && !ext.phase.isRunning {
+            pauseResonancePlayback()
+        }
+    }
+
+    private func syncTidestoneSharedSnapshot() {
+        let snap = TidestoneSharedState(
+            mode: tidestoneMode,
+            phase: tidestonePhase,
+            focusMinutes: tidestoneFocusMinutes,
+            restMinutes: tidestoneRestMinutes,
+            pomodoroCycleIndex: pomodoroCycleIndex,
+            totalPomodoroCycles: totalPomodoroCycles,
+            completedTidesToday: completedTidesToday,
+            phaseStartEpoch: tidestonePhaseStartEpoch,
+            phaseDurationSeconds: tidestonePhaseDurationSeconds,
+            pausedProgress: tidestonePausedFraction,
+            manualScrubProgress: tidestoneManualScrub,
+            washRawValue: washKind.rawValue,
+            bandRawValue: selectedBand.rawValue,
+            isPlayingAudio: isResonancePlaying,
+            isNightAppearance: resolvedDarkMode
+        )
+        TidestoneSharedStore.save(snap, to: enableLiveSystemIntegration ? nil : preferences)
+        guard enableLiveSystemIntegration else { return }
+        Task {
+            await TidestoneLiveActivityCoordinator.shared.sync(with: snap)
+        }
+    }
+
+    private func bindTidestoneWidgetRuntimeBridge() {
+        let bridge = TidestoneRuntimeBridge.shared
+        bridge.onTogglePlayback = { [weak self] in
+            self?.toggleTidestoneSession()
+        }
+        bridge.onSwitchMode = { [weak self] mode in
+            self?.selectTidestoneMode(mode, autoStart: true)
+        }
+        bridge.onCycleSound = { [weak self] in
+            self?.cycleWashKind()
+        }
+        bridge.onAdvancePhase = { [weak self] in
+            self?.advanceTidestonePhase()
+        }
+        bridge.onSetWhiteNoiseRunning = { [weak self] running in
+            guard let self else { return }
+            if running {
+                self.selectTidestoneMode(.whiteNoise, autoStart: true)
+            } else {
+                self.pauseTidestoneSession()
+            }
+        }
+        bridge.onSetFocusRunning = { [weak self] running in
+            guard let self else { return }
+            if running {
+                self.selectTidestoneMode(.focus, autoStart: true)
+            } else {
+                self.pauseTidestoneSession()
+            }
+        }
+    }
+
+    // MARK: - Appearance & Audio Readiness
 
     public func resolvedIsNight(systemScheme: ColorScheme) -> Bool {
         switch appearanceMode {
@@ -325,6 +891,8 @@ public final class ResonanceViewModel: ObservableObject {
         case .active:
             refreshHeadphonesState()
             AcousticHapticsEngine.shared.isEnabled = hapticsEnabled
+            stepTidestoneWallClock(now: Date())
+            updateScreenIdleTimerPolicy()
         case .inactive:
             AcousticHapticsEngine.shared.stopForBackground()
             stats.flush()
@@ -334,6 +902,7 @@ public final class ResonanceViewModel: ObservableObject {
         case .background:
             AcousticHapticsEngine.shared.stopForBackground()
             stats.flush()
+            syncTidestoneSharedSnapshot()
             if !isResonancePlaying && !isSpecimenPlaying {
                 synth.stopAndDeactivate()
                 audioReady = false
@@ -344,7 +913,26 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    /// Keeps screen awake exclusively when the user has Full-Screen Tidestone Ambient Viewing open on their desk.
+    public func updateScreenIdleTimerPolicy() {
+        #if os(iOS)
+        let keepAwake = isTidestoneFullScreenPresented && (isResonancePlaying || tidestonePhase.isRunning)
+        if UIApplication.shared.isIdleTimerDisabled != keepAwake {
+            UIApplication.shared.isIdleTimerDisabled = keepAwake
+        }
+        #endif
+    }
+
     private func pauseFromSystemInterruption() {
+        if tidestonePhase == .runningEbb {
+            tidestonePausedFraction = currentRawTidestoneFraction(at: Date())
+            tidestonePhase = .pausedEbb
+            tidestonePhaseStartEpoch = nil
+        } else if tidestonePhase == .runningFloodRest {
+            tidestonePausedFraction = currentRawTidestoneFraction(at: Date())
+            tidestonePhase = .pausedFloodRest
+            tidestonePhaseStartEpoch = nil
+        }
         isResonancePlaying = false
         isSpecimenPlaying = false
         specimenPlaybackTask?.cancel()
@@ -365,7 +953,9 @@ public final class ResonanceViewModel: ObservableObject {
         synth.stopBrainwaveBed()
         synth.silenceAll()
         stats.flush()
+        syncTidestoneSharedSnapshot()
         syncNowPlaying()
+        updateScreenIdleTimerPolicy()
     }
 
     // MARK: - Playback Controls
@@ -407,7 +997,9 @@ public final class ResonanceViewModel: ObservableObject {
         updateAmbientMusicLoopForCurrentState(restartTrack: true)
         stats.recordRecentPreset(preset.id)
         ensureAcousticProgressLoopIfPlaying()
+        syncTidestoneSharedSnapshot()
         syncNowPlaying()
+        updateScreenIdleTimerPolicy()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playBrainwaveDetent(bandIndex: preset.band.bandIndex)
         }
@@ -433,7 +1025,9 @@ public final class ResonanceViewModel: ObservableObject {
         pushSynthBedState()
         updateAmbientMusicLoopForCurrentState(restartTrack: false)
         ensureAcousticProgressLoopIfPlaying()
+        syncTidestoneSharedSnapshot()
         syncNowPlaying()
+        updateScreenIdleTimerPolicy()
     }
 
     public func pauseResonancePlayback() {
@@ -441,8 +1035,10 @@ public final class ResonanceViewModel: ObservableObject {
         stopAmbientMusicLoop()
         stopSpecimenPlayback()
         synth.stopBrainwaveBed()
-        sleepTimerTask?.cancel()
-        sleepTimerTask = nil
+        if !tidestonePhase.isRunning {
+            sleepTimerTask?.cancel()
+            sleepTimerTask = nil
+        }
         if let deadline = sleepMonotonicDeadline {
             sleepRemainingSeconds = max(0, Int(ceil(deadline - CACurrentMediaTime())))
         }
@@ -451,7 +1047,9 @@ public final class ResonanceViewModel: ObservableObject {
             sleepRemainingSeconds = 0
         }
         stats.flush()
+        syncTidestoneSharedSnapshot()
         syncNowPlaying()
+        updateScreenIdleTimerPolicy()
     }
 
     private func resumeArmedSleepDeadlineIfNeeded() {
@@ -491,6 +1089,7 @@ public final class ResonanceViewModel: ObservableObject {
         } else if startPlayingIfIdle {
             startResonancePlayback()
         }
+        syncTidestoneSharedSnapshot()
         syncNowPlaying()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playBrainwaveDetent(bandIndex: band.bandIndex)
@@ -512,6 +1111,7 @@ public final class ResonanceViewModel: ObservableObject {
             pushSynthBedState()
         }
         if updateSynth {
+            syncTidestoneSharedSnapshot()
             syncNowPlaying()
         }
         if updateSynth && hapticsEnabled {
@@ -529,6 +1129,7 @@ public final class ResonanceViewModel: ObservableObject {
         } else {
             startResonancePlayback()
         }
+        syncTidestoneSharedSnapshot()
         syncNowPlaying()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playScrubTick()
@@ -581,7 +1182,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Cycles gentle wave moods (Deep Sleep / Unwind / Flow / Focus) while preserving the user's selected natural sound.
     public func cycleWaveMood() {
         if effectiveWaveLevel <= 0.02 {
             pureAmbientWashOnly = false
@@ -614,6 +1214,7 @@ public final class ResonanceViewModel: ObservableObject {
         } else {
             startResonancePlayback()
         }
+        syncTidestoneSharedSnapshot()
         syncNowPlaying()
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playBrainwaveDetent(bandIndex: next.bandIndex)
@@ -699,6 +1300,7 @@ public final class ResonanceViewModel: ObservableObject {
             noiseGain = 0.28
             waveLevel = 0.30
             musicLevel = 0.38
+            selectTidestoneMode(.whiteNoise, autoStart: false)
             startResonancePlayback()
         case .unwind:
             selectBand(.theta, startPlayingIfIdle: false)
@@ -708,7 +1310,8 @@ public final class ResonanceViewModel: ObservableObject {
             noiseGain = 0.26
             waveLevel = 0.32
             musicLevel = 0.50
-            startResonancePlayback()
+            selectTidestoneMode(.focus, autoStart: false)
+            startTidestoneSession()
         case .focus:
             selectBand(.alpha, startPlayingIfIdle: false)
             pureAmbientWashOnly = false
@@ -717,7 +1320,8 @@ public final class ResonanceViewModel: ObservableObject {
             noiseGain = 0.26
             waveLevel = 0.32
             musicLevel = 0.44
-            startResonancePlayback()
+            selectTidestoneMode(.pomodoro, autoStart: false)
+            startTidestoneSession()
         case .pureRain:
             activePreset = nil
             washKind = .distantThunder
@@ -726,6 +1330,7 @@ public final class ResonanceViewModel: ObservableObject {
             waveLevel = 0.0
             musicLevel = 0.0
             pureAmbientWashOnly = true
+            selectTidestoneMode(.whiteNoise, autoStart: false)
             startResonancePlayback()
             if hapticsEnabled {
                 AcousticHapticsEngine.shared.playScrubTick()
@@ -842,7 +1447,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Sleep Timer (Monotonic Clock Pause/Resume + Smooth 15s Taper)
+    // MARK: - Sleep Fade Timer + Tidestone Monotonic Progress Loop
 
     public func setSleepTimer(minutes: Int?) {
         sleepTimerTask?.cancel()
@@ -852,7 +1457,7 @@ public final class ResonanceViewModel: ObservableObject {
             sleepRemainingSeconds = 0
             sleepMonotonicDeadline = nil
             synth.setSleepFadeMultiplier(1.0)
-            if isResonancePlaying {
+            if isResonancePlaying || tidestonePhase.isRunning {
                 ensureAcousticProgressLoopIfPlaying()
             }
             syncNowPlaying()
@@ -892,7 +1497,8 @@ public final class ResonanceViewModel: ObservableObject {
                     }
                     return false
                 }()
-                let sleepNs: UInt64 = inFinalFade ? 200_000_000 : 1_000_000_000
+                let fastDemo = self.isDemo24sActive && self.tidestonePhase.isRunning
+                let sleepNs: UInt64 = (inFinalFade || fastDemo) ? 160_000_000 : 1_000_000_000
                 try? await Task.sleep(nanoseconds: sleepNs)
                 guard !Task.isCancelled else { return }
 
@@ -903,6 +1509,10 @@ public final class ResonanceViewModel: ObservableObject {
                     self.stats.recordResonanceSeconds(delta, band: self.selectedBand)
                 }
 
+                if self.tidestonePhase.isRunning {
+                    self.stepTidestoneWallClock(now: Date())
+                }
+
                 if let deadline = self.sleepMonotonicDeadline {
                     let remDouble = deadline - nowMono
                     if remDouble <= 0 {
@@ -910,7 +1520,7 @@ public final class ResonanceViewModel: ObservableObject {
                         self.sleepMonotonicDeadline = nil
                         self.sleepTimerMinutes = nil
                         self.stats.recordSessionCompleted(band: self.selectedBand)
-                        self.pauseResonancePlayback()
+                        self.pauseTidestoneSession()
                         self.synth.stopAndDeactivate()
                         self.audioReady = false
                         self.nowPlaying.clearNowPlayingInfo()
@@ -923,11 +1533,11 @@ public final class ResonanceViewModel: ObservableObject {
                     } else {
                         self.synth.setSleepFadeMultiplier(1.0)
                     }
-                } else if !self.isResonancePlaying {
+                } else if !self.isResonancePlaying && !self.tidestonePhase.isRunning {
                     return
                 }
 
-                subTicks += inFinalFade ? 1 : 5
+                subTicks += (inFinalFade || fastDemo) ? 1 : 5
                 if subTicks >= 5 {
                     subTicks = 0
                     secondCounter += 1
@@ -1321,7 +1931,7 @@ public final class ResonanceViewModel: ObservableObject {
                 self.refreshHeadphonesState()
                 if reason == .oldDeviceUnavailable {
                     if self.isResonancePlaying || self.isSpecimenPlaying {
-                        self.pauseResonancePlayback()
+                        self.pauseTidestoneSession()
                     }
                     return
                 }
@@ -1337,23 +1947,23 @@ public final class ResonanceViewModel: ObservableObject {
         nowPlaying.bindCommands(
             onPlay: { [weak self] in
                 guard let self, !self.isResonancePlaying, !self.isSpecimenPlaying else { return }
-                self.startResonancePlayback()
+                self.startTidestoneSession()
             },
             onPause: { [weak self] in
                 guard let self else { return }
-                self.pauseResonancePlayback()
+                self.pauseTidestoneSession()
             },
             onToggle: { [weak self] in
                 guard let self else { return }
                 if self.isSpecimenPlaying {
                     self.stopSpecimenPlayback()
                 } else {
-                    self.toggleResonancePlayback()
+                    self.toggleTidestoneSession()
                 }
             },
             onNextBand: { [weak self] in
                 guard let self else { return }
-                self.cycleBand(step: 1)
+                self.cycleWashKind()
             },
             onPreviousBand: { [weak self] in
                 guard let self else { return }
@@ -1363,23 +1973,31 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     private func syncNowPlaying() {
-        if !isResonancePlaying && !isSpecimenPlaying && sleepTimerMinutes == nil && activePreset == nil {
+        if !isResonancePlaying && !isSpecimenPlaying && !tidestonePhase.isRunning && sleepTimerMinutes == nil && activePreset == nil {
             nowPlaying.clearNowPlayingInfo()
             return
         }
-        let duration = sleepTimerMinutes.map { Double($0 * 60) }
-        let elapsed = duration.map { max(0.0, $0 - Double(sleepRemainingSeconds)) }
+        let duration: Double? = {
+            if tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused) {
+                return tidestonePhaseDurationSeconds
+            }
+            return sleepTimerMinutes.map { Double($0 * 60) }
+        }()
+        let elapsed: Double? = {
+            if tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused) {
+                return max(0.0, tidestonePhaseDurationSeconds - Double(tidestoneRemainingSeconds))
+            }
+            return duration.map { max(0.0, $0 - Double(sleepRemainingSeconds)) }
+        }()
         let isNight = resolvedDarkMode
-        let bandSummary = pureAmbientWashOnly
-            ? washKind.title
-            : "\(selectedBand.title) · \(selectedBand.hzRangeLabel)"
+        let stageSubtitle = "\(tidestoneMode.title) · \(tidestoneStageHeadline)"
         nowPlaying.updateNowPlaying(
-            title: activeMasterTitle,
-            bandLabel: bandSummary,
+            title: "\(String(localized: "ts_brand_short", defaultValue: "石候")) · \(activeMasterTitle)",
+            bandLabel: stageSubtitle,
             isPlaying: isResonancePlaying || isSpecimenPlaying,
             durationSeconds: duration,
             elapsedSeconds: elapsed,
-            accentHex: isNight ? selectedBand.accentHexNight : selectedBand.accentHexLight,
+            accentHex: isNight ? 0x7ECBC5 : 0x244D49,
             isNight: isNight
         )
     }

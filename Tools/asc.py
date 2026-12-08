@@ -51,44 +51,41 @@ SUPPORT_URL = "https://miemou.mostoworks.com/"
 
 PUBLIC_BETA_APP_DESCRIPTIONS = {
     "zh-Hans": (
-        "「咩哞（Mie & Mou）」是磨石工坊（Mosto Works）出品的 100% 本地离线日常伴眠、放空与专注声波及室内乐伴侣"
+        "「咩哞（Mie & Mou）」是磨石工坊（Mosto Works）基于平静技术（Calm Technology）打造的 100% 本地离线「石候」版画潮汐声景钟与室内乐伴侣"
         "（纯粹感官声音体验，非医疗器械，不用于诊断、治疗、治愈或预防任何疾病）。无需账号、不联网、零追踪、零广告。"
-        "首次打开 5 秒即可按当下状态直达出声：深睡、放空、心流、专注四大频段随手轻拨调节，"
-        "耳机下享受左右声道轻柔差频，外放自动切换清晰温和的等时节奏；"
-        "支持一键「关闭环境噪（纯听声波）」或切换「纯自然声床（零声波脉冲）」。"
-        "内置 Otto 声波山谷的 7 位音符朋友室内乐房（可一键合奏 Do·Mi·Sol）与 28 首双语精选室内乐、"
-        "轻哼 2 秒找到贴合嗓音的专属基频、纯黑 OLED 琥珀夜灯低眩光盲操、15 秒睡眠渐弱定时、"
-        "近 7 天本机声波足迹与共振明信片离线导出。"
+        "核心以原创潮间带木刻版画《孤礁与石径》取代跳动催促的数字秒表：满潮露一礁、半潮显中脊、潮尽三石连岸，让时间安静停在视野外周；"
+        "支持一键切换专注退潮、番茄潮汐（退潮专注·涨潮休整）与常伴自然白噪音，轻点版画直入横竖屏自适应常亮的「满屏静观」桌边潮汐钟，"
+        "并提供桌面与待机交互小组件、锁屏三石小组件、灵动岛无读秒礁石提示及控制中心快捷开关。"
+        "完整内置 6 种物理建模自然声（细雨、溪流、山风、远雷、海浪、白噪）、温和立体声/外放柔波、7 位音符朋友与 28 首双语室内乐、"
+        "本机轻哼调频、纯黑 OLED 琥珀夜灯与 1200x1540 离线木刻潮笺导出。"
         "收听留意：若有癫痫病史、耳鸣或佩戴助听植入装置，请选用无脉冲纯自然声床或遵医嘱收听 40 Hz 频段；驾驶及高警觉作业时切勿开启睡前伴眠或夜灯模式。"
     ),
     "en-US": (
-        "Mie & Mou by Mosto Works is a 100% offline everyday soundscape and chamber music companion for bedtime winding down, unwinding, and steady focus "
+        "Mie & Mou by Mosto Works is a 100% offline Tidestone woodcut tidal clock, natural white noise soundscape, and chamber music companion built on Calm Technology principles "
         "(sensory audio art only, not a medical device; not intended to diagnose, treat, cure, or prevent any condition). No account, no internet connection, no tracking, no ads. "
-        "Pick your mood in 5 seconds on first launch and start listening right away: sweep smoothly across four everyday bands (Sleep, Unwind, Flow, Focus) on a cool porcelain dial, "
-        "with gentle stereo beats on headphones and clear rhythmic pulses on phone speakers, plus one-tap Mute Noise (Pure Wave) and Pure Ambient Wash (No Pulse) modes. "
-        "Explore Otto's Sound Valley with 7 musical note friends (including a one-tap Do-Mi-Sol chord), 12 circadian scenes, 28 bilingual chamber pieces, "
-        "on-device hum tuning, a pure black OLED amber Night Lamp for low-glare bedside control, 15-second sleep fade timer, a 7-day on-device sound footprint, and offline keepsake card export. "
+        "Instead of ticking countdown digits, time unfolds peripherally across a shared intertidal woodcut print (Lone Reef & Causeway) as three reef stones emerge from Full Tide to Half Tide and Low Strand. "
+        "Switch effortlessly between Focus Ebb, Pomodoro Tidal Cycles (ebb focus and flood rest), and continuous White Noise via Full-Screen Quiet Viewing (portrait & landscape desk clock) "
+        "or interactive Home Screen, StandBy, Lock Screen, Dynamic Island, and Control Center widgets. "
+        "Includes 6 physical-modeled natural sounds, optional Pure Ambient Wash (No Pulse), 7 note friends, 28 bilingual chamber pieces, on-device hum pitch matching, pure black OLED amber Night Lamp, and 1200x1540 offline woodcut Tide Postcard export. "
         "Safety Notice: Consult a physician before 40 Hz listening if you have epilepsy, active tinnitus, or a hearing implant; never use bedtime or Night Lamp modes while driving."
     ),
 }
 
 PUBLIC_BETA_REVIEW_NOTES_TEMPLATE = (
     "Thank you for reviewing Mie & Mou (咩哞, v{version}, by Mosto Works) for TestFlight External Beta.\n\n"
-    "1. Non-Medical Sensory Audio Positioning (Guideline 1.4.1):\n"
-    "   Mie & Mou is strictly an offline soundscape, focus ambiance, and acoustic relaxation companion. "
+    "1. Non-Medical Calm Technology Positioning (Guideline 1.4.1):\n"
+    "   Mie & Mou is strictly an offline intertidal woodcut focus timer, natural white noise soundscape, and chamber music relaxation companion. "
     "It is NOT a medical device and makes zero diagnostic, therapeutic, or clinical claims.\n\n"
     "2. Zero Login & 100% Offline Verification:\n"
-    "   No sign-in, account, tracking, or network access is required. All audio synthesis (AVAudioEngine), CoreHaptics, "
-    "lock-screen Now Playing controls, offline keepsake PNG rendering, 7-day local listening footprint, and on-device pitch detection "
+    "   No sign-in, account, tracking, or network access is required. All audio synthesis (AVAudioEngine), WidgetKit / Live Activity state, CoreHaptics, "
+    "lock-screen Now Playing controls, offline 1200x1540 Tide Postcard PNG rendering, 7-day local listening footprint, and on-device pitch detection "
     "run strictly locally without outbound network requests.\n\n"
     "3. How to Test Key Features in External Beta:\n"
-    "   - 5-Second First-Launch Intent Picker: On first launch, tap any of the 4 cards ('快点入睡' / 'Fall Asleep', '放空歇会儿' / 'Unwind & Rest', '专注做事' / 'Deep Focus', or '只听雨风声' / 'Just Rain & Wind') to start audio immediately, or tap '先自己逛逛' / 'Explore on my own'.\n"
-    "   - Sound Field Tab (声场 / Field, default home): Tap '开启共鸣' / 'Start Resonance' to play/pause; "
-    "drag horizontally on the cool-porcelain circular dial (1.5-42 Hz) or switch bands on the segmented rail (深睡 Sleep 2.5 Hz / 放空 Unwind 6 Hz / 心流 Flow 10 Hz / 专注 Focus 40 Hz); "
-    "press and hold '按住释怀' / 'Hold Bloom' to release harmonic ripples + CoreHaptics; tap the Wash control on the bottom 3-slot bar to toggle '关闭环境噪（纯听声波）' / 'Mute Noise (Pure Wave)' or the unmodulated '纯自然声床（零声波脉冲）' / 'Pure Ambient Wash (No Pulse)' switch.\n"
-    "   - OLED Night Lamp Sanctuary (琥珀夜灯暗屏场): Tap the top-right crescent halo icon for pure #000000 low-glare bedside mode with relative vertical blind sweep (1.5-42 Hz), quick tap toggle, and 0.65s hold bloom.\n"
-    "   - Hum to Tune (轻哼找同频): Tap '轻哼找同频' / 'Hum to Tune' on the bottom bar, allow optional microphone access, hum softly for 2-3 seconds, and tap finish to match your personal root frequency. If denied, 4 vocal presets (131-256 Hz) work without a microphone.\n"
-    "   - Sound Library & Atelier Tabs (声库 / Library & 工坊 / Atelier): Open the 7-member Chamber Room ('音符朋友的室内乐房') and tap the Do-Mi-Sol chord preview; browse 12 scenes, 8 harmonic capsules, and all 28 bilingual chamber pieces in inset-grouped lists; view the local 7-Day Sound Footprint chart, Mosto Works story, keepsake card export, and Privacy/Safety disclosures in Atelier."
+    "   - Tidestone Tab (石候 / Tidestone, default home): Read time peripherally across the mounted woodcut print as 1 to 3 reef stones emerge (Full Tide -> Half Tide -> Low Strand). "
+    "Switch between Focus Ebb, Pomodoro Tide (25/5, 45/10, 15/3 ebb focus & flood rest), and continuous White Noise; drag the 50-tick Tide Ruler, tap '看余时' / 'Remaining' for on-demand minutes, or tap '24秒试映' / '24s Preview'.\n"
+    "   - Full-Screen Quiet Viewing (满屏静观): Tap the woodcut print to enter Portrait/Landscape full-screen desk clock mode; tap anywhere to reveal the paper control dock or imprint a 1200x1540 '潮笺' / 'Tide Postcard'.\n"
+    "   - Interactive Widgets & Dynamic Island: Add the '石候 · 潮汐与白噪音' / 'Tidestone' Home Screen or Lock Screen widgets to toggle ebb focus, Pomodoro, or 6 natural white noises directly without opening the app; verify Dynamic Island shows peripheral reef stones without ticking seconds.\n"
+    "   - Soundscape Mixer, Pure Ambient Wash & Night Lamp: Expand the 3-track mixer to balance 6 physical-modeled natural sounds, Pure Ambient Wash (No Pulse) / gentle stereo waves, and 28 bilingual chamber pieces, or tap the top-right crescent icon for pure #000000 OLED Night Lamp bedside control."
 )
 
 
@@ -387,25 +384,25 @@ def extract_changelog(changelog_path: str, version: str | None = None, build: st
 
 
 def build_zh_whats_new(version: str | None = None, build: str | None = None) -> str:
-    ver = version or "2.2.0"
+    ver = version or "3.0.0"
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "• 全新 6 种物理建模自然声：新增会呼吸与冒泡的「溪流」和天边轻滚的「远雷」，并独立重做细雨滴落、山风吹拂、9.2 秒不对称海浪与柔滑纯白噪，每一种声床清晰可辨\n"
-        "• 柔化校对声波波形：去除容易引发紧张感与粗糙拍频的多余倍频和刺耳脉冲，耳内只留极轻柔和缓呼吸的正弦载波，自然声与轻音乐作主角\n"
-        "• 首页水池与鹅卵石交互优化：去除了手表刻度边框，圆石一排直选 6 种自然声，定时关闭收拢至顶栏，单指拖拽三轨仅在两端边缘轻触提示"
+        "• 石候版画核心与平静技术升级：融合《石候 · Tidestone》木刻潮间带底版与平静技术四维美学，以三块礁石（满潮、半潮、潮尽）取代紧迫读秒，支持 50 刻潮尺试读、按需看余时与 24 秒试映\n"
+        "• 满屏静观与三合一潮汐节律：轻点版画即入横竖屏自适应常亮的桌边满屏潮汐钟，一键切换「专注退潮」「番茄潮汐（退潮专注·涨潮休整）」与「常伴白噪音」，并可印制 1200x1540 木刻潮笺\n"
+        "• 桌面/锁屏交互小组件与灵动岛：新增桌面与待机交互 Widget、锁屏三石组件、无读秒灵动岛礁石实时活动及控制中心开关，同时完整保留 6 种自然声、44 声部室内乐与琥珀夜灯"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
 
 def build_en_whats_new(version: str | None = None, build: str | None = None) -> str:
-    ver = version or "2.2.0"
+    ver = version or "3.0.0"
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "- 6 physical-modeled natural sounds: added bubbling forest Stream and gentle Distant Thunder alongside Raindrop transients, 3-LFO Mountain Wind gusts, 9.2s Ocean Waves, and velvet-filtered White Noise\n"
-        "- Calibrated gentle waveforms: removed tense parasitic beat-doubling harmonics and headphone fluttering so soft sinusoidal waves sit calmly underneath nature and warm piano\n"
-        "- Calmer pond Home screen: borderless breathing water halo replaces watch ticks, 6 rounded sound pebbles sit right below, Sleep Timer moved to top bar, and edge-only slider haptics"
+        "- Tidestone Calm Technology Core: unified the intertidal woodcut print (Lone Reef & Causeway) so time unfolds peripherally across three emerging stones (Full Tide, Half Tide, Low Strand) with a 50-tick Tide Ruler and on-demand Remaining Time\n"
+        "- Full-Screen Quiet Viewing & Three Tidal Modes: tap the print for an adaptive portrait/landscape desk tidal clock with one-tap Focus Ebb, Pomodoro Tidal Cycles (ebb focus & flood rest), continuous White Noise, and 1200x1540 Tide Postcard export\n"
+        "- Interactive Widgets & Dynamic Island: added Home Screen, StandBy, Lock Screen, Control Center, and non-numeric Dynamic Island reef widgets while preserving all 6 physical-modeled natural sounds, 28 chamber pieces, and OLED Night Lamp"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

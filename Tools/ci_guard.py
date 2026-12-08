@@ -54,8 +54,12 @@ def _iter_workspace_files() -> list[Path]:
 
 
 def _iter_swift_files() -> list[Path]:
-    swift_root = ROOT / "Chimmo"
-    return sorted(swift_root.rglob("*.swift"))
+    found: list[Path] = []
+    for folder in ("Chimmo", "Shared", "ChimmoWidget"):
+        d = ROOT / folder
+        if d.is_dir():
+            found.extend(sorted(d.rglob("*.swift")))
+    return found
 
 
 def check_zero_emoji() -> list[str]:
@@ -87,7 +91,7 @@ def check_zero_networking() -> list[str]:
 def check_medical_wording() -> list[str]:
     errs: list[str] = []
     targets: list[Path] = []
-    for rel_target in ("Chimmo", "docs", "Tools/asc.py", "CHANGELOG.md"):
+    for rel_target in ("Chimmo", "Shared", "ChimmoWidget", "docs", "Tools/asc.py", "CHANGELOG.md"):
         p = ROOT / rel_target
         if p.is_file():
             targets.append(p)
@@ -104,23 +108,22 @@ def check_medical_wording() -> list[str]:
     return errs
 
 
-def check_privacy_manifest() -> list[str]:
+def _validate_single_privacy_manifest(p: Path, label: str) -> list[str]:
     errs: list[str] = []
-    p = ROOT / "Chimmo/Resources/PrivacyInfo.xcprivacy"
     if not p.exists():
-        return [f"Missing PrivacyInfo.xcprivacy at {p}"]
+        return [f"Missing {label} at {p}"]
     try:
         with p.open("rb") as f:
             data = plistlib.load(f)
     except Exception as exc:
-        return [f"Invalid PrivacyInfo.xcprivacy plist: {exc}"]
+        return [f"Invalid {label} plist: {exc}"]
 
     if data.get("NSPrivacyTracking") is not False:
-        errs.append("PrivacyInfo.xcprivacy NSPrivacyTracking must be false")
+        errs.append(f"{label} NSPrivacyTracking must be false")
     if data.get("NSPrivacyTrackingDomains") != []:
-        errs.append("PrivacyInfo.xcprivacy NSPrivacyTrackingDomains must be empty []")
+        errs.append(f"{label} NSPrivacyTrackingDomains must be empty []")
     if data.get("NSPrivacyCollectedDataTypes") != []:
-        errs.append("PrivacyInfo.xcprivacy NSPrivacyCollectedDataTypes must be empty []")
+        errs.append(f"{label} NSPrivacyCollectedDataTypes must be empty []")
 
     declared: dict[str, set[str]] = {}
     for entry in data.get("NSPrivacyAccessedAPITypes", []):
@@ -129,9 +132,16 @@ def check_privacy_manifest() -> list[str]:
         declared[api_type] = reasons
 
     if "CA92.1" not in declared.get("NSPrivacyAccessedAPICategoryUserDefaults", set()):
-        errs.append("PrivacyInfo.xcprivacy missing NSPrivacyAccessedAPICategoryUserDefaults reason CA92.1")
+        errs.append(f"{label} missing NSPrivacyAccessedAPICategoryUserDefaults reason CA92.1")
     if "35F9.1" not in declared.get("NSPrivacyAccessedAPICategorySystemBootTime", set()):
-        errs.append("PrivacyInfo.xcprivacy missing NSPrivacyAccessedAPICategorySystemBootTime reason 35F9.1")
+        errs.append(f"{label} missing NSPrivacyAccessedAPICategorySystemBootTime reason 35F9.1")
+    return errs
+
+
+def check_privacy_manifest() -> list[str]:
+    errs: list[str] = []
+    errs.extend(_validate_single_privacy_manifest(ROOT / "Chimmo/Resources/PrivacyInfo.xcprivacy", "App PrivacyInfo.xcprivacy"))
+    errs.extend(_validate_single_privacy_manifest(ROOT / "ChimmoWidget/PrivacyInfo.xcprivacy", "Widget PrivacyInfo.xcprivacy"))
 
     for fp in _iter_swift_files():
         rel = fp.relative_to(ROOT).as_posix()
@@ -158,6 +168,8 @@ def check_info_plist_parity() -> list[str]:
 
     if info.get("ITSAppUsesNonExemptEncryption") is not False:
         errs.append("Info.plist ITSAppUsesNonExemptEncryption must be false")
+    if info.get("NSSupportsLiveActivities") is not True:
+        errs.append("Info.plist NSSupportsLiveActivities must be true")
     if "audio" not in (info.get("UIBackgroundModes") or []):
         errs.append("Info.plist UIBackgroundModes must contain 'audio'")
     for key in ("NSMicrophoneUsageDescription", "NSPhotoLibraryAddUsageDescription"):
@@ -287,6 +299,8 @@ def check_git_hygiene() -> list[str]:
         return []
     res = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True)
     if res.returncode != 0:
+        if "No developer tools were found" in res.stderr:
+            return []
         return [f"git ls-files failed: {res.stderr.strip()}"]
     errs: list[str] = []
     for tracked in res.stdout.splitlines():
@@ -327,7 +341,7 @@ def check_build_log(build_log: Path, require_tests: bool) -> list[str]:
         return [f"Missing xcodebuild log file: {build_log}"]
     content = build_log.read_text(encoding="utf-8", errors="ignore")
     for idx, line in enumerate(content.splitlines(), 1):
-        if ": warning:" in line and "/Chimmo/" in line:
+        if ": warning:" in line and ("/Chimmo/" in line or "/Shared/" in line or "/ChimmoWidget/" in line):
             errs.append(f"Swift compiler warning in Chimmo source (build.log:{idx}): {line.strip()}")
 
     if require_tests:

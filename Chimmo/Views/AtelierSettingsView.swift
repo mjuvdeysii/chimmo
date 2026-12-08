@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Kiln Atelier Tab (Tab 3):
-/// Listening insights, unified appearance & haptics controls, 7-member encyclopedia, and legal disclosures.
+/// Listening insights, unified appearance & haptics controls, Tidestone guide & keepsake tools,
+/// 7-member chamber room, and non-medical legal disclosures.
 public struct AtelierSettingsView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -15,12 +16,12 @@ public struct AtelierSettingsView: View {
     }
 
     private var appVersionLabel: String {
-        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.2.0"
+        let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.0.0"
         return String(format: String(localized: "atelier_version_fmt", defaultValue: "咩哞 · Mie & Mou %@ · 100%% 本地离线"), short)
     }
 
     public var body: some View {
-        let accent = vm.selectedBand.accentColor(isNight: palette.isNight)
+        let accent = palette.celadonAccent
 
         NavigationStack {
             ZStack {
@@ -40,7 +41,7 @@ public struct AtelierSettingsView: View {
                     }
                     .padding(.horizontal, 18)
                     .padding(.top, 10)
-                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying) ? 36 : 28)
+                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning) ? 42 : 28)
                 }
             }
             .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
@@ -64,7 +65,7 @@ public struct AtelierSettingsView: View {
 
         return VStack(alignment: .leading, spacing: 14) {
             ChimmoSectionTitle(
-                title: String(localized: "atelier_footprint_title", defaultValue: "近 7 天声波足迹"),
+                title: String(localized: "atelier_footprint_title", defaultValue: "近 7 天聆听"),
                 detail: weekTotal > 0
                     ? String(format: String(localized: "atelier_footprint_week_fmt", defaultValue: "本周 %lld 分"), weekTotal)
                     : String(localized: "atelier_local_only", defaultValue: "仅存本机"),
@@ -74,7 +75,7 @@ public struct AtelierSettingsView: View {
 
             Text(snap.totalMinutes > 0
                  ? reflection
-                 : String(localized: "atelier_footprint_empty", defaultValue: "开始任意一段声波陪伴后，这里会自动画下你每天的听觉节律。"))
+                 : String(localized: "atelier_footprint_empty", defaultValue: "开始聆听后，这里会自动记录你每天的陪伴时长。"))
                 .font(.subheadline)
                 .foregroundStyle(palette.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -153,13 +154,13 @@ public struct AtelierSettingsView: View {
             if type >= .xxLarge {
                 VStack(spacing: 8) {
                     statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
-                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "stat_sessions", defaultValue: "完整伴眠"), accent: palette.celadonAccent)
+                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "潮尽回合"), accent: palette.homeAnchor)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             } else {
                 HStack(spacing: 10) {
                     statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
-                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "stat_sessions", defaultValue: "完整伴眠"), accent: palette.celadonAccent)
+                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "潮尽回合"), accent: palette.homeAnchor)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             }
@@ -174,7 +175,7 @@ public struct AtelierSettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
                 }
                 .confirmationDialog(
-                    String(localized: "atelier_reset_confirm_title", defaultValue: "清空本机全部专注时长、伴眠与战栗记录？已收藏配方会保留。"),
+                    String(localized: "atelier_reset_confirm_title", defaultValue: "清空本机全部聆听记录？已收藏的搭配会保留。"),
                     isPresented: $showResetConfirmation,
                     titleVisibility: .visible
                 ) {
@@ -192,7 +193,7 @@ public struct AtelierSettingsView: View {
     private func statTile(value: String, label: String, accent: Color) -> some View {
         VStack(spacing: 3) {
             Text(value)
-                .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
+                .font(.system(.title3, design: .serif).weight(.bold).monospacedDigit())
                 .foregroundStyle(accent)
             Text(label)
                 .font(.caption2.weight(.medium))
@@ -219,7 +220,7 @@ public struct AtelierSettingsView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 Text(String(localized: "atelier_theme_label", defaultValue: "昼夜外观主题"))
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .font(.system(.subheadline, design: .serif).weight(.bold))
                     .foregroundStyle(palette.primaryInk)
 
                 let modeCards = ForEach(ChimmoAppearanceMode.allCases) { mode in
@@ -232,7 +233,7 @@ public struct AtelierSettingsView: View {
                             Image(systemName: mode.iconName)
                                 .font(.caption.weight(.semibold))
                             Text(mode.badgeText)
-                                .font(.system(.caption, design: .rounded).weight(.bold))
+                                .font(.system(.caption, design: .serif).weight(.bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.78)
                         }
@@ -264,7 +265,7 @@ public struct AtelierSettingsView: View {
                 Toggle(isOn: $vm.hapticsEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(localized: "atelier_haptics_title", defaultValue: "触觉反馈"))
-                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                         Text(String(localized: "atelier_haptics_sub", defaultValue: "切换心情或滑音时轻柔振动"))
@@ -281,7 +282,7 @@ public struct AtelierSettingsView: View {
         }
     }
 
-    // MARK: - Low-Frequency Tools (Neatly Housed Off Home Screen)
+    // MARK: - Tidestone Tools, Widget Setup & Keepsake Postcard
 
     private func extraToolsSection(accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -294,15 +295,27 @@ public struct AtelierSettingsView: View {
 
             VStack(spacing: 0) {
                 Button {
-                    vm.isHumSheetPresented = true
+                    vm.isTidestoneGuidePresented = true
                 } label: {
                     hubRow(
-                        icon: .humWave,
-                        title: String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"),
-                        subtitle: vm.matchedHumHz != nil
-                            ? String(format: String(localized: "field_hum_badge_fmt", defaultValue: "已贴合 %.0f Hz"), vm.matchedHumHz ?? 174)
-                            : String(localized: "atelier_hum_tool_sub", defaultValue: "轻哼两秒，让声波贴合你最舒服的声音高度"),
+                        icon: .readingGuide,
+                        title: String(localized: "ts_guide_nav_title", defaultValue: "石候手记 · 如何读潮"),
+                        subtitle: String(localized: "ts_atelier_guide_sub", defaultValue: "三石读潮法、平静技术四维美学与桌面/锁屏 Widget 安放指南"),
                         tint: accent
+                    )
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+
+                Divider().overlay(palette.divider).padding(.leading, 62)
+
+                Button {
+                    vm.isTidestoneFullScreenPresented = true
+                } label: {
+                    hubRow(
+                        icon: .fullScreenFrame,
+                        title: String(localized: "ts_ambient_label", defaultValue: "满屏静观"),
+                        subtitle: String(localized: "ts_atelier_fullscreen_sub", defaultValue: "横竖屏自适应常亮版画潮汐钟，轻点随时切白噪音与番茄潮汐"),
+                        tint: palette.homeAnchor
                     )
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
@@ -314,9 +327,25 @@ public struct AtelierSettingsView: View {
                 } label: {
                     hubRow(
                         icon: .cardSeal,
-                        title: String(localized: "card_sheet_title", defaultValue: "今日聆听卡片"),
-                        subtitle: String(localized: "atelier_card_tool_sub", defaultValue: "生成离线纪念卡片，存入相册或分享给朋友"),
+                        title: String(localized: "ts_postcard_sheet_title", defaultValue: "潮笺 · 一段时间的留印"),
+                        subtitle: String(localized: "ts_atelier_postcard_sub", defaultValue: "将眼前真实水位版画与一句话印制成离线高清潮笺存入相册"),
                         tint: palette.nightLampGold
+                    )
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+
+                Divider().overlay(palette.divider).padding(.leading, 62)
+
+                Button {
+                    vm.isHumSheetPresented = true
+                } label: {
+                    hubRow(
+                        icon: .humWave,
+                        title: String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"),
+                        subtitle: vm.matchedHumHz != nil
+                            ? String(format: String(localized: "field_hum_badge_fmt", defaultValue: "已贴合 %.0f Hz"), vm.matchedHumHz ?? 174)
+                            : String(localized: "atelier_hum_tool_sub", defaultValue: "轻哼两秒，让声波贴合你最舒服的声音高度"),
+                        tint: accent
                     )
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
@@ -345,7 +374,7 @@ public struct AtelierSettingsView: View {
                     hubRow(
                         icon: .frissonSeed,
                         title: String(localized: "guild_nav_title", defaultValue: "音符朋友的室内乐房"),
-                        subtitle: String(localized: "atelier_guild_sub", defaultValue: "轻点听 7 位音符朋友的毛毡琴声，还可一键合奏温柔和弦"),
+                        subtitle: String(localized: "atelier_guild_sub", defaultValue: "听 7 位音符朋友的琴声，还能一起合奏"),
                         tint: accent
                     )
                 }
@@ -358,7 +387,7 @@ public struct AtelierSettingsView: View {
                     hubRow(
                         icon: .speakerHeadphones,
                         title: String(localized: "safety_nav_title", defaultValue: "收听安全与非医疗边界"),
-                        subtitle: String(localized: "atelier_safety_sub", defaultValue: "纯感官声学艺术体验，非医疗器械；含 40 Hz 高频听感留意说明"),
+                        subtitle: String(localized: "atelier_safety_sub", defaultValue: "非医疗器械声明与收听提示"),
                         tint: palette.nightLampGold
                     )
                 }
@@ -371,7 +400,7 @@ public struct AtelierSettingsView: View {
                     hubRow(
                         icon: .cardSeal,
                         title: String(localized: "legal_privacy_title", defaultValue: "隐私与安全声明"),
-                        subtitle: String(localized: "atelier_privacy_sub", defaultValue: "100% 本机离线，不联网、不建账号、不收集任何数据"),
+                        subtitle: String(localized: "atelier_privacy_sub", defaultValue: "100% 本机离线，不联网、无账号、零收集"),
                         tint: palette.celadonAccent
                     )
                 }
@@ -384,7 +413,7 @@ public struct AtelierSettingsView: View {
                     hubRow(
                         icon: .appearanceDial,
                         title: String(localized: "legal_terms_title", defaultValue: "使用条款"),
-                        subtitle: String(localized: "atelier_terms_sub", defaultValue: "自愿聆听约定与静态 PNG 明信片分享授权"),
+                        subtitle: String(localized: "atelier_terms_sub", defaultValue: "自愿聆听约定与纪念卡片分享说明"),
                         tint: accent
                     )
                 }
@@ -418,7 +447,7 @@ public struct AtelierSettingsView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .font(.system(.subheadline, design: .serif).weight(.semibold))
                     .foregroundStyle(palette.primaryInk)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -463,7 +492,7 @@ public struct AtelierSettingsView: View {
                         )
                 }
 
-                Text(String(localized: "atelier_studio_desc", defaultValue: "独立离线软件工坊，专注纯本地计算、零追踪边界与物理级声光交互。同门作品包括《摸索台灯》与《Mosto 键盘》。"))
+                Text(String(localized: "atelier_studio_desc", defaultValue: "这里是 Otto 学会用声音哄人入睡的声波山谷，由磨石工坊出品；同门作品包括《摸索台灯》与《Mosto 键盘》。"))
                     .font(.caption)
                     .foregroundStyle(palette.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)

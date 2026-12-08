@@ -74,7 +74,7 @@ jobs:
           fi
           if git rev-parse HEAD~1 >/dev/null 2>&1; then
             CHANGED=$(git diff --name-only HEAD~1 HEAD)
-            if echo "$CHANGED" | grep -qE '^(Chimmo/|project\.yml$)'; then
+            if echo "$CHANGED" | grep -qE '^(Chimmo/|Shared/|ChimmoWidget/|project\.yml$)'; then
               echo "app_changed=true" >> "$GITHUB_OUTPUT"
             else
               echo "app_changed=false" >> "$GITHUB_OUTPUT"
@@ -200,7 +200,7 @@ jobs:
           printf '%s' "$ASC_KEY_P8" > "$KEY_PATH"
           chmod 600 "$KEY_PATH"
           echo "ASC_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
-          python3 Tools/asc.py ensure-bundle-ids app.chimmo --name "Chimmo" --key-path "$KEY_PATH"
+          python3 Tools/asc.py ensure-bundle-ids app.chimmo app.chimmo.widget --name "Chimmo" --key-path "$KEY_PATH"
           if python3 Tools/asc.py check-app app.chimmo --key-path "$KEY_PATH"; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
@@ -227,6 +227,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          APP_GROUP: ${{ vars.APP_GROUP }}
         run: |
           set -o pipefail
           if [ ! -d Chimmo.xcodeproj ]; then
@@ -258,6 +259,24 @@ jobs:
           grep -q "ARCHIVE SUCCEEDED" archive.log
 
           APPDIR=build/Chimmo.xcarchive/Products/Applications/Chimmo.app
+          if [ "${APP_GROUP:-}" = "1" ]; then
+            for ent in Chimmo/Resources/Chimmo.entitlements ChimmoWidget/ChimmoWidget.entitlements; do
+              cat > "$ent" <<'ENT'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>com.apple.security.application-groups</key>
+            <array><string>group.app.chimmo</string></array>
+          </dict></plist>
+          ENT
+            done
+          fi
+          if [ -d "$APPDIR/PlugIns" ]; then
+            for x in "$APPDIR"/PlugIns/*.appex; do
+              [ -e "$x" ] || continue
+              codesign -f -s - --entitlements ChimmoWidget/ChimmoWidget.entitlements "$x"
+            done
+          fi
           codesign -f -s - --entitlements Chimmo/Resources/Chimmo.entitlements "$APPDIR"
 
           cat > ExportOptions.plist <<PLIST
@@ -279,7 +298,7 @@ jobs:
             2>&1 | tee export.log | grep -E "error:|Upload|\*\* " || true
           grep -q "EXPORT SUCCEEDED" export.log
 
-          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APPDIR/Info.plist" 2>/dev/null || echo "2.2.0")
+          VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APPDIR/Info.plist" 2>/dev/null || echo "3.0.0")
           echo "BUILD=$BUILD" >> "$GITHUB_ENV"
           echo "MARKETING_VERSION=$VER" >> "$GITHUB_ENV"
           echo "::notice title=TestFlight::咩哞 v${VER} (Build $BUILD) 已上传，Apple 处理约需 10-30 分钟。"
@@ -297,7 +316,7 @@ jobs:
           import re
           txt = open("project.yml", encoding="utf-8").read()
           m = re.search(r'MARKETING_VERSION:\s*"([^"]+)"', txt)
-          print(m.group(1) if m else "2.2.0")
+          print(m.group(1) if m else "3.0.0")
           PY
           )
           echo "BUILD=$EXISTING_BUILD" >> "$GITHUB_ENV"
@@ -336,7 +355,7 @@ jobs:
         run: |
           VER="${MARKETING_VERSION:-}"
           if [ -z "$VER" ]; then
-            VER=$(python3 -c 'import re; txt=open("project.yml", encoding="utf-8").read(); m=re.search(r"MARKETING_VERSION:\s*\"([^\"]+)\"", txt); print(m.group(1) if m else "2.2.0")')
+            VER=$(python3 -c 'import re; txt=open("project.yml", encoding="utf-8").read(); m=re.search(r"MARKETING_VERSION:\s*\"([^\"]+)\"", txt); print(m.group(1) if m else "3.0.0")')
           fi
           EXTRA_ARGS=()
           if [ -n "$BETA_FEEDBACK_EMAIL" ]; then

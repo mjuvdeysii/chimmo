@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Root 3-tab shell: Resonance Field, Sound Library, and Kiln Atelier.
+/// Root 3-tab shell: Tidestone (石候), Sound Library (曲库), and Kiln Atelier (我的).
 public struct ResonanceRootView: View {
     @StateObject private var vm: ResonanceViewModel
     @Environment(\.colorScheme) private var systemScheme
@@ -18,10 +18,6 @@ public struct ResonanceRootView: View {
         ChimmoPalette(isNight: isNightResolved)
     }
 
-    private var bandAccent: Color {
-        vm.selectedBand.accentColor(isNight: isNightResolved)
-    }
-
     public var body: some View {
         TabView(selection: $vm.selectedTab) {
             ResonanceFieldView(vm: vm, palette: palette)
@@ -32,7 +28,7 @@ public struct ResonanceRootView: View {
 
             AcousticLibraryView(vm: vm, palette: palette)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if vm.isResonancePlaying || vm.isSpecimenPlaying {
+                    if vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning {
                         ResonanceMiniBarDock(vm: vm, palette: palette)
                     }
                 }
@@ -43,7 +39,7 @@ public struct ResonanceRootView: View {
 
             AtelierSettingsView(vm: vm, palette: palette)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if vm.isResonancePlaying || vm.isSpecimenPlaying {
+                    if vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning {
                         ResonanceMiniBarDock(vm: vm, palette: palette)
                     }
                 }
@@ -52,7 +48,7 @@ public struct ResonanceRootView: View {
                     Label(ResonanceTab.atelier.title, systemImage: ResonanceTab.atelier.iconName)
                 }
         }
-        .tint(bandAccent)
+        .tint(palette.celadonAccent)
         .preferredColorScheme(vm.appearanceMode.colorScheme)
         .sheet(isPresented: $vm.isHumSheetPresented) {
             HumResonanceSheet(vm: vm, capturePipeline: vm.capturePipeline, palette: palette)
@@ -64,17 +60,35 @@ public struct ResonanceRootView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+        .sheet(isPresented: $vm.isTidestoneGuidePresented) {
+            TidestoneGuideSheet(vm: vm, palette: palette)
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+        .fullScreenCover(isPresented: $vm.isTidestoneFullScreenPresented) {
+            TidestoneFullScreenView(vm: vm, palette: palette)
+        }
         .fullScreenCover(isPresented: $vm.isNightLampPresented) {
             NightLampTactileSheet(vm: vm)
         }
+        .onOpenURL { url in
+            vm.handleDeepLink(url)
+        }
         .onAppear {
             vm.updateSystemColorScheme(systemScheme)
+            vm.refreshFromSharedWidgetStateIfNewer()
         }
         .onChange(of: systemScheme) { _, newScheme in
             vm.updateSystemColorScheme(newScheme)
         }
         .onChange(of: scenePhase) { _, newPhase in
             vm.handleScenePhase(newPhase)
+            if newPhase == .active {
+                vm.refreshFromSharedWidgetStateIfNewer()
+            }
+        }
+        .onChange(of: vm.isTidestoneFullScreenPresented) { _, _ in
+            vm.updateScreenIdleTimerPolicy()
         }
     }
 }
@@ -105,13 +119,13 @@ private struct ResonanceMiniBarDock: View {
     }
 }
 
-/// Compact floating pill playback bar shown on Library and More tabs when sound is active.
+/// Compact floating pill playback bar shown on Library and Atelier tabs when Tidestone or Specimen is active.
 private struct ResonanceMiniBar: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
 
     var body: some View {
-        let bandAccent = vm.selectedBand.accentColor(isNight: palette.isNight)
+        let seaAccent = palette.celadonAccent
         let isPlaying = vm.isResonancePlaying || vm.isSpecimenPlaying
 
         HStack(spacing: 12) {
@@ -120,17 +134,20 @@ private struct ResonanceMiniBar: View {
             } label: {
                 HStack(spacing: 10) {
                     ZStack {
-                        Circle()
-                            .fill(bandAccent.opacity(palette.isNight ? 0.22 : 0.14))
-                            .frame(width: 34, height: 34)
-                        Circle()
-                            .fill(bandAccent)
-                            .frame(width: 10, height: 10)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(seaAccent.opacity(palette.isNight ? 0.22 : 0.12))
+                            .frame(width: 36, height: 36)
+                        TidestoneThreeStonesGlyph(
+                            exposedCount: vm.currentTidestoneStage.exposedStoneCount,
+                            accent: seaAccent,
+                            submergedColor: palette.divider
+                        )
+                        .frame(width: 22, height: 18)
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(vm.activeMasterTitle)
-                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        Text("\(vm.tidestoneStageHeadline) · \(vm.activeMasterTitle)")
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                             .lineLimit(1)
@@ -139,7 +156,6 @@ private struct ResonanceMiniBar: View {
                             Text(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(palette.secondaryInk)
-                                .multilineTextAlignment(.leading)
                                 .lineLimit(1)
                         } else {
                             HStack(alignment: .center, spacing: 6) {
@@ -148,7 +164,7 @@ private struct ResonanceMiniBar: View {
                                     wave: vm.effectiveWaveLevel,
                                     music: vm.musicLevel,
                                     noiseColor: palette.celadonAccent,
-                                    waveColor: bandAccent,
+                                    waveColor: palette.homeAnchor,
                                     musicColor: palette.nightLampGold,
                                     trackColor: palette.insetStageSurface,
                                     barWidth: 3,
@@ -156,7 +172,7 @@ private struct ResonanceMiniBar: View {
                                     barSpacing: 2.5
                                 )
 
-                                Text(vm.selectedBand.shortActionLabel)
+                                Text(vm.tidestoneMode.title)
                                     .font(.caption2.weight(.semibold))
                                     .foregroundStyle(palette.secondaryInk)
                                     .lineLimit(1)
@@ -170,24 +186,31 @@ private struct ResonanceMiniBar: View {
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
             .accessibilityLabel(String(localized: "minibar_jump_vo", defaultValue: "返回聆听页"))
-            .accessibilityValue(
-                vm.isSpecimenPlaying
-                    ? "\(vm.activeMasterTitle) · \(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))"
-                    : "\(vm.activeMasterTitle) · \(vm.selectedBand.shortActionLabel)"
-            )
+
+            Button {
+                vm.isTidestoneFullScreenPresented = true
+            } label: {
+                ChimmoCraftMark(.fullScreenFrame, color: palette.primaryInk)
+                    .frame(width: 18, height: 18)
+                    .frame(width: 38, height: 38)
+                    .background(Circle().fill(palette.insetStageSurface))
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityLabel(String(localized: "ts_fullscreen_open_vo", defaultValue: "进入石候满屏静观"))
 
             Button {
                 if vm.isSpecimenPlaying {
                     vm.stopSpecimenPlayback()
                 } else {
-                    vm.toggleResonancePlayback()
+                    vm.toggleTidestoneSession()
                 }
             } label: {
                 Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(palette.contrastInkOnAccent)
                     .frame(width: 40, height: 40)
-                    .background(Circle().fill(bandAccent))
+                    .background(Circle().fill(seaAccent))
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.4))
             .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
@@ -204,7 +227,7 @@ private struct ResonanceMiniBar: View {
                 .shadow(color: palette.elevationShadow(dayOpacity: 0.12, nightOpacity: 0.40), radius: 14, y: 5)
                 .overlay(
                     Capsule()
-                        .strokeBorder(bandAccent.opacity(palette.isNight ? 0.30 : 0.22), lineWidth: 1)
+                        .strokeBorder(seaAccent.opacity(palette.isNight ? 0.30 : 0.22), lineWidth: 1)
                 )
         }
     }

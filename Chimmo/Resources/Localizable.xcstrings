@@ -1140,6 +1140,142 @@
         }
       }
     },
+    "calm_pillar_edit_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draws from bookmaking and print mounting, leaving quiet paper margins and colophon breath."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "借鉴书籍、画册与版画装裱的排版秩序，留出安静呼吸的纸边与题记。"
+          }
+        }
+      }
+    },
+    "calm_pillar_edit_zh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editorial Design"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑式设计"
+          }
+        }
+      }
+    },
+    "calm_pillar_human_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimal yet warm, restrained yet personal—replacing cold gauges with three reef stones and gentle sound."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "极简但不冷漠，克制但不失去个性。以三块礁石与温润声景取代冰冷仪表。"
+          }
+        }
+      }
+    },
+    "calm_pillar_human_zh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Humanistic Minimalism"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "人文主义极简"
+          }
+        }
+      }
+    },
+    "calm_pillar_wabi_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embraces deckled paper edges, organic rock contours, and woodcut marks so time reveals itself naturally."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接纳手工撕边、不规则等高岩纹与版画刀触痕迹，让时间自然显露。"
+          }
+        }
+      }
+    },
+    "calm_pillar_wabi_zh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wabi-Sabi Aesthetics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侘寂美学"
+          }
+        }
+      }
+    },
+    "calm_pillar_warm_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Builds tactile warmth through cotton paper grain, mineral sea teal, cinnabar seal ink, and felt piano."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过宣纸肌理、矿石青绿、朱砂印泥与毛毡琴音建立真实可触的情感温度。"
+          }
+        }
+      }
+    },
+    "calm_pillar_warm_zh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm Minimalism"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "温暖极简主义"
+          }
+        }
+      }
+    },
     "cap_airg_note": {
       "extractionState": "manual",
       "localizations": {
@@ -2897,13 +3033,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Microphone access is used strictly on-demand inside Hum Pitch Match to compute your vocal fundamental (Hz) in RAM—never saved or uploaded.\n2. Photos Add-Only access is requested solely when you tap Save to Photos to export a static PNG card.\n3. Only CA92.1 (UserDefaults) and 35F9.1 (SystemBootTime) Required Reason APIs are declared in PrivacyInfo.xcprivacy."
+            "value": "1. Microphone access is used strictly on-demand inside Hum Pitch Match to compute your vocal fundamental (Hz) in RAM—never saved or uploaded.\n2. Photos Add-Only access is requested solely when you tap Save to Photos to export a static PNG card or Tide Postcard.\n3. Only CA92.1 / 1C8F.1 (UserDefaults & App/Widget local state) and 35F9.1 (SystemBootTime) Required Reason APIs are declared in PrivacyInfo.xcprivacy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. 麦克风仅在您主动开启「轻哼找同频」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「存入相册」时将生成的静态 PNG 卡片写入相册，绝不读取既有照片。\n3. 本机仅声明 Apple Privacy Manifest 所需的 CA92.1（用户偏好）与 35F9.1（系统运行时间片统计）两项必要 API。"
+            "value": "1. 麦克风仅在您主动开启「轻哼找同频」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「存入相册」或「保存潮笺」时将生成的静态 PNG 卡片写入相册，绝不读取既有照片。\n3. 本机与桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1 / 1C8F.1（本机与小组件状态偏好）与 35F9.1（系统运行时间片统计）必要 API。"
           }
         }
       }
@@ -7090,6 +7226,23 @@
         }
       }
     },
+    "tab_tidestone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候"
+          }
+        }
+      }
+    },
     "timer_15": {
       "extractionState": "manual",
       "localizations": {
@@ -7481,6 +7634,23 @@
         }
       }
     },
+    "trio_wave_switch_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换柔和声波节奏，当前：%@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch gentle wave rhythm, current: %@"
+          }
+        }
+      }
+    },
     "trio_wave_toggle_vo": {
       "extractionState": "manual",
       "localizations": {
@@ -7494,6 +7664,1825 @@
           "stringUnit": {
             "state": "translated",
             "value": "开启或关闭柔和声波"
+          }
+        }
+      }
+    },
+    "ts_ambient_exit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回操作"
+          }
+        }
+      }
+    },
+    "ts_ambient_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full-Screen Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "满屏静观"
+          }
+        }
+      }
+    },
+    "ts_atelier_fullscreen_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Portrait & landscape always-on woodcut tidal clock with one-tap white noise and Pomodoro switching"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横竖屏自适应常亮版画潮汐钟，轻点随时切白噪音与番茄潮汐"
+          }
+        }
+      }
+    },
+    "ts_atelier_guide_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three-stone tide reading, four Calm Technology design pillars, and Home/Lock Widget guide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三石读潮法、平静技术四维美学与桌面/锁屏 Widget 安放指南"
+          }
+        }
+      }
+    },
+    "ts_atelier_postcard_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imprint the live intertidal woodcut and an inscription into a 1200x1540 offline Tide Postcard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将眼前真实水位版画与一句话印制成离线高清潮笺存入相册"
+          }
+        }
+      }
+    },
+    "ts_begin_ebb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin Ebb"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始退潮"
+          }
+        }
+      }
+    },
+    "ts_begin_pomo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Pomodoro Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启番茄潮"
+          }
+        }
+      }
+    },
+    "ts_begin_wn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启白噪音"
+          }
+        }
+      }
+    },
+    "ts_brand_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候"
+          }
+        }
+      }
+    },
+    "ts_ctrl_focus_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin Ebb"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始退潮"
+          }
+        }
+      }
+    },
+    "ts_ctrl_focus_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ebbing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退潮中"
+          }
+        }
+      }
+    },
+    "ts_ctrl_focus_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone Focus Ebb"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候退潮专注"
+          }
+        }
+      }
+    },
+    "ts_ctrl_wn_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白噪音"
+          }
+        }
+      }
+    },
+    "ts_ctrl_wn_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听海中"
+          }
+        }
+      }
+    },
+    "ts_ctrl_wn_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候白噪音"
+          }
+        }
+      }
+    },
+    "ts_custom_sheet_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set an ebb duration (1 to 180 minutes)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设定一段退潮时间（1 至 180 分钟）"
+          }
+        }
+      }
+    },
+    "ts_demo_24s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24s Preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "24秒试映"
+          }
+        }
+      }
+    },
+    "ts_duration_custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定"
+          }
+        }
+      }
+    },
+    "ts_duration_legend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duration / Minutes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留多久 / 分钟"
+          }
+        }
+      }
+    },
+    "ts_flood_rest_caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tide is slowly rising back. Rest your eyes and shoulders until the next ebb."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潮水正缓缓回漫，放松视线与肩膀，等下一轮退潮。"
+          }
+        }
+      }
+    },
+    "ts_focus_mins_opt_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min Ebb"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟退潮"
+          }
+        }
+      }
+    },
+    "ts_frame_bleed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Bleed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无界满屏"
+          }
+        }
+      }
+    },
+    "ts_frame_mounted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mounted"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纸框装裱"
+          }
+        }
+      }
+    },
+    "ts_fullscreen_open_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Tidestone Full-Screen Quiet View"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进入石候满屏静观"
+          }
+        }
+      }
+    },
+    "ts_fullscreen_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Screen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "满屏"
+          }
+        }
+      }
+    },
+    "ts_guide_3stones_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading Time by Three Stones"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三石读潮法"
+          }
+        }
+      }
+    },
+    "ts_guide_calm_lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm Technology keeps computing at the quiet periphery of attention: no alerts, no rushing, and no ticking countdown digits—leaving your mind free for what truly matters."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平静技术（Calm Technology）主张技术应退居注意力的外周边缘：不弹窗、不催促、不用跳动的倒计时秒数制造紧迫感，让你把全部心神留给真正重要的事。"
+          }
+        }
+      }
+    },
+    "ts_guide_headline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set this sea at the corner of your view. Three stones are enough to read a span of time."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把这片海放在视野一角。三块石头，足够读出一段时间。"
+          }
+        }
+      }
+    },
+    "ts_guide_nav_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone Notes · Reading the Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候手记 · 如何读潮"
+          }
+        }
+      }
+    },
+    "ts_guide_pillars_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calm Technology · Four Design Languages"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平静技术 · 四维设计语言"
+          }
+        }
+      }
+    },
+    "ts_guide_shared_plate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One shared intertidal woodcut plate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共用一张原创地形底版"
+          }
+        }
+      }
+    },
+    "ts_guide_surf_full_b": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the print on Home to enter Full Screen. Prop your phone sideways as an ambient tidal desk clock; tap anywhere to switch white noise, focus, or Pomodoro, and tap Remaining only when you want exact minutes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点首页版画即入满屏。横放桌边支架可作全屏版画潮汐钟；轻点画面随时切白噪音、专注或番茄循环，想看精确分钟再点「看余时」。"
+          }
+        }
+      }
+    },
+    "ts_guide_surf_full_t": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desk Full-Screen Viewing (Portrait & Landscape)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌边满屏静观（横竖屏常亮）"
+          }
+        }
+      }
+    },
+    "ts_guide_surf_island_b": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "While you work in other apps, the Dynamic Island skips ticking seconds and quietly shows 1 to 3 emerged reef stones; in Pomodoro mode, ebb guides focus and flood guides rest with a gentle felt-piano fifth chime."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切去处理其他工作时，灵动岛默认不显示催促读秒，只以露出的 1 至 3 块礁石安静提示进度；番茄模式下退潮专注、涨潮休整，以五度毛毡琴音温和衔接。"
+          }
+        }
+      }
+    },
+    "ts_guide_surf_island_t": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dynamic Island Reef & Pomodoro Tides"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵动岛礁石与番茄涨退潮"
+          }
+        }
+      }
+    },
+    "ts_guide_surf_widget_b": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-press your iPhone Home Screen, tap '+', and search 'Mie & Mou' to add Small, Medium, or Large Tidestone widgets. Start an ebb, toggle Pomodoro, or cycle rain and ocean white noise directly from your Home Screen or StandBy."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号「石候潮汐」组件。无需打开应用，直接在桌面点按即可开始退潮、切换番茄或换细雨/海浪白噪音。"
+          }
+        }
+      }
+    },
+    "ts_guide_surf_widget_t": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interactive Home Screen & StandBy Widgets"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌面与待机交互小组件（Widget）"
+          }
+        }
+      }
+    },
+    "ts_guide_surfaces_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets & Full-Screen Interaction"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "小组件与屏幕满屏交互"
+          }
+        }
+      }
+    },
+    "ts_imprint_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imprint Now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收在此刻"
+          }
+        }
+      }
+    },
+    "ts_imprint_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capture this moment as a Tide Postcard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收在此刻并印制潮笺"
+          }
+        }
+      }
+    },
+    "ts_instrument_subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mie & Mou · A Tidal Soundscape Clock"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩哞 · 一枚潮汐声景钟"
+          }
+        }
+      }
+    },
+    "ts_invite_focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave a span of time for what is at hand. Look up to see how far the tide has ebbed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留一段时间给手边的事。抬眼，看潮退了多远。"
+          }
+        }
+      }
+    },
+    "ts_invite_pomodoro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus while the tide ebbs; drop your shoulders and rest as the tide rises back."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退潮时专注手边事，涨潮时松肩歇口气。"
+          }
+        }
+      }
+    },
+    "ts_invite_whitenoise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No countdown. Let this quiet sea and natural sound rest at the edge of your view."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不设倒计时。让这片海与自然声安静留在视野一角。"
+          }
+        }
+      }
+    },
+    "ts_island_rest_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rest"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "休整"
+          }
+        }
+      }
+    },
+    "ts_mixer_summary_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soundscape Layer Mix"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声景层次细调"
+          }
+        }
+      }
+    },
+    "ts_mode_focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus Ebb"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注退潮"
+          }
+        }
+      }
+    },
+    "ts_mode_focus_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注"
+          }
+        }
+      }
+    },
+    "ts_mode_pomodoro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomodoro Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番茄潮汐"
+          }
+        }
+      }
+    },
+    "ts_mode_pomodoro_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番茄"
+          }
+        }
+      }
+    },
+    "ts_mode_whitenoise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白噪音"
+          }
+        }
+      }
+    },
+    "ts_mode_whitenoise_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白噪"
+          }
+        }
+      }
+    },
+    "ts_music_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piano Off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "琴音关"
+          }
+        }
+      }
+    },
+    "ts_onboard_pomo_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ebb Focus · Flood Rest · Mountain Wind & Warm Piano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退潮专注 · 涨潮休整 · 山风与温暖琴音"
+          }
+        }
+      }
+    },
+    "ts_onboard_pomo_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomodoro Tide · 25m Focus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番茄潮汐 · 25 分专注"
+          }
+        }
+      }
+    },
+    "ts_onboard_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose your pace: read time quietly through a receding woodcut tide, or listen to offline white noise and chamber piano."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点选当下场景：用版画潮水退落感知时间，或开启纯离线白噪音与轻音乐。"
+          }
+        }
+      }
+    },
+    "ts_onboard_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave a span of time for what is at hand."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留一段时间给手边的事。"
+          }
+        }
+      }
+    },
+    "ts_plate_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lone Reef & Causeway"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孤礁与石径"
+          }
+        }
+      }
+    },
+    "ts_plate_vo_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to open Full-Screen Quiet View; press and hold for a gentle piano chord"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点进入满屏静观模式，长按弹奏一缕轻柔琴声"
+          }
+        }
+      }
+    },
+    "ts_plate_vo_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone intertidal woodcut canvas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候潮间带版画画布"
+          }
+        }
+      }
+    },
+    "ts_pomo_15_3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brisk Tide 15·3"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻快短潮 15·3"
+          }
+        }
+      }
+    },
+    "ts_pomo_25_5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classic Pomo 25·5"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典番茄 25·5"
+          }
+        }
+      }
+    },
+    "ts_pomo_45_10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep Tide 45·10"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深度长潮 45·10"
+          }
+        }
+      }
+    },
+    "ts_pomo_badge_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide %lld/%lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld/%lld 潮"
+          }
+        }
+      }
+    },
+    "ts_pomo_cycle_short_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide %lld · Skip"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第%lld潮 · 跳段"
+          }
+        }
+      }
+    },
+    "ts_pomo_cycle_tag_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第%lld潮"
+          }
+        }
+      }
+    },
+    "ts_pomo_legend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ebb Focus · Flood Rest (Min)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退潮专注 · 涨潮休整（分钟）"
+          }
+        }
+      }
+    },
+    "ts_pomo_status_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide %lld/%lld · %lld completed today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 %lld/%lld 潮 · 今日已完成 %lld 潮"
+          }
+        }
+      }
+    },
+    "ts_postcard_footer_brand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone in Mie & Mou · 100% On-Device Tidal Soundscape"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候 · Tidestone in Mie & Mou · 100% 本地离线声景钟"
+          }
+        }
+      }
+    },
+    "ts_postcard_header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MIE & MOU · TIDESTONE IMPRINT"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩哞 · 石候潮笺"
+          }
+        }
+      }
+    },
+    "ts_postcard_meta_focus_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus Ebb %lld min · Ebb %lld%%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专注退潮 %lld 分钟 · 潮位 %lld%%"
+          }
+        }
+      }
+    },
+    "ts_postcard_meta_pomo_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pomodoro Tide %lld min · Tide %lld Today"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "番茄潮汐 %lld 分钟 · 今日第 %lld 潮"
+          }
+        }
+      }
+    },
+    "ts_postcard_meta_wn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambient Tide · 100% Offline White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静潮常伴 · 纯离线自然白噪音"
+          }
+        }
+      }
+    },
+    "ts_postcard_note_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave a line for this moment"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "给此刻留一句话"
+          }
+        }
+      }
+    },
+    "ts_postcard_note_placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Or leave it blank."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "也可以留白。"
+          }
+        }
+      }
+    },
+    "ts_postcard_preview_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone Postcard Preview"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候潮笺预览"
+          }
+        }
+      }
+    },
+    "ts_postcard_save_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Postcard"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存潮笺"
+          }
+        }
+      }
+    },
+    "ts_postcard_sheet_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide Postcard · An Imprint of Time"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潮笺 · 一段时间的留印"
+          }
+        }
+      }
+    },
+    "ts_rem_minutes_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldm left"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "余 %lld 分"
+          }
+        }
+      }
+    },
+    "ts_rem_seconds_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%llds left"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "余 %lld 秒"
+          }
+        }
+      }
+    },
+    "ts_reset_tide_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset back to Full Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置回满潮"
+          }
+        }
+      }
+    },
+    "ts_resume_ebb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume Ebb"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续退潮"
+          }
+        }
+      }
+    },
+    "ts_resume_pomo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume Pomodoro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续番茄潮"
+          }
+        }
+      }
+    },
+    "ts_reveal_time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remaining"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "看余时"
+          }
+        }
+      }
+    },
+    "ts_ruler_vo_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tide Ruler Water Level"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潮尺水位刻度"
+          }
+        }
+      }
+    },
+    "ts_stage_flood": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "满潮"
+          }
+        }
+      }
+    },
+    "ts_stage_flood_caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only the outer lone reef stands above the water."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孤礁露在水面。"
+          }
+        }
+      }
+    },
+    "ts_stage_flood_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outer Reef"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孤礁初露"
+          }
+        }
+      }
+    },
+    "ts_stage_half": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半潮"
+          }
+        }
+      }
+    },
+    "ts_stage_half_caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The middle ridge emerges while the nearshore stone remains submerged."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中间的石脊露出，近岸的小石仍在水中。"
+          }
+        }
+      }
+    },
+    "ts_stage_half_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mid Ridge"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中脊显露"
+          }
+        }
+      }
+    },
+    "ts_stage_strand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low Strand"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潮尽"
+          }
+        }
+      }
+    },
+    "ts_stage_strand_caption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All three stones connect to the shore. The print rests here until you look up."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三块石头与岸相连。画面停在这里，等你抬眼。"
+          }
+        }
+      }
+    },
+    "ts_stage_strand_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Causeway Whole"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三石连岸"
+          }
+        }
+      }
+    },
+    "ts_start_ebb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ebb"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退潮"
+          }
+        }
+      }
+    },
+    "ts_start_wn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听海"
+          }
+        }
+      }
+    },
+    "ts_stat_tides": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tides Completed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潮尽回合"
+          }
+        }
+      }
+    },
+    "ts_status_flood_rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rising Rest"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "涨潮休整"
+          }
+        }
+      }
+    },
+    "ts_status_whitenoise_idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White Noise Ready"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白噪音待命"
+          }
+        }
+      }
+    },
+    "ts_status_whitenoise_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambient Tide On"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静潮常伴"
+          }
+        }
+      }
+    },
+    "ts_tap_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap anywhere for controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点画面唤出控制"
+          }
+        }
+      }
+    },
+    "ts_widget_home_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read a span of time from three reef stones. Start focus ebbs, Pomodoro cycles, or offline natural white noise right from Home Screen or StandBy."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三块礁石读出一段时间。直接在桌面或待机屏开始退潮专注、番茄循环或切换离线自然白噪音。"
+          }
+        }
+      }
+    },
+    "ts_widget_home_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone · Tide & White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候 · 潮汐与白噪音"
+          }
+        }
+      }
+    },
+    "ts_widget_lock_desc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read focus and Pomodoro progress quietly from emerged reef stones on your Lock Screen, and tap to open Full-Screen Quiet View."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在锁屏以露出的礁石数量安静读出专注与番茄进度，点击直达满屏静观。"
+          }
+        }
+      }
+    },
+    "ts_widget_lock_name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidestone · Three-Stone Tide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石候 · 锁屏三石读潮"
+          }
+        }
+      }
+    },
+    "ts_wn_endless": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuous"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常伴"
+          }
+        }
+      }
+    },
+    "ts_wn_legend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuous · Optional Fade Timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常伴模式 · 可选渐弱停止"
           }
         }
       }
@@ -7528,6 +9517,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "山风"
+          }
+        }
+      }
+    },
+    "wash_distant_thunder": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远雷"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thunder"
           }
         }
       }
@@ -7685,6 +9691,40 @@
         }
       }
     },
+    "wash_note_stream": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清澈山涧流水配合轻巧水泡叮咚，流动中慢慢平静下来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear mountain creek flow with delicate bubbling water droplets that gently calm busy thoughts."
+          }
+        }
+      }
+    },
+    "wash_note_thunder": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安静夜雨配天边缓缓滚过的远雷，沉稳安逸不惊扰。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet night rain paired with soft rolling thunder far across the horizon, cozy and non-startling."
+          }
+        }
+      }
+    },
     "wash_pure_badge": {
       "extractionState": "manual",
       "localizations": {
@@ -7817,74 +9857,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stream"
-          }
-        }
-      }
-    },
-    "wash_distant_thunder": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "远雷"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thunder"
-          }
-        }
-      }
-    },
-    "wash_note_stream": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "清澈山涧流水配合轻巧水泡叮咚，流动中慢慢平静下来。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clear mountain creek flow with delicate bubbling water droplets that gently calm busy thoughts."
-          }
-        }
-      }
-    },
-    "wash_note_thunder": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "安静夜雨配天边缓缓滚过的远雷，沉稳安逸不惊扰。"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quiet night rain paired with soft rolling thunder far across the horizon, cozy and non-startling."
-          }
-        }
-      }
-    },
-    "trio_wave_switch_vo": {
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切换柔和声波节奏，当前：%@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switch gentle wave rhythm, current: %@"
           }
         }
       }

@@ -10,7 +10,7 @@ settings:
   base:
     SWIFT_VERSION: "5.10"
     PRODUCT_NAME: "$(TARGET_NAME)"
-    MARKETING_VERSION: "2.2.0"
+    MARKETING_VERSION: "3.0.0"
     CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: ""
     TARGETED_DEVICE_FAMILY: "1"
@@ -23,6 +23,8 @@ targets:
       - path: Chimmo
         excludes:
           - "Resources/Chimmo.entitlements"
+          - "Resources/Info.plist"
+      - path: Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.chimmo
@@ -32,6 +34,27 @@ targets:
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: Chimmo/Resources/Chimmo.entitlements
+    dependencies:
+      - target: ChimmoWidget
+  ChimmoWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ChimmoWidget
+        excludes:
+          - "ChimmoWidget.entitlements"
+          - "Info.plist"
+      - path: Shared
+      - path: Chimmo/Resources/Localizable.xcstrings
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.chimmo.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        INFOPLIST_FILE: ChimmoWidget/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_ENTITLEMENTS: ChimmoWidget/ChimmoWidget.entitlements
+        SKIP_INSTALL: YES
   ChimmoTests:
     type: bundle.unit-test
     platform: iOS

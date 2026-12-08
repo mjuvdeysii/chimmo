@@ -1,0 +1,913 @@
+import CoreGraphics
+import Foundation
+import SwiftUI
+
+// MARK: - Shared Intertidal Topographic Heightfield ("石礁与小径，共用一张原创地形底版")
+
+/// Deterministic continuous 2D intertidal heightmap shared by SwiftUI Canvas, Home/Lock Widgets, and 1200x1540 CoreGraphics Postcard print.
+public enum IntertidalTerrainField {
+    /// Maps normalized ebb progress `p` in `[0.0, 1.0]` (`0.0` = Full Tide, `1.0` = Low Strand) to sea elevation `W`.
+    public static func waterElevation(forEbbProgress progress: Double, breathWave: Double = 0.0) -> Double {
+        let p = progress.isFinite ? max(0.0, min(1.0, progress)) : 0.0
+        let base = 0.74 - p * 0.54
+        let breath = breathWave.isFinite ? max(-0.012, min(0.012, breathWave)) : 0.0
+        return max(0.16, min(0.80, base + breath))
+    }
+
+    /// Evaluates terrain height `H(u, v)` at normalized plate coordinates `u` in `[0, 1]` (left->right), `v` in `[0, 1]` (horizon->foreground).
+    public static func elevation(u: Double, v: Double) -> Double {
+        // 1. Stone 1: Distant Lone Reef (孤礁) — upper-left intertidal sea, always emergent above 0.74 at Full Tide.
+        let s1 = anisotropicGaussian(
+            u: u, v: v,
+            cu: 0.27, cv: 0.35,
+            rx: 0.088, ry: 0.056,
+            angle: -0.18,
+            amp: 0.95
+        ) + anisotropicGaussian(
+            u: u, v: v,
+            cu: 0.315, cv: 0.365,
+            rx: 0.052, ry: 0.036,
+            angle: 0.24,
+            amp: 0.34
+        )
+
+        // 2. Stone 2: Middle Stone Ridge (中脊) — emerges past 38% Half Tide (waterElevation <= 0.535).
+        let s2 = anisotropicGaussian(
+            u: u, v: v,
+            cu: 0.50, cv: 0.55,
+            rx: 0.125, ry: 0.064,
+            angle: -0.26,
+            amp: 0.595
+        ) + anisotropicGaussian(
+            u: u, v: v,
+            cu: 0.44, cv: 0.575,
+            rx: 0.068, ry: 0.042,
+            angle: 0.15,
+            amp: 0.18
+        )
+
+        // 3. Stone 3: Nearshore Stepping Stone (近石) — emerges past 72%-82% Low Strand.
+        let s3 = anisotropicGaussian(
+            u: u, v: v,
+            cu: 0.69, cv: 0.73,
+            rx: 0.095, ry: 0.054,
+            angle: -0.14,
+            amp: 0.375
+        )
+
+        // 4. Submerged Intertidal Causeway Saddle (石径连脊) linking Stone 1 -> Stone 2 -> Stone 3 -> Shore when Tide completes (p >= 0.82).
+        let ridge12 = ridgeSegment(u: u, v: v, ax: 0.30, ay: 0.37, bx: 0.48, by: 0.54, width: 0.046, amp: 0.305)
+        let ridge23 = ridgeSegment(u: u, v: v, ax: 0.53, ay: 0.56, bx: 0.68, by: 0.73, width: 0.052, amp: 0.315)
+        let ridge3Shore = ridgeSegment(u: u, v: v, ax: 0.70, ay: 0.74, bx: 0.86, by: 0.94, width: 0.068, amp: 0.335)
+
+        // 5. Foreground Right Coastal Shore Bench (岸畔石滩) — rises gently in bottom-right foreground.
+        let shoreDist = (1.0 - u) * 0.52 + (1.0 - v) * 0.82
+        let shore = max(0.0, 0.50 - shoreDist * 1.12)
+
+        // Deterministic organic woodcut rock facet modulation
+        let crag = 0.018 * sin(u * 37.0 + v * 23.0) * cos(u * 19.0 - v * 29.0)
+
+        let combined = max(
+            max(s1 * 0.84, s2),
+            max(max(s3, shore), max(ridge12, max(ridge23, ridge3Shore)))
+        ) + 0.14 * min(0.35, ridge12 + ridge23 + ridge3Shore) + crag
+
+        return max(0.0, min(1.0, combined))
+    }
+
+    private static func anisotropicGaussian(
+        u: Double, v: Double,
+        cu: Double, cv: Double,
+        rx: Double, ry: Double,
+        angle: Double,
+        amp: Double
+    ) -> Double {
+        let du = u - cu
+        let dv = v - cv
+        let ca = cos(angle)
+        let sa = sin(angle)
+        let x = (du * ca + dv * sa) / rx
+        let y = (-du * sa + dv * ca) / ry
+        let r2 = x * x + y * y
+        guard r2 < 9.0 else { return 0.0 }
+        return amp * exp(-r2)
+    }
+
+    private static func ridgeSegment(
+        u: Double, v: Double,
+        ax: Double, ay: Double,
+        bx: Double, by: Double,
+        width: Double,
+        amp: Double
+    ) -> Double {
+        let vx = bx - ax
+        let vy = by - ay
+        let wx = u - ax
+        let wy = v - ay
+        let len2 = max(1e-6, vx * vx + vy * vy)
+        let t = max(0.0, min(1.0, (wx * vx + wy * vy) / len2))
+        let px = ax + t * vx
+        let py = ay + t * vy
+        let bend = 0.014 * sin(t * .pi * 2.0)
+        let dist2 = ((u - (px + bend)) * (u - (px + bend)) + (v - py) * (v - py)) / (width * width)
+        guard dist2 < 8.0 else { return 0.0 }
+        return amp * exp(-dist2)
+    }
+}
+
+// MARK: - Printmaking Color Tokens (Warm Printmaking Paper Day / Basalt Obsidian Night)
+
+public struct TidestonePrintColors: Sendable {
+    public let isNight: Bool
+
+    public let mountPaperHex: UInt32
+    public let plateSkyHex: UInt32
+    public let seaDeepHex: UInt32
+    public let seaShallowHex: UInt32
+    public let foamLineHex: UInt32
+    public let rockInkHex: UInt32
+    public let rockMidHex: UInt32
+    public let rockLightHex: UInt32
+    public let chopRustHex: UInt32
+    public let borderLineHex: UInt32
+
+    public init(isNight: Bool) {
+        self.isNight = isNight
+        if isNight {
+            self.mountPaperHex = 0x111819
+            self.plateSkyHex = 0x0C1314
+            self.seaDeepHex = 0x183936
+            self.seaShallowHex = 0x26544F
+            self.foamLineHex = 0x7ECBC5
+            self.rockInkHex = 0x090D0E
+            self.rockMidHex = 0x354744
+            self.rockLightHex = 0x8BA19B
+            self.chopRustHex = 0xD96B4E
+            self.borderLineHex = 0x253334
+        } else {
+            self.mountPaperHex = 0xF8F6ED
+            self.plateSkyHex = 0xEAE9DF
+            self.seaDeepHex = 0x244D49
+            self.seaShallowHex = 0x527871
+            self.foamLineHex = 0xD8DDD0
+            self.rockInkHex = 0x223630
+            self.rockMidHex = 0x616B62
+            self.rockLightHex = 0xD7D5C7
+            self.chopRustHex = 0x9C4B32
+            self.borderLineHex = 0xD8D6C9
+        }
+    }
+
+    public func color(_ hex: UInt32, opacity: Double = 1.0) -> Color {
+        let r = Double((hex >> 16) & 0xFF) / 255.0
+        let g = Double((hex >> 8) & 0xFF) / 255.0
+        let b = Double(hex & 0xFF) / 255.0
+        return Color(.sRGB, red: r, green: g, blue: b, opacity: opacity)
+    }
+}
+
+// MARK: - Hand-Cut Deckled Printmaking Edge Shape (Matches Tidestone.html polygon)
+
+public struct TidestoneDeckledShape: Shape {
+    public init() {}
+
+    public func path(in rect: CGRect) -> Path {
+        let pts: [(CGFloat, CGFloat)] = [
+            (0.002, 0.006), (0.070, 0.001), (0.190, 0.005), (0.340, 0.000),
+            (0.510, 0.004), (0.680, 0.001), (0.830, 0.005), (0.960, 0.001),
+            (0.998, 0.007), (0.996, 0.140), (1.000, 0.310), (0.997, 0.520),
+            (1.000, 0.720), (0.996, 0.890), (0.998, 0.994), (0.910, 0.999),
+            (0.760, 0.995), (0.580, 1.000), (0.410, 0.996), (0.230, 1.000),
+            (0.090, 0.995), (0.003, 0.998), (0.000, 0.860), (0.004, 0.670),
+            (0.000, 0.460), (0.003, 0.250)
+        ]
+        var p = Path()
+        for (idx, pt) in pts.enumerated() {
+            let point = CGPoint(x: rect.minX + pt.0 * rect.width, y: rect.minY + pt.1 * rect.height)
+            if idx == 0 {
+                p.move(to: point)
+            } else {
+                p.addLine(to: point)
+            }
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+// MARK: - CoreGraphics Offline Digital Woodcut Plate Renderer (1200x1540 Postcard Export)
+
+public enum TidestoneCoreGraphicsRenderer {
+    public static func drawPlate(
+        in cg: CGContext,
+        rect: CGRect,
+        ebbProgress: Double,
+        isNight: Bool,
+        phaseTime: Double = 0.0,
+        wash: TidestoneWashDescriptor = .kilnOvertone,
+        isPlaying: Bool = false,
+        compactDetail: Bool = false
+    ) {
+        let pal = TidestonePrintColors(isNight: isNight)
+        let breath = isPlaying ? 0.007 * sin(phaseTime * 0.68) : 0.0
+        let waterW = IntertidalTerrainField.waterElevation(forEbbProgress: ebbProgress, breathWave: breath)
+
+        cg.saveGState()
+        defer { cg.restoreGState() }
+
+        cg.clip(to: rect)
+
+        let horizonY = rect.minY + rect.height * 0.155
+        setFill(cg, hex: pal.plateSkyHex)
+        cg.fill(rect)
+
+        let seaRect = CGRect(x: rect.minX, y: horizonY, width: rect.width, height: rect.maxY - horizonY)
+        setFill(cg, hex: pal.seaDeepHex)
+        cg.fill(seaRect)
+
+        setStroke(cg, hex: pal.seaShallowHex, alpha: isNight ? 0.55 : 0.42)
+        cg.setLineWidth(max(1.0, rect.height * 0.0022))
+        cg.move(to: CGPoint(x: rect.minX, y: horizonY))
+        cg.addLine(to: CGPoint(x: rect.maxX, y: horizonY))
+        cg.strokePath()
+
+        let waveRows = compactDetail ? 26 : 54
+        let cols = compactDetail ? 44 : 88
+        cg.setLineCap(.round)
+
+        for rIdx in 0..<waveRows {
+            let frac = Double(rIdx) / Double(max(1, waveRows - 1))
+            let v = 0.165 + pow(frac, 1.24) * 0.825
+            let yBase = rect.minY + CGFloat(v) * rect.height
+            let phaseShift = isPlaying ? sin(phaseTime * 0.85 + Double(rIdx) * 0.7) * 0.004 : 0.0
+
+            setStroke(
+                cg,
+                hex: pal.foamLineHex,
+                alpha: (isNight ? 0.16 : 0.22) * (0.55 + 0.45 * frac)
+            )
+            cg.setLineWidth(max(0.75, rect.height * CGFloat(0.0014 + 0.0014 * frac)))
+
+            var penDown = false
+            for cIdx in 0...cols {
+                let u = Double(cIdx) / Double(cols)
+                let h = IntertidalTerrainField.elevation(u: u, v: v)
+                if h < waterW - 0.015 {
+                    let ripple = sin(u * 22.0 + Double(rIdx) * 1.7 + phaseTime * (isPlaying ? 1.1 : 0.0))
+                    let dy = CGFloat(ripple + phaseShift) * rect.height * 0.0026
+                    let pt = CGPoint(x: rect.minX + CGFloat(u) * rect.width, y: yBase + dy)
+                    if !penDown {
+                        cg.move(to: pt)
+                        penDown = true
+                    } else {
+                        cg.addLine(to: pt)
+                    }
+                } else if penDown {
+                    cg.strokePath()
+                    penDown = false
+                }
+            }
+            if penDown {
+                cg.strokePath()
+            }
+        }
+
+        let gridX = compactDetail ? 56 : 116
+        let gridY = compactDetail ? 40 : 82
+        let cellW = rect.width / CGFloat(gridX)
+        let cellH = rect.height / CGFloat(gridY)
+
+        for gy in 0..<gridY {
+            let v = (Double(gy) + 0.5) / Double(gridY)
+            if v < 0.15 { continue }
+            let py = rect.minY + CGFloat(gy) * cellH
+
+            var runKind: Int = 0
+            var runStartX: CGFloat = rect.minX
+
+            func flushRun(endX: CGFloat) {
+                guard runKind != 0, endX > runStartX else { return }
+                let bandRect = CGRect(x: runStartX - 0.35, y: py - 0.35, width: (endX - runStartX) + 0.7, height: cellH + 0.7)
+                switch runKind {
+                case 1:
+                    setFill(cg, hex: pal.seaShallowHex, alpha: isNight ? 0.62 : 0.55)
+                    cg.fill(bandRect)
+                case 2:
+                    setFill(cg, hex: pal.foamLineHex, alpha: isNight ? 0.78 : 0.88)
+                    cg.fill(bandRect)
+                case 3:
+                    setFill(cg, hex: pal.rockInkHex)
+                    cg.fill(bandRect)
+                case 4:
+                    setFill(cg, hex: pal.rockMidHex)
+                    cg.fill(bandRect)
+                case 5:
+                    setFill(cg, hex: pal.rockLightHex)
+                    cg.fill(bandRect)
+                default:
+                    break
+                }
+            }
+
+            for gx in 0..<gridX {
+                let u = (Double(gx) + 0.5) / Double(gridX)
+                let h = IntertidalTerrainField.elevation(u: u, v: v)
+                let delta = h - waterW
+                let hNW = IntertidalTerrainField.elevation(u: max(0, u - 0.012), v: max(0, v - 0.014))
+                let slopeLight = (h - hNW) * 14.0
+
+                let kind: Int
+                if delta < -0.065 {
+                    kind = 0
+                } else if delta < -0.008 {
+                    kind = 1
+                } else if delta < 0.020 {
+                    kind = 2
+                } else if delta < 0.075 || slopeLight < -0.10 {
+                    kind = 3
+                } else if delta < 0.165 || slopeLight < 0.06 {
+                    kind = 4
+                } else {
+                    kind = 5
+                }
+
+                let px = rect.minX + CGFloat(gx) * cellW
+                if kind != runKind {
+                    flushRun(endX: px)
+                    runKind = kind
+                    runStartX = px
+                }
+            }
+            flushRun(endX: rect.maxX)
+        }
+
+        if !compactDetail {
+            setStroke(cg, hex: pal.rockInkHex, alpha: isNight ? 0.55 : 0.42)
+            cg.setLineWidth(max(0.85, rect.width * 0.0013))
+            let hatchRows = 38
+            let hatchCols = 64
+            for r in 0..<hatchRows {
+                let v = 0.22 + Double(r) / Double(hatchRows) * 0.74
+                for c in 0..<hatchCols {
+                    let u = 0.08 + Double(c) / Double(hatchCols) * 0.88
+                    let h = IntertidalTerrainField.elevation(u: u, v: v)
+                    if h > waterW + 0.045 && (r + c).isMultiple(of: 2) {
+                        let px = rect.minX + CGFloat(u) * rect.width
+                        let py = rect.minY + CGFloat(v) * rect.height
+                        let len = rect.width * 0.009
+                        cg.move(to: CGPoint(x: px - len * 0.5, y: py + len * 0.22))
+                        cg.addLine(to: CGPoint(x: px + len * 0.5, y: py - len * 0.22))
+                    }
+                }
+            }
+            cg.strokePath()
+        }
+
+        if isPlaying {
+            drawWeatherOverlay(
+                in: cg,
+                rect: rect,
+                pal: pal,
+                wash: wash,
+                phaseTime: phaseTime,
+                compact: compactDetail
+            )
+        }
+    }
+
+    private static func drawWeatherOverlay(
+        in cg: CGContext,
+        rect: CGRect,
+        pal: TidestonePrintColors,
+        wash: TidestoneWashDescriptor,
+        phaseTime: Double,
+        compact: Bool
+    ) {
+        switch wash {
+        case .rainBrown, .distantThunder:
+            if wash == .distantThunder {
+                let pulse = 0.15 + 0.25 * pow(max(0.0, sin(phaseTime * 0.55)), 4.0)
+                setFill(cg, hex: pal.chopRustHex, alpha: pulse * 0.22)
+                cg.fill(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height * 0.18))
+            }
+            let count = compact ? 14 : 30
+            setStroke(cg, hex: pal.foamLineHex, alpha: pal.isNight ? 0.34 : 0.44)
+            cg.setLineWidth(max(0.9, rect.width * 0.0014))
+            for i in 0..<count {
+                let seed = Double(i) * 1.6180339
+                let ux = (seed * 0.73).truncatingRemainder(dividingBy: 0.92) + 0.04
+                let vy = (seed * 1.9 + phaseTime * (0.24 + Double(i % 4) * 0.05)).truncatingRemainder(dividingBy: 0.94)
+                let x = rect.minX + CGFloat(ux) * rect.width
+                let y = rect.minY + CGFloat(vy) * rect.height
+                let l = rect.height * (compact ? 0.045 : 0.036)
+                cg.move(to: CGPoint(x: x, y: y))
+                cg.addLine(to: CGPoint(x: x - l * 0.24, y: y + l))
+            }
+            cg.strokePath()
+
+        case .breezePink:
+            setStroke(cg, hex: pal.foamLineHex, alpha: pal.isNight ? 0.28 : 0.36)
+            cg.setLineWidth(max(1.0, rect.width * 0.0015))
+            for band in 0..<(compact ? 2 : 3) {
+                let baseY = rect.minY + rect.height * CGFloat(0.11 + Double(band) * 0.16)
+                let startU = ((phaseTime * 0.09 + Double(band) * 0.33).truncatingRemainder(dividingBy: 1.0)) * 0.45
+                let segSteps = 22
+                for s in 0...segSteps {
+                    let u = startU + Double(s) / Double(segSteps) * 0.48
+                    let x = rect.minX + CGFloat(u) * rect.width
+                    let y = baseY + CGFloat(sin(u * 10.0 + phaseTime * 1.1)) * rect.height * 0.012
+                    if s == 0 { cg.move(to: CGPoint(x: x, y: y)) } else { cg.addLine(to: CGPoint(x: x, y: y)) }
+                }
+                cg.strokePath()
+            }
+
+        case .streamWater:
+            let ringCount = compact ? 3 : 5
+            setStroke(cg, hex: pal.foamLineHex, alpha: pal.isNight ? 0.30 : 0.38)
+            cg.setLineWidth(max(0.9, rect.width * 0.0014))
+            for i in 0..<ringCount {
+                let prog = (phaseTime * 0.22 + Double(i) * 0.21).truncatingRemainder(dividingBy: 1.0)
+                let cx = rect.minX + rect.width * CGFloat(0.20 + Double((i * 3) % 5) * 0.15)
+                let cy = rect.minY + rect.height * CGFloat(0.32 + Double(i % 3) * 0.20)
+                let rx = rect.width * CGFloat(0.012 + prog * 0.036)
+                let ry = rx * 0.42
+                cg.strokeEllipse(in: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2))
+            }
+
+        case .kilnOvertone, .mistWhite:
+            let motes = compact ? 8 : 18
+            for i in 0..<motes {
+                let seed = Double(i) * 2.39996
+                let ux = (seed * 0.61 + sin(phaseTime * 0.2 + seed) * 0.03).truncatingRemainder(dividingBy: 0.90) + 0.05
+                let vy = 0.08 + (seed * 0.37).truncatingRemainder(dividingBy: 0.36)
+                let r = rect.width * 0.0032
+                setFill(cg, hex: pal.foamLineHex, alpha: pal.isNight ? 0.24 : 0.34)
+                cg.fillEllipse(in: CGRect(
+                    x: rect.minX + CGFloat(abs(ux)) * rect.width - r,
+                    y: rect.minY + CGFloat(abs(vy)) * rect.height - r,
+                    width: r * 2,
+                    height: r * 2
+                ))
+            }
+        }
+    }
+
+    public static func setFill(_ cg: CGContext, hex: UInt32, alpha: Double = 1.0) {
+        cg.setFillColor(
+            red: CGFloat((hex >> 16) & 0xFF) / 255.0,
+            green: CGFloat((hex >> 8) & 0xFF) / 255.0,
+            blue: CGFloat(hex & 0xFF) / 255.0,
+            alpha: CGFloat(alpha)
+        )
+    }
+
+    public static func setStroke(_ cg: CGContext, hex: UInt32, alpha: Double = 1.0) {
+        cg.setStrokeColor(
+            red: CGFloat((hex >> 16) & 0xFF) / 255.0,
+            green: CGFloat((hex >> 8) & 0xFF) / 255.0,
+            blue: CGFloat(hex & 0xFF) / 255.0,
+            alpha: CGFloat(alpha)
+        )
+    }
+}
+
+// MARK: - Pure SwiftUI GraphicsContext Woodcut Canvas (App + FullScreen + WidgetKit)
+
+public struct TidestonePlateCanvasView: View {
+    public let ebbProgress: Double
+    public let isNight: Bool
+    public var phaseTime: Double = 0.0
+    public var wash: TidestoneWashDescriptor = .kilnOvertone
+    public var isPlaying: Bool = false
+    public var compactDetail: Bool = false
+    public var deckledClip: Bool = true
+
+    public init(
+        ebbProgress: Double,
+        isNight: Bool,
+        phaseTime: Double = 0.0,
+        wash: TidestoneWashDescriptor = .kilnOvertone,
+        isPlaying: Bool = false,
+        compactDetail: Bool = false,
+        deckledClip: Bool = true
+    ) {
+        self.ebbProgress = ebbProgress
+        self.isNight = isNight
+        self.phaseTime = phaseTime
+        self.wash = wash
+        self.isPlaying = isPlaying
+        self.compactDetail = compactDetail
+        self.deckledClip = deckledClip
+    }
+
+    public var body: some View {
+        Canvas { ctx, size in
+            let rect = CGRect(origin: .zero, size: size)
+            let pal = TidestonePrintColors(isNight: isNight)
+            let breath = isPlaying ? 0.007 * sin(phaseTime * 0.68) : 0.0
+            let waterW = IntertidalTerrainField.waterElevation(forEbbProgress: ebbProgress, breathWave: breath)
+
+            let horizonY = rect.height * 0.155
+            ctx.fill(Path(rect), with: .color(pal.color(pal.plateSkyHex)))
+            let seaRect = CGRect(x: 0, y: horizonY, width: rect.width, height: rect.height - horizonY)
+            ctx.fill(Path(seaRect), with: .color(pal.color(pal.seaDeepHex)))
+
+            var horizonRule = Path()
+            horizonRule.move(to: CGPoint(x: 0, y: horizonY))
+            horizonRule.addLine(to: CGPoint(x: rect.width, y: horizonY))
+            ctx.stroke(
+                horizonRule,
+                with: .color(pal.color(pal.seaShallowHex, opacity: isNight ? 0.55 : 0.42)),
+                lineWidth: max(1.0, rect.height * 0.0022)
+            )
+
+            let waveRows = compactDetail ? 22 : 46
+            let cols = compactDetail ? 40 : 76
+            for rIdx in 0..<waveRows {
+                let frac = Double(rIdx) / Double(max(1, waveRows - 1))
+                let v = 0.165 + pow(frac, 1.24) * 0.825
+                let yBase = CGFloat(v) * rect.height
+                let phaseShift = isPlaying ? sin(phaseTime * 0.85 + Double(rIdx) * 0.7) * 0.004 : 0.0
+                var wavePath = Path()
+                var penDown = false
+
+                for cIdx in 0...cols {
+                    let u = Double(cIdx) / Double(cols)
+                    let h = IntertidalTerrainField.elevation(u: u, v: v)
+                    if h < waterW - 0.015 {
+                        let ripple = sin(u * 22.0 + Double(rIdx) * 1.7 + phaseTime * (isPlaying ? 1.1 : 0.0))
+                        let dy = CGFloat(ripple + phaseShift) * rect.height * 0.0026
+                        let pt = CGPoint(x: CGFloat(u) * rect.width, y: yBase + dy)
+                        if !penDown {
+                            wavePath.move(to: pt)
+                            penDown = true
+                        } else {
+                            wavePath.addLine(to: pt)
+                        }
+                    } else {
+                        penDown = false
+                    }
+                }
+                let alpha = (isNight ? 0.16 : 0.22) * (0.55 + 0.45 * frac)
+                let lw = max(0.75, rect.height * CGFloat(0.0014 + 0.0014 * frac))
+                ctx.stroke(
+                    wavePath,
+                    with: .color(pal.color(pal.foamLineHex, opacity: alpha)),
+                    style: StrokeStyle(lineWidth: lw, lineCap: .round)
+                )
+            }
+
+            let gridX = compactDetail ? 54 : 104
+            let gridY = compactDetail ? 38 : 74
+            let cellW = rect.width / CGFloat(gridX)
+            let cellH = rect.height / CGFloat(gridY)
+
+            var shoalPath = Path()
+            var foamPath = Path()
+            var rockBasePath = Path()
+            var rockMidPath = Path()
+            var rockCrownPath = Path()
+
+            for gy in 0..<gridY {
+                let v = (Double(gy) + 0.5) / Double(gridY)
+                if v < 0.15 { continue }
+                let py = CGFloat(gy) * cellH
+                var runKind = 0
+                var runStartX: CGFloat = 0
+
+                func appendRun(endX: CGFloat) {
+                    guard runKind != 0, endX > runStartX else { return }
+                    let r = CGRect(x: runStartX - 0.35, y: py - 0.35, width: (endX - runStartX) + 0.7, height: cellH + 0.7)
+                    switch runKind {
+                    case 1: shoalPath.addRect(r)
+                    case 2: foamPath.addRect(r)
+                    case 3: rockBasePath.addRect(r)
+                    case 4: rockMidPath.addRect(r)
+                    case 5: rockCrownPath.addRect(r)
+                    default: break
+                    }
+                }
+
+                for gx in 0..<gridX {
+                    let u = (Double(gx) + 0.5) / Double(gridX)
+                    let h = IntertidalTerrainField.elevation(u: u, v: v)
+                    let delta = h - waterW
+                    let hNW = IntertidalTerrainField.elevation(u: max(0, u - 0.012), v: max(0, v - 0.014))
+                    let slopeLight = (h - hNW) * 14.0
+
+                    let kind: Int
+                    if delta < -0.065 {
+                        kind = 0
+                    } else if delta < -0.008 {
+                        kind = 1
+                    } else if delta < 0.020 {
+                        kind = 2
+                    } else if delta < 0.075 || slopeLight < -0.10 {
+                        kind = 3
+                    } else if delta < 0.165 || slopeLight < 0.06 {
+                        kind = 4
+                    } else {
+                        kind = 5
+                    }
+
+                    let px = CGFloat(gx) * cellW
+                    if kind != runKind {
+                        appendRun(endX: px)
+                        runKind = kind
+                        runStartX = px
+                    }
+                }
+                appendRun(endX: rect.width)
+            }
+
+            ctx.fill(shoalPath, with: .color(pal.color(pal.seaShallowHex, opacity: isNight ? 0.62 : 0.55)))
+            ctx.fill(foamPath, with: .color(pal.color(pal.foamLineHex, opacity: isNight ? 0.78 : 0.88)))
+            ctx.fill(rockBasePath, with: .color(pal.color(pal.rockInkHex)))
+            ctx.fill(rockMidPath, with: .color(pal.color(pal.rockMidHex)))
+            ctx.fill(rockCrownPath, with: .color(pal.color(pal.rockLightHex)))
+
+            if !compactDetail {
+                var hatchPath = Path()
+                let hatchRows = 34
+                let hatchCols = 58
+                for r in 0..<hatchRows {
+                    let v = 0.22 + Double(r) / Double(hatchRows) * 0.74
+                    for c in 0..<hatchCols {
+                        let u = 0.08 + Double(c) / Double(hatchCols) * 0.88
+                        let h = IntertidalTerrainField.elevation(u: u, v: v)
+                        if h > waterW + 0.045 && (r + c).isMultiple(of: 2) {
+                            let px = CGFloat(u) * rect.width
+                            let py = CGFloat(v) * rect.height
+                            let len = rect.width * 0.009
+                            hatchPath.move(to: CGPoint(x: px - len * 0.5, y: py + len * 0.22))
+                            hatchPath.addLine(to: CGPoint(x: px + len * 0.5, y: py - len * 0.22))
+                        }
+                    }
+                }
+                ctx.stroke(
+                    hatchPath,
+                    with: .color(pal.color(pal.rockInkHex, opacity: isNight ? 0.55 : 0.42)),
+                    style: StrokeStyle(lineWidth: max(0.85, rect.width * 0.0013), lineCap: .round)
+                )
+            }
+
+            if isPlaying {
+                drawSwiftUIWeather(in: ctx, size: size, pal: pal)
+            }
+        }
+        .clipShape(deckledClip ? AnyShape(TidestoneDeckledShape()) : AnyShape(Rectangle()))
+    }
+
+    private func drawSwiftUIWeather(in ctx: GraphicsContext, size: CGSize, pal: TidestonePrintColors) {
+        switch wash {
+        case .rainBrown, .distantThunder:
+            if wash == .distantThunder {
+                let pulse = 0.15 + 0.25 * pow(max(0.0, sin(phaseTime * 0.55)), 4.0)
+                ctx.fill(
+                    Path(CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.18)),
+                    with: .color(pal.color(pal.chopRustHex, opacity: pulse * 0.22))
+                )
+            }
+            var rain = Path()
+            let count = compactDetail ? 14 : 28
+            for i in 0..<count {
+                let seed = Double(i) * 1.6180339
+                let ux = (seed * 0.73).truncatingRemainder(dividingBy: 0.92) + 0.04
+                let vy = (seed * 1.9 + phaseTime * (0.24 + Double(i % 4) * 0.05)).truncatingRemainder(dividingBy: 0.94)
+                let x = CGFloat(ux) * size.width
+                let y = CGFloat(vy) * size.height
+                let l = size.height * (compactDetail ? 0.045 : 0.036)
+                rain.move(to: CGPoint(x: x, y: y))
+                rain.addLine(to: CGPoint(x: x - l * 0.24, y: y + l))
+            }
+            ctx.stroke(
+                rain,
+                with: .color(pal.color(pal.foamLineHex, opacity: isNight ? 0.34 : 0.44)),
+                style: StrokeStyle(lineWidth: max(0.9, size.width * 0.0014), lineCap: .round)
+            )
+
+        case .breezePink:
+            var wind = Path()
+            for band in 0..<(compactDetail ? 2 : 3) {
+                let baseY = size.height * CGFloat(0.11 + Double(band) * 0.16)
+                let startU = ((phaseTime * 0.09 + Double(band) * 0.33).truncatingRemainder(dividingBy: 1.0)) * 0.45
+                for s in 0...20 {
+                    let u = startU + Double(s) / 20.0 * 0.48
+                    let x = CGFloat(u) * size.width
+                    let y = baseY + CGFloat(sin(u * 10.0 + phaseTime * 1.1)) * size.height * 0.012
+                    if s == 0 { wind.move(to: CGPoint(x: x, y: y)) } else { wind.addLine(to: CGPoint(x: x, y: y)) }
+                }
+            }
+            ctx.stroke(
+                wind,
+                with: .color(pal.color(pal.foamLineHex, opacity: isNight ? 0.28 : 0.36)),
+                style: StrokeStyle(lineWidth: max(1.0, size.width * 0.0015), lineCap: .round)
+            )
+
+        case .streamWater:
+            var rings = Path()
+            for i in 0..<(compactDetail ? 3 : 5) {
+                let prog = (phaseTime * 0.22 + Double(i) * 0.21).truncatingRemainder(dividingBy: 1.0)
+                let cx = size.width * CGFloat(0.20 + Double((i * 3) % 5) * 0.15)
+                let cy = size.height * CGFloat(0.32 + Double(i % 3) * 0.20)
+                let rx = size.width * CGFloat(0.012 + prog * 0.036)
+                let ry = rx * 0.42
+                rings.addEllipse(in: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2))
+            }
+            ctx.stroke(
+                rings,
+                with: .color(pal.color(pal.foamLineHex, opacity: isNight ? 0.30 : 0.38)),
+                lineWidth: max(0.9, size.width * 0.0014)
+            )
+
+        case .kilnOvertone, .mistWhite:
+            var mist = Path()
+            let motes = compactDetail ? 8 : 16
+            for i in 0..<motes {
+                let seed = Double(i) * 2.39996
+                let ux = abs((seed * 0.61 + sin(phaseTime * 0.2 + seed) * 0.03).truncatingRemainder(dividingBy: 0.90)) + 0.05
+                let vy = 0.08 + abs((seed * 0.37).truncatingRemainder(dividingBy: 0.36))
+                let r = max(1.0, size.width * 0.0032)
+                mist.addEllipse(in: CGRect(x: CGFloat(ux) * size.width - r, y: CGFloat(vy) * size.height - r, width: r * 2, height: r * 2))
+            }
+            ctx.fill(mist, with: .color(pal.color(pal.foamLineHex, opacity: isNight ? 0.24 : 0.34)))
+        }
+    }
+}
+
+/// Traditional cinnabar woodblock artist seal chop (`石候`, rotated -4 degrees).
+public struct TidestoneArtistChopView: View {
+    public var size: CGFloat = 19
+    public var isNight: Bool = false
+
+    public init(size: CGFloat = 19, isNight: Bool = false) {
+        self.size = size
+        self.isNight = isNight
+    }
+
+    public var body: some View {
+        let pal = TidestonePrintColors(isNight: isNight)
+        let rust = pal.color(pal.chopRustHex)
+
+        Canvas { ctx, canvasSize in
+            let s = min(canvasSize.width, canvasSize.height)
+            let inset = s * 0.08
+            let box = CGRect(x: inset, y: inset, width: s - inset * 2, height: s - inset * 2)
+            let framePath = RoundedRectangle(cornerRadius: s * 0.12, style: .continuous).path(in: box)
+            ctx.stroke(framePath, with: .color(rust), lineWidth: max(1.2, s * 0.085))
+
+            let lw = max(1.1, s * 0.075)
+            let stroke = StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round)
+            var glyph = Path()
+            glyph.move(to: CGPoint(x: s * 0.26, y: s * 0.30))
+            glyph.addLine(to: CGPoint(x: s * 0.74, y: s * 0.30))
+            glyph.move(to: CGPoint(x: s * 0.44, y: s * 0.30))
+            glyph.addLine(to: CGPoint(x: s * 0.27, y: s * 0.68))
+            ctx.stroke(glyph, with: .color(rust), style: stroke)
+
+            let innerMouth = CGRect(x: s * 0.42, y: s * 0.48, width: s * 0.28, height: s * 0.24)
+            ctx.stroke(Path(innerMouth), with: .color(rust), style: stroke)
+        }
+        .frame(width: size, height: size)
+        .rotationEffect(.degrees(-4))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Complete gallery-mounted Tidestone print plate (`.mount` + `.picture` + `.plate-signature`).
+public struct TidestoneMountedPlateView: View {
+    public let ebbProgress: Double
+    public let isNight: Bool
+    public var phaseTime: Double = 0.0
+    public var wash: TidestoneWashDescriptor = .kilnOvertone
+    public var isPlaying: Bool = false
+    public var showSignature: Bool = true
+    public var compactDetail: Bool = false
+
+    public init(
+        ebbProgress: Double,
+        isNight: Bool,
+        phaseTime: Double = 0.0,
+        wash: TidestoneWashDescriptor = .kilnOvertone,
+        isPlaying: Bool = false,
+        showSignature: Bool = true,
+        compactDetail: Bool = false
+    ) {
+        self.ebbProgress = ebbProgress
+        self.isNight = isNight
+        self.phaseTime = phaseTime
+        self.wash = wash
+        self.isPlaying = isPlaying
+        self.showSignature = showSignature
+        self.compactDetail = compactDetail
+    }
+
+    public var body: some View {
+        let pal = TidestonePrintColors(isNight: isNight)
+        let mountBg = pal.color(pal.mountPaperHex)
+        let borderCol = pal.color(pal.borderLineHex)
+        let inkCol = pal.color(isNight ? 0xD8E0DC : 0x565F57)
+
+        VStack(spacing: 0) {
+            TidestonePlateCanvasView(
+                ebbProgress: ebbProgress,
+                isNight: isNight,
+                phaseTime: phaseTime,
+                wash: wash,
+                isPlaying: isPlaying,
+                compactDetail: compactDetail,
+                deckledClip: true
+            )
+            .aspectRatio(1440.0 / 1000.0, contentMode: .fit)
+
+            if showSignature {
+                HStack(alignment: .center, spacing: 8) {
+                    Text(String(localized: "ts_plate_title", defaultValue: "孤礁与石径"))
+                        .font(.system(size: 12, weight: .medium, design: .serif))
+                        .tracking(1.2)
+                        .foregroundStyle(inkCol)
+
+                    Spacer(minLength: 8)
+
+                    HStack(spacing: 7) {
+                        Text("Intertidal study")
+                            .font(.system(size: 12, weight: .regular, design: .serif).italic())
+                            .foregroundStyle(inkCol.opacity(0.88))
+                        TidestoneArtistChopView(size: 18, isNight: isNight)
+                    }
+                }
+                .padding(.horizontal, 4)
+                .padding(.vertical, 8)
+            }
+        }
+        .padding(.top, 11)
+        .padding(.horizontal, 11)
+        .padding(.bottom, showSignature ? 2 : 11)
+        .background(
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(mountBg)
+                .shadow(
+                    color: Color.black.opacity(isNight ? 0.42 : 0.10),
+                    radius: isNight ? 16 : 12,
+                    x: 0,
+                    y: 5
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .strokeBorder(borderCol, lineWidth: 1)
+                )
+        )
+    }
+}
+
+/// Minimalist 3-stone silhouette indicator used in Dynamic Island, Lock Screen Circular/Inline widgets, and headers.
+public struct TidestoneThreeStonesGlyph: View {
+    public let exposedCount: Int
+    public let accent: Color
+    public let submergedColor: Color
+
+    public init(exposedCount: Int, accent: Color, submergedColor: Color) {
+        self.exposedCount = max(1, min(3, exposedCount))
+        self.accent = accent
+        self.submergedColor = submergedColor
+    }
+
+    public var body: some View {
+        Canvas { ctx, size in
+            let w = size.width
+            let h = size.height
+            let waterY = h * 0.72
+
+            var s1 = Path()
+            s1.move(to: CGPoint(x: w * 0.10, y: waterY))
+            s1.addQuadCurve(to: CGPoint(x: w * 0.36, y: waterY), control: CGPoint(x: w * 0.23, y: h * 0.14))
+            s1.closeSubpath()
+            ctx.fill(s1, with: .color(accent))
+
+            var s2 = Path()
+            s2.move(to: CGPoint(x: w * 0.38, y: waterY))
+            s2.addQuadCurve(to: CGPoint(x: w * 0.66, y: waterY), control: CGPoint(x: w * 0.52, y: h * 0.30))
+            s2.closeSubpath()
+            ctx.fill(s2, with: .color(exposedCount >= 2 ? accent : submergedColor))
+
+            var s3 = Path()
+            s3.move(to: CGPoint(x: w * 0.68, y: waterY))
+            s3.addQuadCurve(to: CGPoint(x: w * 0.90, y: waterY), control: CGPoint(x: w * 0.79, y: h * 0.44))
+            s3.closeSubpath()
+            ctx.fill(s3, with: .color(exposedCount >= 3 ? accent : submergedColor))
+
+            var wave = Path()
+            wave.move(to: CGPoint(x: w * 0.05, y: waterY + h * 0.10))
+            wave.addQuadCurve(
+                to: CGPoint(x: w * 0.50, y: waterY + h * 0.10),
+                control: CGPoint(x: w * 0.275, y: waterY + h * 0.02)
+            )
+            wave.addQuadCurve(
+                to: CGPoint(x: w * 0.95, y: waterY + h * 0.10),
+                control: CGPoint(x: w * 0.725, y: waterY + h * 0.18)
+            )
+            ctx.stroke(wave, with: .color(accent.opacity(0.82)), style: StrokeStyle(lineWidth: max(1.3, h * 0.075), lineCap: .round))
+        }
+        .accessibilityHidden(true)
+    }
+}
