@@ -11,6 +11,7 @@ public final class HumCapturePipeline: ObservableObject {
     @Published public private(set) var isStartingCapture: Bool = false
     @Published public private(set) var inputLevel: Double = 0.0
     @Published public private(set) var livePitchTrace: [Double] = []
+    @Published public private(set) var liveDetectedHz: Double? = nil
     @Published public private(set) var statusMessage: String = ""
 
     private let router: HalfDuplexAudioRouter
@@ -262,6 +263,7 @@ public final class HumCapturePipeline: ObservableObject {
     private func startLivePitchTracker() {
         liveTraceTask?.cancel()
         livePitchTrace = []
+        liveDetectedHz = nil
         let det = detector
         let lock = sampleLock
         let srcRate = capturedSampleRate
@@ -283,29 +285,31 @@ public final class HumCapturePipeline: ObservableObject {
                 if snapshot.total > lastSampleTotal && snapshot.tail.count >= max(512, Int(srcRate * 0.05)) {
                     lastSampleTotal = snapshot.total
                     let tail = snapshot.tail
-                    let semitone = await Task.detached(priority: .utility) { () -> Double? in
+                    let detected = await Task.detached(priority: .utility) { () -> (semitone: Double, hz: Double)? in
                         var sumSq = 0.0
                         for v in tail { sumSq += Double(v * v) }
                         let rms = sqrt(sumSq / Double(max(1, tail.count)))
-                        guard rms >= 0.0045 else { return nil }
+                        guard rms >= 0.0028 else { return nil }
                         let mono16k = HumCapturePipeline.resampleLinear(tail, from: srcRate, to: PitchContour.sampleRate)
-                        let contour = det.detect(mono16kSamples: mono16k, fmin: 75.0, fmax: 1100.0)
-                        var validSemis: [Double] = []
+                        let contour = det.detect(mono16kSamples: mono16k, fmin: 70.0, fmax: 700.0)
+                        var validHz: [Double] = []
                         for i in 0..<contour.pitchHz.count {
                             let hz = contour.pitchHz[i]
                             let conf = i < contour.confidence.count ? contour.confidence[i] : 1.0
-                            if hz > 65.0 && conf >= 0.35 {
-                                validSemis.append(12.0 * log2(hz / 110.0))
+                            if hz >= 70.0 && hz <= 700.0 && conf >= 0.35 {
+                                validHz.append(hz)
                             }
                         }
-                        guard !validSemis.isEmpty else { return nil }
-                        let sorted = validSemis.sorted()
-                        return sorted[sorted.count / 2]
+                        guard !validHz.isEmpty else { return nil }
+                        let sortedHz = validHz.sorted()
+                        let medHz = sortedHz[sortedHz.count / 2]
+                        return (12.0 * log2(medHz / 110.0), medHz)
                     }.value
 
                     guard !Task.isCancelled, self.isRecording else { break }
-                    if let s = semitone, s.isFinite {
-                        recentSemitones.append(s)
+                    if let d = detected, d.semitone.isFinite, d.hz.isFinite {
+                        self.liveDetectedHz = d.hz
+                        recentSemitones.append(d.semitone)
                         if recentSemitones.count > 28 {
                             recentSemitones.removeFirst(recentSemitones.count - 28)
                         }
@@ -325,6 +329,7 @@ public final class HumCapturePipeline: ObservableObject {
         liveTraceTask?.cancel()
         liveTraceTask = nil
         livePitchTrace = []
+        liveDetectedHz = nil
         if let tok = engineConfigToken {
             NotificationCenter.default.removeObserver(tok)
             engineConfigToken = nil
@@ -358,6 +363,7 @@ public final class HumCapturePipeline: ObservableObject {
         liveTraceTask?.cancel()
         liveTraceTask = nil
         livePitchTrace = []
+        liveDetectedHz = nil
         if let tok = engineConfigToken {
             NotificationCenter.default.removeObserver(tok)
             engineConfigToken = nil
@@ -405,18 +411,12 @@ public final class HumCapturePipeline: ObservableObject {
                 frameCount: contour.pitchHz.count,
                 hopSize: PitchContour.hopSize
             )
-            var voicedHz: [Double] = []
-            for i in 0..<contour.pitchHz.count {
-                let hz = contour.pitchHz[i]
-                let conf = i < contour.confidence.count ? contour.confidence[i] : 1.0
-                let rms = i < rmsFrames.count ? rmsFrames[i] : 0.05
-                if hz.isFinite && hz >= 70.0 && hz <= 700.0 && conf >= 0.42 && rms >= 0.004 {
-                    voicedHz.append(hz)
-                }
-            }
-            guard voicedHz.count >= 3 else { return nil }
-            let sorted = voicedHz.sorted()
-            return sorted[sorted.count / 2]
+            return YINvDSPPitchDetector.extractRobustHumFundamental(
+                from: contour,
+                frameRMS: rmsFrames,
+                minHz: 70.0,
+                maxHz: 700.0
+            )
         }.value
 
         if let hz = medianHz, hz.isFinite {

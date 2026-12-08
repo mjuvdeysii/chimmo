@@ -196,4 +196,203 @@ final class TidestoneUpgradeTests: XCTestCase {
         }
         #endif
     }
+
+    func testGen2NaturalWashAcousticPurityAndStereoDecorrelation() throws {
+        let synth = FeltPianoSynth()
+        let metrics = try synth.verifyWashModesGen2AcousticMetrics(sampleRate: 48_000.0)
+        XCTAssertEqual(metrics.count, 6)
+
+        for mode in 0..<6 {
+            let m = try XCTUnwrap(metrics[mode])
+            XCTAssertTrue(m.allFinite, "Wash mode \(mode) emitted non-finite sample")
+            XCTAssertGreaterThan(m.rms, 0.004, "Wash mode \(mode) RMS too quiet")
+            XCTAssertLessThan(m.rms, 0.45, "Wash mode \(mode) RMS exceeded serene ceiling")
+            XCTAssertLessThan(m.peak, 0.92, "Wash mode \(mode) clipped headroom")
+            XCTAssertLessThan(m.dcOffset, 0.015, "Wash mode \(mode) DC offset exceeded 22 Hz blocker guard")
+            XCTAssertGreaterThan(m.stereoDecorrelationRMS, 0.002, "Wash mode \(mode) collapsed toward mono")
+        }
+    }
+
+    func testGen2ChamberExpressivePhysicsAndPolyphonyHeadroom() throws {
+        let synth = FeltPianoSynth()
+        let metrics = try synth.verifyChamberGen2ExpressiveMetrics(sampleRate: 48_000.0)
+        XCTAssertTrue(metrics.allFinite, "Gen-2 chamber voices emitted non-finite sample")
+        XCTAssertGreaterThan(metrics.firmFeltPeak, metrics.softFeltPeak * 2.0, "Firm touch must scale above soft felt touch")
+        XCTAssertGreaterThan(metrics.firmFeltShimmerRatio, metrics.softFeltShimmerRatio, "Nonlinear felt hammer must open upper harmonics on firmer velocity")
+        XCTAssertGreaterThan(metrics.polyphony24RMS, 0.04, "24-voice polyphony rendered too quiet")
+        XCTAssertLessThan(metrics.polyphony24Peak, 0.98, "24-voice dense chord clipped hard ceiling")
+
+        let d0 = FeltPianoSynth.expressiveNoteDynamics(noteIndex: 0, totalNotes: 16, isDownbeat: true, isTriadPillar: true, baseVelocity: 0.60, baseBrightness: 0.95)
+        let d3 = FeltPianoSynth.expressiveNoteDynamics(noteIndex: 3, totalNotes: 16, isDownbeat: false, isTriadPillar: false, baseVelocity: 0.60, baseBrightness: 0.95)
+        XCTAssertEqual(d0.microRubatoSeconds, 0.0, accuracy: 0.0001)
+        XCTAssertGreaterThanOrEqual(d3.microRubatoSeconds, 0.0)
+        XCTAssertLessThanOrEqual(d3.microRubatoSeconds, 0.015)
+        XCTAssertGreaterThan(d3.velocity, 0.35)
+    }
+
+    func testMokuhangaGen2EightLayerClassificationPalettesAndBarenMarks() {
+        let lut = IntertidalTopographyLUT.shared
+        XCTAssertEqual(lut.barenMarks.count, 18)
+        XCTAssertTrue(lut.barenMarks.allSatisfy { $0.radius > 0.04 && $0.endRad > $0.startRad })
+
+        // Verify all 8 mokuhanga layers (0..7) including Layer 4 wet intertidal rock rim are deterministically reachable
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: -0.14, slope: 0.0), 0)
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: -0.05, slope: 0.0), 1)
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: -0.01, slope: 0.0), 2)
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: 0.008, slope: 0.0), 3)
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: 0.028, slope: 0.0), 4)
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: 0.060, slope: 0.0), 5)
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: 0.120, slope: 0.0), 6)
+        XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: 0.240, slope: 0.12), 7)
+
+        // Verify Day Paper, Basalt Night, and Pure OLED Amber mineral pigment palettes
+        XCTAssertEqual(TidestonePaletteStyle.allCases.count, 3)
+        let day = TidestonePrintColors(style: .dayPaper)
+        let night = TidestonePrintColors(style: .nightBasalt)
+        let amber = TidestonePrintColors(style: .oledAmber)
+        XCTAssertFalse(day.isNight)
+        XCTAssertTrue(night.isNight)
+        XCTAssertTrue(amber.isNight)
+        XCTAssertEqual(amber.plateSkyHex, 0x000000)
+        XCTAssertNotEqual(day.wetRockRimHex, day.rockInkHex)
+        XCTAssertNotEqual(night.wetRockRimHex, night.rockInkHex)
+    }
+
+    func testWidgetTimelineMilestonesAndBatteryRefreshBudget() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+        // 1. 25-minute Focus Ebb hits Stone 2 (38%) and Stone 3 (82%) exact milestones within <= 36 entries
+        let focus25 = TidestoneSharedState(
+            mode: .focus,
+            phase: .runningEbb,
+            focusMinutes: 25,
+            phaseStartEpoch: t0.timeIntervalSince1970,
+            phaseDurationSeconds: 1500.0,
+            isPlayingAudio: true
+        )
+        let d25 = focus25.widgetTimelineDates(from: t0)
+        XCTAssertLessThanOrEqual(d25.count, 36)
+        let stone2Epoch = t0.timeIntervalSince1970 + 1500.0 * TidestoneStage.halfEbbThreshold
+        let stone3Epoch = t0.timeIntervalSince1970 + 1500.0 * TidestoneStage.lowStrandThreshold
+        XCTAssertTrue(d25.contains(where: { abs($0.timeIntervalSince1970 - stone2Epoch) < 1.0 }))
+        XCTAssertTrue(d25.contains(where: { abs($0.timeIntervalSince1970 - stone3Epoch) < 1.0 }))
+
+        // 2. 60-minute Long Ebb stays strictly capped under WidgetKit battery budget
+        let focus60 = TidestoneSharedState(
+            mode: .focus,
+            phase: .runningEbb,
+            focusMinutes: 60,
+            phaseStartEpoch: t0.timeIntervalSince1970,
+            phaseDurationSeconds: 3600.0,
+            isPlayingAudio: true
+        )
+        let d60 = focus60.widgetTimelineDates(from: t0)
+        XCTAssertLessThanOrEqual(d60.count, 36)
+        XCTAssertGreaterThanOrEqual(d60.count, 10)
+
+        // 3. Untimed White Noise uses minimal 2-entry reload budget
+        let wn = TidestoneSharedState(mode: .whiteNoise, phase: .idle, isPlayingAudio: true)
+        XCTAssertEqual(wn.widgetTimelineDates(from: t0).count, 2)
+    }
+
+    func testFullScreenDeskLayoutGoldenRatioAndOLEDAmberThreshold() {
+        // 1. iPhone SE Portrait (375x667) — compact width guard + golden-ratio optical center (top < bottom)
+        let sePortrait = TidestoneDeskLayoutMetrics.compute(
+            viewportSize: CGSize(width: 375, height: 667),
+            isNight: false,
+            luminance: 1.0
+        )
+        XCTAssertFalse(sePortrait.isLandscape)
+        XCTAssertFalse(sePortrait.isRegularPad)
+        XCTAssertTrue(sePortrait.isCompactWidth)
+        XCTAssertTrue(sePortrait.showSignature)
+        XCTAssertLessThan(sePortrait.topSpacerMin, sePortrait.bottomSpacerMin)
+        XCTAssertEqual(sePortrait.resolvedPaletteStyle, .dayPaper)
+        XCTAssertFalse(sePortrait.isOLEDAmberActive)
+
+        // 2. iPhone 16 Pro Max Landscape (932x430) — landscape fit + OLED Amber engages when Night && luminance <= 0.42
+        let pmLandscapeAmber = TidestoneDeskLayoutMetrics.compute(
+            viewportSize: CGSize(width: 932, height: 430),
+            isNight: true,
+            luminance: 0.38
+        )
+        XCTAssertTrue(pmLandscapeAmber.isLandscape)
+        XCTAssertTrue(pmLandscapeAmber.isOLEDAmberActive)
+        XCTAssertEqual(pmLandscapeAmber.resolvedPaletteStyle, .oledAmber)
+        XCTAssertGreaterThan(pmLandscapeAmber.plateMaxWidth, 360)
+        XCTAssertLessThanOrEqual(pmLandscapeAmber.plateMaxWidth, 820)
+
+        // 3. Night at normal brightness (> 0.42) stays Basalt Night, not OLED Amber
+        let nightNormal = TidestoneDeskLayoutMetrics.compute(
+            viewportSize: CGSize(width: 430, height: 932),
+            isNight: true,
+            luminance: 0.68
+        )
+        XCTAssertFalse(nightNormal.isOLEDAmberActive)
+        XCTAssertEqual(nightNormal.resolvedPaletteStyle, .nightBasalt)
+
+        // 4. iPad Pro 13" Landscape (1366x1024) — regular Pad generous gallery margins & wider dock
+        let ipadLand = TidestoneDeskLayoutMetrics.compute(
+            viewportSize: CGSize(width: 1366, height: 1024),
+            isNight: false,
+            luminance: 1.0
+        )
+        XCTAssertTrue(ipadLand.isLandscape)
+        XCTAssertTrue(ipadLand.isRegularPad)
+        XCTAssertFalse(ipadLand.isCompactWidth)
+        XCTAssertEqual(ipadLand.dockMaxWidth, 720)
+        XCTAssertGreaterThan(ipadLand.plateMaxWidth, 800)
+
+        // 5. Tactile dimmer detent quantization (15% -> 2, 100% -> 10, NaN safe -> 10)
+        XCTAssertEqual(TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: 0.15), 2)
+        XCTAssertEqual(TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: 0.40), 4)
+        XCTAssertEqual(TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: 1.00), 10)
+        XCTAssertEqual(TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: .nan), 10)
+    }
+
+    func testYINGen2QuietRoomFloorOctaveGuardAndRobustHumFundamental() throws {
+        let det = YINvDSPPitchDetector()
+        let sr = PitchContour.sampleRate
+        let count = Int(sr * 1.0)
+
+        // 1. Soft late-night closed-mouth hum at 174 Hz (~ -45 dBFS) must lock accurately
+        var softHum = [Float](repeating: 0, count: count)
+        for i in 0..<count {
+            let t = Double(i) / sr
+            let env = min(1.0, Double(i) / 800.0) * min(1.0, Double(count - 1 - i) / 800.0)
+            let sig = sin(2.0 * .pi * 174.0 * t) + 0.25 * sin(2.0 * .pi * 348.0 * t)
+            softHum[i] = Float(sig * 0.0065 * env)
+        }
+        let contour = det.detect(mono16kSamples: softHum, fmin: 70.0, fmax: 700.0)
+        let rmsFrames = LivePitchContourFilter.frameRMS(
+            mono16kSamples: softHum,
+            frameCount: contour.pitchHz.count,
+            hopSize: PitchContour.hopSize
+        )
+        let f0 = try XCTUnwrap(YINvDSPPitchDetector.extractRobustHumFundamental(from: contour, frameRMS: rmsFrames))
+        XCTAssertEqual(f0, 174.0, accuracy: 3.0)
+
+        // 2. Quiet-room background air floor (< silencePeakThreshold) must produce nil (zero false lock)
+        let quietAir = (0..<count).map { i -> Float in
+            Float(sin(Double(i) * 0.19) * 0.0007)
+        }
+        let airContour = det.detect(mono16kSamples: quietAir, fmin: 70.0, fmax: 700.0)
+        let airRMS = LivePitchContourFilter.frameRMS(
+            mono16kSamples: quietAir,
+            frameCount: airContour.pitchHz.count,
+            hopSize: PitchContour.hopSize
+        )
+        XCTAssertNil(YINvDSPPitchDetector.extractRobustHumFundamental(from: airContour, frameRMS: airRMS))
+
+        // 3. Interquartile trimmed estimator rejects onset/release octave glitches cleanly
+        let glitchContour = PitchContour(
+            timestamps: (0..<12).map { Double($0) * PitchContour.framePeriod },
+            pitchHz: [348.0, 174.2, 173.8, 174.0, 174.5, 173.9, 174.1, 174.0, 173.7, 174.3, 87.0, 349.0],
+            confidence: Array(repeating: 0.92, count: 12),
+            loudnessDB: Array(repeating: -30.0, count: 12)
+        )
+        let stableRMS = Array(repeating: 0.03, count: 12)
+        let robust = try XCTUnwrap(YINvDSPPitchDetector.extractRobustHumFundamental(from: glitchContour, frameRMS: stableRMS))
+        XCTAssertEqual(robust, 174.0, accuracy: 1.0)
+    }
 }

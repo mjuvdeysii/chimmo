@@ -7,6 +7,7 @@ public struct CharacterSoundTestView: View {
     public var onAuditionMember: (ChimmoMember) -> Void
 
     @State private var activeSingingDegree: Int? = nil
+    @State private var activeRippleStartTimes: [Int: Double] = [:]
     @State private var resetTask: Task<Void, Never>? = nil
     @State private var chordTask: Task<Void, Never>? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -106,20 +107,45 @@ public struct CharacterSoundTestView: View {
     private func memberCard(_ member: ChimmoMember, time: Double) -> some View {
         let isSinging = (activeSingingDegree == member.degree)
         let accent = palette.isNight ? member.nightGlowColor : member.accentColor
+        let rippleAge: Double? = {
+            guard !reduceMotion, let start = activeRippleStartTimes[member.degree] else { return nil }
+            let age = time - start
+            return (age >= 0.0 && age <= 1.25) ? age : nil
+        }()
 
         return Button {
             triggerMember(member)
         } label: {
             VStack(spacing: 8) {
-                ChimmoFigureView(
-                    member: member,
-                    isNight: palette.isNight,
-                    isMinor: false,
-                    isSinging: isSinging,
-                    focusedDegree: activeSingingDegree,
-                    time: time
-                )
-                .frame(width: 60, height: 68)
+                ZStack {
+                    if let age = rippleAge {
+                        Canvas { ctx, size in
+                            let center = CGPoint(x: size.width * 0.5, y: size.height * 0.56)
+                            let maxR = min(size.width, size.height) * 0.52
+                            for ring in 0..<2 {
+                                let shifted = age - Double(ring) * 0.22
+                                guard shifted > 0.0, shifted < 1.0 else { continue }
+                                let radius = CGFloat(0.28 + shifted * 0.72) * maxR
+                                let alpha = (1.0 - shifted) * (1.0 - shifted) * (ring == 0 ? 0.48 : 0.28)
+                                let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+                                ctx.stroke(Path(ellipseIn: rect), with: .color(accent.opacity(alpha)), lineWidth: ring == 0 ? 1.8 : 1.2)
+                            }
+                        }
+                        .frame(width: 78, height: 74)
+                        .allowsHitTesting(false)
+                    }
+
+                    ChimmoFigureView(
+                        member: member,
+                        isNight: palette.isNight,
+                        isMinor: false,
+                        isSinging: isSinging,
+                        focusedDegree: activeSingingDegree,
+                        time: time
+                    )
+                    .frame(width: 60, height: 68)
+                }
+                .frame(height: 70)
 
                 VStack(spacing: 2) {
                     HStack(spacing: 4) {
@@ -140,7 +166,7 @@ public struct CharacterSoundTestView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
             .padding(.horizontal, 10)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner, tint: isSinging ? accent : nil)
+            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner, tint: (isSinging || rippleAge != nil) ? accent : nil)
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.5))
         .accessibilityLabel(String(format: String(localized: "vo_pair_fmt", defaultValue: "%@ · %@"), member.localizedName, member.voiceOverSummary))
@@ -148,6 +174,7 @@ public struct CharacterSoundTestView: View {
     }
 
     private func triggerMember(_ member: ChimmoMember) {
+        activeRippleStartTimes[member.degree] = Date().timeIntervalSinceReferenceDate
         if reduceMotion {
             activeSingingDegree = member.degree
         } else {

@@ -1119,6 +1119,7 @@ struct HumResonanceSheet: View {
     @ObservedObject var capturePipeline: HumCapturePipeline
     let palette: ChimmoPalette
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let quickPresets: [(hz: Double, key: String, fallback: String)] = [
         (131.0, "hum_preset_low", "低沉暖音"),
@@ -1142,39 +1143,72 @@ struct HumResonanceSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
 
                         VStack(spacing: 12) {
-                            Canvas { ctx, size in
-                                let w = size.width
-                                let h = size.height
-                                let trace = capturePipeline.livePitchTrace
-                                let midY = h * 0.5
+                            let animateRipples = capturePipeline.isRecording && !reduceMotion
+                            TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !animateRipples)) { timeline in
+                                let t = animateRipples ? timeline.date.timeIntervalSinceReferenceDate : 0.0
+                                ZStack(alignment: .topTrailing) {
+                                    Canvas { ctx, size in
+                                        let w = size.width
+                                        let h = size.height
+                                        let trace = capturePipeline.livePitchTrace
+                                        let midY = h * 0.5
+                                        let level = capturePipeline.isRecording ? capturePipeline.inputLevel : 0.08
 
-                                var baseline = Path()
-                                baseline.move(to: CGPoint(x: 10, y: midY))
-                                baseline.addLine(to: CGPoint(x: w - 10, y: midY))
-                                ctx.stroke(baseline, with: .color(palette.divider), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                                        // Concentric intertidal water ripples blooming with vocal warmth
+                                        if capturePipeline.isRecording {
+                                            let cx = w * 0.5
+                                            let cy = midY
+                                            let maxRx = w * 0.46
+                                            let maxRy = h * 0.44
+                                            for ring in 0..<3 {
+                                                let phase = (t * 0.55 + Double(ring) / 3.0).truncatingRemainder(dividingBy: 1.0)
+                                                let scale = CGFloat(0.22 + phase * 0.78) * CGFloat(0.72 + min(0.55, level * 0.65))
+                                                let alpha = (1.0 - phase) * (1.0 - phase) * (0.20 + min(0.28, level * 0.35))
+                                                let rx = maxRx * scale
+                                                let ry = maxRy * scale
+                                                let rect = CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2)
+                                                ctx.stroke(Path(ellipseIn: rect), with: .color(accent.opacity(alpha)), lineWidth: 1.3)
+                                            }
+                                        }
 
-                                if trace.count >= 2 {
-                                    var curve = Path()
-                                    for (idx, val) in trace.enumerated() {
-                                        let x = 12 + (w - 24) * CGFloat(idx) / CGFloat(max(1, trace.count - 1))
-                                        let y = h - (14 + CGFloat(val) * (h - 28))
-                                        if idx == 0 { curve.move(to: CGPoint(x: x, y: y)) } else { curve.addLine(to: CGPoint(x: x, y: y)) }
+                                        var baseline = Path()
+                                        baseline.move(to: CGPoint(x: 10, y: midY))
+                                        baseline.addLine(to: CGPoint(x: w - 10, y: midY))
+                                        ctx.stroke(baseline, with: .color(palette.divider), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+
+                                        if trace.count >= 2 {
+                                            var curve = Path()
+                                            for (idx, val) in trace.enumerated() {
+                                                let x = 12 + (w - 24) * CGFloat(idx) / CGFloat(max(1, trace.count - 1))
+                                                let y = h - (14 + CGFloat(val) * (h - 28))
+                                                if idx == 0 { curve.move(to: CGPoint(x: x, y: y)) } else { curve.addLine(to: CGPoint(x: x, y: y)) }
+                                            }
+                                            ctx.stroke(curve, with: .color(accent), style: StrokeStyle(lineWidth: 3.0, lineCap: .round, lineJoin: .round))
+                                        } else {
+                                            let barCount = 18
+                                            for b in 0..<barCount {
+                                                let frac = CGFloat(b) / CGFloat(barCount - 1)
+                                                let env = sin(frac * .pi)
+                                                let bh = max(6.0, (h - 24) * CGFloat(level) * env)
+                                                let bx = 14 + frac * (w - 28)
+                                                let rect = CGRect(x: bx - 2.5, y: midY - bh * 0.5, width: 5, height: bh)
+                                                ctx.fill(Capsule().path(in: rect), with: .color(accent.opacity(capturePipeline.isRecording ? 0.78 : 0.25)))
+                                            }
+                                        }
                                     }
-                                    ctx.stroke(curve, with: .color(accent), style: StrokeStyle(lineWidth: 3.0, lineCap: .round, lineJoin: .round))
-                                } else {
-                                    let barCount = 18
-                                    let level = capturePipeline.isRecording ? capturePipeline.inputLevel : 0.08
-                                    for b in 0..<barCount {
-                                        let frac = CGFloat(b) / CGFloat(barCount - 1)
-                                        let env = sin(frac * .pi)
-                                        let bh = max(6.0, (h - 24) * CGFloat(level) * env)
-                                        let bx = 14 + frac * (w - 28)
-                                        let rect = CGRect(x: bx - 2.5, y: midY - bh * 0.5, width: 5, height: bh)
-                                        ctx.fill(Capsule().path(in: rect), with: .color(accent.opacity(capturePipeline.isRecording ? 0.78 : 0.25)))
+
+                                    if capturePipeline.isRecording, let hz = capturePipeline.liveDetectedHz {
+                                        Text(String(format: "~%.0f Hz", hz))
+                                            .font(.system(.caption2, design: .serif).weight(.bold).monospacedDigit())
+                                            .foregroundStyle(accent)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 3)
+                                            .background(Capsule().fill(palette.cardSurface.opacity(0.90)))
+                                            .padding(8)
                                     }
                                 }
                             }
-                            .frame(height: 82)
+                            .frame(height: 92)
                             .background(RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous).fill(palette.insetStageSurface))
                             .accessibilityHidden(true)
 
