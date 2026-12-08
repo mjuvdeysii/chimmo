@@ -103,7 +103,7 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var tidestoneRestMinutes: Int = 5
     @Published public var tidestonePomodoroPresetID: String = "classic_25_5"
     @Published public private(set) var pomodoroCycleIndex: Int = 1
-    @Published public let totalPomodoroCycles: Int = 4
+    public let totalPomodoroCycles: Int = 4
     @Published public private(set) var completedTidesToday: Int = 0
 
     /// Normalized water recession [0.0 = Full Tide / 1 stone, 1.0 = Low Strand / 3 stones connected].
