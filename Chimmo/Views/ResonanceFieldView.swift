@@ -1437,6 +1437,19 @@ struct ResonanceCardShareSheet: View {
             Task {
                 do {
                     try await ResonanceCardExporter.saveImageToPhotos(img)
+                    let currentSpec = postcardSpec
+                    vm.stats.recordPostcardImprint(
+                        ResonanceStatsStore.TidestonePostcardRecord(
+                            createdAt: currentSpec.generatedDate,
+                            modeRawValue: currentSpec.mode.rawValue,
+                            ebbProgress: currentSpec.ebbProgress,
+                            durationMinutes: currentSpec.durationMinutes,
+                            washRawValue: currentSpec.washKind.rawValue,
+                            soundTitle: currentSpec.activeSoundTitle,
+                            inscription: currentSpec.inscription,
+                            isNight: currentSpec.isNight
+                        )
+                    )
                     feedbackMessage = String(localized: "card_saved_ok", defaultValue: "已保存到手机相册")
                 } catch {
                     feedbackMessage = error.localizedDescription

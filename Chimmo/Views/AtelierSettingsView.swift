@@ -8,6 +8,7 @@ public struct AtelierSettingsView: View {
     public let palette: ChimmoPalette
 
     @State private var showResetConfirmation: Bool = false
+    @State private var inspectingPostcard: ResonanceStatsStore.TidestonePostcardRecord? = nil
     @Environment(\.dynamicTypeSize) private var type
 
     public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
@@ -31,6 +32,10 @@ public struct AtelierSettingsView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         listeningSummaryCard(accent: accent)
 
+                        if !vm.stats.snapshot.savedPostcards.isEmpty {
+                            postcardHerbariumSection(accent: accent)
+                        }
+
                         appearanceAndHapticsSection(accent: accent)
 
                         extraToolsSection(accent: accent)
@@ -46,6 +51,18 @@ public struct AtelierSettingsView: View {
             }
             .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
             .navigationBarTitleDisplayMode(.large)
+            .sheet(item: $inspectingPostcard) { record in
+                TidestonePostcardArchiveDetailSheet(
+                    record: record,
+                    palette: palette,
+                    onDelete: {
+                        vm.stats.deletePostcardRecord(id: record.id)
+                        inspectingPostcard = nil
+                    }
+                )
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+            }
         }
     }
 
@@ -81,55 +98,96 @@ public struct AtelierSettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(spacing: 10) {
-                HStack(alignment: .bottom, spacing: 6) {
-                    ForEach(footprint) { day in
-                        let barAccent = day.band?.accentColor(isNight: palette.isNight) ?? accent
-                        let ratio = day.minutes > 0 ? max(0.20, min(1.0, CGFloat(day.minutes) / CGFloat(maxDayMinutes))) : 0.08
-                        let voText: String = {
-                            if day.minutes > 0 {
-                                let bandName = day.band?.shortActionLabel ?? vm.selectedBand.shortActionLabel
-                                return String(
-                                    format: String(localized: "footprint_day_vo_fmt", defaultValue: "%@，%lld 分钟，%@"),
-                                    day.dayLabel,
-                                    Int64(day.minutes),
-                                    bandName
-                                )
-                            }
-                            return String(
-                                format: String(localized: "footprint_day_empty_vo_fmt", defaultValue: "%@，暂无记录"),
-                                day.dayLabel
+                ZStack(alignment: .bottom) {
+                    // Subtle mokuhanga horizontal intertidal water gouges behind the 7-day stone columns
+                    Canvas { ctx, size in
+                        let waterlineY = size.height - 25
+                        var horizon = Path()
+                        horizon.move(to: CGPoint(x: 4, y: waterlineY))
+                        horizon.addLine(to: CGPoint(x: size.width - 4, y: waterlineY))
+                        ctx.stroke(horizon, with: .color(palette.divider), lineWidth: 1.0)
+                        for row in 1...3 {
+                            let y = waterlineY - CGFloat(row) * 14.0
+                            var gouge = Path()
+                            gouge.move(to: CGPoint(x: 8, y: y))
+                            gouge.addLine(to: CGPoint(x: size.width - 8, y: y))
+                            ctx.stroke(
+                                gouge,
+                                with: .color(palette.secondaryInk.opacity(palette.isNight ? 0.12 : 0.10)),
+                                style: StrokeStyle(lineWidth: 0.8, dash: [6, 5])
                             )
-                        }()
-
-                        VStack(spacing: 5) {
-                            Text(day.minutes > 0 ? "\(day.minutes)" : " ")
-                                .font(.system(.caption2, design: .rounded).weight(.semibold).monospacedDigit())
-                                .foregroundStyle(day.minutes > 0 ? barAccent : Color.clear)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.75)
-
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(day.minutes > 0 ? barAccent : palette.cardSurface.opacity(palette.isNight ? 0.45 : 0.90))
-                                .frame(height: 52 * ratio)
-
-                            Text(day.dayLabel)
-                                .font(.caption2.weight(day.isToday ? .bold : .medium))
-                                .foregroundStyle(day.isToday ? barAccent : palette.secondaryInk)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
                         }
-                        .padding(.vertical, 6)
-                        .padding(.horizontal, 2)
-                        .frame(maxWidth: .infinity)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(day.isToday ? barAccent.opacity(palette.isNight ? 0.14 : 0.08) : Color.clear)
-                        )
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(voText)
+                    }
+                    .allowsHitTesting(false)
+
+                    HStack(alignment: .bottom, spacing: 6) {
+                        ForEach(footprint) { day in
+                            let barAccent = day.band?.accentColor(isNight: palette.isNight) ?? accent
+                            let ratio = day.minutes > 0 ? max(0.24, min(1.0, CGFloat(day.minutes) / CGFloat(maxDayMinutes))) : 0.10
+                            let voText: String = {
+                                if day.minutes > 0 {
+                                    let bandName = day.band?.shortActionLabel ?? vm.selectedBand.shortActionLabel
+                                    return String(
+                                        format: String(localized: "footprint_day_vo_fmt", defaultValue: "%@，%lld 分钟，%@"),
+                                        day.dayLabel,
+                                        Int64(day.minutes),
+                                        bandName
+                                    )
+                                }
+                                return String(
+                                    format: String(localized: "footprint_day_empty_vo_fmt", defaultValue: "%@，暂无记录"),
+                                    day.dayLabel
+                                )
+                            }()
+
+                            VStack(spacing: 5) {
+                                Text(day.minutes > 0 ? "\(day.minutes)" : " ")
+                                    .font(.system(.caption2, design: .serif).weight(.semibold).monospacedDigit())
+                                    .foregroundStyle(day.minutes > 0 ? barAccent : Color.clear)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+
+                                // Hand-carved intertidal tide-stone monolith with subtle waterline foam crest
+                                ZStack(alignment: .bottom) {
+                                    UnevenRoundedRectangle(
+                                        topLeadingRadius: 12,
+                                        bottomLeadingRadius: 3,
+                                        bottomTrailingRadius: 3,
+                                        topTrailingRadius: 12,
+                                        style: .continuous
+                                    )
+                                    .fill(day.minutes > 0 ? barAccent : palette.cardSurface.opacity(palette.isNight ? 0.45 : 0.90))
+                                    .frame(height: 54 * ratio)
+                                    .overlay(alignment: .top) {
+                                        if day.minutes > 0 {
+                                            Capsule()
+                                                .fill(Color.white.opacity(palette.isNight ? 0.22 : 0.35))
+                                                .frame(height: 2)
+                                                .padding(.horizontal, 6)
+                                                .padding(.top, 3)
+                                        }
+                                    }
+                                }
+
+                                Text(day.dayLabel)
+                                    .font(.system(.caption2, design: .serif).weight(day.isToday ? .bold : .medium))
+                                    .foregroundStyle(day.isToday ? barAccent : palette.secondaryInk)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .padding(.vertical, 6)
+                            .padding(.horizontal, 2)
+                            .frame(maxWidth: .infinity)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(day.isToday ? barAccent.opacity(palette.isNight ? 0.14 : 0.08) : Color.clear)
+                            )
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(voText)
+                        }
                     }
                 }
-                .frame(minHeight: 96, alignment: .bottom)
+                .frame(minHeight: 100, alignment: .bottom)
 
                 ChimmoFlowRow(spacing: 12, lineSpacing: 6) {
                     ForEach(BrainwaveBand.allCases) { band in
@@ -205,6 +263,68 @@ public struct AtelierSettingsView: View {
         .padding(.vertical, 12)
         .padding(.horizontal, 6)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.insetStageSurface))
+    }
+
+    // MARK: - Offline Tide Postcard Herbarium Collection (`潮笺收藏册`)
+
+    private func postcardHerbariumSection(accent: Color) -> some View {
+        let records = vm.stats.snapshot.savedPostcards
+        return VStack(alignment: .leading, spacing: 12) {
+            ChimmoSectionTitle(
+                title: String(localized: "ts_postcard_sheet_title", defaultValue: "潮笺 · 一段时间的留印"),
+                detail: "\(records.count)",
+                isNight: palette.isNight,
+                tint: palette.homeAnchor
+            )
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(records) { record in
+                        Button {
+                            inspectingPostcard = record
+                        } label: {
+                            VStack(alignment: .leading, spacing: 6) {
+                                ZStack(alignment: .bottomTrailing) {
+                                    TidestonePlateCanvasView(
+                                        ebbProgress: record.ebbProgress,
+                                        isNight: record.isNight,
+                                        wash: record.washDescriptor,
+                                        isPlaying: false,
+                                        compactDetail: true,
+                                        deckledClip: true
+                                    )
+                                    .aspectRatio(1440.0 / 1000.0, contentMode: .fit)
+
+                                    TidestoneArtistChopView(size: 14, isNight: record.isNight)
+                                        .padding(5)
+                                }
+
+                                Text(record.stage.title)
+                                    .font(.system(.caption, design: .serif).weight(.bold))
+                                    .foregroundStyle(palette.primaryInk)
+                                    .lineLimit(1)
+
+                                Text(record.inscription.isEmpty ? record.soundTitle : record.inscription)
+                                    .font(.system(size: 10.5, design: .serif))
+                                    .foregroundStyle(palette.secondaryInk)
+                                    .lineLimit(1)
+
+                                Text(record.createdAt, style: .date)
+                                    .font(.system(size: 10, design: .rounded).monospacedDigit())
+                                    .foregroundStyle(palette.secondaryInk.opacity(0.75))
+                                    .lineLimit(1)
+                            }
+                            .padding(9)
+                            .frame(width: 148)
+                            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner)
+                        }
+                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                        .accessibilityLabel("\(record.stage.title)，\(record.inscription.isEmpty ? record.soundTitle : record.inscription)")
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
     }
 
     // MARK: - Appearance & Haptics Section
@@ -558,5 +678,135 @@ public struct AtelierSettingsView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 8)
+    }
+}
+
+/// Offline Tide Postcard Herbarium detail preview allowing re-export to Photos/ShareSheet or local removal.
+private struct TidestonePostcardArchiveDetailSheet: View {
+    let record: ResonanceStatsStore.TidestonePostcardRecord
+    let palette: ChimmoPalette
+    let onDelete: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var renderedImage: UIImage? = nil
+    @State private var exportedURL: URL? = nil
+    @State private var feedbackMessage: String? = nil
+    @State private var isSaving: Bool = false
+
+    private var spec: ResonanceCardExporter.TidestonePostcardSpec {
+        ResonanceCardExporter.TidestonePostcardSpec(
+            mode: record.mode,
+            ebbProgress: record.ebbProgress,
+            durationMinutes: record.durationMinutes,
+            completedCycles: 1,
+            washKind: record.washKind,
+            activeSoundTitle: record.soundTitle,
+            inscription: record.inscription,
+            isNight: record.isNight,
+            generatedDate: record.createdAt
+        )
+    }
+
+    var body: some View {
+        let accent = palette.celadonAccent
+
+        NavigationStack {
+            ZStack {
+                AmbientPaperBackdrop(palette: palette, tint: accent)
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 16) {
+                        Group {
+                            if let img = renderedImage {
+                                Image(uiImage: img)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
+                                    .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "石候潮笺预览"))
+                            } else {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .fill(palette.cardSurface)
+                                    .aspectRatio(1200.0 / 1540.0, contentMode: .fit)
+                                    .overlay(ProgressView().tint(accent))
+                            }
+                        }
+                        .frame(maxHeight: 420)
+
+                        if let feedbackMessage {
+                            Text(feedbackMessage)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(accent)
+                        }
+
+                        HStack(spacing: 12) {
+                            Button {
+                                guard let img = renderedImage, !isSaving else { return }
+                                isSaving = true
+                                Task {
+                                    do {
+                                        try await ResonanceCardExporter.saveImageToPhotos(img)
+                                        feedbackMessage = String(localized: "card_saved_ok", defaultValue: "已保存到手机相册")
+                                    } catch {
+                                        feedbackMessage = error.localizedDescription
+                                    }
+                                    isSaving = false
+                                }
+                            } label: {
+                                Label(
+                                    isSaving
+                                        ? String(localized: "card_saving", defaultValue: "保存中...")
+                                        : String(localized: "ts_postcard_save_btn", defaultValue: "保存潮笺"),
+                                    systemImage: "square.and.arrow.down"
+                                )
+                                .font(.system(.subheadline, design: .serif).weight(.bold))
+                                .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: true))
+                            .disabled(renderedImage == nil || isSaving)
+
+                            if let url = exportedURL {
+                                ShareLink(item: url) {
+                                    Label(String(localized: "card_share_btn", defaultValue: "分享卡片"), systemImage: "square.and.arrow.up")
+                                        .font(.system(.subheadline, design: .serif).weight(.bold))
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: false))
+                            }
+                        }
+
+                        Button(role: .destructive) {
+                            onDelete()
+                        } label: {
+                            Text(String(localized: "action_cancel", defaultValue: "取消"))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(palette.secondaryInk)
+                                .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
+                        }
+                    }
+                    .padding(18)
+                }
+            }
+            .navigationTitle(record.stage.title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: "action_done", defaultValue: "完成")) {
+                        dismiss()
+                    }
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+            }
+            .task {
+                let img = await ResonanceCardExporter.renderTidestonePostcardImage(spec: spec)
+                guard !Task.isCancelled else { return }
+                renderedImage = img
+                exportedURL = try? await ResonanceCardExporter.writePNGFile(
+                    from: img,
+                    band: .alpha,
+                    date: record.createdAt
+                )
+            }
+        }
     }
 }

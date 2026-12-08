@@ -395,4 +395,67 @@ final class TidestoneUpgradeTests: XCTestCase {
         let robust = try XCTUnwrap(YINvDSPPitchDetector.extractRobustHumFundamental(from: glitchContour, frameRMS: stableRMS))
         XCTAssertEqual(robust, 174.0, accuracy: 1.0)
     }
+
+    func testOfflinePostcardHerbariumPersistenceDeduplicationAndResetPreservation() throws {
+        let suiteName = "app.chimmo.tests.herbarium.s7.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let store = ResonanceStatsStore(preferences: defs)
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+        let rec1 = ResonanceStatsStore.TidestonePostcardRecord(
+            createdAt: t0,
+            modeRawValue: TidestoneMode.pomodoro.rawValue,
+            ebbProgress: 0.86,
+            durationMinutes: 25,
+            washRawValue: AcousticWashKind.kilnOvertone.rawValue,
+            soundTitle: "海浪 · 萨蒂",
+            inscription: "潮尽三石连岸，记下此刻安静。",
+            isNight: false
+        )
+        store.recordPostcardImprint(rec1)
+        XCTAssertEqual(store.snapshot.savedPostcards.count, 1)
+
+        // Same-minute duplicate imprint must be deduplicated cleanly
+        let dup = ResonanceStatsStore.TidestonePostcardRecord(
+            createdAt: t0.addingTimeInterval(15),
+            modeRawValue: TidestoneMode.pomodoro.rawValue,
+            ebbProgress: 0.86,
+            durationMinutes: 25,
+            washRawValue: AcousticWashKind.kilnOvertone.rawValue,
+            soundTitle: "海浪 · 萨蒂",
+            inscription: "潮尽三石连岸，记下此刻安静。",
+            isNight: false
+        )
+        store.recordPostcardImprint(dup)
+        XCTAssertEqual(store.snapshot.savedPostcards.count, 1)
+
+        // Distinct imprint 2 minutes later is archived at index 0
+        let rec2 = ResonanceStatsStore.TidestonePostcardRecord(
+            createdAt: t0.addingTimeInterval(180),
+            modeRawValue: TidestoneMode.focus.rawValue,
+            ebbProgress: 0.52,
+            durationMinutes: 45,
+            washRawValue: AcousticWashKind.rainBrown.rawValue,
+            soundTitle: "细雨",
+            inscription: "半潮微雨",
+            isNight: true
+        )
+        store.recordPostcardImprint(rec2)
+        XCTAssertEqual(store.snapshot.savedPostcards.count, 2)
+        XCTAssertEqual(store.snapshot.savedPostcards.first?.inscription, "半潮微雨")
+
+        // Resetting listening stats preserves both favorites and saved Tide Postcards
+        store.recordResonanceSeconds(120, band: .alpha)
+        store.resetAllStats()
+        XCTAssertEqual(store.snapshot.totalMinutes, 0)
+        XCTAssertEqual(store.snapshot.savedPostcards.count, 2)
+
+        // Persisted reload from UserDefaults retains all postcards
+        let reloaded = ResonanceStatsStore(preferences: defs)
+        XCTAssertEqual(reloaded.snapshot.savedPostcards.count, 2)
+        reloaded.deletePostcardRecord(id: rec2.id)
+        XCTAssertEqual(reloaded.snapshot.savedPostcards.count, 1)
+    }
 }

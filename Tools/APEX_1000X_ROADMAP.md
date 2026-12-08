@@ -41,9 +41,13 @@
   - `Chimmo/Audio/HumCapturePipeline.swift`：实时追踪新增 `@Published liveDetectedHz`、门限平滑下探至 `0.0028` 适配轻声哼唱，并统一接入 `extractRobustHumFundamental`。
   - `Chimmo/Views/ResonanceFieldView.swift` & `Chimmo/Views/CharacterSoundTestView.swift`：`HumResonanceSheet` 升级为三环同心潮间带水纹涟漪画布并叠印实时 `~Hz` 锁定读数胶囊；七位音符朋友室内乐房升级为多声部并发水纹涟漪光环（支持快速连点合奏与 `reduceMotion` 降级）。
   - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testYINGen2QuietRoomFloorOctaveGuardAndRobustHumFundamental()` 覆盖 `-45 dBFS` 轻声哼唱锁定、静室底噪零误触发与倍频毛刺四分位抗扰。
+- [x] **Sprint 7（2026-12-09 完成）— 离线潮笺（Tide Postcard）标本馆级收藏册与 7 日静听足迹版画化重构**：
+  - `Chimmo/Domain/BrainwaveModels.swift`：`ResonanceStatsStore` 新增 `TidestonePostcardRecord` 本机离线潮笺收藏模型（上限 36 枚、60 秒内同内容去重、向后兼容解码并在重置聆听统计时自动保留收藏册与偏好）。
+  - `Chimmo/Views/ResonanceFieldView.swift`：`ResonanceCardShareSheet` 保存潮笺到相册后自动同步归档至本机潮笺收藏册。
+  - `Chimmo/Views/AtelierSettingsView.swift`：7 日聆听足迹从普通矩形柱重构为木刻水平水纹刀痕 + 圆顶潮石单柱 + 水际浪花脊线的版画潮汐图；新增横向滚动「潮笺收藏册」标本架（微缩毛边版画 + 朱砂印章 + 题字日期）及 `TidestonePostcardArchiveDetailSheet` 高清二次导出与删除预览表。
+  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testOfflinePostcardHerbariumPersistenceDeduplicationAndResetPreservation()` 验证持久化、去重、删除与重置保护。
 
 ## 2. 待推进冲刺序列
-- [ ] **Sprint 7** — 离线潮笺（Tide Postcard）标本馆级收藏册与 7 日静听足迹版画化重构。
 - [ ] **Sprint 8** — 全感官无障碍标杆（VoiceOver 潮位空间转子、Dynamic Type AX5 零截断与高对比度适配）。
 - [ ] **Sprint 9** — 实时音频线程零锁零分配硬化与耳机拔插/来电中断/后台低功耗无缝恢复状态机单测。
 - [ ] **Sprint 10** — Web 在线版画声景台（docs/index.html）与原生 iOS 体验像素级同频升级。
