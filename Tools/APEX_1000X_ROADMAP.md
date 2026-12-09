@@ -52,7 +52,12 @@
   - `Chimmo/Views/TidestoneFullScreenView.swift`：满屏版画新增完整 VoiceOver 空间播报、`accessibilityAdjustableAction`（未锁时上下轻扫调水位，锁定后自动切为床头光学调光）与 6 项自定义动作；顶栏、底部操控坞与底部静观条全面支持 AX5 流式折行与 `reduceTransparency` / `colorSchemeContrast == .increased` 实色描边强化。
   - `Chimmo/Resources/Localizable.xcstrings` & `ChimmoTests/TidestoneUpgradeTests.swift`：新增 8 条 `zh-Hans`/`en` 双语 VoiceOver 动作键（总计 594 键 100% 对齐），并追加 `testAccessibilitySpatialTideDescriptorMilestonesAndAX5LayoutMetrics()` 单元测试。
 
+- [x] **Sprint 9（2026-12-09 完成）— 实时音频线程零锁零分配硬化与耳机拔插/来电中断/后台低功耗无缝恢复状态机单测**：
+  - `Chimmo/Audio/HalfDuplexAudioRouter.swift`：新增纯值类型 `AcousticRouteLifecycleStateMachine`（`Equatable`, `Sendable`），确定性建模空闲/播放/来电中断保床/耳机拔出暂停/录音半双工挂起/后台低功耗释放 6 态与 11 类系统事件迁移。
+  - `Chimmo/Audio/FeltPianoSynth.swift`：双总线实时渲染闭包接入零堆分配 `RenderContinuityGuard`（锁竞争时以 `0.92` 指数平滑衰减替代硬归零阶跃，消除爆音毛刺）；补齐 `AVAudioSession.interruptionNotification` 监听并与 `didBecomeInactiveNotification` / `resumptionRecommendationNotification` / `routeChangeNotification` / `mediaServicesWereResetNotification` 统一收口至 `lifecycleSM` 去重调度；新增 `onPlaybackResumedBySystem`、`renderContentionDecayBlock` 与 `verifyRealTimeContinuityAndSampleRateHardening`（44.1 kHz / 48 kHz 双采样率一致性校验）。
+  - `Chimmo/Views/ResonanceViewModel.swift`：接入 `onPlaybackResumedBySystem` -> `resumeFromSystemInterruption()`，来电中断保床挂起并在系统许可恢复后自动重新锚定石候潮汐时钟、平滑淡入声景并同步小组件与锁屏媒体信息。
+  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testAcousticRouteLifecycleStateMachineTransitions()` 与 `testRealTimeAudioContinuityGuardAndSampleRateHardening()`。
+
 ## 2. 待推进冲刺序列
-- [ ] **Sprint 9** — 实时音频线程零锁零分配硬化与耳机拔插/来电中断/后台低功耗无缝恢复状态机单测。
 - [ ] **Sprint 10** — Web 在线版画声景台（docs/index.html）与原生 iOS 体验像素级同频升级。
 - [ ] **Sprint 11** — 全链路四席盲测组终极红队盲审、冷启动首帧耗时压缩与 ADA 封版总检。

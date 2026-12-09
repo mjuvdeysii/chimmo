@@ -519,4 +519,84 @@ final class TidestoneUpgradeTests: XCTestCase {
         )
         XCTAssertFalse(StorybookSurfaceClarityPolicy.showsTranslucentTintWash(reduceTransparency: true))
     }
+
+    func testAcousticRouteLifecycleStateMachineTransitions() {
+        var sm = AcousticRouteLifecycleStateMachine()
+        XCTAssertEqual(sm.state, .idle)
+        XCTAssertFalse(sm.isAudioBlocked)
+
+        // 1. Start playback -> system interruption (phone call) preserves bed -> ends with shouldResume
+        XCTAssertEqual(sm.transition(on: .userStart), [.startEngine])
+        XCTAssertEqual(sm.state, .playing)
+
+        let beganActions = sm.transition(on: .systemInterruptionBegan)
+        XCTAssertEqual(beganActions, [.suspendEnginePreserveBed, .notifyUIInterrupted])
+        XCTAssertEqual(sm.state, .interrupted(resumeEligible: true))
+        XCTAssertTrue(sm.isAudioBlocked)
+
+        // Idempotent duplicate interruption began (e.g. AVAudioSession interruption + didBecomeInactive)
+        XCTAssertTrue(sm.transition(on: .systemInterruptionBegan).isEmpty)
+
+        let resumeActions = sm.transition(on: .systemInterruptionEnded(shouldResume: true))
+        XCTAssertEqual(resumeActions, [.resumeWithFadeIn, .notifyUIResumed])
+        XCTAssertEqual(sm.state, .playing)
+        XCTAssertFalse(sm.isAudioBlocked)
+
+        // 2. Interruption ending with shouldResume: false silences and stops cleanly
+        _ = sm.transition(on: .systemInterruptionBegan)
+        let stopActions = sm.transition(on: .systemInterruptionEnded(shouldResume: false))
+        XCTAssertEqual(stopActions, [.silenceAndStop])
+        XCTAssertEqual(sm.state, .idle)
+
+        // 3. Headphone unplug immediately silences & stops without auto-resuming onto speaker
+        _ = sm.transition(on: .userStart)
+        let unplugActions = sm.transition(on: .routeOldDeviceUnavailable)
+        XCTAssertEqual(unplugActions, [.silenceAndStop, .notifyUIInterrupted])
+        XCTAssertEqual(sm.state, .pausedByRouteRemoval)
+
+        // Plugging headphones back in while paused does NOT unexpectedly auto-start playback
+        XCTAssertTrue(sm.transition(on: .routeNewDeviceAvailable).isEmpty)
+        XCTAssertEqual(sm.state, .pausedByRouteRemoval)
+
+        // Plugging headphones in while actively playing seamlessly rebuilds graph
+        _ = sm.transition(on: .userStart)
+        XCTAssertEqual(sm.transition(on: .routeNewDeviceAvailable), [.rebuildGraphIfRunning])
+        XCTAssertEqual(sm.state, .playing)
+
+        // 4. Half-duplex hum recording handoff suspends playback then fades back in
+        XCTAssertEqual(sm.transition(on: .recordingBegan), [.silenceAndStop])
+        XCTAssertTrue(sm.isSuspendedForRecording)
+        XCTAssertEqual(sm.transition(on: .recordingEnded(resumePlayback: true)), [.resumeWithFadeIn])
+        XCTAssertEqual(sm.state, .playing)
+        XCTAssertFalse(sm.isSuspendedForRecording)
+
+        // 5. Background low-power policy: playing stays alive in background; idle deactivates session
+        XCTAssertTrue(sm.transition(on: .sceneDidEnterBackground).isEmpty)
+        XCTAssertEqual(sm.state, .playing)
+
+        _ = sm.transition(on: .userPause)
+        XCTAssertEqual(sm.transition(on: .sceneDidEnterBackground), [.silenceAndStop, .deactivateSession])
+        XCTAssertEqual(sm.state, .backgroundIdle)
+        XCTAssertTrue(sm.transition(on: .sceneDidBecomeActive).isEmpty)
+        XCTAssertEqual(sm.state, .idle)
+
+        // 6. Media services reset while playing tears down cleanly and notifies UI
+        _ = sm.transition(on: .userStart)
+        XCTAssertEqual(sm.transition(on: .mediaServicesReset), [.silenceAndStop, .notifyUIInterrupted])
+        XCTAssertEqual(sm.state, .idle)
+    }
+
+    func testRealTimeAudioContinuityGuardAndSampleRateHardening() throws {
+        let synth = FeltPianoSynth()
+        let metrics = try synth.verifyRealTimeContinuityAndSampleRateHardening()
+        XCTAssertTrue(metrics.allFinite, "Contention decay and 44.1/48kHz renders must emit strictly finite samples")
+        XCTAssertLessThan(metrics.maxContentionStepDelta, 0.06, "Exponential contention decay must avoid harsh zero-step click")
+        XCTAssertLessThan(metrics.contentionTailAmplitude, 0.005, "128-frame contention decay must settle cleanly toward silence")
+        XCTAssertGreaterThan(metrics.peak44k, 0.01, "44.1 kHz render must be audible")
+        XCTAssertLessThan(metrics.peak44k, 0.98, "44.1 kHz render must never clip")
+        XCTAssertGreaterThan(metrics.peak48k, 0.01, "48.0 kHz render must be audible")
+        XCTAssertLessThan(metrics.peak48k, 0.98, "48.0 kHz render must never clip")
+        XCTAssertGreaterThan(metrics.sampleRateParityRatio, 0.55)
+        XCTAssertLessThan(metrics.sampleRateParityRatio, 1.80)
+    }
 }

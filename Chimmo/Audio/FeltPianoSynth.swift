@@ -281,8 +281,46 @@ public final class FeltPianoSynth: @unchecked Sendable {
     private let router: HalfDuplexAudioRouter
     private let binauralLock: OSAllocatedUnfairLock<BinauralState>
     private let chamberLock: OSAllocatedUnfairLock<ChamberState>
+    /// Zero-allocation, lock-free render-thread continuity guard. When the real-time audio thread
+    /// cannot immediately acquire a bus state lock, it decays smoothly from the previous sample
+    /// instead of emitting a hard zero step discontinuity (eliminating audible buffer-drop clicks).
+    private final class RenderContinuityGuard: @unchecked Sendable {
+        static let contentionDecayFactor: Double = 0.92
+        var lastOutL: Double = 0.0
+        var lastOutR: Double = 0.0
+        var contentionMisses: UInt64 = 0
+
+        @inline(__always)
+        func record(lastL: Double, lastR: Double) {
+            lastOutL = lastL.isFinite ? lastL : 0.0
+            lastOutR = lastR.isFinite ? lastR : 0.0
+        }
+
+        @inline(__always)
+        func fillContentionDecay(
+            leftPtr: UnsafeMutablePointer<Float>,
+            rightPtr: UnsafeMutablePointer<Float>?,
+            count: Int
+        ) {
+            contentionMisses &+= 1
+            var curL = lastOutL
+            var curR = lastOutR
+            let decay = Self.contentionDecayFactor
+            for i in 0..<count {
+                curL *= decay
+                curR *= decay
+                leftPtr[i] = Float(curL)
+                rightPtr?[i] = Float(curR)
+            }
+            lastOutL = abs(curL) < 1e-9 ? 0.0 : curL
+            lastOutR = abs(curR) < 1e-9 ? 0.0 : curR
+        }
+    }
+
     private let dryTelemetryLock = OSAllocatedUnfairLock<AcousticEnvelopeSnapshot>(initialState: .silent)
     private let wetTelemetryLock = OSAllocatedUnfairLock<AcousticEnvelopeSnapshot>(initialState: .silent)
+    private let dryContinuity = RenderContinuityGuard()
+    private let wetContinuity = RenderContinuityGuard()
     private let audioQueue = DispatchQueue(label: "app.chimmo.audio.synth", qos: .userInitiated)
     private let lifecycleLock = NSLock()
 
@@ -292,6 +330,13 @@ public final class FeltPianoSynth: @unchecked Sendable {
         set { lifecycleLock.withLock { _onPlaybackInterruptedBySystem = newValue } }
     }
 
+    private var _onPlaybackResumedBySystem: (@Sendable () -> Void)?
+    public var onPlaybackResumedBySystem: (@Sendable () -> Void)? {
+        get { lifecycleLock.withLock { _onPlaybackResumedBySystem } }
+        set { lifecycleLock.withLock { _onPlaybackResumedBySystem = newValue } }
+    }
+
+    private var lifecycleSM = AcousticRouteLifecycleStateMachine()
     private var engine: AVAudioEngine?
     private var reverb: AVAudioUnitReverb?
     private var binauralSourceNode: AVAudioSourceNode?
@@ -352,6 +397,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             if isStarted || isStarting {
                 return false
             }
+            lifecycleSM.transition(on: .userStart)
             lifecycleGeneration &+= 1
             isStarting = true
             return true
@@ -368,6 +414,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     public func stopForRecording() {
         let gen: UInt64 = lifecycleLock.withLock {
             isSuspendedForRecording = true
+            lifecycleSM.transition(on: .recordingBegan)
             lifecycleGeneration &+= 1
             return lifecycleGeneration
         }
@@ -386,6 +433,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     public func stopForRecordingAsync(_ completion: @escaping @Sendable () -> Void) {
         let gen: UInt64 = lifecycleLock.withLock {
             isSuspendedForRecording = true
+            lifecycleSM.transition(on: .recordingBegan)
             lifecycleGeneration &+= 1
             return lifecycleGeneration
         }
@@ -409,6 +457,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         lifecycleLock.withLock {
             isSuspendedForRecording = false
             isAudioInterrupted = false
+            lifecycleSM.transition(on: .recordingEnded(resumePlayback: true))
             lifecycleGeneration &+= 1
         }
         binauralLock.withLock { st in
@@ -424,6 +473,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
     public func stopAndDeactivate() {
         let gen: UInt64 = lifecycleLock.withLock {
+            lifecycleSM.transition(on: .userPause)
             lifecycleGeneration &+= 1
             return lifecycleGeneration
         }
@@ -1046,12 +1096,81 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
     // MARK: - Background Serial Audio Graph Lifecycle
 
+    private func handleInterruptionBeganOnQueue() {
+        let wasActive = hasActiveVoices()
+        let actions: [AcousticRouteLifecycleStateMachine.Action] = lifecycleLock.withLock {
+            isAudioInterrupted = true
+            return lifecycleSM.transition(on: .systemInterruptionBegan)
+        }
+        guard !actions.isEmpty else { return }
+        if actions.contains(.suspendEnginePreserveBed) {
+            stopEngineOnQueue()
+        }
+        if wasActive && actions.contains(.notifyUIInterrupted) {
+            onPlaybackInterruptedBySystem?()
+        }
+    }
+
+    private func handleInterruptionEndedOnQueue(shouldResume: Bool) {
+        let suspended = lifecycleLock.withLock { isSuspendedForRecording }
+        guard !suspended else { return }
+        let actions: [AcousticRouteLifecycleStateMachine.Action] = lifecycleLock.withLock {
+            isAudioInterrupted = false
+            isStarted = false
+            isStarting = false
+            return lifecycleSM.transition(on: .systemInterruptionEnded(shouldResume: shouldResume))
+        }
+        if actions.contains(.resumeWithFadeIn) && hasActiveVoices() && router.currentMode == .playback {
+            binauralLock.withLock { st in
+                st.muteRampGain = 0.0
+                st.targetMuteRampGain = 1.0
+            }
+            chamberLock.withLock { st in
+                st.muteRampGain = 0.0
+                st.targetMuteRampGain = 1.0
+            }
+            ensureRunning(clearUserInterruption: true)
+            if actions.contains(.notifyUIResumed) {
+                onPlaybackResumedBySystem?()
+            }
+        } else if actions.contains(.silenceAndStop) {
+            silenceAll()
+            stopEngineOnQueue()
+            if actions.contains(.notifyUIInterrupted) {
+                onPlaybackInterruptedBySystem?()
+            }
+        }
+    }
+
     private func installObserversIfNeeded() {
         guard !observersInstalled else { return }
         observersInstalled = true
         let nc = NotificationCenter.default
 
         #if os(iOS)
+        let interruptionToken = nc.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] note in
+            guard let self,
+                  let typeRaw = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue,
+                  let type = AVAudioSession.InterruptionType(rawValue: typeRaw) else { return }
+            let optionsRaw = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? NSNumber)?.uintValue ?? 0
+            let shouldResume = AVAudioSession.InterruptionOptions(rawValue: optionsRaw).contains(.shouldResume)
+            self.audioQueue.async {
+                switch type {
+                case .began:
+                    self.handleInterruptionBeganOnQueue()
+                case .ended:
+                    self.handleInterruptionEndedOnQueue(shouldResume: shouldResume)
+                @unknown default:
+                    break
+                }
+            }
+        }
+        observerTokens.append(interruptionToken)
+
         let inactiveToken = nc.addObserver(
             forName: AVAudioSession.didBecomeInactiveNotification,
             object: nil,
@@ -1061,18 +1180,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
             let ctx = note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
             // App-initiated deactivation (.app) must NOT poison playback on future launches.
             guard ctx?.source != .app else { return }
-
-            let wasActive = self.hasActiveVoices()
-            self.lifecycleLock.withLock {
-                self.isAudioInterrupted = true
-            }
-            self.audioQueue.async { [weak self] in
-                guard let self else { return }
-                self.silenceAll()
-                self.stopEngineOnQueue()
-                if wasActive {
-                    self.onPlaybackInterruptedBySystem?()
-                }
+            self.audioQueue.async {
+                self.handleInterruptionBeganOnQueue()
             }
         }
         observerTokens.append(inactiveToken)
@@ -1084,21 +1193,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         ) { [weak self] note in
             let recommendation = (note.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext)?.recommendation
             self?.audioQueue.async {
-                guard let self else { return }
-                let suspended = self.lifecycleLock.withLock { self.isSuspendedForRecording }
-                guard !suspended else { return }
-                self.lifecycleLock.withLock {
-                    self.isAudioInterrupted = false
-                    self.isStarted = false
-                    self.isStarting = false
-                }
-                if recommendation == .shouldResume && self.hasActiveVoices() && self.router.currentMode == .playback {
-                    self.ensureRunning()
-                } else {
-                    self.silenceAll()
-                    self.stopEngineOnQueue()
-                    self.onPlaybackInterruptedBySystem?()
-                }
+                self?.handleInterruptionEndedOnQueue(shouldResume: recommendation == .shouldResume)
             }
         }
         observerTokens.append(resumeToken)
@@ -1112,12 +1207,15 @@ public final class FeltPianoSynth: @unchecked Sendable {
                 guard let self else { return }
                 let wasActive = self.hasActiveVoices()
                 self.resetEngineOnQueue()
-                self.lifecycleLock.withLock {
+                let actions = self.lifecycleLock.withLock {
                     self.isAudioInterrupted = false
+                    return self.lifecycleSM.transition(on: .mediaServicesReset)
                 }
-                if wasActive {
+                if wasActive || actions.contains(.silenceAndStop) {
                     self.silenceAll()
-                    self.onPlaybackInterruptedBySystem?()
+                    if wasActive {
+                        self.onPlaybackInterruptedBySystem?()
+                    }
                 }
             }
         }
@@ -1137,14 +1235,20 @@ public final class FeltPianoSynth: @unchecked Sendable {
                 guard let self else { return }
                 if reason == .oldDeviceUnavailable {
                     let wasActive = self.hasActiveVoices()
+                    let actions = self.lifecycleLock.withLock {
+                        self.lifecycleSM.transition(on: .routeOldDeviceUnavailable)
+                    }
                     self.silenceAll()
                     self.stopEngineOnQueue()
-                    if wasActive {
+                    if wasActive || actions.contains(.notifyUIInterrupted) {
                         self.onPlaybackInterruptedBySystem?()
                     }
                     return
                 }
-                let wasRunningOrActive = self.lifecycleLock.withLock { self.isStarted } || self.hasActiveVoices()
+                let wasRunningOrActive = self.lifecycleLock.withLock {
+                    _ = self.lifecycleSM.transition(on: .routeNewDeviceAvailable)
+                    return self.isStarted
+                } || self.hasActiveVoices()
                 self.resetEngineOnQueue()
                 if wasRunningOrActive && self.router.currentMode == .playback {
                     self.ensureRunning()
@@ -1237,6 +1341,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     private func makeBinauralSourceNode(format: AVAudioFormat) -> AVAudioSourceNode {
         let stateLock = binauralLock
         let tLock = dryTelemetryLock
+        let continuity = dryContinuity
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
             let count = Int(frameCount)
@@ -1345,6 +1450,10 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     sumDiffSq += diff * diff
                 }
 
+                continuity.record(
+                    lastL: Double(leftPtr[count - 1]),
+                    lastR: Double(rightPtr?[count - 1] ?? leftPtr[count - 1])
+                )
                 st.lpWarmthState = lpWarm
                 st.prevMono = prevMono
                 let invN = 1.0 / Double(max(1, count))
@@ -1366,10 +1475,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             }
 
             if didRender != true {
-                for i in 0..<count {
-                    leftPtr[i] = 0
-                    rightPtr?[i] = 0
-                }
+                continuity.fillContentionDecay(leftPtr: leftPtr, rightPtr: rightPtr, count: count)
             }
             return noErr
         }
@@ -1379,6 +1485,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     private func makeChamberSourceNode(format: AVAudioFormat) -> AVAudioSourceNode {
         let stateLock = chamberLock
         let tLock = wetTelemetryLock
+        let continuity = wetContinuity
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
             let count = Int(frameCount)
@@ -1968,6 +2075,10 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     sumDiffSq += diff * diff
                 }
 
+                continuity.record(
+                    lastL: Double(leftPtr[count - 1]),
+                    lastR: Double(rightPtr?[count - 1] ?? leftPtr[count - 1])
+                )
                 state.lpWarmthState = lpWarm
                 state.prevMono = prevMono
                 let invN = 1.0 / Double(max(1, count))
@@ -1989,10 +2100,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             }
 
             if didRender != true {
-                for i in 0..<count {
-                    leftPtr[i] = 0
-                    rightPtr?[i] = 0
-                }
+                continuity.fillContentionDecay(leftPtr: leftPtr, rightPtr: rightPtr, count: count)
             }
             return noErr
         }
@@ -2608,5 +2716,108 @@ public final class FeltPianoSynth: @unchecked Sendable {
         silenceAll()
         let afterEnv = currentAcousticEnvelope()
         return (peak, peakL, peakR, lrDiff, minLeftRMS, maxLeftRMS, inRate, outRate, duringEnv, afterEnv)
+    }
+
+    /// Deterministic helper exposing the real-time lock-contention exponential decay curve for XCTest.
+    public static func renderContentionDecayBlock(
+        startL: Double,
+        startR: Double,
+        frameCount: Int
+    ) -> (left: [Float], right: [Float]) {
+        let n = max(1, frameCount)
+        var left = [Float](repeating: 0, count: n)
+        var right = [Float](repeating: 0, count: n)
+        let guardState = RenderContinuityGuard()
+        guardState.record(lastL: startL, lastR: startR)
+        left.withUnsafeMutableBufferPointer { lBuf in
+            right.withUnsafeMutableBufferPointer { rBuf in
+                guard let lBase = lBuf.baseAddress, let rBase = rBuf.baseAddress else { return }
+                guardState.fillContentionDecay(leftPtr: lBase, rightPtr: rBase, count: n)
+            }
+        }
+        return (left, right)
+    }
+
+    public struct RealTimeHardeningMetrics: Sendable {
+        public let maxContentionStepDelta: Float
+        public let contentionTailAmplitude: Float
+        public let peak44k: Float
+        public let peak48k: Float
+        public let sampleRateParityRatio: Float
+        public let allFinite: Bool
+    }
+
+    /// Offline verification of real-time render continuity guard and 44.1 kHz / 48 kHz DSP parity.
+    public func verifyRealTimeContinuityAndSampleRateHardening() throws -> RealTimeHardeningMetrics {
+        let startL = 0.48
+        let startR = -0.42
+        let decayBlock = Self.renderContentionDecayBlock(startL: startL, startR: startR, frameCount: 128)
+        var maxStep: Float = max(
+            abs(Float(startL) - decayBlock.left[0]),
+            abs(Float(startR) - decayBlock.right[0])
+        )
+        var allFinite = true
+        for i in 1..<decayBlock.left.count {
+            let l = decayBlock.left[i]
+            let r = decayBlock.right[i]
+            if !l.isFinite || !r.isFinite {
+                allFinite = false
+            }
+            maxStep = max(maxStep, abs(l - decayBlock.left[i - 1]), abs(r - decayBlock.right[i - 1]))
+        }
+        let tailAmp = max(abs(decayBlock.left.last ?? 1.0), abs(decayBlock.right.last ?? 1.0))
+
+        func renderRate(_ sr: Double) throws -> Float {
+            var dry = BinauralState()
+            dry.sampleRate = sr
+            dry.active = false
+            dry.muteRampGain = 1.0
+            dry.targetMuteRampGain = 1.0
+
+            var wet = ChamberState(voices: Array(repeating: Voice(), count: 44))
+            wet.sampleRate = sr
+            wet.noiseActive = true
+            wet.washMode = 4
+            wet.currentNoiseGain = 0.16
+            wet.targetNoiseGain = 0.16
+            wet.muteRampGain = 1.0
+            wet.targetMuteRampGain = 1.0
+            wet.reverbWetMix = 24.0
+            wet.voices[0] = Voice(
+                active: true,
+                timbre: .feltPiano,
+                frequency: 261.63,
+                velocity: 0.62,
+                decaySeconds: 2.2,
+                brightness: 0.92,
+                pan: 0.0
+            )
+            let res = try runOfflineDualBusRender(
+                sampleRate: sr,
+                blocks: 16,
+                blockSize: 512,
+                drySnapshot: dry,
+                wetSnapshot: wet
+            ) { lBuf, rBuf in
+                for i in 0..<lBuf.count {
+                    if !lBuf[i].isFinite || !rBuf[i].isFinite {
+                        allFinite = false
+                    }
+                }
+            }
+            return res.peak
+        }
+
+        let p44 = try renderRate(44_100.0)
+        let p48 = try renderRate(48_000.0)
+        let ratio = p48 > 0.0001 ? (p44 / p48) : 0.0
+        return RealTimeHardeningMetrics(
+            maxContentionStepDelta: maxStep,
+            contentionTailAmplitude: tailAmp,
+            peak44k: p44,
+            peak48k: p48,
+            sampleRateParityRatio: ratio,
+            allFinite: allFinite
+        )
     }
 }

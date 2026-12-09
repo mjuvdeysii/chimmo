@@ -251,6 +251,7 @@ public final class ResonanceViewModel: ObservableObject {
     private var ambientMusicTask: Task<Void, Never>?
     private var lastAcousticTickMonotonic: Double = CACurrentMediaTime()
     private var isSceneActive: Bool = true
+    private var wasInterruptedBySystem: Bool = false
     private var routeObserverToken: NSObjectProtocol?
     private var statsCancellable: AnyCancellable?
     private var audioReady: Bool = false
@@ -312,6 +313,11 @@ public final class ResonanceViewModel: ObservableObject {
         s.onPlaybackInterruptedBySystem = { [weak self] in
             Task { @MainActor [weak self] in
                 self?.pauseFromSystemInterruption()
+            }
+        }
+        s.onPlaybackResumedBySystem = { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.resumeFromSystemInterruption()
             }
         }
 
@@ -1168,6 +1174,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     private func pauseFromSystemInterruption() {
+        wasInterruptedBySystem = isResonancePlaying || tidestonePhase.isRunning
         if tidestonePhase == .runningEbb {
             tidestonePausedFraction = currentRawTidestoneFraction(at: Date())
             tidestonePhase = .pausedEbb
@@ -1195,9 +1202,31 @@ public final class ResonanceViewModel: ObservableObject {
             sleepRemainingSeconds = 0
         }
         activeCapsule = nil
-        synth.stopBrainwaveBed()
-        synth.silenceAll()
         stats.flush()
+        syncTidestoneSharedSnapshot()
+        syncNowPlaying()
+        updateScreenIdleTimerPolicy()
+    }
+
+    private func resumeFromSystemInterruption() {
+        guard wasInterruptedBySystem, !capturePipeline.isRecording else { return }
+        wasInterruptedBySystem = false
+        let nowEpoch = Date().timeIntervalSince1970
+        if tidestonePhase == .pausedEbb {
+            tidestonePhaseStartEpoch = nowEpoch - tidestonePausedFraction * tidestonePhaseDurationSeconds
+            tidestonePhase = .runningEbb
+        } else if tidestonePhase == .pausedFloodRest {
+            tidestonePhaseStartEpoch = nowEpoch - tidestonePausedFraction * tidestonePhaseDurationSeconds
+            tidestonePhase = .runningFloodRest
+        }
+        isResonancePlaying = true
+        lastAcousticTickMonotonic = CACurrentMediaTime()
+        resumeArmedSleepDeadlineIfNeeded()
+        synth.setSleepFadeMultiplier(1.0)
+        synth.setTidalHorizonProgress(tidestoneEbbProgress)
+        pushSynthBedState()
+        updateAmbientMusicLoopForCurrentState(restartTrack: false)
+        ensureAcousticProgressLoopIfPlaying()
         syncTidestoneSharedSnapshot()
         syncNowPlaying()
         updateScreenIdleTimerPolicy()
@@ -1252,6 +1281,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func startResonancePlayback() {
+        wasInterruptedBySystem = false
         stopSpecimenPlayback()
         prepareAudioEngineIfNeeded()
         isResonancePlaying = true
@@ -1278,6 +1308,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func pauseResonancePlayback() {
+        wasInterruptedBySystem = false
         isResonancePlaying = false
         liveAcousticEnergy = 0.0
         stopAmbientMusicLoop()
