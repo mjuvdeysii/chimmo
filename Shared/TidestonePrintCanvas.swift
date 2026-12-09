@@ -76,8 +76,8 @@ public enum MeadowSkylightScene {
     }
 
     public static func foothillV(u: Double) -> Double {
-        let x = max(0.0, min(1.0, u))
-        return 0.575 - 0.048 * cos(x * .pi * 1.32 - 0.42) + 0.018 * sin(x * .pi * 2.9 + 0.2)
+        let x = u.isFinite ? max(0.0, min(1.0, u)) : 0.5
+        return 0.48 * farMountainV(u: x) + 0.52 * midHillV(u: x) + 0.012 * sin(x * .pi * 2.6 + 0.7)
     }
 
     public static func midHillV(u: Double) -> Double {

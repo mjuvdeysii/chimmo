@@ -1041,7 +1041,7 @@ function farMountainV(u) {
   return 0.505 - 0.068 * Math.sin(u * Math.PI * 1.18 + 0.18) - 0.026 * Math.cos(u * Math.PI * 2.6 - 0.5);
 }
 function foothillV(u) {
-  return 0.575 - 0.048 * Math.cos(u * Math.PI * 1.32 - 0.42) + 0.018 * Math.sin(u * Math.PI * 2.9 + 0.2);
+  return 0.48 * farMountainV(u) + 0.52 * midHillV(u) + 0.012 * Math.sin(u * Math.PI * 2.6 + 0.7);
 }
 function midHillV(u) {
   return 0.648 - 0.070 * Math.sin(u * Math.PI * 0.92 - 0.25) + 0.022 * Math.sin(u * Math.PI * 2.1 + 0.4);
