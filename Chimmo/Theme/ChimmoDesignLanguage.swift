@@ -289,6 +289,77 @@ public enum StorybookSurfaceClarityPolicy: Sendable {
     }
 }
 
+/// Pure VoiceOver spatial tide descriptor, milestone stepper, and Dynamic Type AX1-AX5 layout policy.
+public enum TidestoneAccessibilityDescriptor: Sendable {
+    /// Deterministic stone-emergence milestones (`满潮 0%` -> `半潮 50%` -> `潮尽 90%`) for VoiceOver rotor/action jumps.
+    public static let spatialMilestones: [Double] = [0.0, 0.50, 0.90]
+
+    /// Builds a calm, spatial VoiceOver readout describing water level, exposed stones, soundscape, optional remaining time, and optional optical luminance.
+    public static func spatialTideAnnouncement(
+        ebbProgress: Double,
+        exposedStoneCount: Int,
+        stageHeadline: String,
+        readingDescription: String,
+        soundTitle: String,
+        remainingLabel: String? = nil,
+        showRemaining: Bool = false,
+        luminancePercent: Int? = nil
+    ) -> String {
+        let clamped = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
+        let pct = Int((clamped * 100.0).rounded())
+        let stones = max(1, min(3, exposedStoneCount))
+
+        var parts: [String] = [
+            "\(stageHeadline) \(pct)%",
+            "\(stones)/3",
+            readingDescription
+        ]
+        if !soundTitle.isEmpty {
+            parts.append(soundTitle)
+        }
+        if showRemaining, let remainingLabel, !remainingLabel.isEmpty {
+            parts.append(remainingLabel)
+        }
+        if let luminancePercent {
+            let clampedLum = max(15, min(100, luminancePercent))
+            parts.append("\(clampedLum)%")
+        }
+        return parts.joined(separator: "，")
+    }
+
+    /// Steps cleanly between the 3 spatial intertidal stone milestones (`0.0 -> 0.50 -> 0.90`) for VoiceOver navigation.
+    public static func nextMilestoneProgress(from current: Double, forward: Bool) -> Double {
+        let clamped = current.isFinite ? max(0.0, min(1.0, current)) : 0.0
+        if forward {
+            for m in spatialMilestones where m > clamped + 0.04 {
+                return m
+            }
+            return spatialMilestones.last ?? 0.90
+        } else {
+            for m in spatialMilestones.reversed() where m < clamped - 0.04 {
+                return m
+            }
+            return spatialMilestones.first ?? 0.0
+        }
+    }
+
+    /// Returns true when Dynamic Type is in Accessibility AX1–AX5 tiers and horizontal control bars should stack cleanly.
+    public static func usesStackedAccessibilityLayout(for size: DynamicTypeSize) -> Bool {
+        size.isAccessibilitySize
+    }
+
+    /// Adaptive column count for the 6 natural white noise pebbles across standard, large, and extreme AX5 font scales.
+    public static func naturalPebbleColumnCount(for size: DynamicTypeSize) -> Int {
+        if size >= .accessibility3 {
+            return 2
+        }
+        if size >= .xxLarge {
+            return 3
+        }
+        return 6
+    }
+}
+
 /// Nested radius scale descending cleanly from stage to tile.
 public enum ChimmoRadius {
     public static let stage: CGFloat = 24

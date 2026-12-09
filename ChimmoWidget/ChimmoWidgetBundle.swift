@@ -62,6 +62,10 @@ struct TidestoneTimelineProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (TidestoneWidgetEntry) -> Void) {
+        if context.isPreview {
+            completion(placeholder(in: context))
+            return
+        }
         let now = Date()
         let loaded = TidestoneSharedStore.load()
         completion(TidestoneWidgetEntry(date: now, state: loaded))
@@ -123,7 +127,12 @@ struct TidestoneHomeWidget: Widget {
 private struct TidestoneHomeWidgetView: View {
     let entry: TidestoneWidgetEntry
     @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.colorScheme) private var scheme
+
+    private var isAccentedOrStandBy: Bool {
+        renderingMode != .fullColor
+    }
 
     private var isNight: Bool {
         entry.state.isNightAppearance || scheme == .dark
@@ -134,31 +143,40 @@ private struct TidestoneHomeWidgetView: View {
     }
 
     private var primaryInk: Color {
-        pal.color(isNight ? 0xECEBE4 : 0x223630)
+        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0xECEBE4 : 0x223630)
     }
 
     private var secondaryInk: Color {
-        pal.color(isNight ? 0x9BA69E : 0x565F57)
+        isAccentedOrStandBy ? .secondary : pal.color(isNight ? 0x9BA69E : 0x565F57)
     }
 
     private var seaAccent: Color {
-        pal.color(isNight ? 0x7ECBC5 : 0x244D49)
+        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0x7ECBC5 : 0x244D49)
     }
 
     private var rustAccent: Color {
-        pal.color(pal.chopRustHex)
+        isAccentedOrStandBy ? .primary : pal.color(pal.chopRustHex)
     }
 
     private var chipSurface: Color {
-        pal.color(isNight ? 0x1A2526 : 0xEAE8DD)
+        isAccentedOrStandBy ? Color.primary.opacity(0.10) : pal.color(isNight ? 0x1A2526 : 0xEAE8DD)
     }
 
     private var contrastOnAccent: Color {
-        pal.color(isNight ? 0x090E0F : 0xFAF8F1)
+        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0x090E0F : 0xFAF8F1)
     }
 
     private var isActiveSession: Bool {
         entry.state.mode == .whiteNoise ? entry.state.isPlayingAudio : entry.state.phase.isRunning
+    }
+
+    private var primaryActionLabel: String {
+        if isActiveSession {
+            return String(localized: "action_pause", defaultValue: "暂停")
+        }
+        return entry.state.mode == .whiteNoise
+            ? String(localized: "ts_begin_wn", defaultValue: "开启白噪音")
+            : String(localized: "ts_begin_ebb", defaultValue: "开始退潮")
     }
 
     var body: some View {
@@ -172,10 +190,30 @@ private struct TidestoneHomeWidgetView: View {
         }
     }
 
-    // Small Face: Framed woodcut plate + stage reading + 1-tap interactive Play/Pause
-    private var smallFace: some View {
-        VStack(spacing: 8) {
-            Link(destination: TidestoneLinks.fullScreen) {
+    @ViewBuilder
+    private func widgetPlateGraphic(showChop: Bool) -> some View {
+        if isAccentedOrStandBy {
+            ZStack {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.35), lineWidth: 1.2)
+                VStack(spacing: 6) {
+                    TidestoneThreeStonesGlyph(
+                        exposedCount: entry.stage.exposedStoneCount,
+                        accent: .primary,
+                        submergedColor: .secondary.opacity(0.32)
+                    )
+                    .frame(width: family == .systemLarge ? 92 : 52, height: family == .systemLarge ? 62 : 35)
+                    .widgetAccentable()
+                    Text(entry.stage.compactReading)
+                        .font(.system(size: family == .systemLarge ? 13 : 10.5, weight: .semibold, design: .serif))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .padding(8)
+            }
+        } else {
+            ZStack(alignment: .bottomTrailing) {
                 TidestonePlateCanvasView(
                     ebbProgress: entry.ebbProgress,
                     isNight: isNight,
@@ -184,7 +222,20 @@ private struct TidestoneHomeWidgetView: View {
                     compactDetail: true,
                     deckledClip: true
                 )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if showChop {
+                    TidestoneArtistChopView(size: family == .systemLarge ? 17 : 15, isNight: isNight)
+                        .padding(family == .systemLarge ? 8 : 6)
+                }
+            }
+        }
+    }
+
+    // Small Face: Framed woodcut plate + stage reading + 1-tap interactive Play/Pause
+    private var smallFace: some View {
+        VStack(spacing: 7) {
+            Link(destination: TidestoneLinks.fullScreen) {
+                widgetPlateGraphic(showChop: false)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
             HStack(spacing: 6) {
@@ -193,22 +244,34 @@ private struct TidestoneHomeWidgetView: View {
                         .font(.system(size: 13, weight: .bold, design: .serif))
                         .foregroundStyle(primaryInk)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Text("\(entry.state.mode.shortTitle) · \(entry.state.washDescriptor.title)")
                         .font(.system(size: 10.5, weight: .medium))
                         .foregroundStyle(secondaryInk)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
 
                 Spacer(minLength: 2)
 
                 Button(intent: ToggleTidestonePlaybackIntent()) {
                     Image(systemName: isActiveSession ? "pause.fill" : "play.fill")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(contrastOnAccent)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(isActiveSession ? rustAccent : seaAccent))
+                        .frame(width: 36, height: 36)
+                        .background {
+                            if isAccentedOrStandBy {
+                                Circle()
+                                    .strokeBorder(Color.primary, lineWidth: 1.4)
+                                    .widgetAccentable()
+                            } else {
+                                Circle().fill(isActiveSession ? rustAccent : seaAccent)
+                            }
+                        }
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(primaryActionLabel)
             }
         }
         .padding(11)
@@ -219,22 +282,11 @@ private struct TidestoneHomeWidgetView: View {
     private var mediumFace: some View {
         HStack(spacing: 12) {
             Link(destination: TidestoneLinks.fullScreen) {
-                ZStack(alignment: .bottomTrailing) {
-                    TidestonePlateCanvasView(
-                        ebbProgress: entry.ebbProgress,
-                        isNight: isNight,
-                        wash: entry.state.washDescriptor,
-                        isPlaying: false,
-                        compactDetail: true,
-                        deckledClip: true
-                    )
-                    TidestoneArtistChopView(size: 15, isNight: isNight)
-                        .padding(6)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                widgetPlateGraphic(showChop: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
-            VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 5) {
                     TidestoneThreeStonesGlyph(
                         exposedCount: entry.stage.exposedStoneCount,
@@ -242,11 +294,13 @@ private struct TidestoneHomeWidgetView: View {
                         submergedColor: secondaryInk.opacity(0.28)
                     )
                     .frame(width: 18, height: 13)
+                    .widgetAccentable()
 
                     Text(entry.statusBadge)
                         .font(.system(size: 15, weight: .bold, design: .serif))
                         .foregroundStyle(primaryInk)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.8)
 
                     Spacer(minLength: 2)
                 }
@@ -264,11 +318,21 @@ private struct TidestoneHomeWidgetView: View {
                         Text(entry.state.mode.shortTitle)
                             .font(.system(size: 11, weight: .bold, design: .serif))
                             .foregroundStyle(primaryInk)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
-                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(chipSurface))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity, minHeight: 32)
+                            .background {
+                                if isAccentedOrStandBy {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .strokeBorder(Color.primary.opacity(0.42), lineWidth: 1)
+                                } else {
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(chipSurface)
+                                }
+                            }
+                            .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(entry.state.mode.shortTitle)
 
                     Button(intent: CycleTidestoneSoundIntent()) {
                         HStack(spacing: 3) {
@@ -277,36 +341,51 @@ private struct TidestoneHomeWidgetView: View {
                             Text(entry.state.washDescriptor.title)
                                 .font(.system(size: 11, weight: .bold, design: .serif))
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.8)
                         }
                         .foregroundStyle(primaryInk)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(chipSurface))
+                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .background {
+                            if isAccentedOrStandBy {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .strokeBorder(Color.primary.opacity(0.42), lineWidth: 1)
+                            } else {
+                                RoundedRectangle(cornerRadius: 8, style: .continuous).fill(chipSurface)
+                            }
+                        }
+                        .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(entry.state.washDescriptor.title)
                 }
 
                 // Interactive Row 2: Primary Start/Pause Tide Button
                 Button(intent: ToggleTidestonePlaybackIntent()) {
                     HStack(spacing: 5) {
                         Image(systemName: isActiveSession ? "pause.fill" : "play.fill")
-                            .font(.system(size: 11, weight: .bold))
-                        Text(isActiveSession
-                             ? String(localized: "action_pause", defaultValue: "暂停")
-                             : (entry.state.mode == .whiteNoise
-                                ? String(localized: "ts_begin_wn", defaultValue: "开启白噪音")
-                                : String(localized: "ts_begin_ebb", defaultValue: "开始退潮")))
+                            .font(.system(size: 11.5, weight: .bold))
+                        Text(primaryActionLabel)
                             .font(.system(size: 12, weight: .bold, design: .serif))
                             .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(contrastOnAccent)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(isActiveSession ? rustAccent : seaAccent))
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .background {
+                        if isAccentedOrStandBy {
+                            Capsule()
+                                .strokeBorder(Color.primary, lineWidth: 1.4)
+                                .widgetAccentable()
+                        } else {
+                            Capsule().fill(isActiveSession ? rustAccent : seaAccent)
+                        }
+                    }
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(primaryActionLabel)
             }
-            .frame(width: 142)
+            .frame(width: 146)
         }
         .padding(12)
         .widgetURL(TidestoneLinks.fullScreen)
@@ -315,8 +394,11 @@ private struct TidestoneHomeWidgetView: View {
     // Large Face: Full Editorial Mounted Print + Mini Tide Ruler + 3-Mode & Soundscape Interactive Console
     private var largeFace: some View {
         VStack(alignment: .leading, spacing: 9) {
-            HStack(alignment: .firstTextBaseline) {
+            HStack(alignment: .center) {
                 HStack(spacing: 6) {
+                    if !isAccentedOrStandBy {
+                        TidestoneBrandCrestView(isNight: isNight, size: 19)
+                    }
                     Text(String(localized: "ts_brand_short", defaultValue: "石候"))
                         .font(.system(size: 16, weight: .bold, design: .serif))
                         .foregroundStyle(primaryInk)
@@ -330,18 +412,13 @@ private struct TidestoneHomeWidgetView: View {
                 Text("\(entry.statusBadge) · \(entry.stage.compactReading)")
                     .font(.system(size: 12, weight: .semibold, design: .serif))
                     .foregroundStyle(secondaryInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
 
             Link(destination: TidestoneLinks.fullScreen) {
-                TidestonePlateCanvasView(
-                    ebbProgress: entry.ebbProgress,
-                    isNight: isNight,
-                    wash: entry.state.washDescriptor,
-                    isPlaying: false,
-                    compactDetail: false,
-                    deckledClip: true
-                )
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                widgetPlateGraphic(showChop: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
             // Mini Non-Numeric Tide Ruler Gauge
@@ -371,6 +448,7 @@ private struct TidestoneHomeWidgetView: View {
                 }
             }
             .frame(height: 16)
+            .widgetAccentable()
 
             // Interactive Bottom Bar: 3 Direct Modes + Sound Switcher + Play/Pause
             HStack(spacing: 6) {
@@ -380,14 +458,23 @@ private struct TidestoneHomeWidgetView: View {
                         Text(item.domainMode.shortTitle)
                             .font(.system(size: 11.5, weight: .bold, design: .serif))
                             .foregroundStyle(active ? contrastOnAccent : primaryInk)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                             .padding(.horizontal, 10)
-                            .padding(.vertical, 7)
-                            .background(
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(active ? seaAccent : chipSurface)
-                            )
+                            .frame(minHeight: 34)
+                            .background {
+                                if isAccentedOrStandBy {
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .strokeBorder(Color.primary.opacity(active ? 1.0 : 0.35), lineWidth: active ? 1.4 : 1.0)
+                                } else {
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .fill(active ? seaAccent : chipSurface)
+                                }
+                            }
+                            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(item.domainMode.shortTitle)
                 }
 
                 Button(intent: CycleTidestoneSoundIntent()) {
@@ -396,13 +483,24 @@ private struct TidestoneHomeWidgetView: View {
                             .font(.system(size: 10.5, weight: .semibold))
                         Text(entry.state.washDescriptor.title)
                             .font(.system(size: 11.5, weight: .bold, design: .serif))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(primaryInk)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(chipSurface))
+                    .frame(minHeight: 34)
+                    .background {
+                        if isAccentedOrStandBy {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.35), lineWidth: 1)
+                        } else {
+                            RoundedRectangle(cornerRadius: 9, style: .continuous).fill(chipSurface)
+                        }
+                    }
+                    .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(entry.state.washDescriptor.title)
 
                 Spacer(minLength: 2)
 
@@ -414,13 +512,24 @@ private struct TidestoneHomeWidgetView: View {
                              ? String(localized: "action_pause", defaultValue: "暂停")
                              : String(localized: "ts_start_ebb", defaultValue: "退潮"))
                             .font(.system(size: 12, weight: .bold, design: .serif))
+                            .lineLimit(1)
                     }
                     .foregroundStyle(contrastOnAccent)
                     .padding(.horizontal, 14)
-                    .padding(.vertical, 7)
-                    .background(Capsule().fill(isActiveSession ? rustAccent : seaAccent))
+                    .frame(minHeight: 34)
+                    .background {
+                        if isAccentedOrStandBy {
+                            Capsule()
+                                .strokeBorder(Color.primary, lineWidth: 1.4)
+                                .widgetAccentable()
+                        } else {
+                            Capsule().fill(isActiveSession ? rustAccent : seaAccent)
+                        }
+                    }
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(primaryActionLabel)
             }
         }
         .padding(14)
@@ -455,21 +564,33 @@ private struct TidestoneLockWidgetView: View {
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
-                VStack(spacing: 2) {
+                Circle()
+                    .stroke(Color.secondary.opacity(0.25), lineWidth: 2.5)
+                    .padding(2)
+                Circle()
+                    .trim(from: 0, to: CGFloat(max(0.06, min(1.0, entry.ebbProgress))))
+                    .stroke(Color.primary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(2)
+                    .widgetAccentable()
+                VStack(spacing: 1.5) {
                     TidestoneThreeStonesGlyph(
                         exposedCount: entry.stage.exposedStoneCount,
                         accent: .primary,
                         submergedColor: .secondary.opacity(0.32)
                     )
-                    .frame(width: 28, height: 19)
+                    .frame(width: 26, height: 17)
                     Text(entry.stage.title)
-                        .font(.system(size: 9.5, weight: .bold, design: .serif))
+                        .font(.system(size: 9.0, weight: .bold, design: .serif))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.72)
+                        .padding(.horizontal, 4)
                 }
             }
             .widgetURL(TidestoneLinks.fullScreen)
 
         default:
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 3.5) {
                 HStack(spacing: 6) {
                     TidestoneThreeStonesGlyph(
                         exposedCount: entry.stage.exposedStoneCount,
@@ -477,26 +598,44 @@ private struct TidestoneLockWidgetView: View {
                         submergedColor: .secondary.opacity(0.32)
                     )
                     .frame(width: 22, height: 15)
+                    .widgetAccentable()
 
                     Text("\(String(localized: "ts_brand_short", defaultValue: "石候")) · \(entry.statusBadge)")
                         .font(.system(size: 13, weight: .bold, design: .serif))
                         .lineLimit(1)
+                        .minimumScaleFactor(0.82)
                 }
 
                 Text("\(entry.state.mode.title) · \(entry.state.washDescriptor.title)")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
 
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.secondary.opacity(0.28))
-                        Capsule()
-                            .fill(Color.primary)
-                            .frame(width: max(6, geo.size.width * CGFloat(entry.ebbProgress)))
+                Canvas { ctx, size in
+                    let y = size.height - 1.5
+                    var base = Path()
+                    base.move(to: CGPoint(x: 0, y: y))
+                    base.addLine(to: CGPoint(x: size.width, y: y))
+                    ctx.stroke(base, with: .color(.secondary.opacity(0.32)), lineWidth: 1)
+                    for i in 0...16 {
+                        let tx = CGFloat(i) / 16.0 * size.width
+                        let th: CGFloat = i.isMultiple(of: 4) ? 5.5 : 3.0
+                        var tick = Path()
+                        tick.move(to: CGPoint(x: tx, y: y - th))
+                        tick.addLine(to: CGPoint(x: tx, y: y))
+                        ctx.stroke(tick, with: .color(.secondary.opacity(i.isMultiple(of: 4) ? 0.72 : 0.36)), lineWidth: 1)
                     }
+                    let px = CGFloat(max(0.0, min(1.0, entry.ebbProgress))) * size.width
+                    var ptr = Path()
+                    ptr.move(to: CGPoint(x: px - 3.5, y: 0.5))
+                    ptr.addLine(to: CGPoint(x: px + 3.5, y: 0.5))
+                    ptr.addLine(to: CGPoint(x: px, y: 5.5))
+                    ptr.closeSubpath()
+                    ctx.fill(ptr, with: .color(.primary))
                 }
-                .frame(height: 4)
+                .frame(height: 11)
+                .widgetAccentable()
             }
             .widgetURL(TidestoneLinks.fullScreen)
         }
@@ -544,10 +683,13 @@ struct TidestoneLiveActivity: Widget {
                     }
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack(spacing: 10) {
+                    let isIslandActive = (shared.phase.isRunning || shared.isPlayingAudio)
+                    HStack(spacing: 8) {
                         Text(stage.compactReading)
                             .font(.system(.caption, design: .serif))
                             .foregroundStyle(Color.white.opacity(0.75))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
 
                         Spacer()
 
@@ -559,30 +701,44 @@ struct TidestoneLiveActivity: Widget {
                             .font(.system(size: 11.5, weight: .bold, design: .serif))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 11)
-                            .padding(.vertical, 6)
+                            .frame(minHeight: 34)
                             .background(Capsule().fill(Color.white.opacity(0.14)))
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(shared.washDescriptor.title)
 
                         if shared.mode == .pomodoro {
                             Button(intent: AdvanceTidestonePhaseIntent()) {
                                 Image(systemName: "forward.end.fill")
-                                    .font(.system(size: 11, weight: .bold))
+                                    .font(.system(size: 12, weight: .bold))
                                     .foregroundStyle(.white)
-                                    .frame(width: 30, height: 30)
+                                    .frame(width: 34, height: 34)
                                     .background(Circle().fill(Color.white.opacity(0.14)))
+                                    .contentShape(Circle())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel(
+                                shared.phase.isRestFlood
+                                    ? String(localized: "ts_begin_ebb", defaultValue: "开始退潮")
+                                    : String(localized: "ts_island_rest_short", defaultValue: "休整")
+                            )
                         }
 
                         Button(intent: ToggleTidestonePlaybackIntent()) {
-                            Image(systemName: (shared.phase.isRunning || shared.isPlayingAudio) ? "pause.fill" : "play.fill")
-                                .font(.system(size: 11.5, weight: .bold))
+                            Image(systemName: isIslandActive ? "pause.fill" : "play.fill")
+                                .font(.system(size: 12, weight: .bold))
                                 .foregroundStyle(Color.black)
-                                .frame(width: 30, height: 30)
-                                .background(Circle().fill((shared.phase.isRunning || shared.isPlayingAudio) ? rust : seaTeal))
+                                .frame(width: 34, height: 34)
+                                .background(Circle().fill(isIslandActive ? rust : seaTeal))
+                                .contentShape(Circle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel(
+                            isIslandActive
+                                ? String(localized: "action_pause", defaultValue: "暂停")
+                                : String(localized: "ts_begin_ebb", defaultValue: "开始退潮")
+                        )
                     }
                     .padding(.top, 4)
                 }
@@ -658,21 +814,31 @@ private struct TidestoneLockScreenBannerView: View {
 
             Button(intent: CycleTidestoneSoundIntent()) {
                 Image(systemName: shared.washDescriptor.symbolName)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(seaTeal)
-                    .frame(width: 34, height: 34)
+                    .frame(width: 38, height: 38)
                     .background(Circle().fill(Color.white.opacity(0.10)))
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(shared.washDescriptor.title)
 
             Button(intent: ToggleTidestonePlaybackIntent()) {
                 Image(systemName: active ? "pause.fill" : "play.fill")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(Color.black)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 40, height: 40)
                     .background(Circle().fill(active ? rust : seaTeal))
+                    .contentShape(Circle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(
+                active
+                    ? String(localized: "action_pause", defaultValue: "暂停")
+                    : (shared.mode == .whiteNoise
+                       ? String(localized: "ts_begin_wn", defaultValue: "开启白噪音")
+                       : String(localized: "ts_begin_ebb", defaultValue: "开始退潮"))
+            )
         }
         .padding(14)
         .opacity(dim ? 0.86 : 1.0)

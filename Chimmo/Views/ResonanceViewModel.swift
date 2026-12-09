@@ -1957,21 +1957,29 @@ public final class ResonanceViewModel: ObservableObject {
                         totalDuration: totalDuration,
                         visualMode: .orbitalDisc
                     )
+                    let member = ChimmoMember.from(degree: bead.degree)
+                    let dyn = FeltPianoSynth.expressiveNoteDynamics(
+                        noteIndex: nextNoteIdx - 1,
+                        totalNotes: notes.count,
+                        isDownbeat: nextNoteIdx == 1,
+                        isTriadPillar: member.isTriadPillar,
+                        baseVelocity: 0.62,
+                        baseBrightness: 0.96
+                    )
                     self.synth.playNote(
                         frequency: hz,
-                        velocity: 0.62,
+                        velocity: dyn.velocity,
                         decay: max(0.85, dur * 1.45),
-                        brightness: 0.96,
+                        brightness: dyn.brightness,
                         timbre: timbre,
-                        delaySeconds: 0.0,
+                        delaySeconds: dyn.microRubatoSeconds,
                         pan: pan
                     )
                     if self.hapticsEnabled {
-                        let m = ChimmoMember.from(degree: bead.degree)
                         AcousticHapticsEngine.shared.playPlaybackNotePulse(
                             laneIndex: bead.degree - 1,
-                            isHome: m.isTriadPillar,
-                            isTension: m.isTensionDegree,
+                            isHome: member.isTriadPillar,
+                            isTension: member.isTensionDegree,
                             isDownbeat: nextNoteIdx == 1
                         )
                     }
@@ -2089,13 +2097,22 @@ public final class ResonanceViewModel: ObservableObject {
                             totalDuration: totalDuration,
                             visualMode: .orbitalDisc
                         )
+                        let member = ChimmoMember.from(degree: bead.degree)
+                        let dyn = FeltPianoSynth.expressiveNoteDynamics(
+                            noteIndex: nextNoteIdx - 1,
+                            totalNotes: notes.count,
+                            isDownbeat: nextNoteIdx == 1,
+                            isTriadPillar: member.isTriadPillar,
+                            baseVelocity: 0.48,
+                            baseBrightness: 0.88
+                        )
                         self.synth.playNote(
                             frequency: hz,
-                            velocity: 0.48,
+                            velocity: dyn.velocity,
                             decay: max(1.0, dur * 1.55),
-                            brightness: 0.88,
+                            brightness: dyn.brightness,
                             timbre: timbre,
-                            delaySeconds: 0.0,
+                            delaySeconds: dyn.microRubatoSeconds,
                             pan: pan
                         )
                         self.musicNotePulse &+= 1
@@ -2259,7 +2276,7 @@ public final class ResonanceViewModel: ObservableObject {
             accentHex: isNight ? 0x7ECBC5 : 0x244D49,
             isNight: isNight,
             ebbProgress: tidestoneEbbProgress,
-            wash: washKind
+            wash: TidestoneWashDescriptor(rawValue: washKind.rawValue) ?? .kilnOvertone
         )
     }
 }

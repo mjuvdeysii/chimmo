@@ -1,9 +1,82 @@
 import QuartzCore
 import SwiftUI
 
+/// Deterministic museum gallery layout metrics for Full-Screen Quiet Viewing across iPhone & iPad Portrait/Landscape.
+public struct TidestoneDeskLayoutMetrics: Sendable, Equatable {
+    public let isLandscape: Bool
+    public let isRegularPad: Bool
+    public let isCompactWidth: Bool
+    public let plateMaxWidth: CGFloat
+    public let topSpacerMin: CGFloat
+    public let bottomSpacerMin: CGFloat
+    public let horizontalPadding: CGFloat
+    public let dockMaxWidth: CGFloat
+    public let showSignature: Bool
+    public let isOLEDAmberActive: Bool
+    public let resolvedPaletteStyle: TidestonePaletteStyle
+
+    public static func compute(
+        viewportSize: CGSize,
+        isNight: Bool,
+        luminance: Double
+    ) -> TidestoneDeskLayoutMetrics {
+        let w = max(320, viewportSize.width)
+        let h = max(320, viewportSize.height)
+        let isLandscape = w > h
+        let isRegularPad = min(w, h) >= 700
+        let isCompactWidth = w < 395
+        let clampedLum = luminance.isFinite ? max(0.15, min(1.0, luminance)) : 1.0
+        let oledAmber = isNight && clampedLum <= 0.42
+        let style: TidestonePaletteStyle = oledAmber ? .oledAmber : (isNight ? .nightBasalt : .dayPaper)
+
+        let hPad: CGFloat = isRegularPad ? (isLandscape ? 48 : 36) : (isLandscape ? 28 : 16)
+        let showSig = !isLandscape || h > 360
+        let signatureReserve: CGFloat = showSig ? 44 : 18
+
+        let plateMaxW: CGFloat
+        let topMin: CGFloat
+        let bottomMin: CGFloat
+        if isLandscape {
+            let availH = max(140, h - (isRegularPad ? 132 : 84) - signatureReserve)
+            plateMaxW = min(w - hPad * 2, availH * 1.44, isRegularPad ? 1040 : 820)
+            topMin = isRegularPad ? 22 : 14
+            bottomMin = isRegularPad ? 48 : 36
+        } else {
+            // Museum optical center: 0.382 top / 0.618 bottom golden-ratio vertical balance
+            let maxW = min(w - hPad * 2, isRegularPad ? 860 : 540)
+            let plateH = maxW / 1.44 + signatureReserve
+            let freeV = max(64, h - plateH - 48)
+            plateMaxW = maxW
+            topMin = max(36, freeV * 0.382)
+            bottomMin = max(58, freeV * 0.618)
+        }
+
+        let dockMaxW: CGFloat = isRegularPad ? 720 : (isLandscape ? 680 : 580)
+        return TidestoneDeskLayoutMetrics(
+            isLandscape: isLandscape,
+            isRegularPad: isRegularPad,
+            isCompactWidth: isCompactWidth,
+            plateMaxWidth: plateMaxW,
+            topSpacerMin: topMin,
+            bottomSpacerMin: bottomMin,
+            horizontalPadding: hPad,
+            dockMaxWidth: dockMaxW,
+            showSignature: showSig,
+            isOLEDAmberActive: oledAmber,
+            resolvedPaletteStyle: style
+        )
+    }
+
+    /// Quantizes luminance (`0.15...1.0`) into discrete 10% tactile detent notches for bedside dimming.
+    public static func dimmerDetentIndex(for luminance: Double) -> Int {
+        let clamped = luminance.isFinite ? max(0.15, min(1.0, luminance)) : 1.0
+        return Int((clamped * 10.0).rounded())
+    }
+}
+
 /// Primary Full-Screen / Desk-Stand Ambient Interaction Surface (`屏幕满屏静观交互`):
-/// Adapts across Portrait and Landscape, keeping the woodcut intertidal plate as 90%+ of the viewport,
-/// with peripheral 3-stone time reading, auto-hiding translucent paper controls, vertical-swipe bedside optical dimmer (15%–100%),
+/// Adapts across iPhone & iPad Portrait/Landscape with museum golden-ratio framing, true-black OLED Amber bedside mode,
+/// damped spring translucent paper dock, 10%-detent vertical optical dimmer (15%–100%),
 /// imperceptible 4-minute OLED Lissajous pixel-shift protection, non-modal 5s reset undo, and one-tap `潮笺` keepsake imprint.
 public struct TidestoneFullScreenView: View {
     @ObservedObject public var vm: ResonanceViewModel
@@ -11,6 +84,9 @@ public struct TidestoneFullScreenView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.dynamicTypeSize) private var type
     @Environment(\.colorScheme) private var systemScheme
 
     @State private var isHUDVisible: Bool = true
@@ -21,10 +97,15 @@ public struct TidestoneFullScreenView: View {
     @State private var dragAxisLocked: DragAxis? = nil
     @State private var dragStartProgress: Double? = nil
     @State private var dragStartLuminance: Double? = nil
+    @State private var lastDimmerDetentIndex: Int = -1
 
     private enum DragAxis {
         case horizontalTide
         case verticalDimmer
+    }
+
+    private var hudSpring: Animation? {
+        reduceMotion ? nil : .spring(response: 0.36, dampingFraction: 0.86, blendDuration: 0.08)
     }
 
     public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
@@ -50,13 +131,17 @@ public struct TidestoneFullScreenView: View {
         let shouldTick = !reduceMotion && (vm.isResonancePlaying || vm.tidestonePhase.isRunning)
 
         GeometryReader { geo in
-            let isLandscape = geo.size.width > geo.size.height
+            let layout = TidestoneDeskLayoutMetrics.compute(
+                viewportSize: geo.size,
+                isNight: theme.isNight,
+                luminance: vm.fullScreenLuminance
+            )
 
             ZStack {
-                theme.ambientViewingBackdrop
+                (layout.isOLEDAmberActive ? Color.black : theme.ambientViewingBackdrop)
                     .ignoresSafeArea()
 
-                // Central Living Woodcut Plate (Full-Bleed or Gallery-Mounted with 4-minute OLED Lissajous micro-shift)
+                // Central Living Woodcut Plate (Full-Bleed or Golden-Ratio Gallery-Mounted with 4-minute OLED Lissajous shift)
                 TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !shouldTick)) { timeline in
                     let phaseT = shouldTick ? timeline.date.timeIntervalSinceReferenceDate : 0.0
                     let oledShiftX: CGFloat = (theme.isNight && !isFullBleedCanvas && shouldTick)
@@ -70,31 +155,33 @@ public struct TidestoneFullScreenView: View {
                         TidestonePlateCanvasView(
                             ebbProgress: vm.tidestoneEbbProgress,
                             isNight: theme.isNight,
+                            paletteStyle: layout.resolvedPaletteStyle,
                             phaseTime: phaseT,
                             wash: washDesc,
                             isPlaying: vm.isResonancePlaying,
-                            audioEnergy: vm.liveAcousticEnergy,
                             compactDetail: false,
-                            deckledClip: false
+                            deckledClip: false,
+                            audioEnergy: vm.liveAcousticEnergy
                         )
                         .ignoresSafeArea()
                     } else {
-                        VStack {
-                            Spacer(minLength: isLandscape ? 16 : 44)
+                        VStack(spacing: 0) {
+                            Spacer(minLength: layout.topSpacerMin)
                             TidestoneMountedPlateView(
                                 ebbProgress: vm.tidestoneEbbProgress,
                                 isNight: theme.isNight,
+                                paletteStyle: layout.resolvedPaletteStyle,
                                 phaseTime: phaseT,
                                 wash: washDesc,
                                 isPlaying: vm.isResonancePlaying,
-                                audioEnergy: vm.liveAcousticEnergy,
-                                showSignature: !isLandscape || geo.size.height > 360,
-                                compactDetail: false
+                                showSignature: layout.showSignature,
+                                compactDetail: false,
+                                audioEnergy: vm.liveAcousticEnergy
                             )
                             .offset(x: oledShiftX, y: oledShiftY)
-                            .padding(.horizontal, isLandscape ? 28 : 16)
-                            .frame(maxWidth: isLandscape ? min(geo.size.width - 56, (geo.size.height - 84) * 1.44) : 920)
-                            Spacer(minLength: isLandscape ? 42 : 68)
+                            .padding(.horizontal, layout.horizontalPadding)
+                            .frame(maxWidth: layout.plateMaxWidth + layout.horizontalPadding * 2)
+                            Spacer(minLength: layout.bottomSpacerMin)
                         }
                     }
                 }
@@ -126,10 +213,19 @@ public struct TidestoneFullScreenView: View {
                             case .verticalDimmer:
                                 if dragStartLuminance == nil {
                                     dragStartLuminance = vm.fullScreenLuminance
+                                    lastDimmerDetentIndex = TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: vm.fullScreenLuminance)
                                 }
                                 let baseLum = dragStartLuminance ?? vm.fullScreenLuminance
                                 let deltaLum = Double(-dy) / Double(max(160, geo.size.height * 0.52))
-                                vm.setFullScreenLuminance(baseLum + deltaLum)
+                                let nextLum = max(0.15, min(1.0, baseLum + deltaLum))
+                                vm.setFullScreenLuminance(nextLum)
+                                let nextDetent = TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: nextLum)
+                                if nextDetent != lastDimmerDetentIndex {
+                                    lastDimmerDetentIndex = nextDetent
+                                    if vm.hapticsEnabled {
+                                        AcousticHapticsEngine.shared.playScrubTick()
+                                    }
+                                }
                                 flashDimmerReadout()
 
                             case .none:
@@ -141,23 +237,73 @@ public struct TidestoneFullScreenView: View {
                             dragAxisLocked = nil
                             dragStartProgress = nil
                             dragStartLuminance = nil
+                            lastDimmerDetentIndex = -1
                             if wasAxis != nil {
                                 scheduleHUDAutoHide()
                             }
                         }
                 )
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(String(localized: "ts_plate_vo_label", defaultValue: "石候潮间带版画画布"))
+                .accessibilityValue(
+                    TidestoneAccessibilityDescriptor.spatialTideAnnouncement(
+                        ebbProgress: vm.tidestoneEbbProgress,
+                        exposedStoneCount: vm.currentTidestoneStage.exposedStoneCount,
+                        stageHeadline: vm.tidestoneStageHeadline,
+                        readingDescription: vm.tidestoneReadingDescription,
+                        soundTitle: vm.activeMasterTitle,
+                        remainingLabel: vm.tidestoneMode == .whiteNoise ? nil : vm.formattedRemainingMinutesLabel,
+                        showRemaining: vm.isShowingRemainingTime,
+                        luminancePercent: Int((vm.fullScreenLuminance * 100.0).rounded())
+                    )
+                )
+                .accessibilityHint(String(localized: "ts_fullscreen_plate_vo_hint", defaultValue: "轻点唤出或收起控制栏，上下轻扫调节静观亮度或水位"))
+                .accessibilityAdjustableAction { dir in
+                    if !vm.isTidestoneRulerLocked {
+                        let delta = dir == .increment ? 0.10 : -0.10
+                        vm.scrubTidestoneRuler(to: max(0.0, min(1.0, vm.tidestoneEbbProgress + delta)))
+                    } else {
+                        let delta = dir == .increment ? 0.10 : -0.10
+                        vm.setFullScreenLuminance(vm.fullScreenLuminance + delta)
+                        flashDimmerReadout()
+                    }
+                }
+                .accessibilityAction(named: String(localized: "ts_vo_action_toggle_hud", defaultValue: "唤出或收起控制栏")) {
+                    toggleHUDWithAutoHide()
+                }
+                .accessibilityAction(named: String(localized: "ts_vo_action_play_pause", defaultValue: "播放或暂停")) {
+                    vm.toggleTidestoneSession()
+                }
+                .accessibilityAction(named: String(localized: "ts_vo_action_dim_down", defaultValue: "调暗静观亮度")) {
+                    vm.setFullScreenLuminance(vm.fullScreenLuminance - 0.15)
+                    flashDimmerReadout()
+                }
+                .accessibilityAction(named: String(localized: "ts_vo_action_dim_up", defaultValue: "调亮静观亮度")) {
+                    vm.setFullScreenLuminance(vm.fullScreenLuminance + 0.15)
+                    flashDimmerReadout()
+                }
+                .accessibilityAction(named: String(localized: "ts_vo_action_next_wash", defaultValue: "切换下一自然白噪音")) {
+                    vm.cycleWashKind()
+                }
+                .accessibilityAction(named: String(localized: "trio_spark_vo", defaultValue: "弹一串轻柔琴声")) {
+                    vm.triggerGentleMusicalSpark()
+                }
 
                 // Top & Bottom Calm Peripheral Controls
                 VStack(spacing: 0) {
                     if isHUDVisible {
-                        topControlBar(theme: theme, seaAccent: seaAccent)
-                            .padding(.horizontal, 18)
-                            .padding(.top, isLandscape ? 12 : 10)
+                        topControlBar(theme: theme, seaAccent: seaAccent, isCompactWidth: layout.isCompactWidth)
+                            .padding(.horizontal, layout.isCompactWidth ? 12 : 18)
+                            .padding(.top, layout.isLandscape ? 12 : 10)
                             .transition(.opacity.combined(with: .move(edge: .top)))
                     }
 
                     if isShowingDimmerReadout {
-                        dimmerReadoutPill(theme: theme)
+                        dimmerReadoutPill(theme: theme, isOLEDAmber: layout.isOLEDAmberActive)
+                            .padding(.top, 10)
+                            .transition(.opacity.combined(with: .scale(scale: 0.96)))
+                    } else if dragAxisLocked == .horizontalTide && !vm.isTidestoneRulerLocked {
+                        scrubStagePill(theme: theme, seaAccent: seaAccent)
                             .padding(.top, 10)
                             .transition(.opacity)
                     }
@@ -171,16 +317,20 @@ public struct TidestoneFullScreenView: View {
                     }
 
                     if isHUDVisible {
-                        floatingBottomControlDock(theme: theme, seaAccent: seaAccent, isLandscape: isLandscape)
-                            .padding(.horizontal, isLandscape ? 24 : 16)
-                            .padding(.bottom, 10)
-                            .transition(.opacity.combined(with: .move(edge: .bottom)))
+                        floatingBottomControlDock(
+                            theme: theme,
+                            seaAccent: seaAccent,
+                            dockMaxWidth: layout.dockMaxWidth
+                        )
+                        .padding(.horizontal, layout.isLandscape ? 24 : 16)
+                        .padding(.bottom, 10)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
 
                     // Whisper-quiet peripheral status line (Always legible at glance, zero countdown anxiety)
                     peripheralAmbientFooter(theme: theme, seaAccent: seaAccent)
                         .padding(.horizontal, 20)
-                        .padding(.bottom, isLandscape ? 10 : 14)
+                        .padding(.bottom, layout.isLandscape ? 10 : 14)
                 }
 
                 // Pure Black Bedside Optical Dimmer Veil (never alters system iOS brightness; pass-through hit testing)
@@ -225,30 +375,82 @@ public struct TidestoneFullScreenView: View {
             .keyboardShortcut("r", modifiers: [])
 
             Button("") {
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
+                withAnimation(hudSpring) {
                     isFullBleedCanvas.toggle()
                 }
             }
             .keyboardShortcut("f", modifiers: [])
+
+            Button("") {
+                vm.setFullScreenLuminance(vm.fullScreenLuminance + 0.10)
+                flashDimmerReadout()
+            }
+            .keyboardShortcut(.upArrow, modifiers: [])
+
+            Button("") {
+                vm.setFullScreenLuminance(vm.fullScreenLuminance - 0.10)
+                flashDimmerReadout()
+            }
+            .keyboardShortcut(.downArrow, modifiers: [])
         }
         .frame(width: 0, height: 0)
         .opacity(0)
         .accessibilityHidden(true)
     }
 
-    private func dimmerReadoutPill(theme: ChimmoPalette) -> some View {
+    private func dimmerReadoutPill(theme: ChimmoPalette, isOLEDAmber: Bool) -> some View {
         let pct = Int64((vm.fullScreenLuminance * 100.0).rounded())
-        return HStack(spacing: 6) {
+        let norm = max(0.0, min(1.0, (vm.fullScreenLuminance - 0.15) / 0.85))
+        return HStack(spacing: 8) {
             Image(systemName: vm.fullScreenLuminance < 0.55 ? "sun.min.fill" : "sun.max.fill")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(theme.nightLampGold)
+                .foregroundStyle(isOLEDAmber ? Color(.sRGB, red: 228 / 255.0, green: 184 / 255.0, blue: 116 / 255.0, opacity: 1.0) : theme.nightLampGold)
+
             Text(String(format: String(localized: "ts_dimmer_pct_fmt", defaultValue: "静观亮度 %lld%%"), pct))
                 .font(.system(.caption2, design: .serif).weight(.semibold).monospacedDigit())
                 .foregroundStyle(theme.primaryInk)
+
+            Canvas { ctx, size in
+                let tickCount = 12
+                let activeTicks = Int((norm * Double(tickCount)).rounded())
+                for i in 0..<tickCount {
+                    let x = CGFloat(i) / CGFloat(tickCount - 1) * (size.width - 2) + 1
+                    let lit = i < max(1, activeTicks)
+                    let h: CGFloat = i.isMultiple(of: 3) ? size.height : size.height * 0.62
+                    var p = Path()
+                    p.move(to: CGPoint(x: x, y: (size.height - h) * 0.5))
+                    p.addLine(to: CGPoint(x: x, y: (size.height + h) * 0.5))
+                    ctx.stroke(
+                        p,
+                        with: .color(lit ? theme.nightLampGold : theme.secondaryInk.opacity(0.30)),
+                        style: StrokeStyle(lineWidth: lit ? 1.8 : 1.1, lineCap: .round)
+                    )
+                }
+            }
+            .frame(width: 54, height: 10)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .background(Capsule().fill(theme.cardSurface.opacity(0.92)))
+        .padding(.horizontal, 13)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(theme.cardSurface.opacity(0.94)))
+        .overlay(Capsule().strokeBorder(theme.divider, lineWidth: 1))
+        .allowsHitTesting(false)
+    }
+
+    private func scrubStagePill(theme: ChimmoPalette, seaAccent: Color) -> some View {
+        HStack(spacing: 7) {
+            TidestoneThreeStonesGlyph(
+                exposedCount: vm.currentTidestoneStage.exposedStoneCount,
+                accent: seaAccent,
+                submergedColor: theme.divider
+            )
+            .frame(width: 20, height: 14)
+            Text("\(vm.tidestoneStageHeadline) · \(vm.currentTidestoneStage.compactReading)")
+                .font(.system(.caption2, design: .serif).weight(.semibold))
+                .foregroundStyle(theme.primaryInk)
+        }
+        .padding(.horizontal, 13)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(theme.cardSurface.opacity(0.94)))
         .overlay(Capsule().strokeBorder(theme.divider, lineWidth: 1))
         .allowsHitTesting(false)
     }
@@ -281,200 +483,240 @@ public struct TidestoneFullScreenView: View {
 
     // MARK: - Top Control Strip
 
-    private func topControlBar(theme: ChimmoPalette, seaAccent: Color) -> some View {
-        let pillBg = theme.cardSurface.opacity(0.90)
+    private func topControlBar(theme: ChimmoPalette, seaAccent: Color, isCompactWidth: Bool) -> some View {
+        let increased = (contrast == .increased)
+        let pillBg = theme.cardSurface.opacity(reduceTransparency || increased ? 1.0 : 0.90)
+        let pillStroke = increased ? theme.primaryInk.opacity(0.55) : theme.divider
+        let pillStrokeWidth = StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: reduceTransparency, increasedContrast: increased)
+        let pillPadH: CGFloat = isCompactWidth ? 9 : 12
+        let stackedAX = TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: type)
 
-        return HStack(spacing: 8) {
-            Button {
-                dismiss()
-            } label: {
-                HStack(spacing: 6) {
-                    ChimmoCraftMark(.fullScreenFrame, color: theme.primaryInk)
-                        .frame(width: 15, height: 15)
-                    Text(String(localized: "ts_ambient_exit", defaultValue: "返回操作"))
-                        .font(.system(.caption, design: .serif).weight(.semibold))
-                        .foregroundStyle(theme.primaryInk)
-                }
-                .padding(.horizontal, 13)
-                .frame(minHeight: ChimmoAffordance.minHitTarget)
-                .background(Capsule().fill(pillBg))
-                .overlay(Capsule().strokeBorder(theme.divider, lineWidth: 1))
-            }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-
-            Spacer(minLength: 6)
-
-            // Toggle Mounted Gallery Frame vs. Edge-to-Edge Full Bleed
-            Button {
-                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) {
-                    isFullBleedCanvas.toggle()
-                }
-                scheduleHUDAutoHide()
-            } label: {
-                Text(isFullBleedCanvas
-                     ? String(localized: "ts_frame_mounted", defaultValue: "纸框装裱")
-                     : String(localized: "ts_frame_bleed", defaultValue: "无界满屏"))
+        let exitBtn = Button {
+            dismiss()
+        } label: {
+            HStack(spacing: 5) {
+                ChimmoCraftMark(.fullScreenFrame, color: theme.primaryInk)
+                    .frame(width: 15, height: 15)
+                Text(String(localized: "ts_ambient_exit", defaultValue: "返回操作"))
                     .font(.system(.caption, design: .serif).weight(.semibold))
                     .foregroundStyle(theme.primaryInk)
-                    .padding(.horizontal, 11)
-                    .frame(minHeight: ChimmoAffordance.minHitTarget)
-                    .background(Capsule().fill(pillBg))
-                    .overlay(Capsule().strokeBorder(theme.divider, lineWidth: 1))
+                    .lineLimit(stackedAX ? 2 : 1)
+                    .minimumScaleFactor(0.82)
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+            .padding(.horizontal, pillPadH)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .background(Capsule().fill(pillBg))
+            .overlay(Capsule().strokeBorder(pillStroke, lineWidth: pillStrokeWidth))
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
 
-            // Quick Optical Dimmer Preset Cycle (`100% -> 68% -> 38% -> 18%`)
-            Button {
-                vm.cycleFullScreenLuminancePreset()
-                flashDimmerReadout()
-                scheduleHUDAutoHide()
-            } label: {
-                Image(systemName: vm.fullScreenLuminance < 0.75 ? "sun.min.fill" : "sun.min")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(vm.fullScreenLuminance < 0.75 ? theme.nightLampGold : theme.primaryInk)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(pillBg))
-                    .overlay(Circle().strokeBorder(theme.divider, lineWidth: 1))
+        let frameBtn = Button {
+            withAnimation(hudSpring) {
+                isFullBleedCanvas.toggle()
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .accessibilityLabel(String(localized: "ts_dimmer_vo", defaultValue: "切换满屏静观光学亮度（亦可上下轻滑画面无级调暗）"))
-
-            // Quick Day Paper / Basalt Night Switch
-            Button {
-                vm.appearanceMode = theme.isNight ? .day : .night
-                scheduleHUDAutoHide()
-            } label: {
-                Image(systemName: theme.isNight ? "sun.max.fill" : "moon.stars.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.isNight ? theme.nightLampGold : theme.primaryInk)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(pillBg))
-                    .overlay(Circle().strokeBorder(theme.divider, lineWidth: 1))
-            }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .accessibilityLabel(String(localized: "atelier_theme_label", defaultValue: "昼夜外观主题"))
-
-            // Imprint `潮笺` right from Full-Screen
-            Button {
-                dismiss()
-                Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 250_000_000)
-                    vm.isCardSharePresented = true
-                }
-            } label: {
-                HStack(spacing: 5) {
-                    ChimmoCraftMark(.cardSeal, color: theme.homeAnchor)
-                        .frame(width: 15, height: 15)
-                    Text(String(localized: "ts_imprint_now", defaultValue: "收在此刻"))
-                        .font(.system(.caption, design: .serif).weight(.semibold))
-                        .foregroundStyle(theme.primaryInk)
-                }
-                .padding(.horizontal, 12)
+            scheduleHUDAutoHide()
+        } label: {
+            Text(isFullBleedCanvas
+                 ? String(localized: "ts_frame_mounted", defaultValue: "纸框装裱")
+                 : String(localized: "ts_frame_bleed", defaultValue: "无界满屏"))
+                .font(.system(.caption, design: .serif).weight(.semibold))
+                .foregroundStyle(theme.primaryInk)
+                .lineLimit(stackedAX ? 2 : 1)
+                .minimumScaleFactor(0.82)
+                .padding(.horizontal, pillPadH)
                 .frame(minHeight: ChimmoAffordance.minHitTarget)
                 .background(Capsule().fill(pillBg))
-                .overlay(Capsule().strokeBorder(theme.divider, lineWidth: 1))
+                .overlay(Capsule().strokeBorder(pillStroke, lineWidth: pillStrokeWidth))
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+
+        let dimmerBtn = Button {
+            vm.cycleFullScreenLuminancePreset()
+            flashDimmerReadout()
+            scheduleHUDAutoHide()
+        } label: {
+            Image(systemName: vm.fullScreenLuminance < 0.75 ? "sun.min.fill" : "sun.min")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(vm.fullScreenLuminance < 0.75 ? theme.nightLampGold : theme.primaryInk)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(pillBg))
+                .overlay(Circle().strokeBorder(pillStroke, lineWidth: pillStrokeWidth))
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .accessibilityLabel(String(localized: "ts_dimmer_vo", defaultValue: "切换满屏静观光学亮度（亦可上下轻滑画面无级调暗）"))
+
+        let themeBtn = Button {
+            vm.appearanceMode = theme.isNight ? .day : .night
+            scheduleHUDAutoHide()
+        } label: {
+            Image(systemName: theme.isNight ? "sun.max.fill" : "moon.stars.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(theme.isNight ? theme.nightLampGold : theme.primaryInk)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(pillBg))
+                .overlay(Circle().strokeBorder(pillStroke, lineWidth: pillStrokeWidth))
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .accessibilityLabel(String(localized: "atelier_theme_label", defaultValue: "昼夜外观主题"))
+
+        let imprintBtn = Button {
+            dismiss()
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                vm.isCardSharePresented = true
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        } label: {
+            HStack(spacing: 4) {
+                ChimmoCraftMark(.cardSeal, color: theme.homeAnchor)
+                    .frame(width: 15, height: 15)
+                Text(String(localized: "ts_imprint_now", defaultValue: "收在此刻"))
+                    .font(.system(.caption, design: .serif).weight(.semibold))
+                    .foregroundStyle(theme.primaryInk)
+                    .lineLimit(stackedAX ? 2 : 1)
+                    .minimumScaleFactor(0.82)
+            }
+            .padding(.horizontal, pillPadH)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .background(Capsule().fill(pillBg))
+            .overlay(Capsule().strokeBorder(pillStroke, lineWidth: pillStrokeWidth))
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+
+        return Group {
+            if stackedAX {
+                ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
+                    exitBtn
+                    frameBtn
+                    dimmerBtn
+                    themeBtn
+                    imprintBtn
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: isCompactWidth ? 6 : 8) {
+                    exitBtn
+                    Spacer(minLength: 4)
+                    frameBtn
+                    dimmerBtn
+                    themeBtn
+                    imprintBtn
+                }
+            }
         }
     }
 
     // MARK: - Auto-Hiding Translucent Paper Control Dock (Mode + 6 White Noises + Play/Pause)
 
-    private func floatingBottomControlDock(theme: ChimmoPalette, seaAccent: Color, isLandscape: Bool) -> some View {
-        VStack(spacing: 10) {
-            // Row 1: Mode Switcher + Duration / Cycle Controls + Reset + Primary Play/Pause
-            HStack(spacing: 8) {
-                ForEach(TidestoneMode.allCases) { mode in
-                    let active = (vm.tidestoneMode == mode)
-                    Button {
-                        vm.selectTidestoneMode(mode, autoStart: vm.isResonancePlaying || vm.tidestonePhase.isRunning)
-                        scheduleHUDAutoHide()
-                    } label: {
-                        Text(mode.title)
-                            .font(.system(.caption, design: .serif).weight(.bold))
-                            .foregroundStyle(active ? theme.contrastInkOnAccent : theme.primaryInk)
-                            .padding(.horizontal, 12)
-                            .frame(minHeight: 38)
-                            .background(
-                                Capsule()
-                                    .fill(active ? seaAccent : theme.insetStageSurface.opacity(0.85))
-                            )
-                    }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                }
+    private func floatingBottomControlDock(theme: ChimmoPalette, seaAccent: Color, dockMaxWidth: CGFloat) -> some View {
+        let increased = (contrast == .increased)
+        let stackedAX = TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: type)
+        let dockStroke = increased ? theme.primaryInk.opacity(0.55) : theme.divider
+        let dockStrokeWidth = StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: reduceTransparency, increasedContrast: increased)
 
-                Spacer(minLength: 4)
-
-                if vm.tidestoneMode == .focus {
-                    Menu {
-                        ForEach([10, 25, 45, 60], id: \.self) { mins in
-                            Button {
-                                vm.setFocusDuration(minutes: mins)
-                                vm.startTidestoneSession()
-                                scheduleHUDAutoHide()
-                            } label: {
-                                Text(String(format: String(localized: "ts_focus_mins_opt_fmt", defaultValue: "%lld 分钟退潮"), Int64(mins)))
-                            }
-                        }
-                    } label: {
-                        Text("\(vm.tidestoneFocusMinutes)m")
-                            .font(.system(.caption, design: .serif).weight(.bold).monospacedDigit())
-                            .foregroundStyle(theme.primaryInk)
-                            .padding(.horizontal, 11)
-                            .frame(minHeight: 38)
-                            .background(Capsule().fill(theme.insetStageSurface))
-                    }
-                } else if vm.tidestoneMode == .pomodoro {
-                    Button {
-                        vm.advanceTidestonePhase()
-                        scheduleHUDAutoHide()
-                    } label: {
-                        Text(String(format: String(localized: "ts_pomo_cycle_short_fmt", defaultValue: "第%lld潮 · 跳段"), Int64(vm.pomodoroCycleIndex)))
-                            .font(.system(.caption2, design: .serif).weight(.bold))
-                            .foregroundStyle(theme.homeAnchor)
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 38)
-                            .background(Capsule().fill(theme.insetStageSurface))
-                    }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                }
-
-                if vm.tidestoneMode != .whiteNoise && (vm.tidestonePhase.isPaused || vm.tidestonePhase == .completedStrand) {
-                    Button {
-                        vm.resetTidestoneToFullTide()
-                        scheduleHUDAutoHide()
-                    } label: {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(theme.primaryInk)
-                            .frame(width: 38, height: 38)
-                            .background(Circle().fill(theme.insetStageSurface))
-                    }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                    .accessibilityLabel(String(localized: "ts_reset_tide_vo", defaultValue: "重置回满潮"))
-                }
-
+        let row1Items = Group {
+            ForEach(TidestoneMode.allCases) { mode in
+                let active = (vm.tidestoneMode == mode)
                 Button {
-                    vm.toggleTidestoneSession()
+                    vm.selectTidestoneMode(mode, autoStart: vm.isResonancePlaying || vm.tidestonePhase.isRunning)
                     scheduleHUDAutoHide()
                 } label: {
-                    let active = vm.tidestoneMode == .whiteNoise ? vm.isResonancePlaying : vm.tidestonePhase.isRunning
-                    HStack(spacing: 5) {
-                        Image(systemName: active ? "pause.fill" : "play.fill")
-                            .font(.caption.weight(.bold))
-                        Text(active
-                             ? String(localized: "action_pause", defaultValue: "暂停")
-                             : (vm.tidestoneMode == .whiteNoise
-                                ? String(localized: "ts_start_wn", defaultValue: "听海")
-                                : String(localized: "ts_start_ebb", defaultValue: "退潮")))
-                            .font(.system(.caption, design: .serif).weight(.bold))
-                    }
-                    .foregroundStyle(theme.contrastInkOnAccent)
-                    .padding(.horizontal, 15)
-                    .frame(minHeight: 40)
-                    .background(Capsule().fill(theme.homeAnchor))
+                    Text(mode.title)
+                        .font(.system(.caption, design: .serif).weight(.bold))
+                        .foregroundStyle(active ? theme.contrastInkOnAccent : theme.primaryInk)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 38)
+                        .background(
+                            Capsule()
+                                .fill(active ? seaAccent : theme.insetStageSurface.opacity(reduceTransparency ? 1.0 : 0.85))
+                        )
                 }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                .accessibilityAddTraits(active ? .isSelected : [])
+            }
+
+            if !stackedAX {
+                Spacer(minLength: 4)
+            }
+
+            if vm.tidestoneMode == .focus {
+                Menu {
+                    ForEach([10, 25, 45, 60], id: \.self) { mins in
+                        Button {
+                            vm.setFocusDuration(minutes: mins)
+                            vm.startTidestoneSession()
+                            scheduleHUDAutoHide()
+                        } label: {
+                            Text(String(format: String(localized: "ts_focus_mins_opt_fmt", defaultValue: "%lld 分钟退潮"), Int64(mins)))
+                        }
+                    }
+                } label: {
+                    Text("\(vm.tidestoneFocusMinutes)m")
+                        .font(.system(.caption, design: .serif).weight(.bold).monospacedDigit())
+                        .foregroundStyle(theme.primaryInk)
+                        .padding(.horizontal, 11)
+                        .frame(minHeight: 38)
+                        .background(Capsule().fill(theme.insetStageSurface))
+                }
+            } else if vm.tidestoneMode == .pomodoro {
+                Button {
+                    vm.advanceTidestonePhase()
+                    scheduleHUDAutoHide()
+                } label: {
+                    Text(String(format: String(localized: "ts_pomo_cycle_short_fmt", defaultValue: "第%lld潮 · 跳段"), Int64(vm.pomodoroCycleIndex)))
+                        .font(.system(.caption2, design: .serif).weight(.bold))
+                        .foregroundStyle(theme.homeAnchor)
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 38)
+                        .background(Capsule().fill(theme.insetStageSurface))
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+            }
+
+            if vm.tidestoneMode != .whiteNoise && (vm.tidestonePhase.isPaused || vm.tidestonePhase == .completedStrand) {
+                Button {
+                    vm.resetTidestoneToFullTide()
+                    scheduleHUDAutoHide()
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(theme.primaryInk)
+                        .frame(width: 38, height: 38)
+                        .background(Circle().fill(theme.insetStageSurface))
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                .accessibilityLabel(String(localized: "ts_reset_tide_vo", defaultValue: "重置回满潮"))
+            }
+
+            Button {
+                vm.toggleTidestoneSession()
+                scheduleHUDAutoHide()
+            } label: {
+                let active = vm.tidestoneMode == .whiteNoise ? vm.isResonancePlaying : vm.tidestonePhase.isRunning
+                HStack(spacing: 5) {
+                    Image(systemName: active ? "pause.fill" : "play.fill")
+                        .font(.caption.weight(.bold))
+                    Text(active
+                         ? String(localized: "action_pause", defaultValue: "暂停")
+                         : (vm.tidestoneMode == .whiteNoise
+                            ? String(localized: "ts_start_wn", defaultValue: "听海")
+                            : String(localized: "ts_start_ebb", defaultValue: "退潮")))
+                        .font(.system(.caption, design: .serif).weight(.bold))
+                }
+                .foregroundStyle(theme.contrastInkOnAccent)
+                .padding(.horizontal, 15)
+                .frame(minHeight: 40)
+                .background(Capsule().fill(theme.homeAnchor))
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+        }
+
+        return VStack(spacing: 10) {
+            // Row 1: Mode Switcher + Duration / Cycle Controls + Reset + Primary Play/Pause
+            if stackedAX {
+                ChimmoFlowRow(spacing: 8, lineSpacing: 8) { row1Items }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 8) { row1Items }
             }
 
             // Row 2: 6 Physical-Modeled Natural White Noise Stones + Music Toggle
@@ -497,10 +739,11 @@ public struct TidestoneFullScreenView: View {
                             .frame(minHeight: 36)
                             .background(
                                 Capsule()
-                                    .fill(selected ? seaAccent : theme.insetStageSurface.opacity(0.75))
+                                    .fill(selected ? seaAccent : theme.insetStageSurface.opacity(reduceTransparency ? 1.0 : 0.75))
                             )
                         }
                         .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
 
                     // Chamber Music Toggle Pill
@@ -520,22 +763,23 @@ public struct TidestoneFullScreenView: View {
                         .frame(minHeight: 36)
                         .background(
                             Capsule()
-                                .fill(musicOn ? theme.nightLampGold : theme.insetStageSurface.opacity(0.75))
+                                .fill(musicOn ? theme.nightLampGold : theme.insetStageSurface.opacity(reduceTransparency ? 1.0 : 0.75))
                         )
                     }
                     .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                    .accessibilityAddTraits(musicOn ? .isSelected : [])
                 }
             }
         }
         .padding(12)
-        .frame(maxWidth: isLandscape ? 700 : 620)
+        .frame(maxWidth: dockMaxWidth)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(theme.cardSurface.opacity(0.92))
+                .fill(theme.cardSurface.opacity(reduceTransparency || increased ? 1.0 : 0.92))
                 .shadow(color: Color.black.opacity(theme.isNight ? 0.45 : 0.12), radius: 16, y: 6)
                 .overlay(
                     RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(theme.divider, lineWidth: 1)
+                        .strokeBorder(dockStroke, lineWidth: dockStrokeWidth)
                 )
         )
     }
@@ -543,7 +787,9 @@ public struct TidestoneFullScreenView: View {
     // MARK: - Peripheral Calm Status Footer (Always Present, Zero Countdown Anxiety)
 
     private func peripheralAmbientFooter(theme: ChimmoPalette, seaAccent: Color) -> some View {
-        HStack(spacing: 10) {
+        let stackedAX = TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: type)
+
+        let statusCluster = HStack(spacing: 8) {
             TidestoneThreeStonesGlyph(
                 exposedCount: vm.currentTidestoneStage.exposedStoneCount,
                 accent: seaAccent,
@@ -567,9 +813,9 @@ public struct TidestoneFullScreenView: View {
                     .font(.system(.caption2, design: .serif).weight(.semibold).monospacedDigit())
                     .foregroundStyle(theme.homeAnchor)
             }
+        }
 
-            Spacer(minLength: 8)
-
+        let trailingSlot = Group {
             if vm.tidestoneMode != .whiteNoise {
                 Button {
                     vm.toggleRevealRemainingTime()
@@ -593,7 +839,24 @@ public struct TidestoneFullScreenView: View {
                 Text(vm.isResonancePlaying ? vm.activeMasterTitle : String(localized: "ts_tap_hint", defaultValue: "轻点唤出控制 · 上下滑调暗"))
                     .font(.caption2)
                     .foregroundStyle(theme.secondaryInk)
-                    .lineLimit(1)
+                    .lineLimit(stackedAX ? 2 : 1)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+
+        return Group {
+            if stackedAX {
+                VStack(alignment: .leading, spacing: 6) {
+                    statusCluster
+                    trailingSlot
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 10) {
+                    statusCluster
+                    Spacer(minLength: 8)
+                    trailingSlot
+                }
             }
         }
     }
@@ -617,7 +880,7 @@ public struct TidestoneFullScreenView: View {
     private func toggleHUDWithAutoHide() {
         autoHideTask?.cancel()
         autoHideTask = nil
-        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.22)) {
+        withAnimation(hudSpring) {
             isHUDVisible.toggle()
         }
         if isHUDVisible {
@@ -631,7 +894,7 @@ public struct TidestoneFullScreenView: View {
         autoHideTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: 4_800_000_000)
             guard !Task.isCancelled else { return }
-            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) {
+            withAnimation(hudSpring) {
                 isHUDVisible = false
             }
         }

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -31,12 +32,12 @@ final class TidestoneUpgradeTests: XCTestCase {
 
         // Verify 320x224 bilinear IntertidalTopographyLUT matches analytical terrain within sub-pixel accuracy
         let lut = IntertidalTopographyLUT.shared
-        XCTAssertEqual(lut.fibers.count, 84)
+        XCTAssertEqual(lut.washiFibers.count, 84)
         for samplePoint in [(0.14, 0.22), (0.27, 0.35), (0.50, 0.55), (0.69, 0.73), (0.85, 0.88)] {
             let exact = IntertidalTerrainField.elevation(u: samplePoint.0, v: samplePoint.1)
             let bilinear = lut.sample(u: samplePoint.0, v: samplePoint.1)
             XCTAssertEqual(bilinear.elevation, exact, accuracy: 0.015)
-            XCTAssertTrue(bilinear.lightSlope.isFinite)
+            XCTAssertTrue(bilinear.slope.isFinite)
         }
 
         XCTAssertEqual(TidestoneStage.from(ebbProgress: 0.05), .flood)
@@ -170,6 +171,7 @@ final class TidestoneUpgradeTests: XCTestCase {
         #if canImport(UIKit)
         // 8. Lock Screen live woodcut artwork & 1200x1540 Tide Postcard export
         let lockArt = NowPlayingResonanceController.renderLockscreenArtwork(
+            size: CGSize(width: 320, height: 320),
             accentHex: 0x244D49,
             isNight: false,
             ebbProgress: 0.56,
@@ -457,5 +459,64 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(reloaded.snapshot.savedPostcards.count, 2)
         reloaded.deletePostcardRecord(id: rec2.id)
         XCTAssertEqual(reloaded.snapshot.savedPostcards.count, 1)
+    }
+
+    func testAccessibilitySpatialTideDescriptorMilestonesAndAX5LayoutMetrics() {
+        // 1. Spatial VoiceOver readout respects calm remaining-time disclosure & NaN clamping
+        let hiddenRemaining = TidestoneAccessibilityDescriptor.spatialTideAnnouncement(
+            ebbProgress: 0.52,
+            exposedStoneCount: 2,
+            stageHeadline: "半潮",
+            readingDescription: "第二石渐露",
+            soundTitle: "细雨",
+            remainingLabel: "12 分钟",
+            showRemaining: false,
+            luminancePercent: nil
+        )
+        XCTAssertTrue(hiddenRemaining.contains("半潮 52%"))
+        XCTAssertTrue(hiddenRemaining.contains("2/3"))
+        XCTAssertTrue(hiddenRemaining.contains("细雨"))
+        XCTAssertFalse(hiddenRemaining.contains("12 分钟"))
+
+        let revealedFullScreen = TidestoneAccessibilityDescriptor.spatialTideAnnouncement(
+            ebbProgress: .nan,
+            exposedStoneCount: 9,
+            stageHeadline: "满潮",
+            readingDescription: "孤礁独立",
+            soundTitle: "海浪",
+            remainingLabel: "25 分钟",
+            showRemaining: true,
+            luminancePercent: 8
+        )
+        XCTAssertTrue(revealedFullScreen.contains("满潮 0%"))
+        XCTAssertTrue(revealedFullScreen.contains("3/3"))
+        XCTAssertTrue(revealedFullScreen.contains("25 分钟"))
+        XCTAssertTrue(revealedFullScreen.contains("15%"))
+
+        // 2. Spatial stone milestone stepping (0.0 -> 0.50 -> 0.90 and reverse)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.0, forward: true), 0.50, accuracy: 0.001)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.50, forward: true), 0.90, accuracy: 0.001)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.90, forward: true), 0.90, accuracy: 0.001)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.90, forward: false), 0.50, accuracy: 0.001)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.50, forward: false), 0.0, accuracy: 0.001)
+
+        // 3. Dynamic Type AX1-AX5 zero-truncation breakpoints & natural pebble column adaptation
+        XCTAssertFalse(TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: .large))
+        XCTAssertFalse(TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: .xxxLarge))
+        XCTAssertTrue(TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: .accessibility1))
+        XCTAssertTrue(TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: .accessibility5))
+
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.naturalPebbleColumnCount(for: .large), 6)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.naturalPebbleColumnCount(for: .xxLarge), 3)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.naturalPebbleColumnCount(for: .accessibility1), 3)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.naturalPebbleColumnCount(for: .accessibility3), 2)
+        XCTAssertEqual(TidestoneAccessibilityDescriptor.naturalPebbleColumnCount(for: .accessibility5), 2)
+
+        // 4. Increased Contrast & Reduce Transparency clarity policy
+        XCTAssertGreaterThan(
+            StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: false, increasedContrast: true),
+            StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: false, increasedContrast: false)
+        )
+        XCTAssertFalse(StorybookSurfaceClarityPolicy.showsTranslucentTintWash(reduceTransparency: true))
     }
 }

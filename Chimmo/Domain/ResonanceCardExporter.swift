@@ -180,7 +180,7 @@ public enum ResonanceCardExporter {
             outerPaper.setFill()
             cg.fill(CGRect(origin: .zero, size: size))
 
-            // Mounted Print Sheet (56px margin)
+            // Mounted Print Sheet (56px margin) with blind-embossed gallery plate border & fine washi fibers
             let sheetRect = CGRect(x: 56, y: 56, width: size.width - 112, height: size.height - 112)
             let sheetPath = UIBezierPath(roundedRect: sheetRect, cornerRadius: 12)
             mountSheet.setFill()
@@ -188,6 +188,27 @@ public enum ResonanceCardExporter {
             hairline.setStroke()
             sheetPath.lineWidth = 2.0
             sheetPath.stroke()
+
+            let innerMountRect = sheetRect.insetBy(dx: 14, dy: 14)
+            let innerMountPath = UIBezierPath(roundedRect: innerMountRect, cornerRadius: 8)
+            inkPrimary.withAlphaComponent(night ? 0.07 : 0.06).setStroke()
+            innerMountPath.lineWidth = 1.0
+            innerMountPath.stroke()
+
+            // Extend subtle cotton washi fibers across the full 1200x1540 keepsake sheet
+            let lutFibers = IntertidalTopographyLUT.shared.washiFibers
+            cg.saveGState()
+            cg.setLineCap(.round)
+            cg.setLineWidth(1.1)
+            inkSecondary.withAlphaComponent(night ? 0.06 : 0.08).setStroke()
+            for f in lutFibers {
+                let p0 = CGPoint(x: sheetRect.minX + f.u * sheetRect.width, y: sheetRect.minY + f.v * sheetRect.height)
+                let p1 = CGPoint(x: p0.x + f.dx * sheetRect.width * 0.9, y: p0.y + f.dy * sheetRect.height * 0.6)
+                cg.move(to: p0)
+                cg.addLine(to: p1)
+            }
+            cg.strokePath()
+            cg.restoreGState()
 
             // Header Editorial Eyebrow
             let headerLeft = String(localized: "ts_postcard_header", defaultValue: "咩哞 · 石候潮笺")
@@ -223,8 +244,13 @@ public enum ResonanceCardExporter {
                 isPlaying: true,
                 compactDetail: false
             )
+            // Blind-embossed woodblock plate mark deboss bevel
+            let debossOuter = plateRect.insetBy(dx: -6, dy: -6)
+            inkPrimary.withAlphaComponent(night ? 0.12 : 0.09).setStroke()
+            cg.setLineWidth(1.2)
+            cg.stroke(debossOuter)
             hairline.setStroke()
-            cg.setLineWidth(1.5)
+            cg.setLineWidth(1.6)
             cg.stroke(plateRect)
 
             // Plate Signature Bar right below the woodcut
@@ -534,9 +560,18 @@ public enum ResonanceCardExporter {
         cg.rotate(by: -4.0 * .pi / 180.0)
         let box = CGRect(x: -side * 0.5, y: -side * 0.5, width: side, height: side)
         let path = UIBezierPath(roundedRect: box, cornerRadius: side * 0.12)
+        color.withAlphaComponent(0.11).setFill()
+        path.fill()
         color.setStroke()
-        path.lineWidth = 2.6
+        path.lineWidth = 2.8
         path.stroke()
+        // Subtle carved stone seal inner bevel
+        let innerBox = box.insetBy(dx: 3.2, dy: 3.2)
+        let innerPath = UIBezierPath(roundedRect: innerBox, cornerRadius: side * 0.08)
+        color.withAlphaComponent(0.32).setStroke()
+        innerPath.lineWidth = 0.9
+        innerPath.stroke()
+        color.setStroke()
 
         cg.setLineWidth(2.2)
         cg.setLineCap(.round)

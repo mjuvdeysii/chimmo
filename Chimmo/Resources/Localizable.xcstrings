@@ -9962,6 +9962,134 @@
           }
         }
       }
+    },
+    "ts_vo_action_next_wash": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Natural White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换下一自然白噪音"
+          }
+        }
+      }
+    },
+    "ts_vo_action_next_milestone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump to Next Tide Stone Milestone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳至下一潮位石标"
+          }
+        }
+      }
+    },
+    "ts_vo_action_prev_milestone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump to Previous Tide Stone Milestone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到上一潮位石标"
+          }
+        }
+      }
+    },
+    "ts_fullscreen_plate_vo_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to toggle controls; swipe up or down to adjust brightness or tide level"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点唤出或收起控制栏，上下轻扫调节静观亮度或水位"
+          }
+        }
+      }
+    },
+    "ts_vo_action_toggle_hud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle Controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "唤出或收起控制栏"
+          }
+        }
+      }
+    },
+    "ts_vo_action_play_pause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play or Pause"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放或暂停"
+          }
+        }
+      }
+    },
+    "ts_vo_action_dim_down": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dim Quiet-Viewing Brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调暗静观亮度"
+          }
+        }
+      }
+    },
+    "ts_vo_action_dim_up": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighten Quiet-Viewing Brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调亮静观亮度"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -132,6 +132,8 @@ public final class IntertidalTopographyLUT: @unchecked Sendable {
     public let elevations: [Float]
     public let reliefSlopes: [Float]
     public let washiFibers: [(u: CGFloat, v: CGFloat, dx: CGFloat, dy: CGFloat, weight: CGFloat)]
+    /// Deterministic circular Japanese baren (马连) hand-burnishing impression arcs across the print surface.
+    public let barenMarks: [(cu: CGFloat, cv: CGFloat, radius: CGFloat, startRad: CGFloat, endRad: CGFloat, weight: CGFloat)]
 
     private init() {
         let w = 320
@@ -178,9 +180,26 @@ public final class IntertidalTopographyLUT: @unchecked Sendable {
             fibers.append((u: u, v: v, dx: CGFloat(cos(ang)) * len, dy: CGFloat(sin(ang)) * len * 0.65, weight: wt))
         }
 
+        // Deterministic circular baren (马连) hand-burnishing arcs (zero runtime RNG or heap allocations)
+        var barens: [(cu: CGFloat, cv: CGFloat, radius: CGFloat, startRad: CGFloat, endRad: CGFloat, weight: CGFloat)] = []
+        barens.reserveCapacity(18)
+        for _ in 0..<18 {
+            seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
+            let cu = CGFloat(Double(seed & 0xFFFF) / 65535.0) * 0.88 + 0.06
+            seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
+            let cv = CGFloat(Double(seed & 0xFFFF) / 65535.0) * 0.78 + 0.16
+            seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
+            let rad = CGFloat(0.055 + Double(seed & 0xFF) / 255.0 * 0.085)
+            let sRad = CGFloat(Double((seed >> 8) & 0xFF) / 255.0 * Double.pi * 2.0)
+            let sweep = CGFloat(0.45 + Double((seed >> 16) & 0xFF) / 255.0 * 0.85)
+            let wt = CGFloat(0.45 + Double((seed >> 24) & 0xFF) / 255.0 * 0.55)
+            barens.append((cu: cu, cv: cv, radius: rad, startRad: sRad, endRad: sRad + sweep, weight: wt))
+        }
+
         self.elevations = elev
         self.reliefSlopes = slopes
         self.washiFibers = fibers
+        self.barenMarks = barens
     }
 
     /// Continuous O(1) bilinear lookup returning `(elevation, nwReliefSlope)` at normalized `(u, v)` in `[0, 1]`.
@@ -215,11 +234,12 @@ public final class IntertidalTopographyLUT: @unchecked Sendable {
         return (Double(elev), Double(slp))
     }
 
-    /// Classifies intertidal woodblock print ink layer for `(elevation - waterW, slope, elevation)`.
+    /// Classifies 8-layer mokuhanga woodblock overprint ink layer for `(elevation - waterW, slope)`.
     /// Returns:
     /// `0` = deep mineral sea, `1` = submerged reef ghosting, `2` = shallow shoal meniscus,
-    /// `3` = crisp woodcut coastline foam rim, `4` = wet dark basalt/ink stone base,
-    /// `5` = mid-tone carved stone facet, `6` = sunlit dry stone crown & contour ridge.
+    /// `3` = crisp woodcut coastline foam rim, `4` = newly-exposed wet intertidal rock sheen rim,
+    /// `5` = carved dark basalt/ink stone base & elevation contour rings,
+    /// `6` = mid-tone carved stone facet, `7` = sunlit dry stone crown.
     @inline(__always)
     public static func classifyWoodcutLayer(delta: Double, slope: Double) -> Int {
         if delta < -0.095 {
@@ -228,33 +248,45 @@ public final class IntertidalTopographyLUT: @unchecked Sendable {
             return 1
         } else if delta < -0.004 {
             return 2
-        } else if delta < 0.017 {
+        } else if delta < 0.016 {
             return 3
+        } else if delta < 0.044 {
+            return 4
         } else {
             // Subtle mokuhanga elevation contour rings inside exposed reef stones
-            let contourBand = abs((delta * 19.0) - (delta * 19.0).rounded()) < 0.085 && delta > 0.045
-            if contourBand || delta < 0.058 || slope < -0.105 {
-                return 4
-            } else if delta < 0.155 || slope < 0.055 {
+            let contourBand = abs((delta * 19.0) - (delta * 19.0).rounded()) < 0.082 && delta > 0.055
+            if contourBand || delta < 0.068 || slope < -0.105 {
                 return 5
-            } else {
+            } else if delta < 0.160 || slope < 0.055 {
                 return 6
+            } else {
+                return 7
             }
         }
     }
 }
 
-// MARK: - Printmaking Color Tokens (Warm Printmaking Paper Day / Basalt Obsidian Night)
+// MARK: - Printmaking Mineral Pigment Curves (Day Paper / Basalt Night / Pure OLED Amber)
+
+public enum TidestonePaletteStyle: String, CaseIterable, Sendable {
+    case dayPaper
+    case nightBasalt
+    case oledAmber
+}
 
 public struct TidestonePrintColors: Sendable {
+    public let style: TidestonePaletteStyle
     public let isNight: Bool
 
     public let mountPaperHex: UInt32
     public let plateSkyHex: UInt32
+    public let skyBokashiHex: UInt32
+    public let seaHorizonHex: UInt32
     public let seaDeepHex: UInt32
     public let seaSubmergedGhostHex: UInt32
     public let seaShallowHex: UInt32
     public let foamLineHex: UInt32
+    public let wetRockRimHex: UInt32
     public let rockInkHex: UInt32
     public let rockMidHex: UInt32
     public let rockLightHex: UInt32
@@ -262,31 +294,58 @@ public struct TidestonePrintColors: Sendable {
     public let borderLineHex: UInt32
 
     public init(isNight: Bool) {
-        self.isNight = isNight
-        if isNight {
-            self.mountPaperHex = 0x111819
-            self.plateSkyHex = 0x0C1314
-            self.seaDeepHex = 0x163633
-            self.seaSubmergedGhostHex = 0x1E4541
-            self.seaShallowHex = 0x295B55
-            self.foamLineHex = 0x86D2CC
-            self.rockInkHex = 0x080C0D
-            self.rockMidHex = 0x374A47
-            self.rockLightHex = 0x93AAA3
-            self.chopRustHex = 0xD96B4E
-            self.borderLineHex = 0x263536
-        } else {
+        self.init(style: isNight ? .nightBasalt : .dayPaper)
+    }
+
+    public init(style: TidestonePaletteStyle) {
+        self.style = style
+        self.isNight = (style != .dayPaper)
+        switch style {
+        case .dayPaper:
             self.mountPaperHex = 0xF8F6ED
-            self.plateSkyHex = 0xECEBE1
+            self.plateSkyHex = 0xEFECE1
+            self.skyBokashiHex = 0xDFDDD0
+            self.seaHorizonHex = 0x1D403D
             self.seaDeepHex = 0x234B47
             self.seaSubmergedGhostHex = 0x335F5A
             self.seaShallowHex = 0x567D76
-            self.foamLineHex = 0xE2E5D8
-            self.rockInkHex = 0x20332D
+            self.foamLineHex = 0xE5E8DC
+            self.wetRockRimHex = 0x324B43
+            self.rockInkHex = 0x1F322C
             self.rockMidHex = 0x5E695F
-            self.rockLightHex = 0xDBD9CB
+            self.rockLightHex = 0xDFDDD0
             self.chopRustHex = 0x9C4B32
             self.borderLineHex = 0xD6D4C6
+        case .nightBasalt:
+            self.mountPaperHex = 0x111819
+            self.plateSkyHex = 0x0A1011
+            self.skyBokashiHex = 0x142223
+            self.seaHorizonHex = 0x112B29
+            self.seaDeepHex = 0x163633
+            self.seaSubmergedGhostHex = 0x1E4541
+            self.seaShallowHex = 0x2A5E58
+            self.foamLineHex = 0x88D4CE
+            self.wetRockRimHex = 0x182C2A
+            self.rockInkHex = 0x080C0D
+            self.rockMidHex = 0x394D4A
+            self.rockLightHex = 0x97AEA7
+            self.chopRustHex = 0xD96B4E
+            self.borderLineHex = 0x263536
+        case .oledAmber:
+            self.mountPaperHex = 0x050403
+            self.plateSkyHex = 0x000000
+            self.skyBokashiHex = 0x140E07
+            self.seaHorizonHex = 0x150F08
+            self.seaDeepHex = 0x1E150B
+            self.seaSubmergedGhostHex = 0x2C1F11
+            self.seaShallowHex = 0x45311A
+            self.foamLineHex = 0xE4B874
+            self.wetRockRimHex = 0x2E2012
+            self.rockInkHex = 0x0A0704
+            self.rockMidHex = 0x5A4126
+            self.rockLightHex = 0xB88C54
+            self.chopRustHex = 0xC9623E
+            self.borderLineHex = 0x2D2114
         }
     }
 
@@ -354,12 +413,11 @@ public enum TidestoneCoreGraphicsRenderer {
         cg.clip(to: rect)
 
         let horizonY = rect.minY + rect.height * 0.155
-        setFill(cg, hex: pal.plateSkyHex)
-        cg.fill(rect)
+        let skyRect = CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: horizonY - rect.minY + 1.0)
+        drawLinearBokashi(in: cg, rect: skyRect, topHex: pal.plateSkyHex, bottomHex: pal.skyBokashiHex)
 
         let seaRect = CGRect(x: rect.minX, y: horizonY, width: rect.width, height: rect.maxY - horizonY)
-        setFill(cg, hex: pal.seaDeepHex)
-        cg.fill(seaRect)
+        drawLinearBokashi(in: cg, rect: seaRect, topHex: pal.seaHorizonHex, bottomHex: pal.seaDeepHex)
 
         // Distant horizon woodblock ink registration rule
         setStroke(cg, hex: pal.seaShallowHex, alpha: isNight ? 0.58 : 0.45)
@@ -368,7 +426,7 @@ public enum TidestoneCoreGraphicsRenderer {
         cg.addLine(to: CGPoint(x: rect.maxX, y: horizonY))
         cg.strokePath()
 
-        // High-density sub-pixel scanline RLE woodcut relief (260x182 full / 96x68 compact)
+        // High-density 8-layer sub-pixel scanline RLE woodcut relief (260x182 full / 96x68 compact)
         let gridX = compactDetail ? 96 : 260
         let gridY = compactDetail ? 68 : 182
         let cellW = rect.width / CGFloat(gridX)
@@ -396,12 +454,15 @@ public enum TidestoneCoreGraphicsRenderer {
                     setFill(cg, hex: pal.foamLineHex, alpha: isNight ? 0.82 : 0.90)
                     cg.fill(bandRect)
                 case 4:
-                    setFill(cg, hex: pal.rockInkHex)
+                    setFill(cg, hex: pal.wetRockRimHex)
                     cg.fill(bandRect)
                 case 5:
-                    setFill(cg, hex: pal.rockMidHex)
+                    setFill(cg, hex: pal.rockInkHex)
                     cg.fill(bandRect)
                 case 6:
+                    setFill(cg, hex: pal.rockMidHex)
+                    cg.fill(bandRect)
+                case 7:
                     setFill(cg, hex: pal.rockLightHex)
                     cg.fill(bandRect)
                 default:
@@ -487,6 +548,15 @@ public enum TidestoneCoreGraphicsRenderer {
                 }
             }
             cg.strokePath()
+
+            // Traditional circular baren (马连) hand-rubbing impression arcs across mineral pigment
+            for mark in lut.barenMarks {
+                setStroke(cg, hex: pal.foamLineHex, alpha: Double(mark.weight) * (isNight ? 0.042 : 0.062))
+                cg.setLineWidth(max(0.75, rect.width * 0.0011))
+                let center = CGPoint(x: rect.minX + mark.cu * rect.width, y: rect.minY + mark.cv * rect.height)
+                cg.addArc(center: center, radius: mark.radius * rect.width, startAngle: mark.startRad, endAngle: mark.endRad, clockwise: false)
+                cg.strokePath()
+            }
 
             // Cotton washi paper fibers & subtle embossed inner keyblock hairline
             for fiber in lut.washiFibers {
@@ -596,6 +666,36 @@ public enum TidestoneCoreGraphicsRenderer {
         }
     }
 
+    private static func drawLinearBokashi(in cg: CGContext, rect: CGRect, topHex: UInt32, bottomHex: UInt32) {
+        cg.saveGState()
+        defer { cg.restoreGState() }
+        cg.clip(to: rect)
+        let cs = CGColorSpaceCreateDeviceRGB()
+        let cTop = CGColor(colorSpace: cs, components: [
+            CGFloat((topHex >> 16) & 0xFF) / 255.0,
+            CGFloat((topHex >> 8) & 0xFF) / 255.0,
+            CGFloat(topHex & 0xFF) / 255.0,
+            1.0
+        ])
+        let cBot = CGColor(colorSpace: cs, components: [
+            CGFloat((bottomHex >> 16) & 0xFF) / 255.0,
+            CGFloat((bottomHex >> 8) & 0xFF) / 255.0,
+            CGFloat(bottomHex & 0xFF) / 255.0,
+            1.0
+        ])
+        if let cTop, let cBot, let grad = CGGradient(colorsSpace: cs, colors: [cTop, cBot] as CFArray, locations: [0.0, 1.0]) {
+            cg.drawLinearGradient(
+                grad,
+                start: CGPoint(x: rect.midX, y: rect.minY),
+                end: CGPoint(x: rect.midX, y: rect.maxY),
+                options: []
+            )
+        } else {
+            setFill(cg, hex: bottomHex)
+            cg.fill(rect)
+        }
+    }
+
     public static func setFill(_ cg: CGContext, hex: UInt32, alpha: Double = 1.0) {
         cg.setFillColor(
             red: CGFloat((hex >> 16) & 0xFF) / 255.0,
@@ -620,6 +720,7 @@ public enum TidestoneCoreGraphicsRenderer {
 public struct TidestonePlateCanvasView: View {
     public let ebbProgress: Double
     public let isNight: Bool
+    public var paletteStyle: TidestonePaletteStyle? = nil
     public var phaseTime: Double = 0.0
     public var wash: TidestoneWashDescriptor = .kilnOvertone
     public var isPlaying: Bool = false
@@ -630,6 +731,7 @@ public struct TidestonePlateCanvasView: View {
     public init(
         ebbProgress: Double,
         isNight: Bool,
+        paletteStyle: TidestonePaletteStyle? = nil,
         phaseTime: Double = 0.0,
         wash: TidestoneWashDescriptor = .kilnOvertone,
         isPlaying: Bool = false,
@@ -639,6 +741,7 @@ public struct TidestonePlateCanvasView: View {
     ) {
         self.ebbProgress = ebbProgress
         self.isNight = isNight
+        self.paletteStyle = paletteStyle
         self.phaseTime = phaseTime
         self.wash = wash
         self.isPlaying = isPlaying
@@ -651,16 +754,32 @@ public struct TidestonePlateCanvasView: View {
         Canvas { ctx, size in
             let lut = IntertidalTopographyLUT.shared
             let rect = CGRect(origin: .zero, size: size)
-            let pal = TidestonePrintColors(isNight: isNight)
+            let resolvedStyle = paletteStyle ?? (isNight ? .nightBasalt : .dayPaper)
+            let pal = TidestonePrintColors(style: resolvedStyle)
             let clampedAudio = audioEnergy.isFinite ? max(0.0, min(1.0, audioEnergy)) : 0.0
             let breathAmp = 0.0065 + clampedAudio * 0.0045
             let breath = isPlaying ? breathAmp * sin(phaseTime * 0.68) : 0.0
             let waterW = IntertidalTerrainField.waterElevation(forEbbProgress: ebbProgress, breathWave: breath)
 
             let horizonY = rect.height * 0.155
-            ctx.fill(Path(rect), with: .color(pal.color(pal.plateSkyHex)))
+            let skyRect = CGRect(x: 0, y: 0, width: rect.width, height: horizonY + 1.0)
+            ctx.fill(
+                Path(skyRect),
+                with: .linearGradient(
+                    Gradient(colors: [pal.color(pal.plateSkyHex), pal.color(pal.skyBokashiHex)]),
+                    startPoint: CGPoint(x: rect.midX, y: 0),
+                    endPoint: CGPoint(x: rect.midX, y: horizonY)
+                )
+            )
             let seaRect = CGRect(x: 0, y: horizonY, width: rect.width, height: rect.height - horizonY)
-            ctx.fill(Path(seaRect), with: .color(pal.color(pal.seaDeepHex)))
+            ctx.fill(
+                Path(seaRect),
+                with: .linearGradient(
+                    Gradient(colors: [pal.color(pal.seaHorizonHex), pal.color(pal.seaDeepHex)]),
+                    startPoint: CGPoint(x: rect.midX, y: horizonY),
+                    endPoint: CGPoint(x: rect.midX, y: rect.maxY)
+                )
+            )
 
             var horizonRule = Path()
             horizonRule.move(to: CGPoint(x: 0, y: horizonY))
@@ -671,7 +790,7 @@ public struct TidestonePlateCanvasView: View {
                 lineWidth: max(1.0, rect.height * 0.0022)
             )
 
-            // High-resolution LUT scanline woodcut pass (236x164 full = 5x finer than v3.0, zero transcendental math!)
+            // High-resolution 8-layer LUT scanline woodcut pass (236x164 full, zero transcendental math!)
             let gridX = compactDetail ? 88 : 236
             let gridY = compactDetail ? 62 : 164
             let cellW = rect.width / CGFloat(gridX)
@@ -680,6 +799,7 @@ public struct TidestonePlateCanvasView: View {
             var ghostPath = Path()
             var shoalPath = Path()
             var foamPath = Path()
+            var wetRimPath = Path()
             var rockBasePath = Path()
             var rockMidPath = Path()
             var rockCrownPath = Path()
@@ -698,9 +818,10 @@ public struct TidestonePlateCanvasView: View {
                     case 1: ghostPath.addRect(r)
                     case 2: shoalPath.addRect(r)
                     case 3: foamPath.addRect(r)
-                    case 4: rockBasePath.addRect(r)
-                    case 5: rockMidPath.addRect(r)
-                    case 6: rockCrownPath.addRect(r)
+                    case 4: wetRimPath.addRect(r)
+                    case 5: rockBasePath.addRect(r)
+                    case 6: rockMidPath.addRect(r)
+                    case 7: rockCrownPath.addRect(r)
                     default: break
                     }
                 }
@@ -722,6 +843,7 @@ public struct TidestonePlateCanvasView: View {
             ctx.fill(ghostPath, with: .color(pal.color(pal.seaSubmergedGhostHex, opacity: isNight ? 0.44 : 0.36)))
             ctx.fill(shoalPath, with: .color(pal.color(pal.seaShallowHex, opacity: isNight ? 0.66 : 0.58)))
             ctx.fill(foamPath, with: .color(pal.color(pal.foamLineHex, opacity: isNight ? 0.82 : 0.90)))
+            ctx.fill(wetRimPath, with: .color(pal.color(pal.wetRockRimHex)))
             ctx.fill(rockBasePath, with: .color(pal.color(pal.rockInkHex)))
             ctx.fill(rockMidPath, with: .color(pal.color(pal.rockMidHex)))
             ctx.fill(rockCrownPath, with: .color(pal.color(pal.rockLightHex)))
@@ -787,6 +909,28 @@ public struct TidestonePlateCanvasView: View {
                     hatchPath,
                     with: .color(pal.color(pal.rockInkHex, opacity: isNight ? 0.52 : 0.38)),
                     style: StrokeStyle(lineWidth: max(0.80, rect.width * 0.0011), lineCap: .round)
+                )
+
+                // Traditional circular baren (马连) rubbing impression arcs
+                var barenPath = Path()
+                for mark in lut.barenMarks {
+                    let c = CGPoint(x: mark.cu * rect.width, y: mark.cv * rect.height)
+                    barenPath.move(to: CGPoint(
+                        x: c.x + cos(mark.startRad) * mark.radius * rect.width,
+                        y: c.y + sin(mark.startRad) * mark.radius * rect.width
+                    ))
+                    barenPath.addArc(
+                        center: c,
+                        radius: mark.radius * rect.width,
+                        startAngle: .radians(Double(mark.startRad)),
+                        endAngle: .radians(Double(mark.endRad)),
+                        clockwise: false
+                    )
+                }
+                ctx.stroke(
+                    barenPath,
+                    with: .color(pal.color(pal.foamLineHex, opacity: isNight ? 0.042 : 0.058)),
+                    style: StrokeStyle(lineWidth: max(0.7, rect.width * 0.0010), lineCap: .round)
                 )
 
                 // Wabi-Sabi cotton washi fibers + keyblock registration border
@@ -1028,6 +1172,7 @@ public struct TidestoneBrandCrestView: View {
 public struct TidestoneMountedPlateView: View {
     public let ebbProgress: Double
     public let isNight: Bool
+    public var paletteStyle: TidestonePaletteStyle? = nil
     public var phaseTime: Double = 0.0
     public var wash: TidestoneWashDescriptor = .kilnOvertone
     public var isPlaying: Bool = false
@@ -1038,6 +1183,7 @@ public struct TidestoneMountedPlateView: View {
     public init(
         ebbProgress: Double,
         isNight: Bool,
+        paletteStyle: TidestonePaletteStyle? = nil,
         phaseTime: Double = 0.0,
         wash: TidestoneWashDescriptor = .kilnOvertone,
         isPlaying: Bool = false,
@@ -1047,6 +1193,7 @@ public struct TidestoneMountedPlateView: View {
     ) {
         self.ebbProgress = ebbProgress
         self.isNight = isNight
+        self.paletteStyle = paletteStyle
         self.phaseTime = phaseTime
         self.wash = wash
         self.isPlaying = isPlaying
@@ -1056,15 +1203,23 @@ public struct TidestoneMountedPlateView: View {
     }
 
     public var body: some View {
-        let pal = TidestonePrintColors(isNight: isNight)
+        let resolvedStyle = paletteStyle ?? (isNight ? .nightBasalt : .dayPaper)
+        let pal = TidestonePrintColors(style: resolvedStyle)
         let mountBg = pal.color(pal.mountPaperHex)
         let borderCol = pal.color(pal.borderLineHex)
-        let inkCol = pal.color(isNight ? 0xD8E0DC : 0x565F57)
+        let inkCol: Color = {
+            switch resolvedStyle {
+            case .dayPaper: return pal.color(0x565F57)
+            case .nightBasalt: return pal.color(0xD8E0DC)
+            case .oledAmber: return pal.color(0xC89E64)
+            }
+        }()
 
         VStack(spacing: 0) {
             TidestonePlateCanvasView(
                 ebbProgress: ebbProgress,
                 isNight: isNight,
+                paletteStyle: resolvedStyle,
                 phaseTime: phaseTime,
                 wash: wash,
                 isPlaying: isPlaying,

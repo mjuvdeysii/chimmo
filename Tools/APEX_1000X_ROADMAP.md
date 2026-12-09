@@ -46,9 +46,13 @@
   - `Chimmo/Views/ResonanceFieldView.swift`：`ResonanceCardShareSheet` 保存潮笺到相册后自动同步归档至本机潮笺收藏册。
   - `Chimmo/Views/AtelierSettingsView.swift`：7 日聆听足迹从普通矩形柱重构为木刻水平水纹刀痕 + 圆顶潮石单柱 + 水际浪花脊线的版画潮汐图；新增横向滚动「潮笺收藏册」标本架（微缩毛边版画 + 朱砂印章 + 题字日期）及 `TidestonePostcardArchiveDetailSheet` 高清二次导出与删除预览表。
   - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testOfflinePostcardHerbariumPersistenceDeduplicationAndResetPreservation()` 验证持久化、去重、删除与重置保护。
+- [x] **Sprint 8（2026-12-09 完成）— 全感官无障碍标杆（VoiceOver 潮位空间转子、Dynamic Type AX5 极端字号零截断与高对比度适配）**：
+  - `Chimmo/Theme/ChimmoDesignLanguage.swift`：新增 `TidestoneAccessibilityDescriptor` 纯函数空间潮位播报描述器（受控披露余时与静观亮度、防 NaN 越界）、三石节点步进器（`0% -> 50% -> 90%`）与 AX1–AX5 堆叠及 6/3/2 列自适应网格决策器。
+  - `Chimmo/Views/ResonanceFieldView.swift`：首页石候版画接入完整 VoiceOver 空间潮位播报与 5 项自定义动作（满屏静观、轻拨琴声、切换下一白噪音、看余时、上下石标跳转）；顶栏、读潮条、三模式切换、专注/白噪时长芯片、番茄预设、六颗自然声石（AX3–AX5 自动 2 列防截断）与底部主操作行全面升级 AX5 零截断自适应流式排版；`TidestoneRulerControl` 增强高对比度刻度线、节点圆点与朱砂指针。
+  - `Chimmo/Views/TidestoneFullScreenView.swift`：满屏版画新增完整 VoiceOver 空间播报、`accessibilityAdjustableAction`（未锁时上下轻扫调水位，锁定后自动切为床头光学调光）与 6 项自定义动作；顶栏、底部操控坞与底部静观条全面支持 AX5 流式折行与 `reduceTransparency` / `colorSchemeContrast == .increased` 实色描边强化。
+  - `Chimmo/Resources/Localizable.xcstrings` & `ChimmoTests/TidestoneUpgradeTests.swift`：新增 8 条 `zh-Hans`/`en` 双语 VoiceOver 动作键（总计 594 键 100% 对齐），并追加 `testAccessibilitySpatialTideDescriptorMilestonesAndAX5LayoutMetrics()` 单元测试。
 
 ## 2. 待推进冲刺序列
-- [ ] **Sprint 8** — 全感官无障碍标杆（VoiceOver 潮位空间转子、Dynamic Type AX5 零截断与高对比度适配）。
 - [ ] **Sprint 9** — 实时音频线程零锁零分配硬化与耳机拔插/来电中断/后台低功耗无缝恢复状态机单测。
 - [ ] **Sprint 10** — Web 在线版画声景台（docs/index.html）与原生 iOS 体验像素级同频升级。
 - [ ] **Sprint 11** — 全链路四席盲测组终极红队盲审、冷启动首帧耗时压缩与 ADA 封版总检。
