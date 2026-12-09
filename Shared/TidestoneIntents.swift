@@ -55,7 +55,7 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
 
     public var instrumentName: String
 
-    public init(instrumentName: String = "Tidestone") {
+    public init(instrumentName: String = "Mie & Mou") {
         self.instrumentName = instrumentName
     }
 }
@@ -153,10 +153,10 @@ public enum TidestoneModeAppEnum: String, AppEnum {
     case pomodoro
     case whiteNoise
 
-    public static var typeDisplayRepresentation: TypeDisplayRepresentation = "石候模式"
+    public static var typeDisplayRepresentation: TypeDisplayRepresentation = "咩哞模式"
     public static var caseDisplayRepresentations: [TidestoneModeAppEnum: DisplayRepresentation] = [
-        .focus: "专注退潮",
-        .pomodoro: "番茄潮汐",
+        .focus: "专注时光",
+        .pomodoro: "番茄节律",
         .whiteNoise: "白噪音"
     ]
 
@@ -287,8 +287,8 @@ public enum TidestoneIntentStateMutator {
 
 /// Starts or pauses the active Tidestone tide & offline soundscape directly from a Widget or Live Activity.
 public struct ToggleTidestonePlaybackIntent: AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "开始或暂停石候退潮"
-    public static var description = IntentDescription("在桌面小组件、锁屏或灵动岛一键开始或暂停退潮专注与白噪音。")
+    public static var title: LocalizedStringResource = "开始或暂停咩哞声景"
+    public static var description = IntentDescription("在桌面小组件、锁屏或灵动岛一键开始或暂停专注时光与自然白噪音。")
 
     public init() {}
 
@@ -308,8 +308,8 @@ public struct ToggleTidestonePlaybackIntent: AudioPlaybackIntent, LiveActivityIn
 
 /// Switches Tidestone directly between Focus Ebb, Pomodoro Tidal Cycles, and Ambient White Noise from a Widget.
 public struct SwitchTidestoneModeIntent: AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "切换石候模式"
-    public static var description = IntentDescription("在专注退潮、番茄潮汐与常伴白噪音三种模式间一键切换。")
+    public static var title: LocalizedStringResource = "切换咩哞模式"
+    public static var description = IntentDescription("在专注时光、番茄节律与常伴白噪音三种模式间一键切换。")
 
     @Parameter(title: "模式", default: .focus)
     public var targetMode: TidestoneModeAppEnum
@@ -339,7 +339,7 @@ public struct SwitchTidestoneModeIntent: AudioPlaybackIntent, LiveActivityIntent
 
 /// Cycles through the 6 physical-modeled natural white noise soundscapes right on the Home Screen Widget.
 public struct CycleTidestoneSoundIntent: AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "切换石候自然白噪音"
+    public static var title: LocalizedStringResource = "切换咩哞自然白噪音"
     public static var description = IntentDescription("在细雨、溪流、山风、远雷、海浪与白噪之间循环切换。")
 
     public init() {}
@@ -360,7 +360,7 @@ public struct CycleTidestoneSoundIntent: AudioPlaybackIntent, LiveActivityIntent
 
 /// Advances Pomodoro between Focus Ebb and Rest Flood (or resets a finished single tide).
 public struct AdvanceTidestonePhaseIntent: AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "推进或重置潮汐阶段"
+    public static var title: LocalizedStringResource = "推进或重置专注阶段"
     public static var isDiscoverable: Bool = false
 
     public init() {}
@@ -381,7 +381,7 @@ public struct AdvanceTidestonePhaseIntent: AudioPlaybackIntent, LiveActivityInte
 
 /// Control Center / Action Button stateful toggle for White Noise.
 public struct SetTidestoneWhiteNoiseIntent: SetValueIntent, AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "石候白噪音开关"
+    public static var title: LocalizedStringResource = "咩哞白噪音开关"
     public static var isDiscoverable: Bool = false
 
     @Parameter(title: "开启")
@@ -419,7 +419,7 @@ public struct SetTidestoneWhiteNoiseIntent: SetValueIntent, AudioPlaybackIntent,
 
 /// Control Center / Action Button stateful toggle for 25-minute Focus Tide.
 public struct SetTidestoneFocusIntent: SetValueIntent, AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "石候退潮专注开关"
+    public static var title: LocalizedStringResource = "咩哞专注时光开关"
     public static var isDiscoverable: Bool = false
 
     @Parameter(title: "专注中")
@@ -452,8 +452,8 @@ public struct SetTidestoneFocusIntent: SetValueIntent, AudioPlaybackIntent, Live
 
 /// Launches the app directly into Full-Screen Tidestone Ambient Viewing Mode (`chimmo://fullscreen`).
 public struct OpenTidestoneFullScreenIntent: AppIntent {
-    public static var title: LocalizedStringResource = "打开石候满屏静观"
-    public static var description = IntentDescription("直接进入满屏版画潮汐静观界面，作为桌边潮汐钟与专注白噪音背景。")
+    public static var title: LocalizedStringResource = "打开咩哞满屏静观"
+    public static var description = IntentDescription("直接进入满屏山坡草甸光影静观界面，作为桌边天光伴侣与离线自然白噪音背景。")
     public static var openAppWhenRun: Bool = true
 
     public init() {}

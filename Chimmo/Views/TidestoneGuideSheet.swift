@@ -1,9 +1,8 @@
 import SwiftUI
 
-/// Interactive Editorial Monograph: `石候手记 · 平静技术与读潮法`
-/// Unifies Tidestone's 3-Stone Intertidal Reading Guide, Calm Technology peripheral philosophy,
-/// the Four Design Languages (Humanistic Minimalism, Editorial Design, Warm Minimalism, Wabi-Sabi),
-/// and Home/Lock/StandBy Widget placement instructions.
+/// Interactive Editorial Monograph: `咩哞手记 · 天光与静听`
+/// Introduces Mie & Mou's 3-Stage Meadow Skylight time perception (`初晴 -> 云漫 -> 暮合`),
+/// Calm Technology peripheral philosophy, Four Design Pillars, and Widget / Full-Screen usage.
 public struct TidestoneGuideSheet: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -27,7 +26,7 @@ public struct TidestoneGuideSheet: View {
                     VStack(alignment: .leading, spacing: 22) {
                         introEditorialHeader(seaAccent: seaAccent)
 
-                        interactiveThreeStoneSpecimen(seaAccent: seaAccent)
+                        interactiveSkylightSpecimen(seaAccent: seaAccent)
 
                         widgetAndFullScreenUsageCard(seaAccent: seaAccent)
 
@@ -38,7 +37,7 @@ public struct TidestoneGuideSheet: View {
                     .padding(.bottom, 32)
                 }
             }
-            .navigationTitle(String(localized: "ts_guide_nav_title", defaultValue: "石候手记 · 如何读潮"))
+            .navigationTitle(String(localized: "ts_guide_nav_title", defaultValue: "咩哞手记 · 天光与静听"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -54,31 +53,31 @@ public struct TidestoneGuideSheet: View {
     private func introEditorialHeader(seaAccent: Color) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                ChimmoCraftMark(.tidestoneReef, color: seaAccent, secondaryColor: palette.homeAnchor)
-                    .frame(width: 22, height: 22)
-                Text("CALM TECHNOLOGY · TIDESTONE")
+                ChimmoDuoBadgeView(isNight: palette.isNight, accentColor: seaAccent, melodyActive: true, cowAwake: true)
+                    .frame(width: 32, height: 26)
+                Text("CALM TECHNOLOGY · MIE & MOU")
                     .font(.system(size: 11, weight: .bold, design: .serif))
-                    .tracking(1.6)
+                    .tracking(1.5)
                     .foregroundStyle(palette.homeAnchor)
             }
 
-            Text(String(localized: "ts_guide_headline", defaultValue: "把这片海放在视野一角。三块石头，足够读出一段时间。"))
+            Text(String(localized: "ts_guide_headline", defaultValue: "把这片山坡放在视野一角。天光与流云，足够读出一段时间。"))
                 .font(.system(.title3, design: .serif).weight(.bold))
                 .foregroundStyle(palette.primaryInk)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(String(localized: "ts_guide_calm_lead", defaultValue: "平静技术（Calm Technology）主张技术应退居注意力的外周边缘：不弹窗、不催促、不用跳动的倒计时秒数制造紧迫感，让你把全部心神留给真正重要的事。"))
+            Text(String(localized: "ts_guide_calm_lead", defaultValue: "平静技术（Calm Technology）主张技术应退居注意力的外周边缘：不弹窗、不催促、不用跳动的倒计时秒数制造紧迫感，让你把全部心神留给手边真正重要的事。"))
                 .font(.subheadline)
                 .foregroundStyle(palette.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func interactiveThreeStoneSpecimen(seaAccent: Color) -> some View {
+    private func interactiveSkylightSpecimen(seaAccent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "ts_guide_3stones_title", defaultValue: "三石读潮法"),
-                detail: String(localized: "ts_guide_shared_plate", defaultValue: "共用一张原创地形底版"),
+                title: String(localized: "ts_guide_3stones_title", defaultValue: "三段天光感知"),
+                detail: String(localized: "ts_guide_shared_plate", defaultValue: "晨昏光影连续推移"),
                 isNight: palette.isNight,
                 tint: seaAccent
             )
@@ -138,7 +137,7 @@ public struct TidestoneGuideSheet: View {
     private func widgetAndFullScreenUsageCard(seaAccent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "ts_guide_surfaces_title", defaultValue: "小组件与屏幕满屏交互"),
+                title: String(localized: "ts_guide_surfaces_title", defaultValue: "小组件与满屏桌边陪伴"),
                 detail: nil,
                 isNight: palette.isNight,
                 tint: palette.homeAnchor
@@ -148,7 +147,7 @@ public struct TidestoneGuideSheet: View {
                 usageRow(
                     symbol: .fullScreenFrame,
                     title: String(localized: "ts_guide_surf_full_t", defaultValue: "桌边满屏静观（横竖屏常亮）"),
-                    body: String(localized: "ts_guide_surf_full_b", defaultValue: "轻点首页版画即入满屏。横放桌边支架可作全屏版画潮汐钟；轻点画面随时切白噪音、专注或番茄循环，想看精确分钟再点「看余时」。"),
+                    body: String(localized: "ts_guide_surf_full_b", defaultValue: "轻点首页山坡视窗即入满屏。横放桌边支架可作常亮微缩自然绘本窗；上下轻滑无级调节床头亮度，想看精确分钟再点「看余时」。"),
                     tint: seaAccent
                 )
 
@@ -157,7 +156,7 @@ public struct TidestoneGuideSheet: View {
                 usageRow(
                     symbol: .soundLibrary,
                     title: String(localized: "ts_guide_surf_widget_t", defaultValue: "桌面与待机交互小组件（Widget）"),
-                    body: String(localized: "ts_guide_surf_widget_b", defaultValue: "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号「石候潮汐」组件。无需打开应用，直接在桌面点按即可开始退潮、切换番茄或换细雨/海浪白噪音。"),
+                    body: String(localized: "ts_guide_surf_widget_b", defaultValue: "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号桌面组件。无需打开应用，直接在桌面点按即可开启专注、切换番茄或换细雨/溪流白噪音。"),
                     tint: palette.homeAnchor
                 )
 
@@ -165,8 +164,8 @@ public struct TidestoneGuideSheet: View {
 
                 usageRow(
                     symbol: .pomodoroCycle,
-                    title: String(localized: "ts_guide_surf_island_t", defaultValue: "灵动岛礁石与番茄涨退潮"),
-                    body: String(localized: "ts_guide_surf_island_b", defaultValue: "切去处理其他工作时，灵动岛默认不显示催促读秒，只以露出的 1 至 3 块礁石安静提示进度；番茄模式下退潮专注、涨潮休整，以五度毛毡琴音温和衔接。"),
+                    title: String(localized: "ts_guide_surf_island_t", defaultValue: "灵动岛天光与番茄节律"),
+                    body: String(localized: "ts_guide_surf_island_b", defaultValue: "切去处理其他工作时，灵动岛默认不显示催促读秒，只以 1 至 3 枚天光星点安静提示进度；番茄模式下专注与小憩以五度毛毡琴音温和衔接。"),
                     tint: palette.nightLampGold
                 )
             }

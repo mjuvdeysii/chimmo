@@ -244,7 +244,7 @@ public struct TidestoneFullScreenView: View {
                         }
                 )
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(String(localized: "ts_plate_vo_label", defaultValue: "石候潮间带版画画布"))
+                .accessibilityLabel(String(localized: "ts_plate_vo_label", defaultValue: "咩哞山坡草甸天光绘本视窗"))
                 .accessibilityValue(
                     TidestoneAccessibilityDescriptor.spatialTideAnnouncement(
                         ebbProgress: vm.tidestoneEbbProgress,
@@ -257,7 +257,7 @@ public struct TidestoneFullScreenView: View {
                         luminancePercent: Int((vm.fullScreenLuminance * 100.0).rounded())
                     )
                 )
-                .accessibilityHint(String(localized: "ts_fullscreen_plate_vo_hint", defaultValue: "轻点唤出或收起控制栏，上下轻扫调节静观亮度或水位"))
+                .accessibilityHint(String(localized: "ts_fullscreen_plate_vo_hint", defaultValue: "轻点唤出或收起控制栏，上下轻扫调节静观亮度或天光"))
                 .accessibilityAdjustableAction { dir in
                     if !vm.isTidestoneRulerLocked {
                         let delta = dir == .increment ? 0.10 : -0.10
@@ -457,7 +457,7 @@ public struct TidestoneFullScreenView: View {
 
     private func undoResetPill(theme: ChimmoPalette, seaAccent: Color) -> some View {
         HStack(spacing: 10) {
-            Text(String(localized: "ts_undo_reset_msg", defaultValue: "已复归满潮"))
+            Text(String(localized: "ts_undo_reset_msg", defaultValue: "已回到初晴晨光"))
                 .font(.system(.caption, design: .serif))
                 .foregroundStyle(theme.primaryInk)
 
@@ -517,7 +517,7 @@ public struct TidestoneFullScreenView: View {
             scheduleHUDAutoHide()
         } label: {
             Text(isFullBleedCanvas
-                 ? String(localized: "ts_frame_mounted", defaultValue: "纸框装裱")
+                 ? String(localized: "ts_frame_mounted", defaultValue: "绘本视窗")
                  : String(localized: "ts_frame_bleed", defaultValue: "无界满屏"))
                 .font(.system(.caption, design: .serif).weight(.semibold))
                 .foregroundStyle(theme.primaryInk)
@@ -569,7 +569,7 @@ public struct TidestoneFullScreenView: View {
             HStack(spacing: 4) {
                 ChimmoCraftMark(.cardSeal, color: theme.homeAnchor)
                     .frame(width: 15, height: 15)
-                Text(String(localized: "ts_imprint_now", defaultValue: "收在此刻"))
+                Text(String(localized: "ts_imprint_now", defaultValue: "留影"))
                     .font(.system(.caption, design: .serif).weight(.semibold))
                     .foregroundStyle(theme.primaryInk)
                     .lineLimit(stackedAX ? 2 : 1)
@@ -646,7 +646,7 @@ public struct TidestoneFullScreenView: View {
                             vm.startTidestoneSession()
                             scheduleHUDAutoHide()
                         } label: {
-                            Text(String(format: String(localized: "ts_focus_mins_opt_fmt", defaultValue: "%lld 分钟退潮"), Int64(mins)))
+                            Text(String(format: String(localized: "ts_focus_mins_opt_fmt", defaultValue: "%lld 分钟专注"), Int64(mins)))
                         }
                     }
                 } label: {
@@ -662,7 +662,7 @@ public struct TidestoneFullScreenView: View {
                     vm.advanceTidestonePhase()
                     scheduleHUDAutoHide()
                 } label: {
-                    Text(String(format: String(localized: "ts_pomo_cycle_short_fmt", defaultValue: "第%lld潮 · 跳段"), Int64(vm.pomodoroCycleIndex)))
+                    Text(String(format: String(localized: "ts_pomo_cycle_short_fmt", defaultValue: "第%lld节 · 跳段"), Int64(vm.pomodoroCycleIndex)))
                         .font(.system(.caption2, design: .serif).weight(.bold))
                         .foregroundStyle(theme.homeAnchor)
                         .padding(.horizontal, 10)
@@ -684,7 +684,7 @@ public struct TidestoneFullScreenView: View {
                         .background(Circle().fill(theme.insetStageSurface))
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                .accessibilityLabel(String(localized: "ts_reset_tide_vo", defaultValue: "重置回满潮"))
+                .accessibilityLabel(String(localized: "ts_reset_tide_vo", defaultValue: "重置回初晴晨光"))
             }
 
             Button {
@@ -698,8 +698,8 @@ public struct TidestoneFullScreenView: View {
                     Text(active
                          ? String(localized: "action_pause", defaultValue: "暂停")
                          : (vm.tidestoneMode == .whiteNoise
-                            ? String(localized: "ts_start_wn", defaultValue: "听海")
-                            : String(localized: "ts_start_ebb", defaultValue: "退潮")))
+                            ? String(localized: "ts_start_wn", defaultValue: "听风")
+                            : String(localized: "ts_start_ebb", defaultValue: "专注")))
                         .font(.system(.caption, design: .serif).weight(.bold))
                 }
                 .foregroundStyle(theme.contrastInkOnAccent)
@@ -809,7 +809,7 @@ public struct TidestoneFullScreenView: View {
                 .foregroundStyle(theme.primaryInk)
 
             if vm.tidestoneMode == .pomodoro {
-                Text(String(format: String(localized: "ts_pomo_badge_fmt", defaultValue: "第 %lld/%lld 潮"), Int64(vm.pomodoroCycleIndex), Int64(vm.totalPomodoroCycles)))
+                Text(String(format: String(localized: "ts_pomo_badge_fmt", defaultValue: "第 %lld/%lld 节"), Int64(vm.pomodoroCycleIndex), Int64(vm.totalPomodoroCycles)))
                     .font(.system(.caption2, design: .serif).weight(.semibold).monospacedDigit())
                     .foregroundStyle(theme.homeAnchor)
             }

@@ -1,9 +1,9 @@
 import Foundation
 import SwiftUI
 
-// MARK: - Core Calm Technology & Tidestone Domain Models
+// MARK: - Core Calm Technology & Mie & Mou Meadow Skylight Domain Models
 
-/// Three primary operational modes unifying White Noise, Focus Ebb, and Pomodoro Tidal Cycles.
+/// Three primary operational modes unifying White Noise, Focus Skylight, and Pomodoro Cycles.
 public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case focus
     case pomodoro
@@ -14,9 +14,9 @@ public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable
     public var title: String {
         switch self {
         case .focus:
-            return String(localized: "ts_mode_focus", defaultValue: "专注退潮")
+            return String(localized: "ts_mode_focus", defaultValue: "专注时光")
         case .pomodoro:
-            return String(localized: "ts_mode_pomodoro", defaultValue: "番茄潮汐")
+            return String(localized: "ts_mode_pomodoro", defaultValue: "番茄节律")
         case .whiteNoise:
             return String(localized: "ts_mode_whitenoise", defaultValue: "白噪音")
         }
@@ -36,16 +36,16 @@ public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable
     public var invitationLine: String {
         switch self {
         case .focus:
-            return String(localized: "ts_invite_focus", defaultValue: "留一段时间给手边的事。抬眼，看潮退了多远。")
+            return String(localized: "ts_invite_focus", defaultValue: "留一段时间给手边的事。抬眼，看天光漫过山坡。")
         case .pomodoro:
-            return String(localized: "ts_invite_pomodoro", defaultValue: "退潮时专注手边事，涨潮时松肩歇口气。")
+            return String(localized: "ts_invite_pomodoro", defaultValue: "天光移步时专注手边事，晴风回舒时松肩歇口气。")
         case .whiteNoise:
-            return String(localized: "ts_invite_whitenoise", defaultValue: "不设倒计时。让这片海与自然声安静留在视野一角。")
+            return String(localized: "ts_invite_whitenoise", defaultValue: "不设倒计时。让山坡风声与咩哞安静陪在手边。")
         }
     }
 }
 
-/// Three-stone non-numeric peripheral time reading stages (三石读潮法).
+/// Three-stage non-numeric peripheral skylight reading stages (三段天光感知：初晴 -> 云漫 -> 暮合).
 public enum TidestoneStage: String, CaseIterable, Codable, Sendable, Identifiable {
     case flood
     case halfEbb
@@ -53,7 +53,7 @@ public enum TidestoneStage: String, CaseIterable, Codable, Sendable, Identifiabl
 
     public var id: String { rawValue }
 
-    /// Standard thresholds along ebbProgress [0, 1] where Stone 2 and Stone 3+Causeway emerge.
+    /// Standard thresholds along progress [0, 1] where Mid-Sky Cloud Drift (38%) and Amber Dusk (82%) unfold.
     public static let halfEbbThreshold: Double = 0.38
     public static let lowStrandThreshold: Double = 0.82
 
@@ -79,33 +79,33 @@ public enum TidestoneStage: String, CaseIterable, Codable, Sendable, Identifiabl
     public var title: String {
         switch self {
         case .flood:
-            return String(localized: "ts_stage_flood", defaultValue: "满潮")
+            return String(localized: "ts_stage_flood", defaultValue: "初晴")
         case .halfEbb:
-            return String(localized: "ts_stage_half", defaultValue: "半潮")
+            return String(localized: "ts_stage_half", defaultValue: "云漫")
         case .lowStrand:
-            return String(localized: "ts_stage_strand", defaultValue: "潮尽")
+            return String(localized: "ts_stage_strand", defaultValue: "暮合")
         }
     }
 
     public var readingCaption: String {
         switch self {
         case .flood:
-            return String(localized: "ts_stage_flood_caption", defaultValue: "孤礁露在水面。")
+            return String(localized: "ts_stage_flood_caption", defaultValue: "晨光刚漫过远山，咩与哞在草坡安坐。")
         case .halfEbb:
-            return String(localized: "ts_stage_half_caption", defaultValue: "中间的石脊露出，近岸的小石仍在水下。")
+            return String(localized: "ts_stage_half_caption", defaultValue: "流云轻轻掠过半坡，风声与琴音正温润。")
         case .lowStrand:
-            return String(localized: "ts_stage_strand_caption", defaultValue: "三块石头与岸相连。画面停在这里，等你抬眼。")
+            return String(localized: "ts_stage_strand_caption", defaultValue: "暮光柔和落在草甸尽头，初星微亮，等你抬眼。")
         }
     }
 
     public var compactReading: String {
         switch self {
         case .flood:
-            return String(localized: "ts_stage_flood_short", defaultValue: "孤礁初露")
+            return String(localized: "ts_stage_flood_short", defaultValue: "晨光初起")
         case .halfEbb:
-            return String(localized: "ts_stage_half_short", defaultValue: "中脊显露")
+            return String(localized: "ts_stage_half_short", defaultValue: "流云过半")
         case .lowStrand:
-            return String(localized: "ts_stage_strand_short", defaultValue: "三石连岸")
+            return String(localized: "ts_stage_strand_short", defaultValue: "暮星微亮")
         }
     }
 
@@ -118,7 +118,7 @@ public enum TidestoneStage: String, CaseIterable, Codable, Sendable, Identifiabl
     }
 }
 
-/// Lifecycle phase of the Tidestone clock.
+/// Lifecycle phase of the Mie & Mou skylight span clock.
 public enum TidestonePhase: String, Codable, Sendable {
     case idle
     case runningEbb
@@ -140,7 +140,7 @@ public enum TidestonePhase: String, Codable, Sendable {
     }
 }
 
-/// Pomodoro tidal cadence presets (Focus Ebb minutes / Rest Flood minutes).
+/// Pomodoro cadence presets (Focus minutes / Rest minutes).
 public struct TidestonePomodoroPreset: Identifiable, Equatable, Codable, Sendable {
     public let id: String
     public let focusMinutes: Int
@@ -161,9 +161,9 @@ public struct TidestonePomodoroPreset: Identifiable, Equatable, Codable, Sendabl
         case "classic_25_5":
             return String(localized: "ts_pomo_25_5", defaultValue: "经典番茄 25·5")
         case "deep_45_10":
-            return String(localized: "ts_pomo_45_10", defaultValue: "深度长潮 45·10")
+            return String(localized: "ts_pomo_45_10", defaultValue: "深度长节 45·10")
         default:
-            return String(localized: "ts_pomo_15_3", defaultValue: "轻快短潮 15·3")
+            return String(localized: "ts_pomo_15_3", defaultValue: "轻快短节 15·3")
         }
     }
 
@@ -214,7 +214,7 @@ public enum TidestoneWashDescriptor: String, CaseIterable, Codable, Sendable, Id
     }
 }
 
-/// Shared wall-clock Tidestone snapshot synchronized across Main App, Widgets, Live Activities, and Control Center.
+/// Shared wall-clock skylight snapshot synchronized across Main App, Widgets, Live Activities, and Control Center.
 public struct TidestoneSharedState: Codable, Equatable, Sendable {
     public var mode: TidestoneMode
     public var phase: TidestonePhase
@@ -273,7 +273,7 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
         TidestoneWashDescriptor(rawValue: washRawValue) ?? .kilnOvertone
     }
 
-    /// Computes normalized ebb water recession [0.0 = Full Tide / 1 stone, 1.0 = Low Strand / 3 stones connected] at any timestamp.
+    /// Computes normalized skylight progression [0.0 = Morning Glow, 1.0 = Amber Dusk] at any timestamp.
     public func ebbProgress(at date: Date = Date()) -> Double {
         if mode == .whiteNoise {
             return manualScrubProgress.isFinite ? max(0.0, min(1.0, manualScrubProgress)) : 0.48
@@ -286,7 +286,6 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
         case .pausedEbb:
             return max(0.0, min(1.0, pausedProgress))
         case .pausedFloodRest:
-            // During rest flood, phase progress 0->1 maps water rising back from 1.0 (low strand) -> 0.0 (full tide).
             return max(0.0, min(1.0, 1.0 - pausedProgress))
         case .runningEbb:
             let p = rawPhaseFraction(at: date)
@@ -335,25 +334,25 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
     public func statusBadgeText(at date: Date = Date()) -> String {
         if mode == .whiteNoise {
             return isPlayingAudio
-                ? String(localized: "ts_status_whitenoise_on", defaultValue: "静潮常伴")
+                ? String(localized: "ts_status_whitenoise_on", defaultValue: "山坡常伴")
                 : String(localized: "ts_status_whitenoise_idle", defaultValue: "白噪音待命")
         }
         if phase.isRestFlood {
-            return String(localized: "ts_status_flood_rest", defaultValue: "涨潮休整")
+            return String(localized: "ts_status_flood_rest", defaultValue: "晴风小憩")
         }
         if phase == .completedStrand {
-            return String(localized: "ts_stage_strand", defaultValue: "潮尽")
+            return String(localized: "ts_stage_strand", defaultValue: "暮合")
         }
         return stage(at: date).title
     }
 
-    /// Expected completion Date when a timed ebb or flood phase is actively running.
+    /// Expected completion Date when a timed focus or rest phase is actively running.
     public var activePhaseEndDate: Date? {
         guard mode != .whiteNoise, phase.isRunning, let start = phaseStartEpoch else { return nil }
         return Date(timeIntervalSince1970: start + phaseDurationSeconds)
     }
 
-    /// Builds battery-conscious WidgetKit timeline refresh dates aligned directly to stone emergence milestones.
+    /// Builds battery-conscious WidgetKit timeline refresh dates aligned directly to skylight milestones (38% & 82%).
     public func widgetTimelineDates(from now: Date = Date()) -> [Date] {
         guard mode != .whiteNoise, phase.isRunning, let start = phaseStartEpoch, phaseDurationSeconds > 5 else {
             return [now, now.addingTimeInterval(30 * 60)]
@@ -366,7 +365,6 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
 
         var epochs: [Double] = [nowEpoch, endEpoch]
 
-        // Exact instants when Stone 2 (38%) and Stone 3 (82%) cross the water surface!
         let criticalFractions: [Double] = phase == .runningEbb
             ? [0.20, TidestoneStage.halfEbbThreshold, 0.60, TidestoneStage.lowStrandThreshold, 0.95]
             : [1.0 - TidestoneStage.lowStrandThreshold, 0.50, 1.0 - TidestoneStage.halfEbbThreshold]
@@ -378,7 +376,6 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
             }
         }
 
-        // Smooth 2-minute ticks for short sessions (<= 30m) or 3-minute ticks for longer sessions so the water line visibly recedes.
         let stepSeconds: Double = phaseDurationSeconds <= 1800 ? 120.0 : 180.0
         var cursor = nowEpoch + stepSeconds
         while cursor < endEpoch - 5.0 && epochs.count < 36 {
@@ -443,25 +440,25 @@ public struct CalmAestheticPillar: Identifiable, Sendable {
             id: "humanistic",
             englishTitle: "Humanistic Minimalism",
             chineseTitle: String(localized: "calm_pillar_human_zh", defaultValue: "人文主义极简"),
-            essence: String(localized: "calm_pillar_human_desc", defaultValue: "极简但不冷漠，克制但不失去个性。以三块礁石与温润声景取代冰冷仪表。")
+            essence: String(localized: "calm_pillar_human_desc", defaultValue: "极简但不冰冷。以山坡草甸的天光云影与咩哞陪伴取代焦虑跳秒仪表。")
         ),
         CalmAestheticPillar(
             id: "editorial",
             englishTitle: "Editorial Design",
-            chineseTitle: String(localized: "calm_pillar_edit_zh", defaultValue: "编辑式设计"),
-            essence: String(localized: "calm_pillar_edit_desc", defaultValue: "借鉴书籍、画册与版画装裱的排版秩序，留出安静呼吸的纸边与题记。")
+            chineseTitle: String(localized: "calm_pillar_edit_zh", defaultValue: "绘本式留白"),
+            essence: String(localized: "calm_pillar_edit_desc", defaultValue: "借鉴经典自然绘本与艺术画册的呼吸秩序，把大面积视觉空间留给光影与风。")
         ),
         CalmAestheticPillar(
             id: "warm",
             englishTitle: "Warm Minimalism",
-            chineseTitle: String(localized: "calm_pillar_warm_zh", defaultValue: "温暖极简主义"),
-            essence: String(localized: "calm_pillar_warm_desc", defaultValue: "通过宣纸肌理、矿石青绿、朱砂印泥与毛毡琴音建立真实可触的情感温度。")
+            chineseTitle: String(localized: "calm_pillar_warm_zh", defaultValue: "温暖器物质感"),
+            essence: String(localized: "calm_pillar_warm_desc", defaultValue: "以温润素瓷、草木青绿、晨昏暖光与毛毡钢琴泛音建立真实可触的情感温度。")
         ),
         CalmAestheticPillar(
             id: "wabisabi",
-            englishTitle: "Wabi-Sabi Aesthetics",
-            chineseTitle: String(localized: "calm_pillar_wabi_zh", defaultValue: "侘寂美学"),
-            essence: String(localized: "calm_pillar_wabi_desc", defaultValue: "接纳手工撕边、不规则等高岩纹与版画刀触痕迹，让时间自然显露。")
+            englishTitle: "Natural Cadence",
+            chineseTitle: String(localized: "calm_pillar_wabi_zh", defaultValue: "自然呼吸节律"),
+            essence: String(localized: "calm_pillar_wabi_desc", defaultValue: "顺应晨光、流云、暮色与雨风的柔和演进，让一段时间的流逝安静可感。")
         )
     ]
 }

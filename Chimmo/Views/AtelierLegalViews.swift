@@ -33,7 +33,7 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
                 ),
                 (
                     String(localized: "legal_p_h2", defaultValue: "二、麦克风与照片权限边界"),
-                    String(localized: "legal_p_b2", defaultValue: "1. 麦克风仅在您主动开启「跟着轻哼调音高」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「保存潮笺」时将本地绘制的 1200×1540 静态 PNG 潮笺写入相册，绝不读取既有照片。\n3. 主应用与石候桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1（应用内偏好）、1C8F.1（主应用与本机 Widget 扩展共享潮汐状态）与 35F9.1（单调时钟运行时间片校准）三项本机必要 API。")
+                    String(localized: "legal_p_b2", defaultValue: "1. 麦克风仅在您主动开启「跟着轻哼调音高」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「保存留影」时将本地绘制的 1200×1540 静态 PNG 草甸留影卡片写入相册，绝不读取既有照片。\n3. 主应用与桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1（应用内偏好）、1C8F.1（主应用与本机 Widget 扩展共享进度状态）与 35F9.1（单调时钟运行时间片校准）三项本机必要 API。")
                 ),
                 (
                     String(localized: "legal_p_h3", defaultValue: "三、数据清理控制权"),
@@ -52,7 +52,7 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
                 ),
                 (
                     String(localized: "legal_t_h2", defaultValue: "二、导出分享授权"),
-                    String(localized: "legal_t_b2", defaultValue: "您可自由导出保存本地印制的 1200×1540 静态 PNG 潮笺并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。")
+                    String(localized: "legal_t_b2", defaultValue: "您可自由导出保存本地印制的 1200×1540 静态 PNG 草甸留影卡片并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。")
                 ),
                 (
                     String(localized: "legal_t_h3", defaultValue: "三、收听安全提示"),

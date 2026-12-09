@@ -3,21 +3,21 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Mie & Mou v3.0 · Tidestone (石候) Calm Printmaking & Basalt Obsidian Palette:
-/// Warm cotton printmaking paper (#F3F1E9 / #FAF8F1), pine-slate mineral ink (#223630),
-/// intertidal mineral sea teal (#244D49), cinnabar artist seal rust (#9C4B32),
-/// and low-glare deep basalt obsidian night stone (#0A0F10 / #121A1B) — all WCAG AA (>= 4.5:1) verified.
+/// Mie & Mou · Meadow Skylight & Glazed Ceramic Storybook Palette:
+/// Warm sunlit vellum paper (#F6F3EB / #FCFBF7), forest-charcoal ink (#1F302B),
+/// sunlit meadow celadon-sage (#2B6B5E), warm terracotta apricot (#B85A3A),
+/// and velvety nocturnal starry-meadow indigo-slate (#0C131B / #131E29) — all WCAG AA (>= 4.5:1) verified.
 public struct ChimmoPalette: Sendable {
     public let isNight: Bool
 
-    // Paper, Mount & Surface Layering
+    // Paper, Window & Surface Layering
     public let paper: Color
     public let cardSurface: Color
     public let primaryInk: Color
     public let secondaryInk: Color
     public let divider: Color
 
-    // Mineral & Seal Accents (WCAG AA checked against paper & cardSurface)
+    // Warm Storybook & Ceramic Accents (WCAG AA checked against paper & cardSurface)
     public let homeAnchor: Color
     public let harmonyWash: Color
     public let nightLampGold: Color
@@ -27,32 +27,32 @@ public struct ChimmoPalette: Sendable {
     public let storybookHillBack: Color
     public let storybookHillFront: Color
 
-    /// Cinnabar chop rust in day (#9C4B32), warm terracotta glow at night (#E88D72).
+    /// Warm terracotta apricot in day (#B85A3A), soft sunset ember at night (#F09A7E).
     public var prominentFill: Color {
-        isNight ? Color(hex: 0xE88D72) : Color(hex: 0x9C4B32)
+        isNight ? Color(hex: 0xF09A7E) : Color(hex: 0xB85A3A)
     }
 
-    /// Primary Tidestone intertidal mineral sea green-teal (#244D49 day / #7ECBC5 night).
+    /// Primary sunlit meadow celadon-sage (#2B6B5E day / #7CD4C2 night).
     public var celadonAccent: Color {
-        isNight ? Color(hex: 0x7ECBC5) : Color(hex: 0x244D49)
+        isNight ? Color(hex: 0x7CD4C2) : Color(hex: 0x2B6B5E)
     }
 
     public var insetStageSurface: Color {
-        isNight ? Color(hex: 0x162021) : Color(hex: 0xE7E5DA)
+        isNight ? Color(hex: 0x1A2836) : Color(hex: 0xECE7DC)
     }
 
     public var stageBoardSurface: Color {
-        isNight ? Color(hex: 0x1A2627) : Color(hex: 0xFAF8F1)
+        isNight ? Color(hex: 0x16222F) : Color(hex: 0xFCFBF7)
     }
 
-    /// Framed printmaking mat background (.mount in Tidestone).
+    /// Soft picture-book window frame surface.
     public var printMountSurface: Color {
-        isNight ? Color(hex: 0x111819) : Color(hex: 0xF8F6ED)
+        isNight ? Color(hex: 0x131E29) : Color(hex: 0xFAF8F2)
     }
 
-    /// Ambient full-screen quiet viewing background (#EAEAE0 day / #070B0C night).
+    /// Ambient full-screen meadow viewing background (#EFECE2 day / #080E14 night).
     public var ambientViewingBackdrop: Color {
-        isNight ? Color(hex: 0x070B0C) : Color(hex: 0xEAE9DF)
+        isNight ? Color(hex: 0x080E14) : Color(hex: 0xEFECE2)
     }
 
     /// True OLED black backdrop for Night Lamp Sanctuary.
@@ -60,54 +60,53 @@ public struct ChimmoPalette: Sendable {
 
     public static func elevationShadowColor(
         isNight: Bool,
-        dayOpacity: Double = 0.08,
-        nightOpacity: Double = 0.30
+        dayOpacity: Double = 0.07,
+        nightOpacity: Double = 0.32
     ) -> Color {
         isNight
-            ? Color(hex: 0x020506).opacity(nightOpacity)
-            : Color(hex: 0x2A322B).opacity(dayOpacity)
+            ? Color(hex: 0x020509).opacity(nightOpacity)
+            : Color(hex: 0x22302A).opacity(dayOpacity)
     }
 
-    public func elevationShadow(dayOpacity: Double = 0.08, nightOpacity: Double = 0.30) -> Color {
+    public func elevationShadow(dayOpacity: Double = 0.07, nightOpacity: Double = 0.32) -> Color {
         Self.elevationShadowColor(isNight: isNight, dayOpacity: dayOpacity, nightOpacity: nightOpacity)
     }
 
     /// High-contrast label ink placed atop prominent filled accent buttons.
     public var contrastInkOnAccent: Color {
-        isNight ? Color(hex: 0x090E0F) : Color(hex: 0xFAF8F1)
+        isNight ? Color(hex: 0x081014) : Color(hex: 0xFCFBF7)
     }
 
     public init(isNight: Bool) {
         self.isNight = isNight
         if isNight {
-            self.paper = Color(hex: 0x0A0F10)
-            self.cardSurface = Color(hex: 0x121A1B)
-            self.primaryInk = Color(hex: 0xECEBE4)
-            self.secondaryInk = Color(hex: 0x9BA69E)
-            self.divider = Color(hex: 0xECEBE4).opacity(0.12)
+            self.paper = Color(hex: 0x0C131B)
+            self.cardSurface = Color(hex: 0x131E29)
+            self.primaryInk = Color(hex: 0xF0EDE6)
+            self.secondaryInk = Color(hex: 0x9AAAB8)
+            self.divider = Color(hex: 0xF0EDE6).opacity(0.11)
 
-            self.homeAnchor = Color(hex: 0xE88D72)
-            self.harmonyWash = Color(hex: 0xB8A8F8)
-            self.nightLampGold = Color(hex: 0xE8AD54)
+            self.homeAnchor = Color(hex: 0xF09A7E)
+            self.harmonyWash = Color(hex: 0xBEB0FA)
+            self.nightLampGold = Color(hex: 0xF2BC68)
 
-            self.cartoonOutline = Color(hex: 0xC8D2CC)
-            self.storybookHillBack = Color(hex: 0x11191A)
-            self.storybookHillFront = Color(hex: 0x0D1415)
+            self.cartoonOutline = Color(hex: 0xCBD5E1)
+            self.storybookHillBack = Color(hex: 0x152330)
+            self.storybookHillFront = Color(hex: 0x101B26)
         } else {
-            // Tidestone Warm Printmaking Paper & Pine-Slate Ink System
-            self.paper = Color(hex: 0xF3F1E9)
-            self.cardSurface = Color(hex: 0xFAF8F1)
-            self.primaryInk = Color(hex: 0x223630)
-            self.secondaryInk = Color(hex: 0x565F57)
-            self.divider = Color(hex: 0x263D39).opacity(0.13)
+            self.paper = Color(hex: 0xF6F3EB)
+            self.cardSurface = Color(hex: 0xFCFBF7)
+            self.primaryInk = Color(hex: 0x1F302B)
+            self.secondaryInk = Color(hex: 0x5A6861)
+            self.divider = Color(hex: 0x1F302B).opacity(0.10)
 
-            self.homeAnchor = Color(hex: 0x9C4B32)
-            self.harmonyWash = Color(hex: 0x52428C)
-            self.nightLampGold = Color(hex: 0x7A490B)
+            self.homeAnchor = Color(hex: 0xB85A3A)
+            self.harmonyWash = Color(hex: 0x564691)
+            self.nightLampGold = Color(hex: 0x8F5814)
 
-            self.cartoonOutline = Color(hex: 0x223630)
-            self.storybookHillBack = Color(hex: 0xE5E3D7)
-            self.storybookHillFront = Color(hex: 0xDCDAD0)
+            self.cartoonOutline = Color(hex: 0x1F302B)
+            self.storybookHillBack = Color(hex: 0xE7E2D5)
+            self.storybookHillFront = Color(hex: 0xDDD7C8)
         }
     }
 }

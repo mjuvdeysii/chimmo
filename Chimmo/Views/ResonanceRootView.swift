@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Root 3-tab shell: Tidestone (石候), Sound Library (曲库), and Kiln Atelier (我的).
+/// Root 3-tab shell: Listen (聆听), Sound Library (曲库), and Atelier (我的).
 public struct ResonanceRootView: View {
     @StateObject private var vm: ResonanceViewModel
     @Environment(\.colorScheme) private var systemScheme
@@ -197,7 +197,7 @@ private struct ResonanceMiniBar: View {
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
             .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
-            .accessibilityLabel(String(localized: "ts_fullscreen_open_vo", defaultValue: "进入石候满屏静观"))
+            .accessibilityLabel(String(localized: "ts_fullscreen_open_vo", defaultValue: "进入山坡满屏静观"))
 
             Button {
                 if vm.isSpecimenPlaying {

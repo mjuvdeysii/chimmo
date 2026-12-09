@@ -58,7 +58,7 @@ public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable
 
     public var title: String {
         switch self {
-        case .field: return String(localized: "tab_tidestone", defaultValue: "石候")
+        case .field: return String(localized: "tab_tidestone", defaultValue: "聆听")
         case .library: return String(localized: "tab_library", defaultValue: "曲库")
         case .atelier: return String(localized: "tab_atelier", defaultValue: "我的")
         }
@@ -353,7 +353,7 @@ public final class ResonanceViewModel: ObservableObject {
                 : currentTidestoneStage.title
         }
         if tidestonePhase.isRestFlood {
-            return String(localized: "ts_status_flood_rest", defaultValue: "涨潮休整")
+            return String(localized: "ts_status_flood_rest", defaultValue: "晴风小憩")
         }
         return currentTidestoneStage.title
     }
@@ -365,7 +365,7 @@ public final class ResonanceViewModel: ObservableObject {
                 : TidestoneMode.whiteNoise.invitationLine
         }
         if tidestonePhase.isRestFlood {
-            return String(localized: "ts_flood_rest_caption", defaultValue: "潮水正缓缓回漫，放松视线与肩膀，等下一轮退潮。")
+            return String(localized: "ts_flood_rest_caption", defaultValue: "天光正轻缓回舒，放松视线与肩膀，等下一段专注。")
         }
         return currentTidestoneStage.readingCaption
     }
@@ -2299,7 +2299,7 @@ public final class ResonanceViewModel: ObservableObject {
         let isNight = resolvedDarkMode
         let stageSubtitle = "\(tidestoneMode.title) · \(tidestoneStageHeadline)"
         nowPlaying.updateNowPlaying(
-            title: "\(String(localized: "ts_brand_short", defaultValue: "石候")) · \(activeMasterTitle)",
+            title: "\(String(localized: "ts_brand_short", defaultValue: "咩哞")) · \(activeMasterTitle)",
             bandLabel: stageSubtitle,
             isPlaying: isResonancePlaying || isSpecimenPlaying,
             durationSeconds: duration,

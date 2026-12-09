@@ -5,7 +5,7 @@ import Photos
 import UIKit
 #endif
 
-/// Offline PNG Resonance Postcard exporter (1080x1350 sRGB) + Tidestone Woodcut Postcard `潮笺` exporter (1200x1540 sRGB).
+/// Offline PNG Resonance Postcard exporter (1080x1350 sRGB) + Meadow Skylight Keepsake exporter (1200x1540 sRGB).
 public enum ResonanceCardExporter {
     public struct Spec: Equatable, Sendable {
         public let band: BrainwaveBand
@@ -41,7 +41,7 @@ public enum ResonanceCardExporter {
         }
     }
 
-    /// Tidestone `潮笺` (1200x1540) printmaking keepsake specification capturing exact intertidal water level and optional 80-char inscription.
+    /// Meadow Keepsake (1200x1540) picture-book postcard specification capturing exact skylight stage and optional 80-char inscription.
     public struct TidestonePostcardSpec: Equatable, Sendable {
         public let mode: TidestoneMode
         public let ebbProgress: Double
@@ -120,7 +120,7 @@ public enum ResonanceCardExporter {
         }
         let stamp = Int(date.timeIntervalSince1970)
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MieAndMou-Tidestone-\(band.rawValue)-\(stamp).png")
+            .appendingPathComponent("MieAndMou-Meadow-\(band.rawValue)-\(stamp).png")
         do {
             try data.write(to: url, options: .atomic)
             return url
@@ -147,7 +147,7 @@ public enum ResonanceCardExporter {
         }
     }
 
-    /// Deterministic offline 1200x1540 opaque PNG `潮笺` renderer matching Tidestone.html `#postcard`.
+    /// Deterministic offline 1200x1540 opaque PNG `草甸留影` Storybook Meadow Keepsake renderer.
     nonisolated public static func buildTidestonePostcardImage(spec: TidestonePostcardSpec) -> UIImage {
         let size = CGSize(width: 1200, height: 1540)
         let format = UIGraphicsImageRendererFormat()
@@ -161,57 +161,37 @@ public enum ResonanceCardExporter {
             let stage = TidestoneStage.from(ebbProgress: spec.ebbProgress)
 
             let outerPaper = night
-                ? UIColor(red: 11 / 255.0, green: 16 / 255.0, blue: 17 / 255.0, alpha: 1.0)
-                : UIColor(red: 229 / 255.0, green: 228 / 255.0, blue: 217 / 255.0, alpha: 1.0)
+                ? UIColor(red: 12 / 255.0, green: 19 / 255.0, blue: 27 / 255.0, alpha: 1.0)
+                : UIColor(red: 246 / 255.0, green: 243 / 255.0, blue: 235 / 255.0, alpha: 1.0)
             let mountSheet = night
-                ? UIColor(red: 18 / 255.0, green: 25 / 255.0, blue: 26 / 255.0, alpha: 1.0)
-                : UIColor(red: 248 / 255.0, green: 246 / 255.0, blue: 237 / 255.0, alpha: 1.0)
+                ? UIColor(red: 19 / 255.0, green: 30 / 255.0, blue: 41 / 255.0, alpha: 1.0)
+                : UIColor(red: 252 / 255.0, green: 251 / 255.0, blue: 247 / 255.0, alpha: 1.0)
             let inkPrimary = night
-                ? UIColor(red: 236 / 255.0, green: 235 / 255.0, blue: 228 / 255.0, alpha: 1.0)
-                : UIColor(red: 34 / 255.0, green: 54 / 255.0, blue: 48 / 255.0, alpha: 1.0)
+                ? UIColor(red: 240 / 255.0, green: 237 / 255.0, blue: 230 / 255.0, alpha: 1.0)
+                : UIColor(red: 31 / 255.0, green: 48 / 255.0, blue: 43 / 255.0, alpha: 1.0)
             let inkSecondary = night
-                ? UIColor(red: 155 / 255.0, green: 166 / 255.0, blue: 158 / 255.0, alpha: 1.0)
-                : UIColor(red: 86 / 255.0, green: 95 / 255.0, blue: 87 / 255.0, alpha: 1.0)
-            let chopRust = night
-                ? UIColor(red: 217 / 255.0, green: 107 / 255.0, blue: 78 / 255.0, alpha: 1.0)
-                : UIColor(red: 156 / 255.0, green: 75 / 255.0, blue: 50 / 255.0, alpha: 1.0)
-            let hairline = inkPrimary.withAlphaComponent(night ? 0.16 : 0.14)
+                ? UIColor(red: 154 / 255.0, green: 170 / 255.0, blue: 184 / 255.0, alpha: 1.0)
+                : UIColor(red: 90 / 255.0, green: 104 / 255.0, blue: 97 / 255.0, alpha: 1.0)
+            let warmAccent = night
+                ? UIColor(red: 240 / 255.0, green: 154 / 255.0, blue: 126 / 255.0, alpha: 1.0)
+                : UIColor(red: 184 / 255.0, green: 90 / 255.0, blue: 58 / 255.0, alpha: 1.0)
+            let sageAccent = night
+                ? UIColor(red: 124 / 255.0, green: 212 / 255.0, blue: 194 / 255.0, alpha: 1.0)
+                : UIColor(red: 43 / 255.0, green: 107 / 255.0, blue: 94 / 255.0, alpha: 1.0)
+            let hairline = inkPrimary.withAlphaComponent(night ? 0.14 : 0.11)
 
             outerPaper.setFill()
             cg.fill(CGRect(origin: .zero, size: size))
 
-            // Mounted Print Sheet (56px margin) with blind-embossed gallery plate border & fine washi fibers
             let sheetRect = CGRect(x: 56, y: 56, width: size.width - 112, height: size.height - 112)
-            let sheetPath = UIBezierPath(roundedRect: sheetRect, cornerRadius: 12)
+            let sheetPath = UIBezierPath(roundedRect: sheetRect, cornerRadius: 28)
             mountSheet.setFill()
             sheetPath.fill()
             hairline.setStroke()
             sheetPath.lineWidth = 2.0
             sheetPath.stroke()
 
-            let innerMountRect = sheetRect.insetBy(dx: 14, dy: 14)
-            let innerMountPath = UIBezierPath(roundedRect: innerMountRect, cornerRadius: 8)
-            inkPrimary.withAlphaComponent(night ? 0.07 : 0.06).setStroke()
-            innerMountPath.lineWidth = 1.0
-            innerMountPath.stroke()
-
-            // Extend subtle cotton washi fibers across the full 1200x1540 keepsake sheet
-            let lutFibers = IntertidalTopographyLUT.shared.washiFibers
-            cg.saveGState()
-            cg.setLineCap(.round)
-            cg.setLineWidth(1.1)
-            inkSecondary.withAlphaComponent(night ? 0.06 : 0.08).setStroke()
-            for f in lutFibers {
-                let p0 = CGPoint(x: sheetRect.minX + f.u * sheetRect.width, y: sheetRect.minY + f.v * sheetRect.height)
-                let p1 = CGPoint(x: p0.x + f.dx * sheetRect.width * 0.9, y: p0.y + f.dy * sheetRect.height * 0.6)
-                cg.move(to: p0)
-                cg.addLine(to: p1)
-            }
-            cg.strokePath()
-            cg.restoreGState()
-
-            // Header Editorial Eyebrow
-            let headerLeft = String(localized: "ts_postcard_header", defaultValue: "咩哞 · 石候潮笺")
+            let headerLeft = String(localized: "ts_postcard_header", defaultValue: "咩哞 · 草甸留影")
             drawText(
                 headerLeft,
                 font: serifFont(size: 28, weight: .semibold),
@@ -231,7 +211,7 @@ public enum ResonanceCardExporter {
                 alignment: .right
             )
 
-            // Main Woodcut Plate (976 x 678 -> exact 1440:1000 proportion!)
+            // Main Smooth Vector Meadow Skylight Picture-Book Window (976 x 678)
             let plateRect = CGRect(x: 112, y: 174, width: 976, height: 678)
             let washDesc = TidestoneWashDescriptor(rawValue: spec.washKind.rawValue) ?? .kilnOvertone
             TidestoneCoreGraphicsRenderer.drawPlate(
@@ -244,63 +224,51 @@ public enum ResonanceCardExporter {
                 isPlaying: true,
                 compactDetail: false
             )
-            // Blind-embossed woodblock plate mark deboss bevel
-            let debossOuter = plateRect.insetBy(dx: -6, dy: -6)
-            inkPrimary.withAlphaComponent(night ? 0.12 : 0.09).setStroke()
-            cg.setLineWidth(1.2)
-            cg.stroke(debossOuter)
+            let plateOutline = UIBezierPath(roundedRect: plateRect, cornerRadius: 24)
             hairline.setStroke()
-            cg.setLineWidth(1.6)
-            cg.stroke(plateRect)
+            plateOutline.lineWidth = 1.6
+            plateOutline.stroke()
 
-            // Plate Signature Bar right below the woodcut
             drawText(
-                String(localized: "ts_plate_title", defaultValue: "孤礁与石径"),
+                String(localized: "ts_plate_title", defaultValue: "山坡与天光"),
                 font: serifFont(size: 22, weight: .medium),
                 color: inkSecondary,
                 in: CGRect(x: 116, y: 868, width: 380, height: 32),
                 alignment: .left
             )
             drawText(
-                "Intertidal study",
-                font: UIFont.italicSystemFont(ofSize: 21),
+                "Mie & Mou · Meadow & Skylight",
+                font: UIFont.italicSystemFont(ofSize: 20),
                 color: inkSecondary,
-                in: CGRect(x: 680, y: 868, width: 356, height: 32),
+                in: CGRect(x: 640, y: 868, width: 396, height: 32),
                 alignment: .right
             )
-            // Cinnabar Artist Seal Chop (rotated -4 deg)
-            drawCinnabarChop(in: cg, center: CGPoint(x: 1066, y: 883), side: 34, color: chopRust)
+            drawSkylightEmblem(in: cg, center: CGPoint(x: 1066, y: 883), side: 32, color: warmAccent)
 
-            // Tide Ruler Gauge Line on Postcard
-            let rulerY: CGFloat = 956
-            hairline.setStroke()
-            cg.setLineWidth(2.0)
-            cg.move(to: CGPoint(x: 116, y: rulerY))
-            cg.addLine(to: CGPoint(x: 1084, y: rulerY))
-            cg.strokePath()
-            for tick in 0...20 {
-                let tx = 116 + CGFloat(tick) / 20.0 * 968
-                let th: CGFloat = tick.isMultiple(of: 5) ? 14 : 7
-                cg.move(to: CGPoint(x: tx, y: rulerY - th))
-                cg.addLine(to: CGPoint(x: tx, y: rulerY))
-            }
-            cg.strokePath()
-            let handX = 116 + CGFloat(spec.ebbProgress) * 968
-            chopRust.setFill()
-            let tri = UIBezierPath()
-            tri.move(to: CGPoint(x: handX - 9, y: rulerY - 22))
-            tri.addLine(to: CGPoint(x: handX + 9, y: rulerY - 22))
-            tri.addLine(to: CGPoint(x: handX, y: rulerY - 6))
-            tri.close()
-            tri.fill()
+            // Smooth Skylight Horizon Progress Track
+            let trackY: CGFloat = 948
+            let trackRect = CGRect(x: 116, y: trackY - 4, width: 968, height: 8)
+            hairline.setFill()
+            UIBezierPath(roundedRect: trackRect, cornerRadius: 4).fill()
 
-            // Stage Reading Title & Poetic Inscription
+            let activeW = max(12, CGFloat(spec.ebbProgress) * 968)
+            sageAccent.setFill()
+            UIBezierPath(roundedRect: CGRect(x: 116, y: trackY - 4, width: activeW, height: 8), cornerRadius: 4).fill()
+
+            let pearlX = 116 + activeW
+            mountSheet.setFill()
+            let pearl = UIBezierPath(ovalIn: CGRect(x: pearlX - 10, y: trackY - 10, width: 20, height: 20))
+            pearl.fill()
+            warmAccent.setStroke()
+            pearl.lineWidth = 4.0
+            pearl.stroke()
+
             let stageHeadline = "\(stage.title) · \(stage.compactReading)"
             drawText(
                 stageHeadline,
                 font: serifFont(size: 54, weight: .bold),
                 color: inkPrimary,
-                in: CGRect(x: 112, y: 1004, width: 976, height: 74),
+                in: CGRect(x: 112, y: 1000, width: 976, height: 74),
                 alignment: .left
             )
 
@@ -311,10 +279,9 @@ public enum ResonanceCardExporter {
                 bodyNote,
                 font: serifFont(size: 32, weight: .regular),
                 color: inkPrimary.withAlphaComponent(0.92),
-                in: CGRect(x: 112, y: 1102, width: 976, height: 150)
+                in: CGRect(x: 112, y: 1098, width: 976, height: 150)
             )
 
-            // Bottom Divider & Metadata Footer
             hairline.setFill()
             cg.fill(CGRect(x: 112, y: 1324, width: 976, height: 1.5))
 
@@ -322,25 +289,25 @@ public enum ResonanceCardExporter {
                 switch spec.mode {
                 case .focus:
                     return String(
-                        format: String(localized: "ts_postcard_meta_focus_fmt", defaultValue: "专注退潮 %lld 分钟 · 潮位 %lld%%"),
+                        format: String(localized: "ts_postcard_meta_focus_fmt", defaultValue: "专注时光 %lld 分钟 · 天光 %lld%%"),
                         Int64(spec.durationMinutes),
                         Int64((spec.ebbProgress * 100.0).rounded())
                     )
                 case .pomodoro:
                     return String(
-                        format: String(localized: "ts_postcard_meta_pomo_fmt", defaultValue: "番茄潮汐 %lld 分钟 · 今日第 %lld 潮"),
+                        format: String(localized: "ts_postcard_meta_pomo_fmt", defaultValue: "番茄节律 %lld 分钟 · 今日第 %lld 节"),
                         Int64(spec.durationMinutes),
                         Int64(max(1, spec.completedCycles))
                     )
                 case .whiteNoise:
-                    return String(localized: "ts_postcard_meta_wn", defaultValue: "静潮常伴 · 纯离线自然白噪音")
+                    return String(localized: "ts_postcard_meta_wn", defaultValue: "山坡常伴 · 纯离线自然白噪音")
                 }
             }()
 
             drawText(
                 metaLeft,
                 font: roundedFont(size: 24, weight: .semibold, tabularNumbers: true),
-                color: chopRust,
+                color: warmAccent,
                 in: CGRect(x: 112, y: 1354, width: 600, height: 36),
                 alignment: .left
             )
@@ -354,9 +321,9 @@ public enum ResonanceCardExporter {
             )
 
             drawText(
-                String(localized: "ts_postcard_footer_brand", defaultValue: "石候 · Tidestone in Mie & Mou · 100% 本地离线声景钟"),
+                String(localized: "ts_postcard_footer_brand", defaultValue: "咩哞 · Mie & Mou · 100% 本地离线山坡天光与自然声景"),
                 font: roundedFont(size: 21, weight: .regular),
-                color: inkSecondary.withAlphaComponent(0.80),
+                color: inkSecondary.withAlphaComponent(0.82),
                 in: CGRect(x: 112, y: 1408, width: 976, height: 32),
                 alignment: .left
             )
@@ -376,17 +343,17 @@ public enum ResonanceCardExporter {
             let night = spec.isNight
 
             let paperColor = night
-                ? UIColor(red: 10 / 255.0, green: 15 / 255.0, blue: 16 / 255.0, alpha: 1.0)
-                : UIColor(red: 243 / 255.0, green: 241 / 255.0, blue: 233 / 255.0, alpha: 1.0)
+                ? UIColor(red: 12 / 255.0, green: 19 / 255.0, blue: 27 / 255.0, alpha: 1.0)
+                : UIColor(red: 246 / 255.0, green: 243 / 255.0, blue: 235 / 255.0, alpha: 1.0)
             let surfaceColor = night
-                ? UIColor(red: 18 / 255.0, green: 26 / 255.0, blue: 27 / 255.0, alpha: 1.0)
-                : UIColor(red: 250 / 255.0, green: 248 / 255.0, blue: 241 / 255.0, alpha: 1.0)
+                ? UIColor(red: 19 / 255.0, green: 30 / 255.0, blue: 41 / 255.0, alpha: 1.0)
+                : UIColor(red: 252 / 255.0, green: 251 / 255.0, blue: 247 / 255.0, alpha: 1.0)
             let primaryInk = night
-                ? UIColor(red: 236 / 255.0, green: 235 / 255.0, blue: 228 / 255.0, alpha: 1.0)
-                : UIColor(red: 34 / 255.0, green: 54 / 255.0, blue: 48 / 255.0, alpha: 1.0)
+                ? UIColor(red: 240 / 255.0, green: 237 / 255.0, blue: 230 / 255.0, alpha: 1.0)
+                : UIColor(red: 31 / 255.0, green: 48 / 255.0, blue: 43 / 255.0, alpha: 1.0)
             let secondaryInk = night
-                ? UIColor(red: 155 / 255.0, green: 166 / 255.0, blue: 158 / 255.0, alpha: 1.0)
-                : UIColor(red: 86 / 255.0, green: 95 / 255.0, blue: 87 / 255.0, alpha: 1.0)
+                ? UIColor(red: 154 / 255.0, green: 170 / 255.0, blue: 184 / 255.0, alpha: 1.0)
+                : UIColor(red: 90 / 255.0, green: 104 / 255.0, blue: 97 / 255.0, alpha: 1.0)
 
             let accent = bandUIColor(for: spec.band, isNight: night)
 
@@ -548,7 +515,7 @@ public enum ResonanceCardExporter {
         (string as NSString).draw(with: rect, options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: attrs, context: nil)
     }
 
-    nonisolated private static func drawCinnabarChop(
+    nonisolated private static func drawSkylightEmblem(
         in cg: CGContext,
         center: CGPoint,
         side: CGFloat,
@@ -556,32 +523,25 @@ public enum ResonanceCardExporter {
     ) {
         cg.saveGState()
         defer { cg.restoreGState() }
-        cg.translateBy(x: center.x, y: center.y)
-        cg.rotate(by: -4.0 * .pi / 180.0)
-        let box = CGRect(x: -side * 0.5, y: -side * 0.5, width: side, height: side)
-        let path = UIBezierPath(roundedRect: box, cornerRadius: side * 0.12)
-        color.withAlphaComponent(0.11).setFill()
-        path.fill()
-        color.setStroke()
-        path.lineWidth = 2.8
-        path.stroke()
-        // Subtle carved stone seal inner bevel
-        let innerBox = box.insetBy(dx: 3.2, dy: 3.2)
-        let innerPath = UIBezierPath(roundedRect: innerBox, cornerRadius: side * 0.08)
-        color.withAlphaComponent(0.32).setStroke()
-        innerPath.lineWidth = 0.9
-        innerPath.stroke()
-        color.setStroke()
+        let r = side * 0.46
+        let circle = UIBezierPath(ovalIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
+        color.withAlphaComponent(0.10).setFill()
+        circle.fill()
+        color.withAlphaComponent(0.75).setStroke()
+        circle.lineWidth = 2.0
+        circle.stroke()
 
-        cg.setLineWidth(2.2)
-        cg.setLineCap(.round)
-        cg.move(to: CGPoint(x: -side * 0.24, y: -side * 0.20))
-        cg.addLine(to: CGPoint(x: side * 0.24, y: -side * 0.20))
-        cg.move(to: CGPoint(x: -side * 0.06, y: -side * 0.20))
-        cg.addLine(to: CGPoint(x: -side * 0.24, y: side * 0.20))
-        cg.strokePath()
-        let mouth = CGRect(x: -side * 0.06, y: -side * 0.02, width: side * 0.28, height: side * 0.22)
-        cg.stroke(mouth)
+        let sunR = side * 0.12
+        color.setFill()
+        UIBezierPath(ovalIn: CGRect(x: center.x - sunR, y: center.y - side * 0.14 - sunR, width: sunR * 2, height: sunR * 2)).fill()
+
+        let hill = UIBezierPath()
+        hill.move(to: CGPoint(x: center.x - side * 0.26, y: center.y + side * 0.16))
+        hill.addQuadCurve(to: CGPoint(x: center.x + side * 0.26, y: center.y + side * 0.16), controlPoint: CGPoint(x: center.x, y: center.y - side * 0.02))
+        color.setStroke()
+        hill.lineWidth = 2.4
+        hill.lineCapStyle = .round
+        hill.stroke()
     }
 
     nonisolated private static func drawKilnDuoEmblem(
@@ -594,8 +554,8 @@ public enum ResonanceCardExporter {
         let center = CGPoint(x: origin.x + 26, y: origin.y + 24)
         let outerR: CGFloat = 22
         let dishFill = isNight
-            ? UIColor(red: 22 / 255.0, green: 32 / 255.0, blue: 33 / 255.0, alpha: 1.0)
-            : UIColor(red: 231 / 255.0, green: 229 / 255.0, blue: 218 / 255.0, alpha: 1.0)
+            ? UIColor(red: 22 / 255.0, green: 34 / 255.0, blue: 45 / 255.0, alpha: 1.0)
+            : UIColor(red: 236 / 255.0, green: 231 / 255.0, blue: 220 / 255.0, alpha: 1.0)
         dishFill.setFill()
         UIBezierPath(ovalIn: CGRect(x: center.x - outerR, y: center.y - outerR, width: outerR * 2, height: outerR * 2)).fill()
 
