@@ -1471,15 +1471,17 @@ public struct TidestonePlateCanvasView: View {
         let cy = cowBaseY - unit * 0.40 + bobCow
         let cowBody: Color = {
             switch style {
-            case .dayPaper: return Color(hex: 0x46586B)
-            case .nightBasalt: return Color(hex: 0x394E63)
-            case .oledAmber: return Color(hex: 0x3B2A16)
+            case .dayPaper: return MeadowSkylightScene.RGB(hex: 0x46586B).color()
+            case .nightBasalt: return MeadowSkylightScene.RGB(hex: 0x394E63).color()
+            case .oledAmber: return MeadowSkylightScene.RGB(hex: 0x3B2A16).color()
             }
         }()
         let cowRect = CGRect(x: cowX - unit * 0.36, y: cy - unit * 0.28, width: unit * 0.72, height: unit * 0.60)
         ctx.fill(RoundedRectangle(cornerRadius: unit * 0.28, style: .continuous).path(in: cowRect), with: .color(cowBody))
 
-        let cowHornCol = style == .oledAmber ? Color(hex: 0xD8AE6A) : Color(hex: 0xDCE4EC)
+        let cowHornCol = style == .oledAmber
+            ? MeadowSkylightScene.RGB(hex: 0xD8AE6A).color()
+            : MeadowSkylightScene.RGB(hex: 0xDCE4EC).color()
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
             var hp = Path()
@@ -1489,16 +1491,18 @@ public struct TidestonePlateCanvasView: View {
             hp.closeSubpath()
             ctx.fill(hp, with: .color(cowHornCol))
         }
-        let snoutCol = style == .oledAmber ? Color(hex: 0xC69A58) : Color(hex: 0xE9EEF4)
+        let snoutCol = style == .oledAmber
+            ? MeadowSkylightScene.RGB(hex: 0xC69A58).color()
+            : MeadowSkylightScene.RGB(hex: 0xE9EEF4).color()
         ctx.fill(Path(ellipseIn: CGRect(x: cowX - unit * 0.22, y: cy + unit * 0.01, width: unit * 0.44, height: unit * 0.23)), with: .color(snoutCol))
 
         // Mie (白瓷云朵小羊「咩」)
         let sy = sheepBaseY - unit * 0.38 + bobSheep
         let woolCol: Color = {
             switch style {
-            case .dayPaper: return Color(hex: 0xFCFBF7)
-            case .nightBasalt: return Color(hex: 0xE6ECF2)
-            case .oledAmber: return Color(hex: 0xE2B874)
+            case .dayPaper: return MeadowSkylightScene.RGB(hex: 0xFCFBF7).color()
+            case .nightBasalt: return MeadowSkylightScene.RGB(hex: 0xE6ECF2).color()
+            case .oledAmber: return MeadowSkylightScene.RGB(hex: 0xE2B874).color()
             }
         }()
         let puffs = [
@@ -1510,7 +1514,9 @@ public struct TidestonePlateCanvasView: View {
         for puff in puffs {
             ctx.fill(Path(ellipseIn: puff), with: .color(woolCol))
         }
-        let faceCol = style == .oledAmber ? Color(hex: 0xC99E5C) : Color(hex: 0xE5EAF1)
+        let faceCol = style == .oledAmber
+            ? MeadowSkylightScene.RGB(hex: 0xC99E5C).color()
+            : MeadowSkylightScene.RGB(hex: 0xE5EAF1).color()
         ctx.fill(Path(ellipseIn: CGRect(x: sheepX - unit * 0.19, y: sy - unit * 0.14, width: unit * 0.38, height: unit * 0.30)), with: .color(faceCol))
 
         var horns = Path()
@@ -1524,7 +1530,7 @@ public struct TidestonePlateCanvasView: View {
         }
         ctx.stroke(
             horns,
-            with: .color(Color(hex: 0xE6A12E)),
+            with: .color(MeadowSkylightScene.RGB(hex: 0xE6A12E).color()),
             style: StrokeStyle(lineWidth: max(1.2, unit * 0.075), lineCap: .round)
         )
 
@@ -1539,7 +1545,7 @@ public struct TidestonePlateCanvasView: View {
                 style: StrokeStyle(lineWidth: max(1.0, unit * 0.042), lineCap: .round)
             )
 
-            let eyeInk = Color(hex: 0x1A2224)
+            let eyeInk = MeadowSkylightScene.RGB(hex: 0x1A2224).color()
             let er = max(1.1, unit * 0.042)
             let mieBlink = isPlaying ? MeadowSkylightScene.blinkFactor(at: phaseTime, period: 4.8, phaseOffset: 0.0) : 1.0
             let mouBlink = isPlaying ? MeadowSkylightScene.blinkFactor(at: phaseTime, period: 5.7, phaseOffset: 2.3) : 1.0
@@ -1556,12 +1562,13 @@ public struct TidestonePlateCanvasView: View {
 
                 let cex = cowX + CGFloat(side) * unit * 0.11
                 if isPlaying && mouBlink >= 0.35 {
-                    ctx.fill(Path(ellipseIn: CGRect(x: cex - er, y: cy - unit * 0.08 - er, width: er * 2, height: er * 2)), with: .color(style == .dayPaper ? eyeInk : Color(hex: 0xF5CE84)))
+                    let mouEyeCol = style == .dayPaper ? eyeInk : MeadowSkylightScene.RGB(hex: 0xF5CE84).color()
+                    ctx.fill(Path(ellipseIn: CGRect(x: cex - er, y: cy - unit * 0.08 - er, width: er * 2, height: er * 2)), with: .color(mouEyeCol))
                 } else {
                     var restArc = Path()
                     restArc.move(to: CGPoint(x: cex - er * 1.1, y: cy - unit * 0.09))
                     restArc.addQuadCurve(to: CGPoint(x: cex + er * 1.1, y: cy - unit * 0.09), control: CGPoint(x: cex, y: cy - unit * 0.04))
-                    ctx.stroke(restArc, with: .color(Color(hex: 0xEEF2F6)), style: StrokeStyle(lineWidth: max(1.0, unit * 0.038), lineCap: .round))
+                    ctx.stroke(restArc, with: .color(MeadowSkylightScene.RGB(hex: 0xEEF2F6).color()), style: StrokeStyle(lineWidth: max(1.0, unit * 0.038), lineCap: .round))
                 }
             }
         }

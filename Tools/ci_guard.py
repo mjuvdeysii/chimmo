@@ -305,6 +305,17 @@ def check_meadow_brand_and_vector_purity() -> list[str]:
             if "addRect(" in line and not line.strip().startswith("//"):
                 errs.append(f"Forbidden pixel-grid addRect() regression at Shared/TidestonePrintCanvas.swift:{idx}")
 
+    for folder in ("Shared", "ChimmoWidget"):
+        d = ROOT / folder
+        if d.is_dir():
+            for fp in sorted(d.rglob("*.swift")):
+                rel = fp.relative_to(ROOT).as_posix()
+                for idx, line in enumerate(fp.read_text(encoding="utf-8").splitlines(), 1):
+                    if line.strip().startswith("//"):
+                        continue
+                    if "Color(hex:" in line or "ChimmoPalette" in line or "StorybookTactileButtonStyle" in line:
+                        errs.append(f"Main-app-only theme symbol referenced in extension target {rel}:{idx}")
+
     web_index = ROOT / "docs/index.html"
     if web_index.exists():
         for idx, line in enumerate(web_index.read_text(encoding="utf-8").splitlines(), 1):
