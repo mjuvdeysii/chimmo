@@ -972,9 +972,9 @@ private struct KeepsakeGalleryLightboxView: View {
                 .offset(offset)
                 .padding(16)
                 .gesture(
-                    MagnificationGesture()
+                    MagnifyGesture()
                         .onChanged { value in
-                            scale = max(1.0, min(3.0, lastScale * value))
+                            scale = max(1.0, min(3.0, lastScale * value.magnification))
                         }
                         .onEnded { _ in
                             lastScale = scale

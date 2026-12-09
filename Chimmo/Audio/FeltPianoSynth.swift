@@ -1148,29 +1148,6 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let nc = NotificationCenter.default
 
         #if os(iOS)
-        let interruptionToken = nc.addObserver(
-            forName: AVAudioSession.interruptionNotification,
-            object: nil,
-            queue: nil
-        ) { [weak self] note in
-            guard let self,
-                  let typeRaw = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue,
-                  let type = AVAudioSession.InterruptionType(rawValue: typeRaw) else { return }
-            let optionsRaw = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? NSNumber)?.uintValue ?? 0
-            let shouldResume = AVAudioSession.InterruptionOptions(rawValue: optionsRaw).contains(.shouldResume)
-            self.audioQueue.async {
-                switch type {
-                case .began:
-                    self.handleInterruptionBeganOnQueue()
-                case .ended:
-                    self.handleInterruptionEndedOnQueue(shouldResume: shouldResume)
-                @unknown default:
-                    break
-                }
-            }
-        }
-        observerTokens.append(interruptionToken)
-
         let inactiveToken = nc.addObserver(
             forName: AVAudioSession.didBecomeInactiveNotification,
             object: nil,
@@ -1345,12 +1322,16 @@ public final class FeltPianoSynth: @unchecked Sendable {
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
             let count = Int(frameCount)
-            guard count > 0, let leftPtr = abl[0].mData?.assumingMemoryBound(to: Float.self) else {
+            guard count > 0, let rawLeftPtr = abl[0].mData?.assumingMemoryBound(to: Float.self) else {
                 return noErr
             }
-            let rightPtr = abl.count > 1 ? abl[1].mData?.assumingMemoryBound(to: Float.self) : nil
+            let rawRightPtr = abl.count > 1 ? abl[1].mData?.assumingMemoryBound(to: Float.self) : nil
+            let leftAddr = UInt(bitPattern: rawLeftPtr)
+            let rightAddr = rawRightPtr.map { UInt(bitPattern: $0) }
 
             let didRender = stateLock.withLockIfAvailable { st -> Bool in
+                guard let leftPtr = UnsafeMutablePointer<Float>(bitPattern: leftAddr) else { return false }
+                let rightPtr = rightAddr.flatMap { UnsafeMutablePointer<Float>(bitPattern: $0) }
                 let sr = max(22_050.0, st.sampleRate)
                 let invSR = 1.0 / sr
                 let dtNorm = min(2.5, max(0.25, 48_000.0 / sr))
@@ -1450,10 +1431,14 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     sumDiffSq += diff * diff
                 }
 
-                continuity.record(
-                    lastL: Double(leftPtr[count - 1]),
-                    lastR: Double(rightPtr?[count - 1] ?? leftPtr[count - 1])
-                )
+                let finalL = Double(leftPtr[count - 1])
+                let finalR: Double
+                if let rPtr = rightPtr {
+                    finalR = Double(rPtr[count - 1])
+                } else {
+                    finalR = finalL
+                }
+                continuity.record(lastL: finalL, lastR: finalR)
                 st.lpWarmthState = lpWarm
                 st.prevMono = prevMono
                 let invN = 1.0 / Double(max(1, count))
@@ -1475,7 +1460,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             }
 
             if didRender != true {
-                continuity.fillContentionDecay(leftPtr: leftPtr, rightPtr: rightPtr, count: count)
+                continuity.fillContentionDecay(leftPtr: rawLeftPtr, rightPtr: rawRightPtr, count: count)
             }
             return noErr
         }
@@ -1489,12 +1474,16 @@ public final class FeltPianoSynth: @unchecked Sendable {
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
             let count = Int(frameCount)
-            guard count > 0, let leftPtr = abl[0].mData?.assumingMemoryBound(to: Float.self) else {
+            guard count > 0, let rawLeftPtr = abl[0].mData?.assumingMemoryBound(to: Float.self) else {
                 return noErr
             }
-            let rightPtr = abl.count > 1 ? abl[1].mData?.assumingMemoryBound(to: Float.self) : nil
+            let rawRightPtr = abl.count > 1 ? abl[1].mData?.assumingMemoryBound(to: Float.self) : nil
+            let leftAddr = UInt(bitPattern: rawLeftPtr)
+            let rightAddr = rawRightPtr.map { UInt(bitPattern: $0) }
 
             let didRender = stateLock.withLockIfAvailable { state -> Bool in
+                guard let leftPtr = UnsafeMutablePointer<Float>(bitPattern: leftAddr) else { return false }
+                let rightPtr = rightAddr.flatMap { UnsafeMutablePointer<Float>(bitPattern: $0) }
                 let sr = max(22_050.0, state.sampleRate)
                 let invSR = 1.0 / sr
                 let dtNorm = min(2.5, max(0.25, 48_000.0 / sr))
@@ -2075,10 +2064,14 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     sumDiffSq += diff * diff
                 }
 
-                continuity.record(
-                    lastL: Double(leftPtr[count - 1]),
-                    lastR: Double(rightPtr?[count - 1] ?? leftPtr[count - 1])
-                )
+                let finalL = Double(leftPtr[count - 1])
+                let finalR: Double
+                if let rPtr = rightPtr {
+                    finalR = Double(rPtr[count - 1])
+                } else {
+                    finalR = finalL
+                }
+                continuity.record(lastL: finalL, lastR: finalR)
                 state.lpWarmthState = lpWarm
                 state.prevMono = prevMono
                 let invN = 1.0 / Double(max(1, count))
@@ -2100,7 +2093,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             }
 
             if didRender != true {
-                continuity.fillContentionDecay(leftPtr: leftPtr, rightPtr: rightPtr, count: count)
+                continuity.fillContentionDecay(leftPtr: rawLeftPtr, rightPtr: rawRightPtr, count: count)
             }
             return noErr
         }
@@ -2768,43 +2761,40 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let tailAmp = max(abs(decayBlock.left.last ?? 1.0), abs(decayBlock.right.last ?? 1.0))
 
         func renderRate(_ sr: Double) throws -> Float {
-            var dry = BinauralState()
-            dry.sampleRate = sr
-            dry.active = false
-            dry.muteRampGain = 1.0
-            dry.targetMuteRampGain = 1.0
-
-            var wet = ChamberState(voices: Array(repeating: Voice(), count: 44))
-            wet.sampleRate = sr
-            wet.noiseActive = true
-            wet.washMode = 4
-            wet.currentNoiseGain = 0.16
-            wet.targetNoiseGain = 0.16
-            wet.muteRampGain = 1.0
-            wet.targetMuteRampGain = 1.0
-            wet.reverbWetMix = 24.0
-            wet.voices[0] = Voice(
-                active: true,
-                timbre: .feltPiano,
-                frequency: 261.63,
-                velocity: 0.62,
-                decaySeconds: 2.2,
-                brightness: 0.92,
-                pan: 0.0
-            )
             let res = try runOfflineDualBusRender(
                 sampleRate: sr,
                 blocks: 16,
                 blockSize: 512,
-                drySnapshot: dry,
-                wetSnapshot: wet
-            ) { lBuf, rBuf in
-                for i in 0..<lBuf.count {
-                    if !lBuf[i].isFinite || !rBuf[i].isFinite {
-                        allFinite = false
+                onBlock: { lBuf, rBuf in
+                    for i in 0..<lBuf.count {
+                        if !lBuf[i].isFinite || !rBuf[i].isFinite {
+                            allFinite = false
+                        }
                     }
+                },
+                configureAudioState: { dry, wet in
+                    dry.active = false
+                    dry.muteRampGain = 1.0
+                    dry.targetMuteRampGain = 1.0
+
+                    wet.noiseActive = true
+                    wet.washMode = 4
+                    wet.currentNoiseGain = 0.16
+                    wet.targetNoiseGain = 0.16
+                    wet.muteRampGain = 1.0
+                    wet.targetMuteRampGain = 1.0
+                    wet.reverbWetMix = 24.0
+                    wet.voices[0] = Voice(
+                        active: true,
+                        timbre: .feltPiano,
+                        frequency: 261.63,
+                        velocity: 0.62,
+                        decaySeconds: 2.2,
+                        brightness: 0.92,
+                        pan: 0.0
+                    )
                 }
-            }
+            )
             return res.peak
         }
 
