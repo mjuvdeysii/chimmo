@@ -784,4 +784,71 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertFalse(badge.contains("礁"))
         }
     }
+
+    func testZenPrairieWindDepressionFoothillsAndBotanicalLayers() {
+        // 1. 5-plane prairie topography preserves strict front-to-back vertical ordering across full viewport width
+        for step in 0...25 {
+            let u = Double(step) / 25.0
+            let farV = MeadowSkylightScene.farMountainV(u: u)
+            let footV = MeadowSkylightScene.foothillV(u: u)
+            let midV = MeadowSkylightScene.midHillV(u: u)
+            let foreV = MeadowSkylightScene.foreMeadowV(u: u)
+            XCTAssertLessThan(farV, footV, "Far mountain must sit above secondary foothills at u=\(u)")
+            XCTAssertLessThan(footV, midV, "Secondary foothills must sit above mid pasture hill at u=\(u)")
+            XCTAssertLessThan(midV, foreV, "Mid pasture hill must sit above foreground meadow knoll at u=\(u)")
+        }
+
+        // 2. Travelling prairie wind depression ("风吹草低见牛羊") stays bounded [0.08, 1.0], propagates across u/time, and handles NaN
+        let calmIdle = MeadowSkylightScene.windDepression(u: 0.68, phaseTime: 0.0, isPlaying: false, wash: .breezePink)
+        XCTAssertGreaterThanOrEqual(calmIdle, 0.08)
+        XCTAssertLessThanOrEqual(calmIdle, 1.0)
+
+        let nanSafe = MeadowSkylightScene.windDepression(u: .nan, phaseTime: .nan, isPlaying: true, wash: .breezePink)
+        XCTAssertTrue(nanSafe.isFinite && nanSafe >= 0.08 && nanSafe <= 1.0)
+
+        var breezePeak = 0.0
+        var mistPeak = 0.0
+        var breezeMin = 1.0
+        for tick in 0...24 {
+            let t = Double(tick) * 0.25
+            let b = MeadowSkylightScene.windDepression(u: 0.70, phaseTime: t, isPlaying: true, wash: .breezePink)
+            let m = MeadowSkylightScene.windDepression(u: 0.70, phaseTime: t, isPlaying: true, wash: .mistWhite)
+            XCTAssertGreaterThanOrEqual(b, 0.08)
+            XCTAssertLessThanOrEqual(b, 1.0)
+            breezePeak = max(breezePeak, b)
+            breezeMin = min(breezeMin, b)
+            mistPeak = max(mistPeak, m)
+        }
+        XCTAssertGreaterThan(breezePeak - breezeMin, 0.35, "Travelling prairie gust must visibly depress tall grass over time")
+        XCTAssertGreaterThan(breezePeak, mistPeak, "Mountain breeze wash must bow prairie grass deeper than calm mist")
+
+        // 3. 76 deterministic 2-layer prairie stalks & feathery reed plumes + 12 drifting seed-down wisps
+        let blades = MeadowSkylightScene.deterministicPrairieBlades
+        XCTAssertEqual(blades.count, 76)
+        let foreCount = blades.filter(\.isForeground).count
+        let backCount = blades.count - foreCount
+        let plumeCount = blades.filter(\.hasReedPlume).count
+        XCTAssertGreaterThan(foreCount, 40)
+        XCTAssertGreaterThan(backCount, 20)
+        XCTAssertGreaterThan(plumeCount, 15)
+        XCTAssertTrue(blades.allSatisfy { $0.u >= 0.02 && $0.u <= 0.98 && $0.heightNorm > 0.05 })
+
+        let seeds = MeadowSkylightScene.deterministicDriftSeeds
+        XCTAssertEqual(seeds.count, 12)
+        XCTAssertTrue(seeds.allSatisfy { $0.u > 0.0 && $0.u < 1.0 && $0.v > 0.40 && $0.v < 0.85 && $0.speed > 0.0 })
+    }
+
+    func testFullScreenZenAutoHideIntervalAndLibraryConsistency() {
+        // 1. Full-screen Zen mode auto-dissolves HUD cleanly after 4.0 seconds of inactivity
+        XCTAssertEqual(TidestoneDeskLayoutMetrics.autoHideIntervalSeconds, 4.0, accuracy: 0.001)
+
+        // 2. Sound Library open-vellum catalog invariants (6 filters, 28 works, presets & capsules populated)
+        XCTAssertEqual(AcousticLibraryView.LibraryFilter.allCases.count, 6)
+        for filter in AcousticLibraryView.LibraryFilter.allCases {
+            XCTAssertFalse(filter.label.isEmpty, "Library filter \(filter.rawValue) must expose localized label")
+        }
+        XCTAssertEqual(SpecimenLibrary.all.count, 28)
+        XCTAssertFalse(ResonancePreset.all.isEmpty)
+        XCTAssertFalse(FrissonCapsule.all.isEmpty)
+    }
 }

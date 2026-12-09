@@ -29,7 +29,7 @@ public struct AtelierSettingsView: View {
                 AmbientPaperBackdrop(palette: palette, tint: accent)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 28) {
                         listeningSummaryCard(accent: accent)
 
                         if !vm.stats.snapshot.savedPostcards.isEmpty {
@@ -38,15 +38,13 @@ public struct AtelierSettingsView: View {
 
                         appearanceAndHapticsSection(accent: accent)
 
-                        extraToolsSection(accent: accent)
-
                         guildAndComplianceSection(accent: accent)
 
                         footerCrest
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
-                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning) ? 42 : 28)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 14)
+                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning) ? 48 : 34)
                 }
             }
             .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
@@ -425,12 +423,12 @@ public struct AtelierSettingsView: View {
         }
     }
 
-    // MARK: - Tidestone Tools, Widget Setup & Keepsake Postcard
+    // MARK: - Single Inset-Grouped Guide & Legal Charter Card (Zero Duplicate Entry Points)
 
-    private func extraToolsSection(accent: Color) -> some View {
+    private func guildAndComplianceSection(accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "atelier_tools_title", defaultValue: "小工具"),
+                title: String(localized: "atelier_kiln_hub", defaultValue: "关于与隐私"),
                 detail: nil,
                 isNight: palette.isNight,
                 tint: accent
@@ -448,79 +446,6 @@ public struct AtelierSettingsView: View {
                     )
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-
-                Divider().overlay(palette.divider).padding(.leading, 62)
-
-                Button {
-                    vm.isTidestoneFullScreenPresented = true
-                } label: {
-                    hubRow(
-                        icon: .fullScreenFrame,
-                        title: String(localized: "ts_ambient_label", defaultValue: "满屏静观"),
-                        subtitle: String(localized: "ts_atelier_fullscreen_sub", defaultValue: "横竖屏自适应常亮山坡天光视窗，轻点随时切白噪音与番茄节律"),
-                        tint: palette.homeAnchor
-                    )
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-
-                Divider().overlay(palette.divider).padding(.leading, 62)
-
-                Button {
-                    vm.isCardSharePresented = true
-                } label: {
-                    hubRow(
-                        icon: .cardSeal,
-                        title: String(localized: "ts_postcard_sheet_title", defaultValue: "草甸留影 · 一段时光"),
-                        subtitle: String(localized: "ts_atelier_postcard_sub", defaultValue: "将眼前山坡天光绘本与一句话印制成离线高清留影卡片存入相册"),
-                        tint: palette.nightLampGold
-                    )
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-
-                Divider().overlay(palette.divider).padding(.leading, 62)
-
-                Button {
-                    vm.isHumSheetPresented = true
-                } label: {
-                    hubRow(
-                        icon: .humWave,
-                        title: String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"),
-                        subtitle: vm.matchedHumHz != nil
-                            ? String(format: String(localized: "field_hum_badge_fmt", defaultValue: "已贴合 %.0f Hz"), vm.matchedHumHz ?? 174)
-                            : String(localized: "atelier_hum_tool_sub", defaultValue: "轻哼两秒，让声波贴合你最舒服的声音高度"),
-                        tint: accent
-                    )
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-            }
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
-        }
-    }
-
-    // MARK: - Single Inset-Grouped Hub Card (Zero Card Spam)
-
-    private func guildAndComplianceSection(accent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ChimmoSectionTitle(
-                title: String(localized: "atelier_kiln_hub", defaultValue: "关于与隐私"),
-                detail: nil,
-                isNight: palette.isNight,
-                tint: accent
-            )
-
-            VStack(spacing: 0) {
-                NavigationLink {
-                    CharacterSoundTestView(palette: palette) { member in
-                        vm.auditionChimmoMember(member)
-                    }
-                } label: {
-                    hubRow(
-                        icon: .frissonSeed,
-                        title: String(localized: "guild_nav_title", defaultValue: "音符朋友的室内乐房"),
-                        subtitle: String(localized: "atelier_guild_sub", defaultValue: "听 7 位音符朋友的琴声，还能一起合奏"),
-                        tint: accent
-                    )
-                }
 
                 Divider().overlay(palette.divider).padding(.leading, 62)
 

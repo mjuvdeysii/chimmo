@@ -69,15 +69,20 @@ public enum MeadowSkylightScene {
         return CGPoint(x: u, y: max(0.14, min(0.46, v)))
     }
 
-    /// Smooth analytical ridge heights (`v` from top `0.0` to bottom `1.0`) for the 3 rolling vector hillside layers.
+    /// Smooth analytical ridge heights (`v` from top `0.0` to bottom `1.0`) for the rolling atmospheric prairie layers.
     public static func farMountainV(u: Double) -> Double {
         let x = max(0.0, min(1.0, u))
-        return 0.515 - 0.068 * sin(x * .pi * 1.18 + 0.18) - 0.028 * cos(x * .pi * 2.6 - 0.5)
+        return 0.505 - 0.068 * sin(x * .pi * 1.18 + 0.18) - 0.026 * cos(x * .pi * 2.6 - 0.5)
+    }
+
+    public static func foothillV(u: Double) -> Double {
+        let x = max(0.0, min(1.0, u))
+        return 0.575 - 0.048 * cos(x * .pi * 1.32 - 0.42) + 0.018 * sin(x * .pi * 2.9 + 0.2)
     }
 
     public static func midHillV(u: Double) -> Double {
         let x = max(0.0, min(1.0, u))
-        return 0.645 - 0.072 * sin(x * .pi * 0.92 - 0.25) + 0.022 * sin(x * .pi * 2.1 + 0.4)
+        return 0.648 - 0.070 * sin(x * .pi * 0.92 - 0.25) + 0.022 * sin(x * .pi * 2.1 + 0.4)
     }
 
     public static func foreMeadowV(u: Double) -> Double {
@@ -268,6 +273,79 @@ public enum MeadowSkylightScene {
             return 0.48
         }
     }
+
+    /// Travelling prairie gust wave (`0.0...1.0`) modelling "风吹草低见牛羊":
+    /// sweeps smoothly left-to-right so tall foreground reeds bow low and reveal Mie & Mou on the knoll.
+    public static func windDepression(
+        u: Double,
+        phaseTime: Double,
+        isPlaying: Bool,
+        wash: TidestoneWashDescriptor = .breezePink
+    ) -> Double {
+        let cu = u.isFinite ? max(0.0, min(1.0, u)) : 0.5
+        guard isPlaying, phaseTime.isFinite else {
+            return 0.34 + 0.14 * sin(cu * 3.8 + 0.6)
+        }
+        let gustSpeed: Double = (wash == .breezePink) ? 1.55 : 0.95
+        let ampBoost: Double = (wash == .breezePink) ? 1.0 : 0.76
+        let primaryWave = 0.5 + 0.5 * sin(cu * 4.4 - phaseTime * gustSpeed)
+        let secondaryWave = 0.5 + 0.5 * sin(cu * 7.6 - phaseTime * (gustSpeed * 1.32) + 1.1)
+        let raw = (primaryWave * 0.68 + secondaryWave * 0.32) * ampBoost + (1.0 - ampBoost) * 0.32
+        return max(0.08, min(1.0, raw))
+    }
+
+    public struct PrairieBladeSpec: Sendable {
+        public let u: Double
+        public let depthOffsetV: Double
+        public let heightNorm: Double
+        public let naturalLean: Double
+        public let isForeground: Bool
+        public let hasReedPlume: Bool
+        public let phaseOffset: Double
+    }
+
+    /// 76 deterministic layered tall prairie grass & feathery reed-plume stalks spanning the entire foreground knoll.
+    public static let deterministicPrairieBlades: [PrairieBladeSpec] = {
+        var list: [PrairieBladeSpec] = []
+        list.reserveCapacity(76)
+        var seed: UInt64 = 0x9E3779B97F4A7C15
+        for idx in 0..<76 {
+            seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
+            let jitter = (Double(seed & 0xFFFF) / 65535.0 - 0.5) * 0.014
+            let u = max(0.02, min(0.98, 0.025 + Double(idx) / 75.0 * 0.95 + jitter))
+            seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
+            let isFore = (idx % 3 != 0)
+            let inDuoWindow = (u > 0.585 && u < 0.825)
+            let depthV = isFore
+                ? (inDuoWindow ? (0.048 + Double(seed & 0xFF) / 255.0 * 0.058) : (0.014 + Double(seed & 0xFF) / 255.0 * 0.085))
+                : (-0.010 + Double(seed & 0xFF) / 255.0 * 0.018)
+            let baseH = inDuoWindow && isFore ? 0.068 : 0.082
+            let hNorm = baseH + Double((seed >> 8) & 0xFF) / 255.0 * (inDuoWindow ? 0.036 : 0.056)
+            let lean = 0.16 + Double((seed >> 16) & 0xFF) / 255.0 * 0.28
+            let plume = (idx % 4 == 1)
+            let phase = Double((seed >> 24) & 0xFF) / 255.0 * Double.pi * 2.0
+            list.append(
+                PrairieBladeSpec(
+                    u: u,
+                    depthOffsetV: depthV,
+                    heightNorm: hNorm,
+                    naturalLean: lean,
+                    isForeground: isFore,
+                    hasReedPlume: plume,
+                    phaseOffset: phase
+                )
+            )
+        }
+        return list
+    }()
+
+    /// 12 sunlit dandelion / reed seed-down wisps drifting gently across the meadow sky and pasture.
+    public static let deterministicDriftSeeds: [(u: Double, v: Double, size: CGFloat, speed: Double, phase: Double)] = [
+        (0.14, 0.56, 1.8, 0.042, 0.3), (0.26, 0.63, 1.5, 0.035, 1.4), (0.35, 0.52, 2.0, 0.048, 2.6),
+        (0.47, 0.67, 1.6, 0.038, 0.9), (0.55, 0.58, 1.9, 0.045, 3.5), (0.63, 0.49, 1.5, 0.032, 2.1),
+        (0.72, 0.61, 2.1, 0.050, 4.2), (0.81, 0.54, 1.7, 0.040, 1.8), (0.89, 0.66, 1.5, 0.036, 5.0),
+        (0.20, 0.72, 1.6, 0.044, 3.1), (0.42, 0.74, 1.8, 0.039, 4.7), (0.77, 0.71, 1.7, 0.046, 0.7)
+    ]
 }
 
 // MARK: - Analytical Skylight Compatibility Bridge (Fast O(1), Zero Pixel Grid)
@@ -588,8 +666,11 @@ public enum TidestoneCoreGraphicsRenderer {
         cg.addPath(clipPath)
         cg.clip()
 
-        // 1. Smooth 3-stop atmospheric sky gradient
+        // 1. Smooth 3-stop atmospheric sky gradient + subtle mulberry washi paper fibers
         drawThreeStopSky(in: cg, rect: rect, top: atm.skyZenith, mid: atm.skyMid, bottom: atm.skyHorizon)
+        if !compactDetail {
+            drawWashiPaperTextureCG(in: cg, rect: rect, atm: atm, isNight: isNight)
+        }
 
         // 2. Evening / nocturnal stars
         if atm.starOpacity > 0.01 {
@@ -676,24 +757,37 @@ public enum TidestoneCoreGraphicsRenderer {
             )
         }
 
-        // 5. Far mountain ridge (atmospheric depth fade) + soft valley mist + optional distant bay shimmer
-        let farPath = MeadowVectorPaths.hillFillPath(in: rect, steps: compactDetail ? 28 : 64, vAt: MeadowSkylightScene.farMountainV)
+        // 5. Far mountain ridge + secondary foothills (5-plane atmospheric depth) + soft valley mist
+        let steps = compactDetail ? 28 : 64
+        let farPath = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.farMountainV)
         drawPathVerticalGradient(
             in: cg,
             path: farPath.cgPath,
             topRGB: atm.farMountain,
-            bottomRGB: .lerp(atm.farMountain, atm.valleyMist, t: isNight ? 0.24 : 0.42),
+            bottomRGB: .lerp(atm.farMountain, atm.valleyMist, t: isNight ? 0.28 : 0.46),
             topAlpha: 1.0,
             bottomAlpha: 1.0,
             startY: rect.minY + rect.height * 0.42,
-            endY: rect.minY + rect.height * 0.68
+            endY: rect.minY + rect.height * 0.66
+        )
+
+        let footPath = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
+        drawPathVerticalGradient(
+            in: cg,
+            path: footPath.cgPath,
+            topRGB: .lerp(atm.farMountain, atm.midHill, t: 0.45),
+            bottomRGB: .lerp(atm.midHill, atm.valleyMist, t: isNight ? 0.22 : 0.36),
+            topAlpha: 0.94,
+            bottomAlpha: 0.94,
+            startY: rect.minY + rect.height * 0.50,
+            endY: rect.minY + rect.height * 0.72
         )
 
         if wash == .kilnOvertone {
-            let bayRect = CGRect(x: rect.minX, y: rect.minY + rect.height * 0.53, width: rect.width, height: rect.height * 0.13)
+            let bayRect = CGRect(x: rect.minX, y: rect.minY + rect.height * 0.54, width: rect.width, height: rect.height * 0.12)
             setFillRGB(cg, atm.distantBay, alpha: 0.78)
             cg.fill(bayRect)
-            setStrokeRGB(cg, atm.celestialCore, alpha: 0.26)
+            setStrokeRGB(cg, atm.celestialCore, alpha: 0.28)
             cg.setLineWidth(max(1.0, rect.height * 0.0022))
             for row in 0..<(compactDetail ? 2 : 4) {
                 let wy = bayRect.minY + bayRect.height * CGFloat(0.24 + Double(row) * 0.18)
@@ -704,17 +798,17 @@ public enum TidestoneCoreGraphicsRenderer {
             }
             cg.strokePath()
         } else {
-            let mistTop = rect.minY + rect.height * 0.49
-            let mistRect = CGRect(x: rect.minX, y: mistTop, width: rect.width, height: rect.height * 0.18)
-            drawVerticalFade(in: cg, rect: mistRect, rgb: atm.valleyMist, topAlpha: 0.0, bottomAlpha: isNight ? 0.24 : 0.42)
+            let mistTop = rect.minY + rect.height * 0.48
+            let mistRect = CGRect(x: rect.minX, y: mistTop, width: rect.width, height: rect.height * 0.20)
+            drawVerticalFade(in: cg, rect: mistRect, rgb: atm.valleyMist, topAlpha: 0.0, bottomAlpha: isNight ? 0.28 : 0.48)
         }
 
-        // 6. Midground sunlit pasture slope (directional gouache depth gradient) + rim light + optional stream
-        let midFill = MeadowVectorPaths.hillFillPath(in: rect, steps: compactDetail ? 28 : 64, vAt: MeadowSkylightScene.midHillV)
+        // 6. Midground sunlit pasture slope + delicate woodblock contour lines + optional stream
+        let midFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.midHillV)
         drawPathVerticalGradient(
             in: cg,
             path: midFill.cgPath,
-            topRGB: .lerp(atm.midHill, atm.midHillRim, t: isNight ? 0.08 : 0.14),
+            topRGB: .lerp(atm.midHill, atm.midHillRim, t: isNight ? 0.10 : 0.16),
             bottomRGB: .lerp(atm.midHill, atm.foreMeadow, t: 0.55),
             topAlpha: 1.0,
             bottomAlpha: 1.0,
@@ -722,18 +816,31 @@ public enum TidestoneCoreGraphicsRenderer {
             endY: rect.minY + rect.height * 0.84
         )
 
-        let midCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: compactDetail ? 28 : 64, vAt: MeadowSkylightScene.midHillV)
+        let midCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.midHillV)
         cg.addPath(midCrest.cgPath)
-        setStrokeRGB(cg, atm.midHillRim, alpha: isNight ? 0.36 : 0.58)
-        cg.setLineWidth(max(1.2, rect.height * 0.0032))
+        setStrokeRGB(cg, atm.midHillRim, alpha: isNight ? 0.38 : 0.62)
+        cg.setLineWidth(max(1.2, rect.height * 0.0030))
         cg.strokePath()
+
+        if !compactDetail {
+            for band in 1...2 {
+                let shift = Double(band) * 0.034
+                let contour = MeadowVectorPaths.hillCrestPath(in: rect, steps: 36) { u in
+                    MeadowSkylightScene.midHillV(u: u) + shift + 0.008 * sin(u * 9.0 + Double(band))
+                }
+                cg.addPath(contour.cgPath)
+                setStrokeRGB(cg, atm.midHillRim, alpha: (isNight ? 0.10 : 0.16) / Double(band))
+                cg.setLineWidth(max(0.8, rect.height * 0.0016))
+                cg.strokePath()
+            }
+        }
 
         if wash == .streamWater {
             drawWindingStreamCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying)
         }
 
-        // 7. Foreground meadow knoll (rich crest-to-valley gouache shading) + Mie & Mou companions + grass
-        let foreFill = MeadowVectorPaths.hillFillPath(in: rect, steps: compactDetail ? 28 : 64, vAt: MeadowSkylightScene.foreMeadowV)
+        // 7. Foreground prairie knoll + 2-Layer "风吹草低见牛羊" tall grass cradling Mie & Mou
+        let foreFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foreMeadowV)
         drawPathVerticalGradient(
             in: cg,
             path: foreFill.cgPath,
@@ -745,11 +852,15 @@ public enum TidestoneCoreGraphicsRenderer {
             endY: rect.maxY
         )
 
-        let foreCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: compactDetail ? 28 : 64, vAt: MeadowSkylightScene.foreMeadowV)
+        let foreCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foreMeadowV)
         cg.addPath(foreCrest.cgPath)
-        setStrokeRGB(cg, atm.midHillRim, alpha: isNight ? 0.22 : 0.32)
+        setStrokeRGB(cg, atm.midHillRim, alpha: isNight ? 0.24 : 0.36)
         cg.setLineWidth(max(1.0, rect.height * 0.0024))
         cg.strokePath()
+
+        if !compactDetail {
+            drawPrairieGrassLayerCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash, foreground: false)
+        }
 
         drawMeadowDuoCG(
             in: cg,
@@ -763,7 +874,8 @@ public enum TidestoneCoreGraphicsRenderer {
         )
 
         if !compactDetail {
-            drawGrassBladesCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash)
+            drawPrairieGrassLayerCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash, foreground: true)
+            drawDriftSeedsCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying)
             let fireflyPower = MeadowSkylightScene.fireflyIntensity(forProgress: ebbProgress, style: style)
             if fireflyPower > 0.02 {
                 drawFirefliesCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, intensity: fireflyPower)
@@ -951,33 +1063,102 @@ public enum TidestoneCoreGraphicsRenderer {
         }
     }
 
-    private static func drawGrassBladesCG(
+    private static func drawWashiPaperTextureCG(
+        in cg: CGContext,
+        rect: CGRect,
+        atm: MeadowSkylightScene.Atmosphere,
+        isNight: Bool
+    ) {
+        let lut = IntertidalTopographyLUT.shared
+        setStrokeRGB(cg, atm.celestialCore, alpha: isNight ? 0.045 : 0.075)
+        cg.setLineWidth(max(0.65, rect.width * 0.0010))
+        cg.setLineCap(.round)
+        for f in lut.washiFibers {
+            let x = rect.minX + f.u * rect.width
+            let y = rect.minY + f.v * rect.height
+            cg.move(to: CGPoint(x: x, y: y))
+            cg.addLine(to: CGPoint(x: x + f.dx * rect.width, y: y + f.dy * rect.height))
+        }
+        cg.strokePath()
+
+        setStrokeRGB(cg, atm.cloudRim, alpha: isNight ? 0.032 : 0.052)
+        cg.setLineWidth(max(0.7, rect.width * 0.0012))
+        for b in lut.barenMarks {
+            let cx = rect.minX + b.cu * rect.width
+            let cy = rect.minY + b.cv * rect.height
+            let r = b.radius * min(rect.width, rect.height)
+            cg.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: b.startRad, endAngle: b.endRad, clockwise: false)
+            cg.strokePath()
+        }
+    }
+
+    private static func drawPrairieGrassLayerCG(
         in cg: CGContext,
         rect: CGRect,
         atm: MeadowSkylightScene.Atmosphere,
         phaseTime: Double,
         isPlaying: Bool,
-        wash: TidestoneWashDescriptor
+        wash: TidestoneWashDescriptor,
+        foreground: Bool
     ) {
-        let windAmp: Double = (wash == .breezePink) ? 1.65 : 1.0
-        setStrokeRGB(cg, atm.foreGrass, alpha: 0.72)
-        cg.setLineWidth(max(1.1, rect.width * 0.0022))
+        let strokeRGB = foreground
+            ? MeadowSkylightScene.RGB.lerp(atm.foreGrass, atm.midHillRim, t: 0.22)
+            : MeadowSkylightScene.RGB.lerp(atm.foreMeadow, atm.midHillRim, t: 0.30)
+        let plumeRGB = MeadowSkylightScene.RGB.lerp(atm.midHillRim, atm.celestialCore, t: 0.45)
         cg.setLineCap(.round)
 
-        for i in 0..<20 {
-            let u = 0.05 + Double(i) * 0.047
-            if u > 0.58 && u < 0.83 { continue } // Keep clear space around Mie & Mou
-            let baseV = MeadowSkylightScene.foreMeadowV(u: u) + 0.02 + Double(i % 3) * 0.035
-            let bx = rect.minX + CGFloat(u) * rect.width
+        for blade in MeadowSkylightScene.deterministicPrairieBlades where blade.isForeground == foreground {
+            let gust = MeadowSkylightScene.windDepression(u: blade.u, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash)
+            let flutter = isPlaying ? sin(phaseTime * 2.1 + blade.phaseOffset) * 0.06 : 0.0
+            let bend = blade.naturalLean + gust * 0.58 + flutter
+            let baseV = MeadowSkylightScene.foreMeadowV(u: blade.u) + blade.depthOffsetV
+            let bx = rect.minX + CGFloat(blade.u) * rect.width
             let by = rect.minY + CGFloat(baseV) * rect.height
-            let h = rect.height * CGFloat(0.038 + Double(i % 4) * 0.011)
-            let sway = isPlaying ? sin(phaseTime * 1.25 + Double(i) * 0.65) * 0.36 * windAmp : 0.14
-            let tipX = bx + h * CGFloat(sway)
-            let tipY = by - h
+            let h = rect.height * CGFloat(blade.heightNorm * (1.0 - gust * 0.26))
+            let tipX = bx + h * CGFloat(bend)
+            let tipY = by - h * CGFloat(max(0.42, 1.0 - gust * 0.34))
+            let ctrlX = bx + h * CGFloat(bend * 0.36)
+            let ctrlY = by - h * 0.62
+
+            setStrokeRGB(cg, strokeRGB, alpha: foreground ? 0.78 : 0.52)
+            cg.setLineWidth(max(0.95, rect.width * (foreground ? 0.0020 : 0.0016)))
             cg.move(to: CGPoint(x: bx, y: by))
-            cg.addQuadCurve(to: CGPoint(x: tipX, y: tipY), control: CGPoint(x: bx + h * CGFloat(sway * 0.35), y: by - h * 0.55))
+            cg.addQuadCurve(to: CGPoint(x: tipX, y: tipY), control: CGPoint(x: ctrlX, y: ctrlY))
+            cg.strokePath()
+
+            if blade.hasReedPlume {
+                setStrokeRGB(cg, plumeRGB, alpha: foreground ? 0.68 : 0.44)
+                cg.setLineWidth(max(1.3, rect.width * 0.0028))
+                let px = tipX + h * CGFloat(bend * 0.16)
+                let py = tipY - h * 0.06
+                cg.move(to: CGPoint(x: tipX - h * CGFloat(bend * 0.08), y: tipY + h * 0.05))
+                cg.addLine(to: CGPoint(x: px, y: py))
+                cg.strokePath()
+            }
         }
-        cg.strokePath()
+    }
+
+    private static func drawDriftSeedsCG(
+        in cg: CGContext,
+        rect: CGRect,
+        atm: MeadowSkylightScene.Atmosphere,
+        phaseTime: Double,
+        isPlaying: Bool
+    ) {
+        for seed in MeadowSkylightScene.deterministicDriftSeeds {
+            let travel = isPlaying ? (phaseTime * seed.speed) : 0.0
+            let u = (seed.u + travel).truncatingRemainder(dividingBy: 1.08) - 0.04
+            let v = seed.v + (isPlaying ? sin(phaseTime * 0.85 + seed.phase) * 0.022 : 0.0)
+            let pt = CGPoint(x: rect.minX + CGFloat(u) * rect.width, y: rect.minY + CGFloat(v) * rect.height)
+            let r = max(1.1, seed.size * (rect.width / 420.0))
+            setFillRGB(cg, atm.celestialCore, alpha: 0.46)
+            cg.fillEllipse(in: CGRect(x: pt.x - r, y: pt.y - r, width: r * 2, height: r * 2))
+            setStrokeRGB(cg, atm.celestialCore, alpha: 0.28)
+            cg.setLineWidth(max(0.7, r * 0.55))
+            cg.move(to: CGPoint(x: pt.x - r * 1.9, y: pt.y + r * 0.9))
+            cg.addLine(to: pt)
+            cg.strokePath()
+        }
     }
 
     private static func drawWeatherLightCG(
@@ -1198,6 +1379,10 @@ public struct TidestonePlateCanvasView: View {
                 )
             )
 
+            if !compactDetail {
+                drawWashiPaperTextureSwiftUI(in: &ctx, rect: rect, atm: atm, style: resolvedStyle)
+            }
+
             // 2. Evening / nocturnal twinkling stars
             if atm.starOpacity > 0.01 {
                 for (idx, star) in MeadowSkylightScene.deterministicStars.enumerated() {
@@ -1281,7 +1466,7 @@ public struct TidestonePlateCanvasView: View {
                 )
             }
 
-            // 5. Distant Mountain Ridge (atmospheric depth fade) + Valley Mist / Distant Coastal Bay
+            // 5. Distant Mountain Ridge + Secondary Foothills (5-plane atmospheric depth) + Valley Mist
             let steps = compactDetail ? 28 : 64
             let farFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.farMountainV)
             ctx.fill(
@@ -1289,15 +1474,28 @@ public struct TidestonePlateCanvasView: View {
                 with: .linearGradient(
                     Gradient(colors: [
                         atm.farMountain.color(),
-                        MeadowSkylightScene.RGB.lerp(atm.farMountain, atm.valleyMist, t: resolvedStyle == .dayPaper ? 0.42 : 0.24).color()
+                        MeadowSkylightScene.RGB.lerp(atm.farMountain, atm.valleyMist, t: resolvedStyle == .dayPaper ? 0.46 : 0.28).color()
                     ]),
                     startPoint: CGPoint(x: rect.midX, y: rect.height * 0.42),
-                    endPoint: CGPoint(x: rect.midX, y: rect.height * 0.68)
+                    endPoint: CGPoint(x: rect.midX, y: rect.height * 0.66)
+                )
+            )
+
+            let footFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
+            ctx.fill(
+                footFill,
+                with: .linearGradient(
+                    Gradient(colors: [
+                        MeadowSkylightScene.RGB.lerp(atm.farMountain, atm.midHill, t: 0.45).color(opacity: 0.94),
+                        MeadowSkylightScene.RGB.lerp(atm.midHill, atm.valleyMist, t: resolvedStyle == .dayPaper ? 0.36 : 0.22).color(opacity: 0.94)
+                    ]),
+                    startPoint: CGPoint(x: rect.midX, y: rect.height * 0.50),
+                    endPoint: CGPoint(x: rect.midX, y: rect.height * 0.72)
                 )
             )
 
             if wash == .kilnOvertone {
-                let bayRect = CGRect(x: 0, y: rect.height * 0.53, width: rect.width, height: rect.height * 0.13)
+                let bayRect = CGRect(x: 0, y: rect.height * 0.54, width: rect.width, height: rect.height * 0.12)
                 ctx.fill(Path(bayRect), with: .color(atm.distantBay.color(opacity: 0.78)))
                 var glints = Path()
                 for row in 0..<(compactDetail ? 2 : 4) {
@@ -1313,13 +1511,13 @@ public struct TidestonePlateCanvasView: View {
                     style: StrokeStyle(lineWidth: max(1.0, rect.height * 0.0022), lineCap: .round)
                 )
             } else {
-                let mistRect = CGRect(x: 0, y: rect.height * 0.49, width: rect.width, height: rect.height * 0.18)
+                let mistRect = CGRect(x: 0, y: rect.height * 0.48, width: rect.width, height: rect.height * 0.20)
                 ctx.fill(
                     Path(mistRect),
                     with: .linearGradient(
                         Gradient(colors: [
                             atm.valleyMist.color(opacity: 0.0),
-                            atm.valleyMist.color(opacity: resolvedStyle == .dayPaper ? 0.42 : 0.24),
+                            atm.valleyMist.color(opacity: resolvedStyle == .dayPaper ? 0.48 : 0.28),
                             atm.valleyMist.color(opacity: 0.0)
                         ]),
                         startPoint: CGPoint(x: rect.midX, y: mistRect.minY),
@@ -1328,13 +1526,13 @@ public struct TidestonePlateCanvasView: View {
                 )
             }
 
-            // 6. Midground Sunlit Pasture Slope (directional gouache depth gradient) + Rim Light + Winding Brook
+            // 6. Midground Sunlit Pasture Slope + Delicate Woodblock Wind Contours + Winding Brook
             let midFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.midHillV)
             ctx.fill(
                 midFill,
                 with: .linearGradient(
                     Gradient(colors: [
-                        MeadowSkylightScene.RGB.lerp(atm.midHill, atm.midHillRim, t: resolvedStyle == .dayPaper ? 0.14 : 0.08).color(),
+                        MeadowSkylightScene.RGB.lerp(atm.midHill, atm.midHillRim, t: resolvedStyle == .dayPaper ? 0.16 : 0.10).color(),
                         MeadowSkylightScene.RGB.lerp(atm.midHill, atm.foreMeadow, t: 0.55).color()
                     ]),
                     startPoint: CGPoint(x: rect.midX, y: rect.height * 0.56),
@@ -1345,15 +1543,29 @@ public struct TidestonePlateCanvasView: View {
             let midCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.midHillV)
             ctx.stroke(
                 midCrest,
-                with: .color(atm.midHillRim.color(opacity: resolvedStyle == .dayPaper ? 0.58 : 0.36)),
-                style: StrokeStyle(lineWidth: max(1.2, rect.height * 0.0032), lineCap: .round)
+                with: .color(atm.midHillRim.color(opacity: resolvedStyle == .dayPaper ? 0.62 : 0.38)),
+                style: StrokeStyle(lineWidth: max(1.2, rect.height * 0.0030), lineCap: .round)
             )
+
+            if !compactDetail {
+                for band in 1...2 {
+                    let shift = Double(band) * 0.034
+                    let contour = MeadowVectorPaths.hillCrestPath(in: rect, steps: 36) { u in
+                        MeadowSkylightScene.midHillV(u: u) + shift + 0.008 * sin(u * 9.0 + Double(band))
+                    }
+                    ctx.stroke(
+                        contour,
+                        with: .color(atm.midHillRim.color(opacity: (resolvedStyle == .dayPaper ? 0.16 : 0.10) / Double(band))),
+                        style: StrokeStyle(lineWidth: max(0.8, rect.height * 0.0016), lineCap: .round)
+                    )
+                }
+            }
 
             if wash == .streamWater {
                 drawWindingStreamSwiftUI(in: &ctx, rect: rect, atm: atm)
             }
 
-            // 7. Foreground Meadow Knoll (rich crest-to-valley gouache shading) + Mie & Mou Living Companions + Grass
+            // 7. Foreground Prairie Knoll + 2-Layer "风吹草低见牛羊" Tall Grass & Reed Plumes Cradling Mie & Mou
             let foreFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foreMeadowV)
             ctx.fill(
                 foreFill,
@@ -1367,9 +1579,13 @@ public struct TidestonePlateCanvasView: View {
             let foreCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foreMeadowV)
             ctx.stroke(
                 foreCrest,
-                with: .color(atm.midHillRim.color(opacity: resolvedStyle == .dayPaper ? 0.32 : 0.22)),
+                with: .color(atm.midHillRim.color(opacity: resolvedStyle == .dayPaper ? 0.36 : 0.24)),
                 style: StrokeStyle(lineWidth: max(1.0, rect.height * 0.0024), lineCap: .round)
             )
+
+            if !compactDetail {
+                drawPrairieGrassLayerSwiftUI(in: &ctx, rect: rect, atm: atm, foreground: false)
+            }
 
             drawMeadowDuoSwiftUI(
                 in: &ctx,
@@ -1380,7 +1596,8 @@ public struct TidestonePlateCanvasView: View {
             )
 
             if !compactDetail {
-                drawGrassBladesSwiftUI(in: &ctx, rect: rect, atm: atm)
+                drawPrairieGrassLayerSwiftUI(in: &ctx, rect: rect, atm: atm, foreground: true)
+                drawDriftSeedsSwiftUI(in: &ctx, rect: rect, atm: atm)
                 let fireflyPower = MeadowSkylightScene.fireflyIntensity(forProgress: ebbProgress, style: resolvedStyle)
                 if fireflyPower > 0.02 {
                     drawFirefliesSwiftUI(in: &ctx, rect: rect, atm: atm, intensity: fireflyPower)
@@ -1589,28 +1806,100 @@ public struct TidestonePlateCanvasView: View {
         }
     }
 
-    private func drawGrassBladesSwiftUI(in ctx: inout GraphicsContext, rect: CGRect, atm: MeadowSkylightScene.Atmosphere) {
-        let windAmp: Double = (wash == .breezePink) ? 1.65 : 1.0
-        var blades = Path()
-        for i in 0..<20 {
-            let u = 0.05 + Double(i) * 0.047
-            if u > 0.58 && u < 0.83 { continue }
-            let baseV = MeadowSkylightScene.foreMeadowV(u: u) + 0.02 + Double(i % 3) * 0.035
-            let bx = CGFloat(u) * rect.width
-            let by = CGFloat(baseV) * rect.height
-            let h = rect.height * CGFloat(0.038 + Double(i % 4) * 0.011)
-            let sway = isPlaying ? sin(phaseTime * 1.25 + Double(i) * 0.65) * 0.36 * windAmp : 0.14
-            blades.move(to: CGPoint(x: bx, y: by))
-            blades.addQuadCurve(
-                to: CGPoint(x: bx + h * CGFloat(sway), y: by - h),
-                control: CGPoint(x: bx + h * CGFloat(sway * 0.35), y: by - h * 0.55)
-            )
+    private func drawWashiPaperTextureSwiftUI(
+        in ctx: inout GraphicsContext,
+        rect: CGRect,
+        atm: MeadowSkylightScene.Atmosphere,
+        style: TidestonePaletteStyle
+    ) {
+        let lut = IntertidalTopographyLUT.shared
+        var fiberPath = Path()
+        for f in lut.washiFibers {
+            let x = f.u * rect.width
+            let y = f.v * rect.height
+            fiberPath.move(to: CGPoint(x: x, y: y))
+            fiberPath.addLine(to: CGPoint(x: x + f.dx * rect.width, y: y + f.dy * rect.height))
         }
         ctx.stroke(
-            blades,
-            with: .color(atm.foreGrass.color(opacity: 0.74)),
-            style: StrokeStyle(lineWidth: max(1.1, rect.width * 0.0022), lineCap: .round)
+            fiberPath,
+            with: .color(atm.celestialCore.color(opacity: style == .dayPaper ? 0.08 : 0.045)),
+            style: StrokeStyle(lineWidth: max(0.65, rect.width * 0.0010), lineCap: .round)
         )
+
+        var barenPath = Path()
+        for b in lut.barenMarks {
+            let cx = b.cu * rect.width
+            let cy = b.cv * rect.height
+            let r = b.radius * min(rect.width, rect.height)
+            barenPath.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: .radians(Double(b.startRad)), endAngle: .radians(Double(b.endRad)), clockwise: false)
+        }
+        ctx.stroke(
+            barenPath,
+            with: .color(atm.cloudRim.color(opacity: style == .dayPaper ? 0.052 : 0.032)),
+            style: StrokeStyle(lineWidth: max(0.7, rect.width * 0.0012), lineCap: .round)
+        )
+    }
+
+    private func drawPrairieGrassLayerSwiftUI(
+        in ctx: inout GraphicsContext,
+        rect: CGRect,
+        atm: MeadowSkylightScene.Atmosphere,
+        foreground: Bool
+    ) {
+        let strokeRGB = foreground
+            ? MeadowSkylightScene.RGB.lerp(atm.foreGrass, atm.midHillRim, t: 0.22)
+            : MeadowSkylightScene.RGB.lerp(atm.foreMeadow, atm.midHillRim, t: 0.30)
+        let plumeRGB = MeadowSkylightScene.RGB.lerp(atm.midHillRim, atm.celestialCore, t: 0.45)
+
+        var stalks = Path()
+        var plumes = Path()
+        for blade in MeadowSkylightScene.deterministicPrairieBlades where blade.isForeground == foreground {
+            let gust = MeadowSkylightScene.windDepression(u: blade.u, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash)
+            let flutter = isPlaying ? sin(phaseTime * 2.1 + blade.phaseOffset) * 0.06 : 0.0
+            let bend = blade.naturalLean + gust * 0.58 + flutter
+            let baseV = MeadowSkylightScene.foreMeadowV(u: blade.u) + blade.depthOffsetV
+            let bx = CGFloat(blade.u) * rect.width
+            let by = CGFloat(baseV) * rect.height
+            let h = rect.height * CGFloat(blade.heightNorm * (1.0 - gust * 0.26))
+            let tipX = bx + h * CGFloat(bend)
+            let tipY = by - h * CGFloat(max(0.42, 1.0 - gust * 0.34))
+            let ctrlX = bx + h * CGFloat(bend * 0.36)
+            let ctrlY = by - h * 0.62
+
+            stalks.move(to: CGPoint(x: bx, y: by))
+            stalks.addQuadCurve(to: CGPoint(x: tipX, y: tipY), control: CGPoint(x: ctrlX, y: ctrlY))
+
+            if blade.hasReedPlume {
+                plumes.move(to: CGPoint(x: tipX - h * CGFloat(bend * 0.08), y: tipY + h * 0.05))
+                plumes.addLine(to: CGPoint(x: tipX + h * CGFloat(bend * 0.16), y: tipY - h * 0.06))
+            }
+        }
+
+        ctx.stroke(
+            stalks,
+            with: .color(strokeRGB.color(opacity: foreground ? 0.80 : 0.54)),
+            style: StrokeStyle(lineWidth: max(0.95, rect.width * (foreground ? 0.0020 : 0.0016)), lineCap: .round)
+        )
+        ctx.stroke(
+            plumes,
+            with: .color(plumeRGB.color(opacity: foreground ? 0.70 : 0.44)),
+            style: StrokeStyle(lineWidth: max(1.3, rect.width * 0.0028), lineCap: .round)
+        )
+    }
+
+    private func drawDriftSeedsSwiftUI(in ctx: inout GraphicsContext, rect: CGRect, atm: MeadowSkylightScene.Atmosphere) {
+        var tails = Path()
+        for seed in MeadowSkylightScene.deterministicDriftSeeds {
+            let travel = isPlaying ? (phaseTime * seed.speed) : 0.0
+            let u = (seed.u + travel).truncatingRemainder(dividingBy: 1.08) - 0.04
+            let v = seed.v + (isPlaying ? sin(phaseTime * 0.85 + seed.phase) * 0.022 : 0.0)
+            let pt = CGPoint(x: CGFloat(u) * rect.width, y: CGFloat(v) * rect.height)
+            let r = max(1.1, seed.size * (rect.width / 420.0))
+            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - r, y: pt.y - r, width: r * 2, height: r * 2)), with: .color(atm.celestialCore.color(opacity: 0.46)))
+            tails.move(to: CGPoint(x: pt.x - r * 1.9, y: pt.y + r * 0.9))
+            tails.addLine(to: pt)
+        }
+        ctx.stroke(tails, with: .color(atm.celestialCore.color(opacity: 0.28)), style: StrokeStyle(lineWidth: max(0.7, rect.width * 0.0014), lineCap: .round))
     }
 
     private func drawWeatherLightSwiftUI(in ctx: inout GraphicsContext, rect: CGRect, atm: MeadowSkylightScene.Atmosphere) {
@@ -1722,40 +2011,63 @@ public struct TidestoneBrandCrestView: View {
     }
 
     public var body: some View {
-        let pal = TidestonePrintColors(isNight: isNight)
-        let tileFill = pal.color(isNight ? 0x162432 : 0xEFECE2)
-        let sage = pal.color(isNight ? 0x7CD4C2 : 0x2B6B5E)
-        let warm = pal.color(isNight ? 0xF2BC68 : 0xB85A3A)
-        let border = pal.color(pal.borderLineHex)
+        let skyTop = MeadowSkylightScene.RGB(hex: isNight ? 0x0E1A28 : 0xD7EAE4).color()
+        let skyBot = MeadowSkylightScene.RGB(hex: isNight ? 0x1E3442 : 0xF7EFE0).color()
+        let sunCol = MeadowSkylightScene.RGB(hex: isNight ? 0xF5D79C : 0xE59A54).color()
+        let midHillCol = MeadowSkylightScene.RGB(hex: isNight ? 0x1D3740 : 0x5B8E80).color()
+        let foreHillCol = MeadowSkylightScene.RGB(hex: isNight ? 0x11222B : 0x356457).color()
+        let mieCol = MeadowSkylightScene.RGB(hex: isNight ? 0xEAEFF5 : 0xFCFBF7).color()
+        let mouCol = MeadowSkylightScene.RGB(hex: isNight ? 0x415870 : 0x46586B).color()
+        let reedCol = MeadowSkylightScene.RGB(hex: isNight ? 0x9FD9CB : 0xDCECE2).color()
+        let border = MeadowSkylightScene.RGB(hex: isNight ? 0x2A3E50 : 0xDFD9CA).color()
 
         Canvas { ctx, canvasSize in
             let s = min(canvasSize.width, canvasSize.height)
             let rect = CGRect(x: 0.5, y: 0.5, width: s - 1.0, height: s - 1.0)
-            let tile = RoundedRectangle(cornerRadius: s * 0.28, style: .continuous).path(in: rect)
-            ctx.fill(tile, with: .color(tileFill))
-            ctx.stroke(tile, with: .color(border), lineWidth: 1.0)
-
-            // Warm sun / moon pearl
-            let sunR = s * 0.115
-            let sunCenter = CGPoint(x: s * 0.34, y: s * 0.33)
-            ctx.fill(Path(ellipseIn: CGRect(x: sunCenter.x - sunR, y: sunCenter.y - sunR, width: sunR * 2, height: sunR * 2)), with: .color(warm))
-
-            // Two concentric acoustic waves
-            for (idx, radScale) in [CGFloat(0.20), CGFloat(0.29)].enumerated() {
-                var arc = Path()
-                arc.addArc(center: sunCenter, radius: s * radScale, startAngle: .degrees(-35), endAngle: .degrees(35), clockwise: false)
-                ctx.stroke(
-                    arc,
-                    with: .color(warm.opacity(idx == 0 ? 0.82 : 0.45)),
-                    style: StrokeStyle(lineWidth: max(1.0, s * 0.052), lineCap: .round)
+            let tile = RoundedRectangle(cornerRadius: s * 0.24, style: .continuous).path(in: rect)
+            ctx.clip(to: tile)
+            ctx.fill(
+                Path(rect),
+                with: .linearGradient(
+                    Gradient(colors: [skyTop, skyBot]),
+                    startPoint: CGPoint(x: s * 0.5, y: 0),
+                    endPoint: CGPoint(x: s * 0.5, y: s * 0.72)
                 )
-            }
+            )
 
-            // Rolling meadow slope silhouette
-            var hill = Path()
-            hill.move(to: CGPoint(x: s * 0.14, y: s * 0.74))
-            hill.addQuadCurve(to: CGPoint(x: s * 0.86, y: s * 0.70), control: CGPoint(x: s * 0.52, y: s * 0.50))
-            ctx.stroke(hill, with: .color(sage), style: StrokeStyle(lineWidth: max(1.4, s * 0.075), lineCap: .round))
+            // Sun / Moon pearl
+            let sunR = s * 0.11
+            ctx.fill(Path(ellipseIn: CGRect(x: s * 0.30 - sunR, y: s * 0.28 - sunR, width: sunR * 2, height: sunR * 2)), with: .color(sunCol))
+
+            // Mid pasture hill
+            var mid = Path()
+            mid.move(to: CGPoint(x: 0, y: s * 0.64))
+            mid.addQuadCurve(to: CGPoint(x: s, y: s * 0.58), control: CGPoint(x: s * 0.45, y: s * 0.48))
+            mid.addLine(to: CGPoint(x: s, y: s))
+            mid.addLine(to: CGPoint(x: 0, y: s))
+            mid.closeSubpath()
+            ctx.fill(mid, with: .color(midHillCol))
+
+            // Mie (white sheep) & Mou (slate-indigo cow) nestled on the ridge
+            ctx.fill(Path(ellipseIn: CGRect(x: s * 0.58, y: s * 0.49, width: s * 0.22, height: s * 0.17)), with: .color(mouCol))
+            ctx.fill(Path(ellipseIn: CGRect(x: s * 0.40, y: s * 0.52, width: s * 0.19, height: s * 0.16)), with: .color(mieCol))
+
+            // Foreground knoll + wind-bent reed strokes ("风吹草低见牛羊")
+            var fore = Path()
+            fore.move(to: CGPoint(x: 0, y: s * 0.74))
+            fore.addQuadCurve(to: CGPoint(x: s, y: s * 0.72), control: CGPoint(x: s * 0.54, y: s * 0.61))
+            fore.addLine(to: CGPoint(x: s, y: s))
+            fore.addLine(to: CGPoint(x: 0, y: s))
+            fore.closeSubpath()
+            ctx.fill(fore, with: .color(foreHillCol))
+
+            var reeds = Path()
+            for rx in [CGFloat(0.22), 0.38, 0.55, 0.72] {
+                reeds.move(to: CGPoint(x: s * rx, y: s * 0.84))
+                reeds.addQuadCurve(to: CGPoint(x: s * (rx + 0.11), y: s * 0.63), control: CGPoint(x: s * (rx + 0.03), y: s * 0.70))
+            }
+            ctx.stroke(reeds, with: .color(reedCol.opacity(0.75)), style: StrokeStyle(lineWidth: max(0.9, s * 0.038), lineCap: .round))
+            ctx.stroke(tile, with: .color(border), lineWidth: 1.0)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)

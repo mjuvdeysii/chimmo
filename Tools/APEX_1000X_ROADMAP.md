@@ -39,5 +39,39 @@
   - `Tools/ci_guard.py`：扩展第 11 项门禁 `LEGACY_BRAND_LEAK_RE`，将 `露出的礁石`、`听海中`、`第%lld潮` 永久纳入 CI 红线封杀。
   - `ChimmoTests/TidestoneUpgradeTests.swift`：新增第 19 项单元测试 `testWidgetSkylightPaletteAndZeroLegacyWidgetLeaks`，锁死全尺寸微件三段天光词条与三套光学主题对比度边界。
 
-## 2. ADA 封版状态
-- **全部 14 轮千倍打磨冲刺均已圆满收官**，经全链路红队盲审与 9 项发布前静态/资源/语法/合规门禁零警告通过，已达到 Apple Design Awards 级可提交封版状态。
+## 2. 二期工程：三大获奖标杆对标与「风吹草低见牛羊」禅意重构（2026-12-09 启动，持续打磨至终极获奖水准）
+
+### 2.1 锁定的三大 Apple Design Awards / App Store Awards 对标基准
+1. **视觉质感与版画绘本细腻度对标 — *Alto's Odyssey*（Apple Design Award 设计与创新奖）× *Portal*（Apple Design Award 视觉与图像奖）**：
+   - 远山、次级丘陵、山谷薄霭、中景阳光草坡（含双道木刻等高风纹）、前景深翠草丘的**五层大气透视景深**；
+   - **桑皮和纸微纤维（84 根确定性纸丝）+ 马连拓印弧痕（18 道微光环弧）**赋予画面可触摸的版画纸感，同时严守 100% 连续平滑矢量（零马赛克像素格）；
+   - **「天苍苍，野茫茫，风吹草低见牛羊」动态物理意境**：双层 76 株高草与芦苇白穗随行进风波（`windDepression`）自左向右起伏伏低，在风浪俯身间自然露出安坐山坡的白瓷小羊「咩」与深靛釉陶小牛「哞」，辅以 12 枚迎风缓飘的蒲公英草籽绒毛。
+2. **直觉交互与单手盲操对标 — *Endel*（App Store Award 年度获奖）× *(Not Boring) Weather*（Apple Design Award 交互奖）**：
+   - **画布即控制器**：砍掉遮挡天空的黑底悬浮胶囊与碎片化滑块框，手指直接在山坡画布上左右轻拂即可拨动「初晴 -> 云漫 -> 云落暮合」天光推移（跨越 38% 与 82% 节点触发细腻棘轮触感），单击入满屏静观，长按唤醒毛毡琴泛音；
+   - **一屏零滚动 + 拇指黄金三角**：首页在常规字号下 100% 一屏零滚动（仅 AX1–AX5 无障碍特大字号自动切换安全滚动），底部收敛为对称三点拇指台（左侧「调音」半屏抽屉、中央呼吸主胶囊、右侧「留影」），三轨声学混音与轻哼定频全部收归半屏抽屉，随用随开、收起即净。
+3. **应用成熟度、禅意留白与单一入口架构对标 — *Things 3*（Apple Design Award 获奖）× *Tide（潮汐）***：
+   - **>= 38% 素宣留白与零盒中盒嵌套**：去除冗余外层卡片框线，以宣纸底色与水墨字阶自然呼吸；
+   - **严格「一功能一归属」零重复出入口矩阵**：
+     - `满屏静观`：唯一入口为首页轻点山坡画布（彻底移除首页顶栏图标、画布遮天黑胶囊、工坊「小工具」重复行与底栏迷你条重复按钮）；
+     - `7 位音符朋友`：唯一归属为第二栏「轻音乐」（彻底移除第三栏工坊重复入口）；
+     - `跟着轻哼调音高`：唯一归属为首页「调音」半屏抽屉（彻底移除第三栏工坊重复入口）；
+     - `草甸留影`：生成入口收敛于首页右下角「留影」与满屏静观顶栏，收藏画册唯一归属为第三栏工坊「草甸留影 · 一段时光」；
+     - `咩哞手记`：唯一归属为第三栏工坊「关于与隐私」首行（移除首页顶栏分散图标）。
+
+### 2.2 二期持续冲刺清单（Sprint 15 – Sprint 20）
+- [x] **Sprint 15 — 「风吹草低见牛羊」五层大气景深、和纸马连肌理、双层伏风芦苇草浪与全套统一 AppIcon（2026-12-09 完成）**：
+  - `Shared/TidestonePrintCanvas.swift`：实装 `foothillV` 五层山坡景深、山坡等高风纹、和纸纤维与马连擦痕、`windDepression` 行进风波、76 株前后双层高草与芦苇穗及 12 枚飘浮草籽，同步覆盖实时画布与 `1200x1540` 离线留影渲染；统一 `TidestoneBrandCrestView` 视觉语言。
+  - `AppIcon-{Light,Dark,Tinted}.png`：彻底淘汰旧版蓝豆/橙精灵刻度盘旧图标，按《山坡与天光 · 风吹草低见牛羊》同一套版画绘本语言重绘 `1024x1024` 8-bit 不透明 sRGB 三态应用图标（昼间初晴、星夜新月、深色染色）。
+  - `Chimmo/Audio/FeltPianoSynth.swift` & `Chimmo/Views/AtelierSettingsView.swift`：清除 iOS 27 `InterruptionType`/`InterruptionOptions` 与 `MagnificationGesture` 弃用警告及 `UnsafeMutablePointer` `Sendable` 并发警告，对齐 `runOfflineDualBusRender` 离线验证签名，实现 Xcode 27 零警告编译。
+- [x] **Sprint 16 — 首页一屏禅意留白、画布直觉拂风交互与半屏调音抽屉重构（2026-12-09 完成）**：
+  - `Chimmo/Views/ResonanceFieldView.swift`：重构为零滚动禅意单屏——静谧顶栏（品牌铭文 + 唯一「夜灯」入口）、无外框悬浮山坡画布（左右直拖拨动天光、单击满屏、长按琴音）、极细天光丝带与单行居中诗意题跋（轻点行内切换余时）、无框水墨六天气列、行内节奏菜单与底部对称三点拇指台 + 半屏三轨调音抽屉（`acousticLayerTunerSheet`）。
+- [x] **Sprint 17 — 全应用单一出入口净化与工坊留白成熟度重构（2026-12-09 完成）**：
+  - `Chimmo/Views/AtelierSettingsView.swift` & `Chimmo/Views/ResonanceRootView.swift`：彻底砍掉 `extraToolsSection` 重复工具卡片、工坊重复「音符朋友」行与迷你播放条重复满屏按钮，拉大工坊章节呼吸间距（`28pt`），实现全应用零重复出入口；新增第 20 项单元测试 `testZenPrairieWindDepressionFoothillsAndBotanicalLayers`。
+- [x] **Sprint 18 — 第二栏「轻音乐」禅意留白减重与满屏静观（`TidestoneFullScreenView`）触控极简化（2026-12-09 完成）**：
+  - `Chimmo/Views/AcousticLibraryView.swift`：彻底拆除 5 处堆叠外框（`chimmoAtelierCard`）与拥挤双列小卡片，重构为开放式素宣曲库（`30pt` 呼吸节律间距、无框此刻推荐条、水墨下划线筛选栏、极细发丝分隔氛围行与精选轻音乐行、统一轻质目录行、底部 `92pt` 迷你条安全留白）。
+  - `Chimmo/Views/SpecimenArchiveSheet.swift`：移除外层嵌套边框与厚重胶囊筛选项，与第二栏统一为水墨下划线流派栏（附等宽曲目计数）与开放宣纸留白曲目行。
+  - `Chimmo/Views/TidestoneFullScreenView.swift`：将 `TidestoneDeskLayoutMetrics.autoHideIntervalSeconds` 锁定为 `4.0s` 并解除播放态限制（静止 4 秒无论播放或静置皆自动隐去顶底浮层，仅留纯净「风吹草低见牛羊」天地画卷与极淡 `0.42` 底部三珠铭文）；精简顶部栏与底部无框六天气水墨 dock，消除重边框干扰；新增第 21 项单元测试 `testFullScreenZenAutoHideIntervalAndLibraryConsistency`。
+- [ ] **Sprint 19 — 官网 `docs/index.html` 在线剧场「风吹草低见牛羊」五层景深、双层伏风芦苇与新版统一图标全量同步**：
+  - 将 iOS 原生五层山坡大气渐变、和纸肌理、76 株前后双层行进风波芦苇草浪、飘浮草籽、新版统一草原图标与零冗余禅意排版 1:1 同步至 `docs/index.html` 在线绘本剧场，消除 Web 与 iOS 原生之间的任何代差。
+- [ ] **Sprint 20 — 三大获奖标杆终极盲审（`@blind-audit-squad` 四审员不留情面挑刺）与封版收官**：
+  - 对照 *Alto's Odyssey × Portal*（视觉质感）、*Endel × (Not Boring) Weather*（直觉交互）、*Things 3 × Tide*（应用成熟度与禅意留白）逐屏逐像素开展四审员盲审，消灭任何残余视觉噪点、边界截断或交互生硬感，直至全维度达到 Apple Design Awards 年度获奖水准。

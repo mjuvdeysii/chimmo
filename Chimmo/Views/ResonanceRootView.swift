@@ -188,18 +188,6 @@ private struct ResonanceMiniBar: View {
             .accessibilityLabel(String(localized: "minibar_jump_vo", defaultValue: "返回聆听页"))
 
             Button {
-                vm.isTidestoneFullScreenPresented = true
-            } label: {
-                ChimmoCraftMark(.fullScreenFrame, color: palette.primaryInk)
-                    .frame(width: 18, height: 18)
-                    .frame(width: 38, height: 38)
-                    .background(Circle().fill(palette.insetStageSurface))
-            }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
-            .accessibilityLabel(String(localized: "ts_fullscreen_open_vo", defaultValue: "进入山坡满屏静观"))
-
-            Button {
                 if vm.isSpecimenPlaying {
                     vm.stopSpecimenPlayback()
                 } else {
