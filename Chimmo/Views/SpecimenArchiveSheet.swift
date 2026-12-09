@@ -91,6 +91,15 @@ public struct SpecimenArchiveSheet: View {
         )
     }
 
+    private func eraCount(for filter: EraFilter) -> Int {
+        switch filter {
+        case .all: return SpecimenLibrary.all.count
+        case .classical: return SpecimenLibrary.all.filter { $0.specimenEra == .classical }.count
+        case .romantic: return SpecimenLibrary.all.filter { $0.specimenEra == .romantic }.count
+        case .original: return SpecimenLibrary.all.filter { $0.specimenEra == .original }.count
+        }
+    }
+
     private func categoryFilterRibbon(accent: Color) -> some View {
         let categories: [(filter: EraFilter, title: String)] = [
             (.all, String(localized: "filter_all", defaultValue: "全部 28 首")),
@@ -102,15 +111,25 @@ public struct SpecimenArchiveSheet: View {
             HStack(spacing: 8) {
                 ForEach(categories, id: \.filter) { cat in
                     let active = (selectedEra == cat.filter)
+                    let count = eraCount(for: cat.filter)
                     Button {
-                        selectedEra = cat.filter
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            selectedEra = cat.filter
+                        }
                     } label: {
-                        Text(cat.title)
-                            .font(.system(.caption, design: .rounded).weight(.bold))
-                            .foregroundStyle(active ? palette.contrastInkOnAccent : palette.primaryInk)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: ChimmoAffordance.minHitTarget)
-                            .background(Capsule().fill(active ? accent : palette.insetStageSurface))
+                        HStack(spacing: 5) {
+                            Text(cat.title)
+                                .font(.system(.caption, design: .rounded).weight(.bold))
+                            if cat.filter != .all {
+                                Text("\(count)")
+                                    .font(.system(.caption2, design: .rounded).weight(.bold).monospacedDigit())
+                                    .opacity(active ? 0.88 : 0.62)
+                            }
+                        }
+                        .foregroundStyle(active ? palette.contrastInkOnAccent : palette.primaryInk)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: ChimmoAffordance.minHitTarget)
+                        .background(Capsule().fill(active ? accent : palette.insetStageSurface))
                     }
                     .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
                     .accessibilityAddTraits(active ? .isSelected : [])
@@ -154,9 +173,10 @@ public struct SpecimenArchiveSheet: View {
 
                 MiniMelodySparkline(
                     points: doc.sparklinePoints,
-                    color: isPlayingThis ? accent : modeColor.opacity(0.65)
+                    color: isPlayingThis ? accent : modeColor.opacity(0.65),
+                    isPlaying: isPlayingThis
                 )
-                .frame(width: 40, height: 20)
+                .frame(width: 44, height: 22)
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)

@@ -268,7 +268,7 @@ public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Senda
         case .streamWater: return String(localized: "wash_note_stream", defaultValue: "清澈山涧流水配合轻巧水泡叮咚，流动中慢慢平静下来。")
         case .breezePink: return String(localized: "wash_note_breeze", defaultValue: "缓缓起伏的林间风声，松软透气，像窗边吹来的微风。")
         case .distantThunder: return String(localized: "wash_note_thunder", defaultValue: "安静夜雨配天边缓缓滚过的远雷，沉稳安逸不惊扰。")
-        case .kilnOvertone: return String(localized: "wash_note_kiln", defaultValue: "约九秒一轮的温柔涨潮与退潮浪花，带你跟着海呼吸。")
+        case .kilnOvertone: return String(localized: "wash_note_kiln", defaultValue: "远海微风与柔和浪涌轻缓起伏，像在海岸远坡静听呼吸。")
         case .mistWhite: return String(localized: "wash_note_mist", defaultValue: "柔滑不刺耳的纯白噪音幕布，轻轻隔离周围对话与环境音。")
         }
     }
@@ -689,7 +689,7 @@ public final class ResonanceStatsStore: ObservableObject {
         public let isToday: Bool
     }
 
-    /// Offline-only keepsake record stored locally whenever a user imprints a Tide Postcard (`潮笺`).
+    /// Offline-only keepsake record stored locally whenever a user saves a Meadow Keepsake postcard.
     public struct TidestonePostcardRecord: Identifiable, Codable, Equatable, Sendable {
         public let id: String
         public let createdAt: Date
@@ -947,7 +947,7 @@ public final class ResonanceStatsStore: ObservableObject {
         snapshot.favoritePresetIDs.contains(presetID)
     }
 
-    /// Archives a Tide Postcard (`潮笺`) offline inside the local Herbarium collection (deduplicates within 60s).
+    /// Archives a Meadow Keepsake postcard offline inside the local gallery collection (deduplicates within 60s).
     public func recordPostcardImprint(_ record: TidestonePostcardRecord) {
         if let latest = snapshot.savedPostcards.first,
            abs(latest.createdAt.timeIntervalSince(record.createdAt)) < 60.0,
@@ -964,6 +964,30 @@ public final class ResonanceStatsStore: ObservableObject {
         snapshot.savedPostcards = next
         isDirty = true
         flush()
+    }
+
+    /// Updates the personal keepsake note on an archived Meadow Keepsake (trimmed, clamped to 80 chars, persisted immediately).
+    @discardableResult
+    public func updatePostcardInscription(id: String, inscription: String) -> TidestonePostcardRecord? {
+        guard let idx = snapshot.savedPostcards.firstIndex(where: { $0.id == id }) else { return nil }
+        let existing = snapshot.savedPostcards[idx]
+        let updated = TidestonePostcardRecord(
+            id: existing.id,
+            createdAt: existing.createdAt,
+            modeRawValue: existing.modeRawValue,
+            ebbProgress: existing.ebbProgress,
+            durationMinutes: existing.durationMinutes,
+            washRawValue: existing.washRawValue,
+            soundTitle: existing.soundTitle,
+            inscription: inscription,
+            isNight: existing.isNight
+        )
+        var next = snapshot.savedPostcards
+        next[idx] = updated
+        snapshot.savedPostcards = next
+        isDirty = true
+        flush()
+        return updated
     }
 
     public func deletePostcardRecord(id: String) {

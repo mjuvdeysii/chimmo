@@ -3,29 +3,29 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咩哞 · Mie &amp; Mou｜石候版画潮汐钟 · 100% 离线白噪音与室内乐工坊</title>
-  <meta name="description" content="咩哞（Mie &amp; Mou）v3.1 融合《石候 · Tidestone》亚像素套色木刻潮间带版画与平静技术哲学：三块礁石安静读潮、桌面与锁屏交互小组件、屏幕满屏床头调光静观、番茄潮汐与 6 种纯本机离线白噪音。" />
+  <title>咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然白噪音与室内乐工坊</title>
+  <meta name="description" content="咩哞（Mie &amp; Mou）是基于平静技术的 100% 本地离线山坡天光自然绘本、物理建模白噪音与 28 首双语室内乐伴侣：无跳秒倒计时焦虑，随天光与流云安静感知一段时光。" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="磨石工坊 · Mosto Works">
-  <meta property="og:title" content="咩哞 · Mie &amp; Mou｜石候版画潮汐钟 · 100% 离线白噪音与室内乐工坊">
-  <meta property="og:description" content="把这片海放在视野一角。三块石头，足够读出一段时间。支持桌面交互 Widget、满屏静观、专注退潮、番茄潮汐与 28 首离线室内乐。">
+  <meta property="og:title" content="咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然白噪音与室内乐工坊">
+  <meta property="og:description" content="把这片山坡放在视野一角。天光与流云，足够读出一段时间。支持桌面交互 Widget、满屏静观、专注时光、番茄节律与 28 首离线室内乐。">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://miemou.mostoworks.com/">
   <link rel="icon" type="image/png" href="assets/miemou-day.png" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="assets/miemou-dark.png" media="(prefers-color-scheme: dark)">
   <style>
     :root {
-      --bg: #F3F1E9;
-      --surface: #EAE6DA;
-      --mount: #FAF8F1;
-      --card: #FAF8F1;
-      --ink: #223630;
-      --muted: #5A6B63;
-      --border: rgba(34, 54, 48, 0.12);
-      --accent: #244D49;
-      --accent-ink: #FAF8F1;
-      --rust: #9C4B32;
-      --sand: #E6DFCE;
+      --bg: #F6F3EB;
+      --surface: #ECE7DC;
+      --mount: #FCFBF7;
+      --card: #FCFBF7;
+      --ink: #1F302B;
+      --muted: #5A6861;
+      --border: rgba(31, 48, 43, 0.11);
+      --accent: #2B6B5E;
+      --accent-ink: #FCFBF7;
+      --rust: #B85A3A;
+      --sand: #E6E0D2;
       --shadow: 0 16px 38px rgba(34, 54, 48, 0.08);
       --device-shadow: 0 36px 74px -18px rgba(24, 38, 34, 0.28), 0 8px 20px rgba(24, 38, 34, 0.12);
       --radius-stage: 24px;
@@ -34,19 +34,18 @@
     }
 
     html[data-theme="night"] {
-      --bg: #0A0F10;
-      --surface: #151E20;
-      --mount: #121A1B;
-      --card: #121A1B;
-      --ink: #EAE6DC;
-      --muted: #9BA9A4;
-      --border: rgba(234, 230, 220, 0.13);
-      --accent: #76B5AE;
-      --accent-ink: #0A0F10;
-      --rust: #D88368;
-      --sand: #1C2627;
-      --shadow: 0 18px 44px rgba(0, 0, 0, 0.54);
-      --device-shadow: 0 42px 88px -16px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.10);
+      --bg: #0C131B;
+      --surface: #1A2836;
+      --mount: #131E29;
+      --card: #131E29;
+      --ink: #F0EDE6;
+      --muted: #9AAAB8;
+      --border: rgba(240, 237, 230, 0.11);
+      --accent: #7CD4C2;
+      --accent-ink: #081014;
+      --rust: #F09A7E;
+      --sand: #1D2B38;
+      --shadow: 0 20px 44px rgba(2, 6, 12, 0.42);
     }
 
     * { box-sizing: border-box; }
@@ -125,7 +124,7 @@
     }
     .pill-btn.rust-outline { border-color: color-mix(in srgb, var(--rust) 50%, var(--border)); color: var(--rust); }
 
-    /* Hero + Live Tidestone Print Studio */
+    /* Hero + Live Meadow Skylight Storybook Studio */
     .hero {
       padding: 36px 0 28px;
       display: grid; grid-template-columns: 0.94fr 1.06fr; gap: 32px; align-items: start;
@@ -276,9 +275,23 @@
       position: fixed; inset: 0; z-index: 120;
       background: var(--bg); color: var(--ink);
       display: none; flex-direction: column; justify-content: space-between;
-      padding: 20px;
+      padding: 20px; transition: background .28s ease, color .28s ease;
     }
     .ambient-overlay.open { display: flex; }
+    .ambient-overlay.oled-amber { background: #000000; color: #F2C97D; }
+    .ambient-overlay.oled-amber .ambient-mount {
+      background: #000000; border-color: rgba(242, 201, 125, 0.22); box-shadow: none;
+    }
+    .ambient-overlay.oled-amber .ambient-bar {
+      background: rgba(10, 10, 10, 0.92); border-color: rgba(242, 201, 125, 0.24);
+    }
+    .ambient-overlay.oled-amber .pill-btn,
+    .ambient-overlay.oled-amber .chip-sm {
+      background: #0A0A0A; color: #F2C97D; border-color: rgba(242, 201, 125, 0.28);
+    }
+    .ambient-overlay.oled-amber .pill-btn.primary {
+      background: #5C3D18; color: #F8DFAA; border-color: rgba(242, 201, 125, 0.45);
+    }
     .ambient-stage {
       flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 0;
     }
@@ -286,7 +299,7 @@
       width: min(94vw, 1180px); height: min(74vh, 720px);
       padding: 18px; border-radius: 20px; background: var(--mount);
       border: 1px solid var(--border); box-shadow: var(--shadow);
-      display: flex; flex-direction: column;
+      display: flex; flex-direction: column; transition: opacity .2s ease;
     }
     #ambientCanvas { width: 100%; height: 100%; border-radius: 12px; display: block; }
     .ambient-bar {
@@ -351,12 +364,21 @@
       border: 1px solid var(--border); box-shadow: 0 6px 16px rgba(34, 54, 48, 0.08);
     }
     .widget-mini-sea {
-      height: 76px; border-radius: 10px; position: relative; overflow: hidden;
-      background: linear-gradient(180deg, #244D49 0%, #2D5D58 58%, #E6DFCE 59%, #F3F1E9 100%);
+      height: 76px; border-radius: 12px; position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #BEDDD8 0%, #F7EAD2 54%, #699B8C 55%, #3F7062 100%);
       margin-bottom: 8px; border: 1px solid var(--border);
     }
-    .widget-stone {
-      position: absolute; border-radius: 50%; background: #EAE4D6; border: 1.5px solid #223630;
+    .widget-sun {
+      position: absolute; border-radius: 50%; background: #FFFDF5;
+      box-shadow: 0 0 18px 5px rgba(247, 208, 138, 0.65);
+    }
+    .widget-mie {
+      position: absolute; border-radius: 999px; background: #FCFBF7;
+      border: 1.2px solid rgba(31, 48, 43, 0.22);
+    }
+    .widget-mou {
+      position: absolute; border-radius: 999px; background: #46586B;
+      border: 1.2px solid rgba(252, 251, 247, 0.35);
     }
     .mock-track-row {
       padding: 9px 11px; border-radius: 12px; background: var(--mount);
@@ -410,25 +432,25 @@
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#tidestone">跳至石候版画</a>
+  <a class="skip-link" href="#tidestone">跳至山坡天光视窗</a>
   <header>
     <div class="wrap nav-bar">
       <a class="brand" href="#tidestone" aria-label="咩哞 · Mie &amp; Mou">
         <img class="miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞图标" width="30" height="30">
         <span data-i18n="brandTitle">咩哞 · Mie &amp; Mou</span>
-        <span class="chop-tag">石候</span>
+        <span class="chop-tag">天光</span>
       </a>
 
       <nav class="nav-actions" aria-label="主导航">
         <a class="nav-link" href="https://mostoworks.com/" style="font-weight:700;color:var(--ink);" data-i18n="navStudio">← 磨石工坊</a>
-        <a class="nav-link active" href="#tidestone" data-i18n="navTide">石候读潮</a>
+        <a class="nav-link active" href="#tidestone" data-i18n="navTide">山坡天光</a>
         <a class="nav-link" href="#surfaces" data-i18n="navSurfaces">组件与满屏</a>
         <a class="nav-link" href="#calm" data-i18n="navCalm">平静技术</a>
         <a class="nav-link" href="#safety" data-i18n="navSafety">非医疗声明</a>
         <button id="langToggle" class="pill-btn" type="button" aria-label="Switch to English">EN</button>
         <button id="themeToggle" class="pill-btn" type="button" aria-pressed="false" aria-label="切换夜色主题">
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
-          <span data-i18n="themeBtn">玄武夜</span>
+          <span data-i18n="themeBtn">星夜蓝</span>
         </button>
         <a class="pill-btn primary" href="https://testflight.apple.com/join/n47przmf" target="_blank" rel="noopener noreferrer">TestFlight</a>
       </nav>
@@ -440,25 +462,25 @@
       <div>
         <div class="hero-icon-row">
           <img class="hero-app-icon miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞应用图标" width="54" height="54">
-          <div class="eyebrow"><span data-i18n="eyebrow">v3.1 石候核心 · 平静技术潮汐声景钟</span></div>
+          <div class="eyebrow"><span data-i18n="eyebrow">咩哞 · 平静技术微缩自然绘本与离线声景</span></div>
         </div>
-        <h1 class="serif" data-i18n="heroTitle">把这片海放在视野一角。三块石头，足够读出一段时间。</h1>
+        <h1 class="serif" data-i18n="heroTitle">把这片山坡放在视野一角。天光与流云，足够读出一段时间。</h1>
         <p class="lead" data-i18n="heroLead">
-          不靠跳动催促的倒计时读秒。咩哞将原创潮间带木刻版画《石候》与 100% 本地离线的 6 种自然白噪音、番茄潮汐与 28 首室内乐融为一体：通过桌面 Widget 或屏幕满屏静观，在余光里安静陪伴专注、休整与伴眠。
+          不靠跳动催促的倒计时读秒。咩哞以纯矢量微缩自然绘本《山坡与天光》融合 100% 本地离线的 6 种物理建模自然白噪音、番茄节律与 28 首双语室内乐：通过桌面 Widget 或满屏静观，让白瓷小羊「咩」与釉陶小牛「哞」在余光里安静陪伴你。
         </p>
 
-        <div class="three-stones-strip" aria-label="三石读潮阶段">
+        <div class="three-stones-strip" aria-label="三段天光阶段">
           <button type="button" class="stone-stage-chip active" data-jump-ebb="0.08">
-            <strong class="serif" data-i18n="st1Title">01 满潮 · 一礁</strong>
-            <small data-i18n="st1Desc">孤礁初露水面，专注或白噪音刚开启</small>
+            <strong class="serif" data-i18n="st1Title">01 初晴 · 晨光</strong>
+            <small data-i18n="st1Desc">晨光刚漫过远山，咩与哞在草坡安坐</small>
           </button>
           <button type="button" class="stone-stage-chip" data-jump-ebb="0.54">
-            <strong class="serif" data-i18n="st2Title">02 半潮 · 二石</strong>
-            <small data-i18n="st2Desc">中间石脊显露，时间已安稳行至中途</small>
+            <strong class="serif" data-i18n="st2Title">02 云漫 · 流云</strong>
+            <small data-i18n="st2Desc">流云轻轻掠过半坡，时间已安稳行至中途</small>
           </button>
           <button type="button" class="stone-stage-chip" data-jump-ebb="0.96">
-            <strong class="serif" data-i18n="st3Title">03 潮尽 · 三石连岸</strong>
-            <small data-i18n="st3Desc">三石与岸相连，画面安静停驻等你抬眼</small>
+            <strong class="serif" data-i18n="st3Title">03 暮合 · 初星</strong>
+            <small data-i18n="st3Desc">暮光柔和落在草甸尽头，初星微亮等你抬眼</small>
           </button>
         </div>
 
@@ -473,13 +495,13 @@
         </div>
       </div>
 
-      <!-- Live Interactive Tidestone Woodcut Plate + Web Audio Soundscape -->
+      <!-- Live Interactive Meadow Skylight Vector Picture Book + Web Audio Soundscape -->
       <div class="studio-card" aria-labelledby="studioHeading">
-        <h2 id="studioHeading" class="sr-only">石候在线版画与离线声景台</h2>
+        <h2 id="studioHeading" class="sr-only">咩哞山坡天光绘本与离线声景台</h2>
         <div class="plate-topbar">
           <div class="plate-title-group">
-            <span class="chop-tag">石候</span>
-            <span class="serif" data-i18n="plateTitle">孤礁与石径 · Intertidal Study</span>
+            <span class="chop-tag">天光</span>
+            <span class="serif" data-i18n="plateTitle">山坡与天光 · Meadow &amp; Skylight</span>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button id="revealTimeBtn" class="chip-sm" type="button" aria-pressed="false" data-i18n="revealBtn">看余时</button>
@@ -494,32 +516,32 @@
           </div>
           <div class="plate-caption-bar">
             <div class="plate-stage-readout">
-              <span class="plate-stage-name serif" id="stageName">满潮</span>
-              <span class="plate-stage-desc" id="stageCaption">孤礁露在水面。</span>
+              <span class="plate-stage-name serif" id="stageName">初晴</span>
+              <span class="plate-stage-desc" id="stageCaption">晨光刚漫过远山，咩与哞在草坡安坐。</span>
             </div>
             <span class="rem-badge" id="remainingBadge" style="display:none;">余 25 分</span>
           </div>
         </div>
 
         <!-- 50-Tick Tide Ruler -->
-        <div class="ruler-wrap" id="tideRuler" role="slider" aria-label="拖动潮尺试读水位" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" tabindex="0">
+        <div class="ruler-wrap" id="tideRuler" role="slider" aria-label="拖动天光轨试览晨昏光影" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" tabindex="0">
           <div class="ruler-labels">
-            <span data-i18n="rulerLeft">满潮（1 石）</span>
-            <span id="rulerHintText" data-i18n="rulerMid">拖动潮尺试读三石露水</span>
-            <span data-i18n="rulerRight">潮尽（3 石连岸）</span>
+            <span data-i18n="rulerLeft">初晴（晨光）</span>
+            <span id="rulerHintText" data-i18n="rulerMid">拖动天光轨预览山坡晨昏光影</span>
+            <span data-i18n="rulerRight">暮合（初星）</span>
           </div>
           <svg id="rulerSvg" viewBox="0 0 500 24" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
 
         <!-- 3 Modes: Focus Ebb / Pomodoro Tide / White Noise -->
-        <div class="mode-grid" role="tablist" aria-label="切换石候模式">
+        <div class="mode-grid" role="tablist" aria-label="切换咩哞模式">
           <button type="button" class="mode-btn" role="tab" data-mode="focus" aria-selected="true">
-            <span data-i18n="modeFocus">专注退潮</span>
-            <small data-i18n="modeFocusSub">潮退至三石连岸</small>
+            <span data-i18n="modeFocus">专注时光</span>
+            <small data-i18n="modeFocusSub">天光漫过山坡</small>
           </button>
           <button type="button" class="mode-btn" role="tab" data-mode="pomodoro" aria-selected="false">
-            <span data-i18n="modePomo">番茄潮汐</span>
-            <small data-i18n="modePomoSub">退潮专注 · 涨潮休整</small>
+            <span data-i18n="modePomo">番茄节律</span>
+            <small data-i18n="modePomoSub">天光专注 · 晴风小憩</small>
           </button>
           <button type="button" class="mode-btn" role="tab" data-mode="whitenoise" aria-selected="false">
             <span data-i18n="modeWn">常伴白噪音</span>
@@ -533,16 +555,16 @@
         <div class="pebble-row" id="pebbleGroup" role="group" aria-label="6 种自然白噪音"></div>
 
         <div class="action-row">
-          <button id="playToggle" class="pill-btn primary primary-flex" type="button" aria-pressed="false" data-i18n="playBtn">开始退潮并试听</button>
+          <button id="playToggle" class="pill-btn primary primary-flex" type="button" aria-pressed="false" data-i18n="playBtn">开始专注并试听</button>
           <button id="chordBtn" class="pill-btn" type="button" data-i18n="chordBtn">轻弹五度琴音</button>
-          <button id="imprintToggleBtn" class="pill-btn rust-outline" type="button" aria-expanded="false" data-i18n="imprintBtn">收在此刻 · 潮笺</button>
+          <button id="imprintToggleBtn" class="pill-btn rust-outline" type="button" aria-expanded="false" data-i18n="imprintBtn">留影 · 草甸卡片</button>
         </div>
 
         <div class="postcard-drawer" id="postcardDrawer">
-          <div style="font-size:0.84rem;font-weight:700;" data-i18n="postcardLabel">给此刻的水位留一句话（可选，最多 80 字，生成 1200×1540 离线木刻潮笺 PNG）：</div>
+          <div style="font-size:0.84rem;font-weight:700;" data-i18n="postcardLabel">给此刻的天光留一句话（可选，最多 80 字，生成 1200×1540 离线草甸留影 PNG）：</div>
           <div class="postcard-input-row">
             <input id="postcardNote" class="postcard-input" type="text" maxlength="80" placeholder="也可以留白。" />
-            <button id="downloadPostcardBtn" class="pill-btn primary" type="button" data-i18n="downloadPostcard">导出高清潮笺 PNG</button>
+            <button id="downloadPostcardBtn" class="pill-btn primary" type="button" data-i18n="downloadPostcard">导出高清留影 PNG</button>
           </div>
         </div>
         <div id="liveAnnounce" class="sr-only" aria-live="polite"></div>
@@ -553,33 +575,33 @@
     <section id="surfaces">
       <div class="sec-head">
         <h2 class="serif" data-i18n="surfTitle">以小组件与满屏静观为核心交互</h2>
-        <p data-i18n="surfLead">无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄潮汐，或把手机横放桌边化作常亮版画潮汐钟。</p>
+        <p data-i18n="surfLead">无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。</p>
       </div>
 
       <div class="preview-grid">
         <div class="preview-tabs" role="tablist" aria-label="切换咩哞 iOS 交互形态预览">
           <button type="button" class="preview-tab-card active" data-mock="widget" aria-selected="true">
             <strong data-i18n="m1Title">01 桌面与待机交互小组件（Widget）</strong>
-            <span data-i18n="m1Desc">支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开始退潮、切番茄或换细雨海浪白噪音。</span>
+            <span data-i18n="m1Desc">支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切番茄或换细雨溪流白噪音。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="fullscreen" aria-selected="false">
             <strong data-i18n="m2Title">02 屏幕满屏静观（横竖屏常亮）</strong>
-            <span data-i18n="m2Desc">90% 画面留给呼吸的木刻海水与三块礁石，支持纸框装裱与无界满屏，轻点任意处唤出宣纸半透控制坞。</span>
+            <span data-i18n="m2Desc">90% 画面留给平滑矢量的山坡草甸、流云与咩哞双子，支持 15%–100% 床头光学调光与纯黑 OLED 琥珀模式。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="library" aria-selected="false">
-            <strong data-i18n="m3Title">03 灵动岛礁石与 28 首双语室内乐</strong>
-            <span data-i18n="m3Desc">灵动岛默认不跳秒催促，仅以 1–3 块礁石提示进度；曲库完整保留 7 位音符朋友与 28 首毛毡钢琴大提琴作品。</span>
+            <strong data-i18n="m3Title">03 灵动岛天光与 28 首双语室内乐</strong>
+            <span data-i18n="m3Desc">灵动岛默认不跳秒催促，仅以 1–3 枚天光星点提示进度；曲库完整保留 7 位音符朋友与 28 首毛毡钢琴大提琴作品。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="night" aria-selected="false">
-            <strong data-i18n="m4Title">04 纯黑 OLED 琥珀夜灯与离线潮笺</strong>
-            <span data-i18n="m4Desc">夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前真实潮位印制成 1200×1540 静态潮笺。</span>
+            <strong data-i18n="m4Title">04 纯黑 OLED 琥珀夜灯与草甸留影</strong>
+            <span data-i18n="m4Desc">夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将眼前山坡光影生成 1200×1540 静态草甸留影卡片。</span>
           </button>
         </div>
 
         <div class="ios-mock-wrap">
           <div class="ios-device" aria-label="咩哞 iOS 交互预览">
             <div class="ios-island" aria-hidden="true">
-              <span>石候</span>
+              <span>咩哞</span>
               <span class="island-dots" id="mockIslandDots"><i></i><i></i><i class="dim"></i></span>
             </div>
             <div class="ios-screen" id="iosMockScreen">
@@ -590,22 +612,22 @@
                 </div>
                 <div class="widget-mock-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;">
-                    <span class="serif">石候 · 半潮</span>
-                    <span style="color:var(--rust);">番茄 第2潮</span>
+                    <span class="serif">咩哞 · 云漫</span>
+                    <span style="color:var(--rust);">番茄 第2节</span>
                   </div>
                   <div class="widget-mini-sea">
-                    <span class="widget-stone" style="width:24px;height:17px;left:22%;top:42%;"></span>
-                    <span class="widget-stone" style="width:20px;height:14px;left:50%;top:49%;"></span>
-                    <span class="widget-stone" style="width:15px;height:11px;left:74%;top:62%;opacity:0.45;"></span>
+                    <span class="widget-sun" style="width:15px;height:15px;left:46%;top:18%;"></span>
+                    <span class="widget-mie" style="width:14px;height:12px;left:62%;top:58%;"></span>
+                    <span class="widget-mou" style="width:16px;height:13px;left:73%;top:57%;"></span>
                   </div>
                   <div style="display:flex;gap:5px;justify-content:space-between;">
-                    <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">退潮中</span>
+                    <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">专注中</span>
                     <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">细雨</span>
                     <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">切模式</span>
                   </div>
                 </div>
                 <div class="mock-track-row">
-                  <div><strong>锁屏三石组件 + 控制中心</strong><small>不解锁即可一键启停白噪音</small></div>
+                  <div><strong>锁屏天光组件 + 控制中心</strong><small>不解锁即可一键启停白噪音</small></div>
                   <span style="color:var(--accent);font-weight:700">已就绪</span>
                 </div>
               </div>
@@ -613,18 +635,18 @@
               <!-- Panel 2: Full-Screen Quiet Viewing -->
               <div class="ios-screen-panel" data-mock-panel="fullscreen">
                 <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;opacity:.72">
-                  <span>满屏静观 · 常亮桌钟</span><span>横竖屏</span>
+                  <span>满屏静观 · 山坡视窗</span><span>横竖屏</span>
                 </div>
                 <div class="widget-mock-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
-                  <div style="font-size:11px;color:var(--muted);" class="serif">孤礁与石径 · 纸框装裱</div>
-                  <div class="widget-mini-sea" style="height:126px;background:linear-gradient(180deg,#244D49 0%,#244D49 44%,#E6DFCE 45%,#F3F1E9 100%);">
-                    <span class="widget-stone" style="width:28px;height:20px;left:20%;top:30%;"></span>
-                    <span class="widget-stone" style="width:22px;height:16px;left:49%;top:37%;"></span>
-                    <span class="widget-stone" style="width:18px;height:13px;left:73%;top:43%;"></span>
+                  <div style="font-size:11px;color:var(--muted);" class="serif">山坡与天光 · 绘本视窗</div>
+                  <div class="widget-mini-sea" style="height:126px;background:linear-gradient(180deg,#677A96 0%,#F3BD86 52%,#4A6361 53%,#2C4845 100%);">
+                    <span class="widget-sun" style="width:18px;height:18px;left:74%;top:26%;"></span>
+                    <span class="widget-mie" style="width:16px;height:14px;left:60%;top:62%;"></span>
+                    <span class="widget-mou" style="width:18px;height:15px;left:72%;top:61%;"></span>
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;">
-                    <span>潮尽 · 三石连岸</span>
-                    <span style="color:var(--rust);">收在此刻</span>
+                    <span>暮合 · 暮星微亮</span>
+                    <span style="color:var(--rust);">草甸留影</span>
                   </div>
                 </div>
               </div>
@@ -639,7 +661,7 @@
                   <span style="color:var(--accent);font-weight:700">试听</span>
                 </button>
                 <button type="button" class="mock-track-row" data-track-hz="196.0" style="width:100%;text-align:left;">
-                  <div><strong>大提琴独奏 · 天鹅湖畔</strong><small>温润低频陪伴退潮阅读</small></div>
+                  <div><strong>大提琴独奏 · 天鹅湖畔</strong><small>温润低频陪伴山坡静读</small></div>
                   <span style="color:var(--accent);font-weight:700">试听</span>
                 </button>
                 <button type="button" class="mock-track-row" data-track-hz="329.6" style="width:100%;text-align:left;">
@@ -656,7 +678,7 @@
                 <div style="border-radius:16px;padding:18px 12px;text-align:center;background:#090909;border:1px solid rgba(242,201,125,0.28);color:#F2C97D;margin:auto 0;">
                   <img src="assets/miemou-dark.png" alt="咩哞夜灯图标" width="52" height="52" style="border-radius:13px;display:block;margin:0 auto 8px;">
                   <strong style="display:block;font-size:14.5px" class="serif">夜雨伴眠 · 渐弱定时</strong>
-                  <small style="opacity:.82;font-size:11px">上下盲滑调节 · 1200×1540 离线潮笺</small>
+                  <small style="opacity:.82;font-size:11px">上下盲滑调节 · 1200×1540 草甸留影</small>
                 </div>
                 <div style="font-size:11px;text-align:center;opacity:.75">全程本机运行 · 零云端记录</div>
               </div>
@@ -685,7 +707,7 @@
     <section id="details">
       <div class="sec-head">
         <h2 class="serif" data-i18n="craftTitle">纯本机声学工艺与隐私底线</h2>
-        <p data-i18n="craftLead">从二维连续潮间带地形场、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。</p>
+        <p data-i18n="craftLead">从连续平滑矢量天光绘本、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。</p>
       </div>
       <div class="grid-3" id="craftGrid"></div>
     </section>
@@ -693,19 +715,20 @@
     <section id="safety">
       <div class="disclaimer-box">
         <strong data-i18n="safetyStrong">非医疗艺术边界与收听留意（App Store 1.4.1）：</strong>
-        <span data-i18n="safetyText">咩哞（Mie &amp; Mou）为基于平静技术的纯离线潮汐时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。</span>
+        <span data-i18n="safetyText">咩哞（Mie &amp; Mou）为基于平静技术的纯离线时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。</span>
       </div>
     </section>
   </main>
 
   <!-- Full-Screen Quiet Viewing Modal -->
-  <div class="ambient-overlay" id="ambientOverlay" role="dialog" aria-modal="true" aria-label="石候满屏静观">
+  <div class="ambient-overlay" id="ambientOverlay" role="dialog" aria-modal="true" aria-label="咩哞满屏静观">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
       <div style="display:inline-flex;align-items:center;gap:8px;">
-        <span class="chop-tag">石候</span>
-        <strong class="serif" id="ambientStageTitle">满潮 · 孤礁初露</strong>
+        <span class="chop-tag">天光</span>
+        <strong class="serif" id="ambientStageTitle">初晴 · 晨光初起</strong>
       </div>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button id="ambientDimmerBtn" class="pill-btn" type="button" aria-label="调节床头光学亮度">亮度 100%</button>
         <button id="ambientRevealBtn" class="pill-btn" type="button" data-i18n="revealBtn">看余时</button>
         <button id="closeAmbientBtn" class="pill-btn" type="button" data-i18n="exitFullBtn">退出满屏</button>
       </div>
@@ -717,8 +740,8 @@
     </div>
     <div class="ambient-bar">
       <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ambientModeRow">
-        <button type="button" class="chip-sm" data-amb-mode="focus">专注退潮</button>
-        <button type="button" class="chip-sm" data-amb-mode="pomodoro">番茄潮汐</button>
+        <button type="button" class="chip-sm" data-amb-mode="focus">专注时光</button>
+        <button type="button" class="chip-sm" data-amb-mode="pomodoro">番茄节律</button>
         <button type="button" class="chip-sm" data-amb-mode="whitenoise">白噪音</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
@@ -733,7 +756,7 @@
     <div class="wrap footer-flex">
       <div style="display:inline-flex;align-items:center;gap:10px;">
         <img class="miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞图标" width="22" height="22" style="border-radius:6px;display:block;">
-        <span data-i18n="footerCopy">© 2026 磨石工坊 · Mosto Works · 咩哞 Mie &amp; Mou（石候核心 v3.1）</span>
+        <span data-i18n="footerCopy">© 2026 磨石工坊 · Mosto Works · 咩哞 Mie &amp; Mou v3.1</span>
       </div>
       <div class="footer-links">
         <a href="https://mostoworks.com/" data-i18n="linkStudio">← 磨石工坊总站</a>
@@ -748,42 +771,7 @@
 
   <script>
     (() => {
-      /* Shared 2D continuous intertidal heightmap matching Tidestone.html & Shared/TidestonePrintCanvas.swift */
-      function g2(x, y, cx, cy, rx, ry, rot) {
-        const c = Math.cos(rot), s = Math.sin(rot);
-        const dx = x - cx, dy = y - cy;
-        const u = (dx * c + dy * s) / rx;
-        const v = (-dx * s + dy * c) / ry;
-        return Math.exp(-(u * u + v * v));
-      }
-
-      function terrainHeight(nx, ny) {
-        let h = 0.04;
-        const shoreBase = 0.80 - 0.05 * Math.sin(nx * 3.6 - 0.5) - 0.025 * Math.cos(nx * 7.2 + 0.8);
-        if (ny > shoreBase - 0.14) {
-          const t = Math.max(0, Math.min(1, (ny - (shoreBase - 0.14)) / 0.30));
-          h += t * t * 0.62;
-        }
-        /* Stone 1: Outer Lone Reef (always partly above water even at Full Tide) */
-        h += 0.92 * g2(nx, ny, 0.28, 0.34, 0.095, 0.068, -0.24);
-        h += 0.34 * g2(nx, ny, 0.33, 0.36, 0.065, 0.045, 0.35);
-        /* Stone 2: Middle Ridge (emerges around Half Tide) */
-        h += 0.58 * g2(nx, ny, 0.53, 0.50, 0.088, 0.056, 0.28);
-        h += 0.22 * g2(nx, ny, 0.48, 0.53, 0.060, 0.042, -0.18);
-        /* Stone 3: Nearshore Stepping Stone + submerged causeway saddle (connects at Low Strand) */
-        h += 0.39 * g2(nx, ny, 0.72, 0.64, 0.072, 0.048, -0.20);
-        h += 0.24 * g2(nx, ny, 0.41, 0.43, 0.085, 0.046, 0.52);
-        h += 0.23 * g2(nx, ny, 0.63, 0.58, 0.082, 0.044, 0.48);
-        h += 0.24 * g2(nx, ny, 0.78, 0.73, 0.090, 0.055, 0.40);
-        /* Subtle organic printmaking grain contour perturbation */
-        h += 0.018 * Math.sin(nx * 19.0 + ny * 11.0) * Math.cos(ny * 15.0 - nx * 7.0);
-        return h;
-      }
-
-      function waterLevelForEbb(ebb) {
-        const clamped = Math.max(0, Math.min(1, ebb));
-        return 0.64 - clamped * 0.44;
-      }
+      /* Pure Retina Vector Meadow Skylight & Mie & Mou Storybook Stage Engine */
 
       function stageForEbb(ebb) {
         if (ebb < 0.38) return "flood";
@@ -801,137 +789,137 @@
       ];
 
       const CALM_PILLARS = [
-        {
-          enKicker: "Humanistic Minimalism",
-          zhTitle: "人文主义极简", enTitle: "Humanistic Minimalism",
-          zhBody: "极简但不冷漠，克制但不失去个性。以三块礁石、6 枚自然声圆石与 7 位音符朋友取代冰冷仪表。",
-          enBody: "Minimal yet warm, restrained yet personal—replacing cold gauges with three reef stones and chamber warmth."
-        },
-        {
-          enKicker: "Editorial Design",
-          zhTitle: "编辑式设计", enTitle: "Editorial Design",
-          zhBody: "借鉴书籍、画册与木刻版画装裱的排版秩序，留出安静呼吸的宣纸框、衬线题记与 1200×1540 离线潮笺。",
-          enBody: "Inspired by fine bookmaking and woodcut print mounting, with generous paper margins, serif colophons, and Tide Postcards."
-        },
-        {
-          enKicker: "Warm Minimalism",
-          zhTitle: "温暖极简主义", enTitle: "Warm Minimalism",
-          zhBody: "通过手工棉宣纸色（#F3F1E9）、矿石海青（#244D49）、朱砂印泥与毛毡琴音建立真实可触的情感温度。",
-          enBody: "Builds tactile warmth from printmaking paper (#F3F1E9), mineral sea teal (#244D49), cinnabar seal ink, and felt piano."
-        },
-        {
-          enKicker: "Wabi-Sabi Aesthetics",
-          zhTitle: "侘寂美学", enTitle: "Wabi-Sabi Aesthetics",
-          zhBody: "接纳手工纸框、不规则等高岩纹与木刻刀触水纹痕迹，允许潮笺留白，让时间随潮水自然显露。",
-          enBody: "Embraces organic rock contours, woodcut water lines, and unhurried blank colophons so time reveals itself naturally."
-        }
-      ];
+  {
+    enKicker: "Humanistic Minimalism",
+    zhTitle: "人文主义极简", enTitle: "Humanistic Minimalism",
+    zhBody: "极简但不冰冷。以山坡草甸的天光云影、咩哞双子陪伴与 7 位音符朋友取代焦虑跳秒仪表。",
+    enBody: "Minimal yet warm—replacing anxious countdown gauges with hillside skylight, drifting clouds, and Mie & Mou."
+  },
+  {
+    enKicker: "Storybook Breathing Room",
+    zhTitle: "绘本式留白", enTitle: "Storybook Breathing Room",
+    zhBody: "借鉴经典自然绘本与艺术画册的呼吸秩序，把大面积视觉空间留给平滑远山、流云与风。",
+    enBody: "Inspired by fine nature picture books, leaving generous visual breathing room for rolling hills, clouds, and wind."
+  },
+  {
+    enKicker: "Warm Tactile Craft",
+    zhTitle: "温暖器物质感", enTitle: "Warm Tactile Craft",
+    zhBody: "通过温润素瓷色（#F6F3EB）、草甸青绿（#2B6B5E）、晨昏暖霞与毛毡钢琴建立真实可触的情感温度。",
+    enBody: "Builds tactile warmth from matte porcelain vellum (#F6F3EB), meadow sage (#2B6B5E), dusk glow, and felt piano."
+  },
+  {
+    enKicker: "Natural Cadence",
+    zhTitle: "自然呼吸节律", enTitle: "Natural Cadence",
+    zhBody: "顺应初晴晨光、午后流云与暮合初星的连续平滑推移，允许留影留白，让时间安静可感。",
+    enBody: "Follows the smooth progression of morning glow, drifting clouds, and amber dusk so time unfolds calmly."
+  }
+];
 
-      const CRAFT_CARDS = [
-        {
-          zhTitle: "桌面交互 Widget + 灵动岛无读秒陪伴",
-          zhBody: "支持 iOS 桌面与待机屏小/中/大号交互组件、锁屏三石组件与控制中心开关；灵动岛紧凑态不跳秒催促，只以礁石数量安静提示。",
-          enTitle: "Interactive Widgets & Non-Ticking Dynamic Island",
-          enBody: "Control ebb focus, Pomodoro, and white noise right from Home Screen, StandBy, Lock Screen, or Control Center while Dynamic Island shows calm reef stones."
-        },
-        {
-          zhTitle: "番茄潮汐：退潮专注 · 涨潮休整",
-          zhBody: "用大自然的涨退潮重塑番茄钟：退潮时沉心做事，三石连岸后潮水缓缓回漫提醒松肩休整，段间仅以一缕五度毛毡琴音温和衔接。",
-          enTitle: "Pomodoro Tide: Ebb Focus, Flood Rest",
-          enBody: "Reimagines Pomodoro as a natural tide: focus as water ebbs to Low Strand, rest your eyes as the flood tide rises back with a soft felt-piano fifth."
-        },
-        {
-          zhTitle: "100% 本地离线 DSP 与轻哼找同频",
-          zhBody: "内置 44 声部毛毡钢琴/大提琴合成器、6 种物理建模自然声与内存 YIN-vDSP 轻哼基频匹配；不联网、无账号、零数据收集。",
-          enTitle: "100% Offline 44-Voice Synth & Hum Tuning",
-          enBody: "All 6 physical-modeled soundscapes, 28 bilingual chamber pieces, YIN-vDSP vocal pitch matching, and PNG rendering run strictly on device."
-        }
-      ];
+const CRAFT_CARDS = [
+  {
+    zhTitle: "桌面交互 Widget + 灵动岛无读秒陪伴",
+    zhBody: "支持 iOS 桌面与待机屏小/中/大号交互组件、锁屏天光组件与控制中心开关；灵动岛紧凑态不跳秒催促，只以天光星点安静提示。",
+    enTitle: "Interactive Widgets & Non-Ticking Dynamic Island",
+    enBody: "Control focus spans, Pomodoro, and white noise right from Home Screen, StandBy, Lock Screen, or Control Center while Dynamic Island shows calm skylight pearls."
+  },
+  {
+    zhTitle: "番茄节律：天光专注 · 晴风小憩",
+    zhBody: "用山坡天光重塑番茄钟：晨光至暮合沉心做事，暮合后自动转入晴风小憩提醒松肩歇息，段间以一缕五度毛毡琴音温和衔接。",
+    enTitle: "Pomodoro Cadence: Skylight Focus, Breeze Rest",
+    enBody: "Reimagines Pomodoro as hillside daylight: focus from morning glow to dusk, then rest your eyes with a gentle felt-piano fifth chime."
+  },
+  {
+    zhTitle: "100% 本地离线 DSP 与轻哼找同频",
+    zhBody: "内置 44 声部毛毡钢琴/大提琴合成器、6 种二代物理建模自然声与内存 YIN-vDSP 轻哼基频匹配；不联网、无账号、零数据收集。",
+    enTitle: "100% Offline 44-Voice Synth & Hum Tuning",
+    enBody: "All 6 physical-modeled soundscapes, 28 bilingual chamber pieces, YIN-vDSP vocal pitch matching, and PNG rendering run strictly on device."
+  }
+];
 
-      const COPY = {
-        zh: {
-          brandTitle: "咩哞 · Mie & Mou",
-          navStudio: "← 磨石工坊", navTide: "石候读潮", navSurfaces: "组件与满屏", navCalm: "平静技术", navSafety: "非医疗声明",
-          themeBtn: "玄武夜", themeDayBtn: "宣纸昼",
-          eyebrow: "v3.1 石候核心 · 平静技术潮汐声景钟",
-          heroTitle: "把这片海放在视野一角。三块石头，足够读出一段时间。",
-          heroLead: "不靠跳动催促的倒计时读秒。咩哞将原创潮间带木刻版画《石候》与 100% 本地离线的 6 种自然白噪音、番茄潮汐与 28 首室内乐融为一体：通过桌面 Widget 或屏幕满屏静观，在余光里安静陪伴专注、休整与伴眠。",
-          st1Title: "01 满潮 · 一礁", st1Desc: "孤礁初露水面，专注或白噪音刚开启",
-          st2Title: "02 半潮 · 二石", st2Desc: "中间石脊显露，时间已安稳行至中途",
-          st3Title: "03 潮尽 · 三石连岸", st3Desc: "三石与岸相连，画面安静停驻等你抬眼",
-          metaWidget: "桌面 / 待机 / 灵动岛 Widget", metaFull: "横竖屏满屏床头调光", metaOffline: "100% 离线零追踪",
-          tfBtn: "加入 iOS TestFlight 公测", fullHeroBtn: "开启网页满屏静观",
-          plateTitle: "孤礁与石径 · Intertidal Study",
-          revealBtn: "看余时", demoBtn: "24秒试映", fullShortBtn: "满屏静观", exitFullBtn: "退出满屏",
-          rulerLeft: "满潮（1 石）", rulerMid: "拖动潮尺试读三石露水", rulerRight: "潮尽（3 石连岸）",
-          modeFocus: "专注退潮", modeFocusSub: "潮退至三石连岸",
-          modePomo: "番茄潮汐", modePomoSub: "退潮专注 · 涨潮休整",
-          modeWn: "常伴白噪音", modeWnSub: "不设倒计时静听",
-          playBtnFocus: "开始退潮并试听", playBtnPomo: "开启番茄潮并试听", playBtnWn: "开启白噪音试听", pauseBtn: "暂停潮汐与声音",
-          chordBtn: "轻弹五度琴音", imprintBtn: "收在此刻 · 潮笺",
-          postcardLabel: "给此刻的水位留一句话（可选，最多 80 字，生成 1200×1540 离线木刻潮笺 PNG）：",
-          downloadPostcard: "导出高清潮笺 PNG",
-          stage_flood: "满潮", stage_flood_cap: "孤礁露在水面。",
-          stage_half: "半潮", stage_half_cap: "中间的石脊露出，近岸的小石仍在水中。",
-          stage_strand: "潮尽", stage_strand_cap: "三块石头与岸相连。画面停在这里，等你抬眼。",
-          stage_rest: "涨潮休整", stage_rest_cap: "潮水正缓缓回漫，放松视线与肩膀，等下一轮退潮。",
-          surfTitle: "以小组件与满屏静观为核心交互",
-          surfLead: "无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄潮汐，或把手机横放桌边化作常亮版画潮汐钟。",
-          m1Title: "01 桌面与待机交互小组件（Widget）", m1Desc: "支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开始退潮、切番茄或换细雨海浪白噪音。",
-          m2Title: "02 屏幕满屏静观（床头调光 + 防烧屏）", m2Desc: "90% 画面留给呼吸的七层套色木刻海水与三块礁石，支持上下盲滑 15%–100% 光学调光与夜间亚像素护屏偏移。",
-          m3Title: "03 灵动岛礁石、锁屏实时版画与 28 首室内乐", m3Desc: "灵动岛默认不跳秒催促，锁屏与控制中心实时渲染当前木刻潮位；曲库完整保留 7 位音符朋友与 28 首双语作品。",
-          m4Title: "04 纯黑 OLED 琥珀夜灯与离线潮笺", m4Desc: "夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前真实潮位印制成 1200×1540 静态潮笺。",
-          calmTitle: "平静技术（Calm Technology）与四维设计语言",
-          calmLead: "技术应该尽可能少地占据人的注意力，让人把注意力留给真正重要的事情。",
-          craftTitle: "纯本机声学工艺与隐私底线",
-          craftLead: "从二维连续潮间带地形场、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。",
-          safetyStrong: "非医疗艺术边界与收听留意（App Store 1.4.1）：",
-          safetyText: "咩哞（Mie & Mou）为基于平静技术的纯离线潮汐时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。",
-          footerCopy: "© 2026 磨石工坊 · Mosto Works · 咩哞 Mie & Mou（石候核心 v3.1）",
-          linkStudio: "← 磨石工坊总站", linkPrivacy: "隐私声明", linkTerms: "使用条款", linkLicenses: "公版致谢"
-        },
-        en: {
-          brandTitle: "Mie & Mou · Tidestone",
-          navStudio: "← Mosto Works", navTide: "Tidestone", navSurfaces: "Widgets & Full Screen", navCalm: "Calm Tech", navSafety: "Safety",
-          themeBtn: "Basalt Night", themeDayBtn: "Print Paper",
-          eyebrow: "v3.1 Tidestone Core · Calm Technology Tidal Soundscape",
-          heroTitle: "Set this sea at the corner of your view. Three stones are enough to read a span of time.",
-          heroLead: "No ticking countdown anxiety. Mie & Mou unifies the original Tidestone intertidal woodcut clock with 6 physical-modeled offline white noises, Pomodoro tidal cycles, and 28 chamber pieces across interactive Widgets and Full-Screen Quiet Viewing.",
-          st1Title: "01 Full Tide · 1 Stone", st1Desc: "Only the outer reef stands above water as focus begins",
-          st2Title: "02 Half Tide · 2 Stones", st2Desc: "The middle ridge emerges halfway through your span",
-          st3Title: "03 Low Strand · 3 Stones", st3Desc: "All three stones connect to shore, waiting quietly",
-          metaWidget: "Home / StandBy / Dynamic Island", metaFull: "Bedside Dimmer & Full Screen", metaOffline: "100% On-Device & Private",
-          tfBtn: "Join iOS TestFlight Beta", fullHeroBtn: "Open Full-Screen Quiet View",
-          plateTitle: "Lone Reef & Causeway · Intertidal Study",
-          revealBtn: "Remaining", demoBtn: "24s Preview", fullShortBtn: "Full Screen", exitFullBtn: "Exit Full Screen",
-          rulerLeft: "Full Tide (1)", rulerMid: "Drag Tide Ruler to preview water level", rulerRight: "Low Strand (3)",
-          modeFocus: "Focus Ebb", modeFocusSub: "Recedes to Low Strand",
-          modePomo: "Pomodoro Tide", modePomoSub: "Ebb Focus · Flood Rest",
-          modeWn: "White Noise", modeWnSub: "Continuous calm sea",
-          playBtnFocus: "Begin Ebb & Listen", playBtnPomo: "Start Pomodoro Tide", playBtnWn: "Start White Noise", pauseBtn: "Pause Tide & Sound",
-          chordBtn: "Play Fifth Chord", imprintBtn: "Imprint Postcard",
-          postcardLabel: "Leave an optional line for this water level (exports a 1200×1540 woodcut Tide Postcard PNG):",
-          downloadPostcard: "Download 1200×1540 PNG",
-          stage_flood: "Full Tide", stage_flood_cap: "Only the outer lone reef stands above the water.",
-          stage_half: "Half Tide", stage_half_cap: "The middle ridge emerges while the nearshore stone stays submerged.",
-          stage_strand: "Low Strand", stage_strand_cap: "All three stones connect to shore. The print rests here until you look up.",
-          stage_rest: "Rising Rest", stage_rest_cap: "The tide is rising gently back. Rest your eyes until the next ebb.",
-          surfTitle: "Built Around Widgets & Full-Screen Viewing",
-          surfLead: "Skip deep menus: start white noise or Pomodoro cycles straight from your Home Screen widget, or prop your phone sideways as an ambient woodcut clock.",
-          m1Title: "01 Interactive Home & StandBy Widgets", m1Desc: "Small, Medium, and Large interactive prints let you start an ebb, switch Pomodoro, or cycle rain and ocean white noise on your Home Screen.",
-          m2Title: "02 Full-Screen Quiet Viewing (Optical Dimmer + Burn-In Guard)", m2Desc: "90% living 7-layer woodcut water and reef stones with vertical-swipe 15%–100% bedside dimming and sub-pixel OLED drift.",
-          m3Title: "03 Dynamic Island Reef, Live Lock Artwork & 28 Pieces", m3Desc: "Dynamic Island shows 1–3 calm reef stones while Lock Screen renders live woodcut tides alongside 28 bilingual chamber works.",
-          m4Title: "04 Pure Black OLED Night Lamp & Tide Postcards", m4Desc: "True #000000 low-glare bedside touch gestures and one-tap 1200×1540 offline woodcut postcard imprinting.",
-          calmTitle: "Calm Technology & Four Design Languages",
-          calmLead: "Technology should require the smallest possible amount of attention, leaving your mind free for what matters.",
-          craftTitle: "100% On-Device Acoustic Craft & Privacy",
-          craftLead: "Every intertidal contour, 44-voice felt piano note, and YIN-vDSP vocal pitch match runs locally with zero network traffic.",
-          safetyStrong: "Non-Medical Art Notice (App Store 1.4.1):",
-          safetyText: "Mie & Mou is an offline Calm Technology tidal timer, white noise soundscape, and chamber music companion—not a medical device. Consult a clinician before 40 Hz listening or choose pure natural white noise if you have epilepsy, active tinnitus, or a hearing implant; never use sleep or Night Lamp modes while driving.",
-          footerCopy: "© 2026 Mosto Works · Mie & Mou (Tidestone Core v3.1)",
-          linkStudio: "← Mosto Works", linkPrivacy: "Privacy Policy", linkTerms: "Terms", linkLicenses: "Credits"
-        }
-      };
+const COPY = {
+  zh: {
+    brandTitle: "咩哞 · Mie & Mou",
+    navStudio: "← 磨石工坊", navTide: "山坡天光", navSurfaces: "组件与满屏", navCalm: "平静技术", navSafety: "非医疗声明",
+    themeBtn: "星夜蓝", themeDayBtn: "绘本昼",
+    eyebrow: "咩哞 v3.1 · 平静技术微缩自然绘本与离线声景",
+    heroTitle: "把这片山坡放在视野一角。天光与流云，足够读出一段时间。",
+    heroLead: "不靠跳动催促的倒计时读秒。咩哞以纯矢量微缩自然绘本《山坡与天光》融合 100% 本地离线的 6 种物理建模自然白噪音、番茄节律与 28 首双语室内乐：通过桌面 Widget 或满屏静观，让「咩」与「哞」在余光里安静陪伴你。",
+    st1Title: "01 初晴 · 晨光", st1Desc: "晨光刚漫过远山，咩与哞在草坡安坐",
+    st2Title: "02 云漫 · 流云", st2Desc: "流云轻轻掠过半坡，时间已安稳行至中途",
+    st3Title: "03 暮合 · 初星", st3Desc: "暮光柔和落在草甸尽头，初星微亮等你抬眼",
+    metaWidget: "桌面 / 待机 / 灵动岛 Widget", metaFull: "横竖屏满屏床头调光", metaOffline: "100% 离线零追踪",
+    tfBtn: "加入 iOS TestFlight 公测", fullHeroBtn: "开启网页满屏静观",
+    plateTitle: "山坡与天光 · Meadow & Skylight",
+    revealBtn: "看余时", demoBtn: "24秒试映", fullShortBtn: "满屏静观", exitFullBtn: "退出满屏",
+    rulerLeft: "初晴（晨光）", rulerMid: "拖动天光轨预览山坡晨昏光影", rulerRight: "暮合（初星）",
+    modeFocus: "专注时光", modeFocusSub: "天光漫过山坡",
+    modePomo: "番茄节律", modePomoSub: "天光专注 · 晴风小憩",
+    modeWn: "常伴白噪音", modeWnSub: "不设倒计时静听",
+    playBtnFocus: "开始专注并试听", playBtnPomo: "开启番茄并试听", playBtnWn: "开启白噪音试听", pauseBtn: "暂停天光与声音",
+    chordBtn: "轻弹五度琴音", imprintBtn: "留影 · 草甸卡片",
+    postcardLabel: "给此刻的天光留一句话（可选，最多 80 字，生成 1200×1540 离线草甸留影 PNG）：",
+    downloadPostcard: "导出高清留影 PNG",
+    stage_flood: "初晴", stage_flood_cap: "晨光刚漫过远山，咩与哞在草坡安坐。",
+    stage_half: "云漫", stage_half_cap: "流云轻轻掠过半坡，风声与琴音正温润。",
+    stage_strand: "暮合", stage_strand_cap: "暮光柔和落在草甸尽头，初星微亮，等你抬眼。",
+    stage_rest: "晴风小憩", stage_rest_cap: "天光正轻缓回舒，放松视线与肩膀，等下一段专注。",
+    surfTitle: "以小组件与满屏静观为核心交互",
+    surfLead: "无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。",
+    m1Title: "01 桌面与待机交互小组件（Widget）", m1Desc: "支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切番茄或换细雨溪流白噪音。",
+    m2Title: "02 屏幕满屏静观（床头调光 + 防烧屏）", m2Desc: "90% 画面留给零锯齿平滑矢量的山坡草甸、流云与咩哞双子，支持 15%–100% 光学调光、纯黑 OLED 琥珀模式与夜间亚像素护屏偏移。",
+    m3Title: "03 灵动岛天光、锁屏实时绘本与 28 首室内乐", m3Desc: "灵动岛默认不跳秒催促，锁屏与控制中心实时渲染当前山坡天光；曲库完整保留 7 位音符朋友与 28 首双语作品。",
+    m4Title: "04 纯黑 OLED 琥珀夜灯与草甸留影", m4Desc: "夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前山坡天光生成 1200×1540 静态草甸留影卡片。",
+    calmTitle: "平静技术（Calm Technology）与四维设计语言",
+    calmLead: "技术应该尽可能少地占据人的注意力，让人把注意力留给真正重要的事情。",
+    craftTitle: "纯本机声学工艺与隐私底线",
+    craftLead: "从连续矢量天光绘本、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。",
+    safetyStrong: "非医疗艺术边界与收听留意（App Store 1.4.1）：",
+    safetyText: "咩哞（Mie & Mou）为基于平静技术的纯离线时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。",
+    footerCopy: "© 2026 磨石工坊 · Mosto Works · 咩哞 Mie & Mou v3.1",
+    linkStudio: "← 磨石工坊总站", linkPrivacy: "隐私声明", linkTerms: "使用条款", linkLicenses: "公版致谢"
+  },
+  en: {
+    brandTitle: "Mie & Mou",
+    navStudio: "← Mosto Works", navTide: "Meadow Skylight", navSurfaces: "Widgets & Full Screen", navCalm: "Calm Tech", navSafety: "Safety",
+    themeBtn: "Starry Night", themeDayBtn: "Storybook Day",
+    eyebrow: "Mie & Mou v3.1 · Calm Technology Meadow Storybook & Soundscapes",
+    heroTitle: "Set this hillside at the corner of your view. Skylight and drifting clouds are enough to read a span of time.",
+    heroLead: "No ticking countdown anxiety. Mie & Mou pairs an original smooth-vector Meadow & Skylight picture book with 6 physical-modeled offline white noises, Pomodoro cycles, and 28 chamber pieces across interactive Widgets and Full-Screen Quiet Viewing.",
+    st1Title: "01 Morning · First Light", st1Desc: "Morning light clears the distant ridge as Mie and Mou settle in",
+    st2Title: "02 Cloud Drift · Mid-Sky", st2Desc: "Soft clouds cross the middle hillside halfway through your span",
+    st3Title: "03 Amber Dusk · First Star", st3Desc: "Warm dusk settles across the meadow, waiting quietly for your gaze",
+    metaWidget: "Home / StandBy / Dynamic Island", metaFull: "Bedside Dimmer & Full Screen", metaOffline: "100% On-Device & Private",
+    tfBtn: "Join iOS TestFlight Beta", fullHeroBtn: "Open Full-Screen Quiet View",
+    plateTitle: "Meadow & Skylight · Mie & Mou",
+    revealBtn: "Remaining", demoBtn: "24s Preview", fullShortBtn: "Full Screen", exitFullBtn: "Exit Full Screen",
+    rulerLeft: "Morning", rulerMid: "Drag Skylight Track to preview morning-to-dusk light", rulerRight: "Amber Dusk",
+    modeFocus: "Focus Span", modeFocusSub: "Morning to Amber Dusk",
+    modePomo: "Pomodoro", modePomoSub: "Skylight Focus · Breeze Rest",
+    modeWn: "White Noise", modeWnSub: "Continuous hillside wind",
+    playBtnFocus: "Begin Focus & Listen", playBtnPomo: "Start Pomodoro", playBtnWn: "Start White Noise", pauseBtn: "Pause Skylight & Sound",
+    chordBtn: "Play Fifth Chord", imprintBtn: "Meadow Keepsake",
+    postcardLabel: "Leave an optional line for this skylight moment (exports a 1200×1540 Meadow Keepsake PNG):",
+    downloadPostcard: "Download 1200×1540 PNG",
+    stage_flood: "Morning", stage_flood_cap: "Morning light clears the distant ridge as Mie and Mou settle on the grassy slope.",
+    stage_half: "Cloud Drift", stage_half_cap: "Soft clouds drift across the middle hillside while wind and felt piano breathe.",
+    stage_strand: "Amber Dusk", stage_strand_cap: "Warm dusk settles gently across the meadow with the first quiet star, waiting for your gaze.",
+    stage_rest: "Breeze Rest", stage_rest_cap: "Skylight softens gently for a breather. Rest your eyes until the next focus span.",
+    surfTitle: "Built Around Widgets & Full-Screen Viewing",
+    surfLead: "Skip deep menus: start white noise or Pomodoro cycles straight from your Home Screen widget, or prop your phone sideways as an ambient meadow window.",
+    m1Title: "01 Interactive Home & StandBy Widgets", m1Desc: "Small, Medium, and Large interactive meadow windows let you start focus, switch Pomodoro, or cycle rain and stream white noise on your Home Screen.",
+    m2Title: "02 Full-Screen Quiet Viewing (Optical Dimmer + Burn-In Guard)", m2Desc: "90% smooth vector hillside skylight, drifting clouds, and Mie & Mou companions with 15%–100% bedside dimming, OLED amber mode, and sub-pixel burn-in drift.",
+    m3Title: "03 Dynamic Island Skylight, Live Lock Artwork & 28 Pieces", m3Desc: "Dynamic Island shows 1–3 calm skylight pearls while Lock Screen renders live meadow scenes alongside 28 bilingual chamber works.",
+    m4Title: "04 Pure Black OLED Night Lamp & Meadow Keepsakes", m4Desc: "True #000000 low-glare bedside touch gestures and one-tap 1200×1540 offline Meadow Keepsake postcard rendering.",
+    calmTitle: "Calm Technology & Four Design Languages",
+    calmLead: "Technology should require the smallest possible amount of attention, leaving your mind free for what matters.",
+    craftTitle: "100% On-Device Acoustic Craft & Privacy",
+    craftLead: "Every vector hillside curve, 44-voice felt piano note, and YIN-vDSP vocal pitch match runs locally with zero network traffic.",
+    safetyStrong: "Non-Medical Art Notice (App Store 1.4.1):",
+    safetyText: "Mie & Mou is an offline Calm Technology focus timer, white noise soundscape, and chamber music companion—not a medical device. Consult a clinician before 40 Hz listening or choose pure natural white noise if you have epilepsy, active tinnitus, or a hearing implant; never use sleep or Night Lamp modes while driving.",
+    footerCopy: "© 2026 Mosto Works · Mie & Mou v3.1",
+    linkStudio: "← Mosto Works", linkPrivacy: "Privacy Policy", linkTerms: "Terms", linkLicenses: "Credits"
+  }
+};
 
       const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
       let savedTheme = null;
@@ -958,12 +946,15 @@
         revealTime: false,
         revealTimerId: null,
         ambientOpen: false,
+        ambientLuminance: 1.0,
+        lastMilestoneStage: "flood",
         phaseStartMs: 0,
         phaseDurationSec: 25 * 60,
         savedProgressBeforePlay: 0.08,
         ctx: null,
         unlockAudioEl: null,
         master: null,
+        dcBlocker: null,
         noiseFilter: null,
         noiseGain: null,
         waveLfo: null,
@@ -976,167 +967,515 @@
       const $ = (id) => document.getElementById(id);
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-      /* Cached 320x200 offscreen height + NW directional relief slope LUT matching Shared/TidestonePrintCanvas.swift */
-      let cachedGridW = 0, cachedGridH = 0, cachedHeights = null, cachedSlopes = null;
-      function ensureHeightGrid(gw, gh) {
-        if (cachedHeights && cachedSlopes && cachedGridW === gw && cachedGridH === gh) {
-          return { heights: cachedHeights, slopes: cachedSlopes };
-        }
-        cachedGridW = gw; cachedGridH = gh;
-        cachedHeights = new Float32Array(gw * gh);
-        cachedSlopes = new Float32Array(gw * gh);
-        const eps = 0.0045;
-        for (let y = 0; y < gh; y++) {
-          const ny = (y + 0.5) / gh;
-          for (let x = 0; x < gw; x++) {
-            const nx = (x + 0.5) / gw;
-            const idx = y * gw + x;
-            const h0 = terrainHeight(nx, ny);
-            const hx = (terrainHeight(Math.min(1, nx + eps), ny) - terrainHeight(Math.max(0, nx - eps), ny)) / (2 * eps);
-            const hy = (terrainHeight(nx, Math.min(1, ny + eps)) - terrainHeight(nx, Math.max(0, ny - eps))) / (2 * eps);
-            cachedHeights[idx] = h0;
-            cachedSlopes[idx] = (-hx * 0.72 - hy * 0.69);
-          }
-        }
-        return { heights: cachedHeights, slopes: cachedSlopes };
+      /* Deterministic evening/night star & meadow firefly coordinates for Meadow Skylight canvas */
+      const STARS = [
+  [0.11, 0.11, 1.6, 0.2], [0.23, 0.08, 1.3, 1.4], [0.34, 0.15, 1.8, 2.3],
+  [0.46, 0.09, 1.2, 0.8], [0.58, 0.13, 1.7, 3.1], [0.69, 0.07, 1.4, 1.9],
+  [0.82, 0.11, 1.9, 2.7], [0.90, 0.17, 1.3, 0.5], [0.16, 0.22, 1.2, 2.9],
+  [0.41, 0.21, 1.4, 1.1], [0.64, 0.20, 1.2, 3.6], [0.87, 0.25, 1.5, 2.1]
+];
+      const FIREFLIES = [
+  [0.12, 0.055, 0.4, 0.85], [0.21, 0.090, 1.7, 0.72], [0.31, 0.048, 2.9, 0.95],
+  [0.43, 0.082, 0.9, 0.68], [0.52, 0.062, 3.8, 0.80], [0.61, 0.110, 2.1, 0.75],
+  [0.84, 0.095, 4.4, 0.88], [0.90, 0.058, 1.2, 0.70], [0.37, 0.120, 5.1, 0.62]
+];
+
+function blinkFactor(timeSec, period, offset) {
+  const cyc = ((timeSec + offset) % period + period) % period;
+  const dur = 0.22;
+  if (cyc < period - dur) return 1.0;
+  const norm = Math.max(0, Math.min(1, (cyc - (period - dur)) / dur));
+  return 0.5 + 0.5 * Math.cos(norm * Math.PI * 2);
+}
+
+function fireflyIntensity(p, isNight, isAmber) {
+  if (isAmber) return 0.48;
+  if (isNight) return 0.72 + 0.20 * p;
+  if (p <= 0.62) return 0.0;
+  const t = Math.max(0, Math.min(1, (p - 0.62) / 0.38));
+  return t * t * (3 - 2 * t) * 0.82;
+}
+
+function lerpRgb(a, b, t) {
+  const k = Math.max(0, Math.min(1, t));
+  return [
+    Math.round(a[0] + (b[0] - a[0]) * k),
+    Math.round(a[1] + (b[1] - a[1]) * k),
+    Math.round(a[2] + (b[2] - a[2]) * k)
+  ];
+}
+function rgbCss(c, a = 1) {
+  return a >= 0.999 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+}
+
+function farMountainV(u) {
+  return 0.515 - 0.068 * Math.sin(u * Math.PI * 1.18 + 0.18) - 0.028 * Math.cos(u * Math.PI * 2.6 - 0.5);
+}
+function midHillV(u) {
+  return 0.645 - 0.072 * Math.sin(u * Math.PI * 0.92 - 0.25) + 0.022 * Math.sin(u * Math.PI * 2.1 + 0.4);
+}
+function foreMeadowV(u) {
+  return 0.775 + 0.052 * Math.cos(u * Math.PI * 1.08 + 0.35) - 0.036 * Math.exp(-Math.pow((u - 0.71) / 0.22, 2));
+}
+
+function resolveMeadowAtmosphere(progress, isNight, paletteStyle) {
+  const p = Math.max(0, Math.min(1, progress));
+  const s = p * p * (3 - 2 * p);
+  if (paletteStyle === "oledAmber") {
+    return {
+      skyTop: [0, 0, 0], skyMid: [6, 4, 2], skyBot: [22, 14, 5],
+      celCore: [245, 206, 132], celHalo: [200, 138, 59],
+      cloud: [26, 18, 8], cloudRim: [122, 83, 35], far: [19, 13, 6], mist: [38, 26, 12], bay: [31, 21, 9],
+      mid: [29, 20, 10], midRim: [168, 118, 56], fore: [16, 11, 5], grass: [112, 78, 36],
+      stars: 0.68, crescent: true, amber: true
+    };
+  }
+  if (isNight) {
+    return {
+      skyTop: lerpRgb([12, 22, 34], [8, 16, 26], s),
+      skyMid: lerpRgb([21, 39, 56], [22, 36, 54], s),
+      skyBot: lerpRgb([33, 60, 72], [42, 56, 74], s),
+      celCore: lerpRgb([247, 243, 230], [246, 219, 166], s),
+      celHalo: lerpRgb([126, 203, 197], [217, 174, 110], s),
+      cloud: lerpRgb([27, 47, 61], [28, 41, 56], s),
+      cloudRim: lerpRgb([98, 142, 152], [130, 139, 158], s),
+      far: lerpRgb([25, 46, 58], [24, 37, 52], s),
+      mist: lerpRgb([39, 69, 80], [42, 59, 76], s),
+      bay: lerpRgb([30, 59, 70], [30, 49, 66], s),
+      mid: lerpRgb([20, 39, 49], [19, 32, 44], s),
+      midRim: lerpRgb([103, 168, 164], [142, 155, 176], s),
+      fore: lerpRgb([14, 29, 37], [13, 23, 33], s),
+      grass: lerpRgb([39, 74, 82], [40, 62, 74], s),
+      stars: 0.54 + 0.34 * s, crescent: true, amber: false
+    };
+  }
+  const m = {
+    skyTop: [190, 221, 216], skyMid: [220, 235, 228], skyBot: [247, 240, 223],
+    celCore: [255, 253, 247], celHalo: [247, 220, 156],
+    cloud: [251, 249, 242], cloudRim: [255, 255, 255], far: [144, 180, 174], mist: [238, 244, 238], bay: [123, 168, 164],
+    mid: [105, 155, 140], midRim: [217, 237, 226], fore: [67, 116, 102], grass: [43, 84, 73]
+  };
+  const n = {
+    skyTop: [175, 211, 214], skyMid: [215, 230, 223], skyBot: [247, 230, 200],
+    celCore: [255, 251, 232], celHalo: [245, 200, 126],
+    cloud: [252, 248, 239], cloudRim: [255, 253, 246], far: [130, 165, 167], mist: [243, 234, 216], bay: [111, 157, 157],
+    mid: [94, 143, 130], midRim: [236, 224, 193], fore: [59, 106, 93], grass: [37, 75, 65]
+  };
+  const d = {
+    skyTop: [103, 122, 150], skyMid: [196, 148, 136], skyBot: [243, 189, 134],
+    celCore: [255, 234, 194], celHalo: [238, 155, 102],
+    cloud: [236, 198, 174], cloudRim: [251, 224, 191], far: [95, 108, 130], mist: [231, 188, 153], bay: [108, 123, 142],
+    mid: [74, 99, 97], midRim: [234, 181, 130], fore: [44, 72, 69], grass: [29, 51, 49]
+  };
+  const a = s <= 0.5 ? m : n;
+  const b = s <= 0.5 ? n : d;
+  const t = s <= 0.5 ? s * 2 : (s - 0.5) * 2;
+  return {
+    skyTop: lerpRgb(a.skyTop, b.skyTop, t),
+    skyMid: lerpRgb(a.skyMid, b.skyMid, t),
+    skyBot: lerpRgb(a.skyBot, b.skyBot, t),
+    celCore: lerpRgb(a.celCore, b.celCore, t),
+    celHalo: lerpRgb(a.celHalo, b.celHalo, t),
+    cloud: lerpRgb(a.cloud, b.cloud, t),
+    cloudRim: lerpRgb(a.cloudRim, b.cloudRim, t),
+    far: lerpRgb(a.far, b.far, t),
+    mist: lerpRgb(a.mist, b.mist, t),
+    bay: lerpRgb(a.bay, b.bay, t),
+    mid: lerpRgb(a.mid, b.mid, t),
+    midRim: lerpRgb(a.midRim, b.midRim, t),
+    fore: lerpRgb(a.fore, b.fore, t),
+    grass: lerpRgb(a.grass, b.grass, t),
+    stars: p > 0.70 ? ((p - 0.70) / 0.30) * 0.58 : 0,
+    crescent: false,
+    amber: false
+  };
+}
+
+function drawGouacheCloud(ctx, cx, cy, w, rimCss, bodyCss) {
+  const h = w * 0.36;
+  const g = ctx.createLinearGradient(cx, cy - h * 0.72, cx, cy + h * 0.40);
+  g.addColorStop(0, rimCss);
+  g.addColorStop(1, bodyCss);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(cx - w * 0.48, cy - h * 0.18, w * 0.96, h * 0.56, h * 0.28);
+  } else {
+    ctx.rect(cx - w * 0.48, cy - h * 0.18, w * 0.96, h * 0.56);
+  }
+  ctx.fill();
+  [[-0.17, -0.15, 0.17, 0.33], [0.08, -0.26, 0.20, 0.42], [0.28, -0.11, 0.14, 0.29]].forEach(([dx, dy, rx, ry]) => {
+    ctx.beginPath();
+    ctx.ellipse(cx + w * dx, cy + h * dy, w * rx, h * ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawSmoothHill(ctx, w, h, vFn, fillStyle, rimCss) {
+  ctx.beginPath();
+  for (let i = 0; i <= 64; i++) {
+    const u = i / 64;
+    const x = u * w, y = vFn(u) * h;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.lineTo(w, h + 2);
+  ctx.lineTo(0, h + 2);
+  ctx.closePath();
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+
+  if (rimCss) {
+    ctx.beginPath();
+    for (let i = 0; i <= 64; i++) {
+      const u = i / 64;
+      const x = u * w, y = vFn(u) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = rimCss;
+    ctx.lineWidth = Math.max(1.4, h * 0.0032);
+    ctx.stroke();
+  }
+}
+
+/* Full-Resolution Pure Vector Meadow Skylight & Mie & Mou Storybook Renderer (Zero Pixel Grid!) */
+function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  const isNight = opts && typeof opts.night === "boolean" ? opts.night : state.night;
+  const p = Math.max(0, Math.min(1, ebbVal));
+  const atm = resolveMeadowAtmosphere(p, isNight, opts && opts.paletteStyle);
+  const liveActive = !reducedMotion.matches && (state.playing || state.demo24s);
+
+  ctx.save();
+  ctx.clearRect(0, 0, w, h);
+
+  /* 1. Multi-stop smooth sky gradient */
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+  skyGrad.addColorStop(0, rgbCss(atm.skyTop));
+  skyGrad.addColorStop(0.46, rgbCss(atm.skyMid));
+  skyGrad.addColorStop(0.86, rgbCss(atm.skyBot));
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  /* 2. Twinkling evening / night stars */
+  if (atm.stars > 0.01) {
+    STARS.forEach(([su, sv, sr, ph]) => {
+      const tw = liveActive ? (0.72 + 0.28 * Math.sin(timeSec * 1.1 + ph)) : 0.88;
+      ctx.fillStyle = rgbCss(atm.celCore, atm.stars * tw);
+      ctx.beginPath();
+      ctx.arc(su * w, sv * h, sr * (w / 600), 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  /* 3. Parabolic Sun / Crescent Moon + concentric atmospheric glow + soft crepuscular beam */
+  const breath = liveActive ? Math.sin(timeSec * 0.72) * 0.004 : 0;
+  const celU = 0.17 + 0.66 * p;
+  const celV = 0.355 - Math.sin(p * Math.PI) * 0.165 + breath;
+  const cx = celU * w, cy = celV * h;
+  const cr = Math.min(w, h) * 0.072;
+
+  [[3.4, 0.10], [2.2, 0.16], [1.45, 0.24]].forEach(([sc, al]) => {
+    ctx.fillStyle = rgbCss(atm.celHalo, al);
+    ctx.beginPath();
+    ctx.arc(cx, cy, cr * sc, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = rgbCss(atm.celCore, 0.97);
+  ctx.beginPath();
+  ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+  if (atm.crescent) {
+    ctx.arc(cx + cr * 0.46, cy - cr * 0.22, cr * 0.92, 0, Math.PI * 2, true);
+  }
+  ctx.fill();
+
+  /* 3b. Soft crepuscular sunbeam / moonlight veil onto the meadow ridge */
+  const beamGrad = ctx.createLinearGradient(cx, cy, cx, h * 0.82);
+  beamGrad.addColorStop(0, rgbCss(atm.celHalo, isNight ? 0.06 : 0.11));
+  beamGrad.addColorStop(1, rgbCss(atm.celCore, 0));
+  ctx.fillStyle = beamGrad;
+  ctx.beginPath();
+  ctx.moveTo(cx - cr * 1.1, cy);
+  ctx.lineTo(cx + cr * 1.1, cy);
+  ctx.lineTo(cx + w * 0.247, h * 0.82);
+  ctx.lineTo(cx - w * 0.171, h * 0.82);
+  ctx.closePath();
+  ctx.fill();
+
+  /* 4. Soft drifting picture-book gouache clouds (sunlit rim top -> soft body belly) */
+  const drift = liveActive ? (timeSec * 0.008) % 1 : 0;
+  const c1u = ((0.24 + p * 0.26 + drift) % 1.20) - 0.10;
+  const c2u = ((0.68 + p * 0.18 + drift * 0.7) % 1.24) - 0.12;
+  drawGouacheCloud(ctx, c1u * w, 0.24 * h, w * 0.23, rgbCss(atm.cloudRim, 0.82), rgbCss(atm.cloud, 0.72));
+  drawGouacheCloud(ctx, c2u * w, 0.33 * h, w * 0.18, rgbCss(atm.cloudRim, 0.66), rgbCss(atm.cloud, 0.58));
+
+  /* 5. Far mountain ridge (atmospheric depth fade) + Valley mist / Distant bay */
+  const farGrad = ctx.createLinearGradient(0, h * 0.42, 0, h * 0.68);
+  farGrad.addColorStop(0, rgbCss(atm.far));
+  farGrad.addColorStop(1, rgbCss(lerpRgb(atm.far, atm.mist, isNight ? 0.24 : 0.42)));
+  drawSmoothHill(ctx, w, h, farMountainV, farGrad, null);
+  if (state.sound === "ocean") {
+    ctx.fillStyle = rgbCss(atm.bay, 0.78);
+    ctx.fillRect(0, h * 0.53, w, h * 0.13);
+    ctx.strokeStyle = rgbCss(atm.celCore, 0.28);
+    ctx.lineWidth = Math.max(1.2, h * 0.0024);
+    for (let r = 0; r < 4; r++) {
+      const wy = h * (0.555 + r * 0.022);
+      const span = w * (0.20 - r * 0.028);
+      const wx = cx - span * 0.5 + (liveActive ? Math.sin(timeSec * 0.9 + r) * 6 : 0);
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + span, wy); ctx.stroke();
+    }
+  } else {
+    const mistGrad = ctx.createLinearGradient(0, h * 0.49, 0, h * 0.67);
+    mistGrad.addColorStop(0, rgbCss(atm.mist, 0));
+    mistGrad.addColorStop(0.55, rgbCss(atm.mist, isNight ? 0.24 : 0.42));
+    mistGrad.addColorStop(1, rgbCss(atm.mist, 0));
+    ctx.fillStyle = mistGrad;
+    ctx.fillRect(0, h * 0.49, w, h * 0.18);
+  }
+
+  /* 6. Midground sunlit pasture hill (gouache depth gradient) + optional winding stream */
+  const midGrad = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.84);
+  midGrad.addColorStop(0, rgbCss(lerpRgb(atm.mid, atm.midRim, isNight ? 0.08 : 0.14)));
+  midGrad.addColorStop(1, rgbCss(lerpRgb(atm.mid, atm.fore, 0.55)));
+  drawSmoothHill(ctx, w, h, midHillV, midGrad, rgbCss(atm.midRim, isNight ? 0.36 : 0.58));
+  if (state.sound === "stream") {
+    const sy0 = midHillV(0.36) * h + 2;
+    ctx.fillStyle = rgbCss(atm.skyMid, 0.72);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.35, sy0);
+    ctx.bezierCurveTo(w * 0.26, sy0 + (h - sy0) * 0.38, w * 0.52, sy0 + (h - sy0) * 0.68, w * 0.44, h + 4);
+    ctx.lineTo(w * 0.32, h + 4);
+    ctx.bezierCurveTo(w * 0.44, sy0 + (h - sy0) * 0.68, w * 0.22, sy0 + (h - sy0) * 0.38, w * 0.33, sy0);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /* 7. Foreground meadow knoll (gouache depth gradient) + Mie & Mou companions + grass + dusk fireflies */
+  const foreGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+  foreGrad.addColorStop(0, rgbCss(atm.fore));
+  foreGrad.addColorStop(1, rgbCss(atm.grass));
+  drawSmoothHill(ctx, w, h, foreMeadowV, foreGrad, rgbCss(atm.midRim, isNight ? 0.22 : 0.32));
+
+  const unit = Math.min(w, h) * 0.135;
+  const sheepX = 0.645 * w, cowX = 0.765 * w;
+  const sheepBaseY = foreMeadowV(0.645) * h + unit * 0.16;
+  const cowBaseY = foreMeadowV(0.765) * h + unit * 0.20;
+  const bobS = liveActive ? Math.sin(timeSec * 2.1) * unit * 0.035 : 0;
+  const bobC = liveActive ? Math.sin(timeSec * 1.6 + 1.1) * unit * 0.025 : 0;
+
+  if (liveActive) {
+    const mx = (sheepX + cowX) * 0.5, my = Math.min(sheepBaseY, cowBaseY) - unit * 0.48;
+    for (let i = 0; i < 2; i++) {
+      const pr = (timeSec * 0.36 + i * 0.5) % 1;
+      const rad = unit * (0.65 + pr * 1.2);
+      ctx.strokeStyle = rgbCss(atm.celCore, (1 - pr) * 0.28);
+      ctx.lineWidth = Math.max(1.2, unit * 0.03);
+      ctx.beginPath();
+      ctx.ellipse(mx, my, rad, rad * 0.68, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = isNight ? "rgba(6,14,16,0.42)" : "rgba(12,24,20,0.20)";
+  ctx.beginPath(); ctx.ellipse(sheepX, sheepBaseY, unit * 0.34, unit * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cowX, cowBaseY, unit * 0.40, unit * 0.075, 0, 0, Math.PI * 2); ctx.fill();
+
+  /* Mou (深靛釉陶小牛「哞」) */
+  const cowY = cowBaseY - unit * 0.40 + bobC;
+  ctx.fillStyle = atm.amber ? "#3B2A16" : (isNight ? "#394E63" : "#46586B");
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cowX - unit * 0.36, cowY - unit * 0.28, unit * 0.72, unit * 0.60, unit * 0.28);
+  else ctx.rect(cowX - unit * 0.36, cowY - unit * 0.28, unit * 0.72, unit * 0.60);
+  ctx.fill();
+  ctx.fillStyle = atm.amber ? "#D8AE6A" : "#DCE4EC";
+  [-1, 1].forEach((sd) => {
+    ctx.beginPath();
+    ctx.moveTo(cowX + sd * unit * 0.13, cowY - unit * 0.25);
+    ctx.quadraticCurveTo(cowX + sd * unit * 0.28, cowY - unit * 0.28, cowX + sd * unit * 0.31, cowY - unit * 0.43);
+    ctx.quadraticCurveTo(cowX + sd * unit * 0.22, cowY - unit * 0.35, cowX + sd * unit * 0.19, cowY - unit * 0.23);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ctx.fillStyle = atm.amber ? "#C69A58" : "#E9EEF4";
+  ctx.beginPath(); ctx.ellipse(cowX, cowY + unit * 0.12, unit * 0.22, unit * 0.115, 0, 0, Math.PI * 2); ctx.fill();
+
+  /* Subtle ceramic glaze specular highlight on Mou's slate-indigo crown */
+  ctx.strokeStyle = rgbCss(atm.celCore, isNight ? 0.24 : 0.42);
+  ctx.lineWidth = Math.max(1.2, unit * 0.042);
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(cowX - unit * 0.18, cowY - unit * 0.21);
+  ctx.quadraticCurveTo(cowX - unit * 0.05, cowY - unit * 0.27, cowX + unit * 0.08, cowY - unit * 0.23);
+  ctx.stroke();
+
+  /* Mie (白瓷云朵小羊「咩」) */
+  const sheepY = sheepBaseY - unit * 0.38 + bobS;
+  ctx.fillStyle = atm.amber ? "#E2B874" : (isNight ? "#E6ECF2" : "#FCFBF7");
+  [[-0.13, 0.04, 0.20, 0.20], [0.13, 0.04, 0.20, 0.20], [0.0, -0.11, 0.26, 0.22], [0.0, 0.14, 0.30, 0.22]].forEach(([dx, dy, rx, ry]) => {
+    ctx.beginPath(); ctx.ellipse(sheepX + unit * dx, sheepY + unit * dy, unit * rx, unit * ry, 0, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = atm.amber ? "#C99E5C" : "#E5EAF1";
+  ctx.beginPath(); ctx.ellipse(sheepX, sheepY + unit * 0.01, unit * 0.19, unit * 0.15, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#E6A12E";
+  ctx.lineWidth = Math.max(1.5, unit * 0.075);
+  ctx.lineCap = "round";
+  [-1, 1].forEach((sd) => {
+    ctx.beginPath();
+    ctx.moveTo(sheepX + sd * unit * 0.10, sheepY - unit * 0.26);
+    ctx.quadraticCurveTo(sheepX + sd * unit * 0.26, sheepY - unit * 0.44, sheepX + sd * unit * 0.29, sheepY - unit * 0.22);
+    ctx.stroke();
+  });
+
+  /* Natural asynchronous blinking & gentle expression on Mie & Mou */
+  const er = Math.max(1.3, unit * 0.042);
+  const mieBlink = liveActive ? blinkFactor(timeSec, 4.8, 0.0) : 1.0;
+  const mouBlink = liveActive ? blinkFactor(timeSec, 5.7, 2.3) : 1.0;
+  [-1, 1].forEach((sd) => {
+    const ex = sheepX + sd * unit * 0.095;
+    if (liveActive || mieBlink < 0.35) {
+      ctx.strokeStyle = "#1A2224";
+      ctx.lineWidth = Math.max(1.1, unit * 0.04);
+      ctx.beginPath();
+      ctx.moveTo(ex - er * 1.1, sheepY - unit * 0.01);
+      ctx.quadraticCurveTo(ex, sheepY - unit * 0.07, ex + er * 1.1, sheepY - unit * 0.01);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#1A2224";
+      ctx.beginPath(); ctx.arc(ex, sheepY - unit * 0.02, er, 0, Math.PI * 2); ctx.fill();
+    }
+    const cex = cowX + sd * unit * 0.11;
+    if (liveActive && mouBlink >= 0.35) {
+      ctx.fillStyle = isNight ? "#F5CE84" : "#1A2224";
+      ctx.beginPath(); ctx.arc(cex, cowY - unit * 0.08, er, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.strokeStyle = "#EEF2F6";
+      ctx.lineWidth = Math.max(1.1, unit * 0.038);
+      ctx.beginPath();
+      ctx.moveTo(cex - er * 1.1, cowY - unit * 0.09);
+      ctx.quadraticCurveTo(cex, cowY - unit * 0.04, cex + er * 1.1, cowY - unit * 0.09);
+      ctx.stroke();
+    }
+  });
+
+  /* Foreground swaying meadow grass */
+  const windAmp = state.sound === "wind" ? 1.65 : 1.0;
+  ctx.strokeStyle = rgbCss(atm.grass, 0.74);
+  ctx.lineWidth = Math.max(1.2, w * 0.0022);
+  ctx.beginPath();
+  for (let i = 0; i < 20; i++) {
+    const u = 0.05 + i * 0.047;
+    if (u > 0.58 && u < 0.83) continue;
+    const bx = u * w, by = (foreMeadowV(u) + 0.02 + (i % 3) * 0.035) * h;
+    const bh = h * (0.038 + (i % 4) * 0.011);
+    const sw = liveActive ? Math.sin(timeSec * 1.25 + i * 0.65) * 0.36 * windAmp : 0.14;
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(bx + bh * sw * 0.35, by - bh * 0.55, bx + bh * sw, by - bh);
+  }
+  ctx.stroke();
+
+  /* Warm dusk & starry night meadow fireflies */
+  const ffPower = fireflyIntensity(p, isNight, atm.amber);
+  if (ffPower > 0.02) {
+    FIREFLIES.forEach(([fu, liftV, ph, sp]) => {
+      const dx = liveActive ? Math.sin(timeSec * sp + ph) * 0.018 : 0;
+      const dy = liveActive ? Math.cos(timeSec * sp * 0.8 + ph) * 0.014 : 0;
+      const fx = (fu + dx) * w;
+      const fy = (foreMeadowV(fu) - liftV + dy) * h;
+      const pulse = liveActive ? (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(timeSec * 1.45 + ph * 1.7))) : 0.72;
+      const al = ffPower * pulse;
+      ctx.fillStyle = rgbCss(atm.celHalo, al * 0.28);
+      ctx.beginPath(); ctx.arc(fx, fy, Math.max(3.2, w * 0.010), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = rgbCss(atm.celCore, al * 0.92);
+      ctx.beginPath(); ctx.arc(fx, fy, Math.max(1.3, w * 0.0032), 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  /* Weather atmosphere overlay */
+  if (state.sound === "rain" || state.sound === "thunder") {
+    ctx.strokeStyle = rgbCss(atm.celCore, 0.36);
+    ctx.lineWidth = Math.max(1.0, w * 0.0014);
+    ctx.beginPath();
+    for (let i = 0; i < 26; i++) {
+      const sd = i * 1.6180339;
+      const ux = ((sd * 0.73) % 0.92) + 0.04;
+      const sp = liveActive ? timeSec * (0.28 + (i % 4) * 0.05) : 0;
+      const vy = (sd * 1.9 + sp) % 0.86;
+      const rx = ux * w, ry = vy * h, rl = h * 0.042;
+      ctx.moveTo(rx, ry); ctx.lineTo(rx - rl * 0.22, ry + rl);
+    }
+    ctx.stroke();
+  } else if (state.sound === "wind") {
+    ctx.strokeStyle = rgbCss(atm.celCore, 0.28);
+    ctx.lineWidth = Math.max(1.1, w * 0.0016);
+    for (let b = 0; b < 3; b++) {
+      const by = h * (0.28 + b * 0.15);
+      const stU = ((liveActive ? timeSec * 0.11 + b * 0.31 : b * 0.22) % 1) * 0.46 + 0.04;
+      ctx.beginPath();
+      for (let s = 0; s <= 20; s++) {
+        const u = stU + (s / 20) * 0.42;
+        const wx = u * w, wy = by + Math.sin(u * 9.5 + timeSec * 1.2) * h * 0.014;
+        if (s === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
       }
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle = rgbCss(atm.celCore, 0.26);
+    for (let i = 0; i < 14; i++) {
+      const sd = i * 2.39996;
+      const ux = Math.abs(((sd * 0.61 + (liveActive ? Math.sin(timeSec * 0.35 + sd) * 0.025 : 0)) % 0.88)) + 0.06;
+      const vy = 0.36 + Math.abs((sd * 0.37) % 0.44);
+      ctx.beginPath(); ctx.arc(ux * w, vy * h, Math.max(1.3, w * 0.0032), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
 
-      function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
-        if (!canvas) return;
-        const ctx = canvas.getContext("2d");
-        const w = canvas.width, h = canvas.height;
-        const isNight = opts && typeof opts.night === "boolean" ? opts.night : state.night;
-        const paper = isNight ? [18, 26, 27] : [248, 246, 237];
-        const sea = isNight ? [33, 74, 72] : [36, 77, 73];
-        const deepSea = isNight ? [19, 46, 46] : [26, 58, 55];
-        const shoal = isNight ? [54, 102, 97] : [82, 126, 118];
-        const wetSand = isNight ? [32, 45, 45] : [224, 217, 200];
-        const stoneCrown = isNight ? [232, 226, 212] : [252, 249, 241];
-        const stoneMid = isNight ? [184, 182, 171] : [235, 229, 215];
-        const ink = isNight ? [226, 222, 210] : [34, 54, 48];
+function renderRuler() {
+  const svg = $("rulerSvg");
+  if (!svg) return;
+  svg.replaceChildren();
+  const NS = "http://www.w3.org/2000/svg";
+  const track = document.createElementNS(NS, "rect");
+  track.setAttribute("x", "8"); track.setAttribute("y", "10");
+  track.setAttribute("width", "484"); track.setAttribute("height", "5");
+  track.setAttribute("rx", "2.5");
+  track.setAttribute("fill", "var(--surface)");
+  svg.appendChild(track);
 
-        const gw = 320, gh = 200;
-        const { heights: grid, slopes } = ensureHeightGrid(gw, gh);
-        const off = renderWoodcutPlate._off || (renderWoodcutPlate._off = document.createElement("canvas"));
-        if (off.width !== gw || off.height !== gh) { off.width = gw; off.height = gh; }
-        const octx = off.getContext("2d");
-        const img = octx.createImageData(gw, gh);
-        const d = img.data;
+  const activeW = Math.max(6, state.ebb * 484);
+  const fill = document.createElementNS(NS, "rect");
+  fill.setAttribute("x", "8"); fill.setAttribute("y", "10");
+  fill.setAttribute("width", activeW.toFixed(1)); fill.setAttribute("height", "5");
+  fill.setAttribute("rx", "2.5");
+  fill.setAttribute("fill", "var(--accent)");
+  svg.appendChild(fill);
 
-        const liveActive = !reducedMotion.matches && (state.playing || state.demo24s);
-        const breathe = liveActive ? Math.sin(timeSec * 0.85) * 0.007 : 0;
-        const wl = waterLevelForEbb(ebbVal) + breathe;
+  [0.38, 0.84].forEach((th) => {
+    const m = document.createElementNS(NS, "circle");
+    m.setAttribute("cx", (8 + th * 484).toFixed(1));
+    m.setAttribute("cy", "12.5"); m.setAttribute("r", "2.6");
+    m.setAttribute("fill", state.ebb >= th ? "var(--mount)" : "var(--muted)");
+    m.setAttribute("fill-opacity", state.ebb >= th ? "0.95" : "0.45");
+    svg.appendChild(m);
+  });
 
-        for (let y = 0; y < gh; y++) {
-          const ny = (y + 0.5) / gh;
-          for (let x = 0; x < gw; x++) {
-            const idx = y * gw + x;
-            const p = idx * 4;
-            const th = grid[idx];
-            const sl = slopes[idx];
-            const diff = th - wl;
+  const markerX = 8 + state.ebb * 484;
+  const halo = document.createElementNS(NS, "circle");
+  halo.setAttribute("cx", markerX.toFixed(1)); halo.setAttribute("cy", "12.5");
+  halo.setAttribute("r", "8.5"); halo.setAttribute("fill", "var(--rust)");
+  halo.setAttribute("fill-opacity", "0.20");
+  svg.appendChild(halo);
 
-            if (diff >= 0) {
-              /* 3-layer mokuhanga exposed reef relief: keyblock shoreline, wet sand rim, NW sunlit crown & SE shadow */
-              const isWetRim = diff < 0.030;
-              const isContour = Math.abs((diff * 19) - Math.round(diff * 19)) < 0.072 && diff > 0.048;
-              let base = paper;
-              if (isWetRim) {
-                base = wetSand;
-              } else if (th > 0.35) {
-                base = sl > 0.24 ? stoneCrown : stoneMid;
-              }
-              let r = base[0], g = base[1], b = base[2];
-              if (Math.abs(diff) < 0.010) {
-                r = ink[0]; g = ink[1]; b = ink[2];
-              } else if (sl < -0.52 && th > 0.36 && (x + y * 2) % 3 === 0) {
-                r = Math.round(r * 0.66 + ink[0] * 0.34);
-                g = Math.round(g * 0.66 + ink[1] * 0.34);
-                b = Math.round(b * 0.66 + ink[2] * 0.34);
-              } else if (isContour) {
-                r = Math.round(r * 0.78 + ink[0] * 0.22);
-                g = Math.round(g * 0.78 + ink[1] * 0.22);
-                b = Math.round(b * 0.78 + ink[2] * 0.22);
-              }
-              d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
-            } else {
-              /* Submerged mineral sea + shoal meniscus + reef ghosting + carved horizontal baren lines */
-              const depth = Math.min(1, -diff / 0.48);
-              let r = Math.round(sea[0] * (1 - depth * 0.48) + deepSea[0] * (depth * 0.48));
-              let g = Math.round(sea[1] * (1 - depth * 0.48) + deepSea[1] * (depth * 0.48));
-              let b = Math.round(sea[2] * (1 - depth * 0.48) + deepSea[2] * (depth * 0.48));
-              if (-diff < 0.018) {
-                r = Math.round(r * 0.48 + paper[0] * 0.52);
-                g = Math.round(g * 0.48 + paper[1] * 0.52);
-                b = Math.round(b * 0.48 + paper[2] * 0.52);
-              } else if (-diff < 0.056) {
-                r = Math.round(r * 0.58 + shoal[0] * 0.42);
-                g = Math.round(g * 0.58 + shoal[1] * 0.42);
-                b = Math.round(b * 0.58 + shoal[2] * 0.42);
-              }
-              const shimmer = liveActive ? 0.81 : 0.86;
-              const waveLine = Math.sin(ny * 112 + Math.sin(x * 0.12 + timeSec * 0.72) * 1.45);
-              if (waveLine > shimmer && (x + y) % 3 !== 0) {
-                r = Math.round(r * 0.80 + paper[0] * 0.20);
-                g = Math.round(g * 0.80 + paper[1] * 0.20);
-                b = Math.round(b * 0.80 + paper[2] * 0.20);
-              }
-              d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
-            }
-          }
-        }
-        octx.putImageData(img, 0, 0);
-
-        ctx.save();
-        ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(off, 0, 0, w, h);
-
-        /* Inner woodblock border hairline & cinnabar artist chop */
-        ctx.strokeStyle = isNight ? "rgba(234,230,220,0.22)" : "rgba(34,54,48,0.24)";
-        ctx.lineWidth = Math.max(1, w * 0.0022);
-        ctx.strokeRect(w * 0.018, h * 0.026, w * 0.964, h * 0.948);
-
-        const chopSize = Math.max(22, Math.round(w * 0.038));
-        const cx = w - w * 0.036 - chopSize;
-        const cy = h - h * 0.048 - chopSize;
-        ctx.fillStyle = isNight ? "#C96F55" : "#9C4B32";
-        ctx.fillRect(cx, cy, chopSize, chopSize);
-        ctx.fillStyle = "#FAF8F1";
-        ctx.font = `700 ${Math.round(chopSize * 0.44)}px "Songti SC", "Noto Serif SC", serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("石", cx + chopSize * 0.5, cy + chopSize * 0.33);
-        ctx.fillText("候", cx + chopSize * 0.5, cy + chopSize * 0.73);
-        ctx.restore();
-      }
-
-      function renderRuler() {
-        const svg = $("rulerSvg");
-        if (!svg) return;
-        svg.replaceChildren();
-        const activeTick = Math.round(state.ebb * 50);
-        for (let i = 0; i <= 50; i++) {
-          const x = 8 + (i / 50) * 484;
-          const isMajor = i === 0 || i === 19 || i === 42 || i === 50 || i % 10 === 0;
-          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-          line.setAttribute("x1", x.toFixed(1));
-          line.setAttribute("x2", x.toFixed(1));
-          line.setAttribute("y1", isMajor ? "4" : "9");
-          line.setAttribute("y2", "22");
-          line.setAttribute("stroke", i <= activeTick ? "var(--accent)" : "var(--muted)");
-          line.setAttribute("stroke-opacity", i <= activeTick ? "0.95" : "0.35");
-          line.setAttribute("stroke-width", i === activeTick ? "3" : (isMajor ? "1.8" : "1.1"));
-          svg.appendChild(line);
-        }
-        const markerX = 8 + state.ebb * 484;
-        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        dot.setAttribute("cx", markerX.toFixed(1));
-        dot.setAttribute("cy", "5");
-        dot.setAttribute("r", "3.6");
-        dot.setAttribute("fill", "var(--rust)");
-        svg.appendChild(dot);
-        $("tideRuler").setAttribute("aria-valuenow", String(Math.round(state.ebb * 100)));
-      }
+  const dot = document.createElementNS(NS, "circle");
+  dot.setAttribute("cx", markerX.toFixed(1)); dot.setAttribute("cy", "12.5");
+  dot.setAttribute("r", "5.2"); dot.setAttribute("fill", "var(--mount)");
+  dot.setAttribute("stroke", "var(--rust)"); dot.setAttribute("stroke-width", "2.4");
+  svg.appendChild(dot);
+  $("tideRuler").setAttribute("aria-valuenow", String(Math.round(state.ebb * 100)));
+}
 
       function currentPhaseSeconds() {
         if (state.demo24s) return 24;
@@ -1207,8 +1546,8 @@
           badge.style.color = "var(--rust)";
           badge.style.marginLeft = "auto";
           badge.textContent = state.lang === "zh"
-            ? `第 ${state.pomoCycle}/4 潮 · ${state.phase === "floodRest" ? "涨潮休整" : "退潮专注"}`
-            : `Tide ${state.pomoCycle}/4 · ${state.phase === "floodRest" ? "Flood Rest" : "Ebb Focus"}`;
+            ? `第 ${state.pomoCycle}/4 节 · ${state.phase === "floodRest" ? "晴风小憩" : "天光专注"}`
+            : `Span ${state.pomoCycle}/4 · ${state.phase === "floodRest" ? "Breeze Rest" : "Focus"}`;
           row.appendChild(badge);
         } else {
           [
@@ -1314,19 +1653,26 @@
         const ctx = new AC();
         const master = ctx.createGain();
         master.gain.value = 0.0001;
-        master.connect(ctx.destination);
+        /* 22 Hz high-pass DC-blocker eliminating sub-audible ear pressure (Gen-2 parity) */
+        const dcBlocker = ctx.createBiquadFilter();
+        dcBlocker.type = "highpass";
+        dcBlocker.frequency.value = 22;
+        dcBlocker.Q.value = 0.707;
+        master.connect(dcBlocker).connect(ctx.destination);
 
-        /* Warm Pink/Brown noise bed */
+        /* Stereo decorrelated Pink/Brown noise bed (2 independent L/R channels) */
         const len = ctx.sampleRate * 5;
-        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-        const ch = buf.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0;
-        for (let i = 0; i < len; i++) {
-          const w = Math.random() * 2 - 1;
-          b0 = 0.997 * b0 + w * 0.029;
-          b1 = 0.985 * b1 + w * 0.032;
-          b2 = 0.950 * b2 + w * 0.048;
-          ch[i] = (b0 + b1 + b2 + w * 0.018) * 0.55;
+        const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const ch = buf.getChannelData(c);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + w * 0.029;
+            b1 = 0.985 * b1 + w * 0.032;
+            b2 = 0.950 * b2 + w * 0.048;
+            ch[i] = (b0 + b1 + b2 + w * 0.018) * 0.55;
+          }
         }
         const nSrc = ctx.createBufferSource();
         nSrc.buffer = buf; nSrc.loop = true;
@@ -1357,7 +1703,7 @@
 
         nSrc.start(); waveLfo.start(); droneOscL.start(); droneOscR.start();
         Object.assign(state, {
-          ctx, master, noiseFilter: nFilter, noiseGain: nGain,
+          ctx, master, dcBlocker, noiseFilter: nFilter, noiseGain: nGain,
           waveLfo, waveLfoGain, droneOscL, droneOscR, droneGain
         });
       }
@@ -1366,7 +1712,9 @@
         if (!state.ctx) return;
         const now = state.ctx.currentTime;
         const s = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
-        state.noiseFilter.frequency.setTargetAtTime(s.cutoff, now, 0.12);
+        /* Tidal horizon air coupling: gradually opens filter airiness by up to +18% toward Low Strand */
+        const horizonOpen = 1.0 + Math.max(0, Math.min(1, state.ebb)) * 0.18;
+        state.noiseFilter.frequency.setTargetAtTime(s.cutoff * horizonOpen, now, 0.16);
         state.noiseFilter.Q.setTargetAtTime(s.q, now, 0.12);
         state.noiseGain.gain.setTargetAtTime(s.gain, now, 0.12);
         state.waveLfo.frequency.setTargetAtTime(Math.max(0.05, s.waveRate || 0.1), now, 0.1);
@@ -1374,25 +1722,26 @@
         state.master.gain.setTargetAtTime(state.playing ? 0.88 : 0.0001, now, 0.08);
       }
 
-      function playFeltFifthChord(baseHz = 261.6) {
+      function playFeltFifthChord(baseHz = 261.6, ratios = [1.0, 1.5, 2.0]) {
         ensureAudio();
         if (state.ctx && state.ctx.state === "suspended") state.ctx.resume().catch(() => {});
         if (!state.ctx || !state.master) return;
-        [1.0, 1.5, 2.0].forEach((mult, idx) => {
-          const t = state.ctx.currentTime + idx * 0.09;
+        ratios.forEach((mult, idx) => {
+          const t = state.ctx.currentTime + idx * 0.095;
           const osc = state.ctx.createOscillator();
           const flt = state.ctx.createBiquadFilter();
           const g = state.ctx.createGain();
           osc.type = "triangle";
           osc.frequency.value = baseHz * mult;
           flt.type = "lowpass";
-          flt.frequency.value = 920;
+          flt.frequency.setValueAtTime(1040, t);
+          flt.frequency.exponentialRampToValueAtTime(460, t + 1.55);
           g.gain.setValueAtTime(0.0001, t);
-          g.gain.exponentialRampToValueAtTime(0.075 / (idx + 1), t + 0.05);
-          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.65);
+          g.gain.exponentialRampToValueAtTime(0.072 / (idx + 1), t + 0.055);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.85);
           osc.connect(flt).connect(g).connect(state.master);
           osc.start(t);
-          osc.stop(t + 1.7);
+          osc.stop(t + 1.9);
         });
         if (!state.playing) {
           state.master.gain.setTargetAtTime(0.85, state.ctx.currentTime, 0.02);
@@ -1400,7 +1749,16 @@
             if (!state.playing && state.ctx && state.master) {
               state.master.gain.setTargetAtTime(0.0001, state.ctx.currentTime, 0.15);
             }
-          }, 1650);
+          }, 1850);
+        }
+      }
+
+      function playTidalMilestoneChime(stage) {
+        if (!state.playing) return;
+        if (stage === "half") {
+          playFeltFifthChord(220.0, [1.0, 1.5]);
+        } else if (stage === "strand") {
+          playFeltFifthChord(196.0, [1.0, 1.25, 1.5, 2.0]);
         }
       }
 
@@ -1466,7 +1824,16 @@
           remBadge.style.display = "none";
         }
 
-        /* Ambient Overlay Sync */
+        /* Ambient Overlay Sync (with Bedside Optical Dimmer & Pure OLED Amber threshold <= 42%) */
+        const isAmber = state.night && state.ambientLuminance <= 0.42;
+        const lumPct = Math.round(state.ambientLuminance * 100);
+        const overlay = $("ambientOverlay");
+        overlay.classList.toggle("oled-amber", isAmber);
+        const ambMount = overlay.querySelector(".ambient-mount");
+        if (ambMount) ambMount.style.opacity = String(Math.max(0.22, state.ambientLuminance));
+        $("ambientDimmerBtn").textContent = state.lang === "zh"
+          ? (isAmber ? `琥珀 ${lumPct}%` : `亮度 ${lumPct}%`)
+          : (isAmber ? `Amber ${lumPct}%` : `Light ${lumPct}%`);
         $("ambientStageTitle").textContent = `${$("stageName").textContent} · ${$("stageCaption").textContent}`;
         $("ambientRemText").textContent = (state.revealTime || state.demo24s) ? remainingText() : "";
         const curSound = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
@@ -1531,6 +1898,10 @@
           renderRuler();
           if (state.revealTime) $("remainingBadge").textContent = remainingText();
           const stg = stageForEbb(state.ebb);
+          if (stg !== state.lastMilestoneStage) {
+            state.lastMilestoneStage = stg;
+            if (state.phase === "ebb") playTidalMilestoneChime(stg);
+          }
           const dict = COPY[state.lang];
           const isRest = state.mode === "pomodoro" && state.phase === "floodRest";
           $("stageName").textContent = isRest ? dict.stage_rest : dict["stage_" + stg];
@@ -1543,7 +1914,8 @@
 
         renderWoodcutPlate($("tideCanvas"), state.ebb, tSec);
         if (state.ambientOpen) {
-          renderWoodcutPlate($("ambientCanvas"), state.ebb, tSec);
+          const ambPal = (state.night && state.ambientLuminance <= 0.42) ? "oledAmber" : undefined;
+          renderWoodcutPlate($("ambientCanvas"), state.ebb, tSec, { night: state.night, paletteStyle: ambPal });
         }
 
         if ((state.playing || state.demo24s) && !document.hidden) {
@@ -1555,68 +1927,63 @@
         if (!rafId) rafId = requestAnimationFrame(tickFrame);
       }
 
-      /* 1200x1540 Offline Woodcut Tide Postcard PNG Exporter */
-      function exportTidePostcardPNG() {
-        const exp = document.createElement("canvas");
-        exp.width = 1200; exp.height = 1540;
-        const ctx = exp.getContext("2d");
-        const isNight = state.night;
-        ctx.fillStyle = isNight ? "#0A0F10" : "#F3F1E9";
-        ctx.fillRect(0, 0, 1200, 1540);
+      /* 1200x1540 Offline Vector Meadow Keepsake PNG Exporter */
+function exportTidePostcardPNG() {
+  const exp = document.createElement("canvas");
+  exp.width = 1200; exp.height = 1540;
+  const ctx = exp.getContext("2d");
+  const isNight = state.night;
+  ctx.fillStyle = isNight ? "#0C131B" : "#F6F3EB";
+  ctx.fillRect(0, 0, 1200, 1540);
 
-        /* Mounted card inner sheet */
-        ctx.fillStyle = isNight ? "#121A1B" : "#FAF8F1";
-        ctx.fillRect(64, 64, 1072, 1412);
-        ctx.strokeStyle = isNight ? "rgba(234,230,220,0.18)" : "rgba(34,54,48,0.16)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(64, 64, 1072, 1412);
+  ctx.fillStyle = isNight ? "#131E29" : "#FCFBF7";
+  ctx.fillRect(64, 64, 1072, 1412);
+  ctx.strokeStyle = isNight ? "rgba(240,237,230,0.14)" : "rgba(31,48,43,0.11)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(64, 64, 1072, 1412);
 
-        /* Header */
-        ctx.fillStyle = isNight ? "#9BA9A4" : "#5A6B63";
-        ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(state.lang === "zh" ? "咩哞 · 石候潮笺" : "MIE & MOU · TIDESTONE IMPRINT", 116, 134);
+  ctx.fillStyle = isNight ? "#9AAAB8" : "#5A6861";
+  ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText(state.lang === "zh" ? "咩哞 · 草甸留影" : "MIE & MOU · MEADOW KEEPSAKE", 116, 134);
 
-        /* Render high-res woodcut plate onto sub-canvas */
-        const plateCanvas = document.createElement("canvas");
-        plateCanvas.width = 968; plateCanvas.height = 680;
-        renderWoodcutPlate(plateCanvas, state.ebb, performance.now() * 0.001, { night: isNight });
-        ctx.drawImage(plateCanvas, 116, 174);
+  const plateCanvas = document.createElement("canvas");
+  plateCanvas.width = 968; plateCanvas.height = 680;
+  renderWoodcutPlate(plateCanvas, state.ebb, performance.now() * 0.001, { night: isNight });
+  ctx.drawImage(plateCanvas, 116, 174);
 
-        /* Stage title & poetic inscription */
-        const dict = COPY[state.lang];
-        const stg = stageForEbb(state.ebb);
-        ctx.fillStyle = isNight ? "#EAE6DC" : "#223630";
-        ctx.font = '700 52px "Songti SC", "Noto Serif SC", Georgia, serif';
-        ctx.fillText(`${dict["stage_" + stg]} · ${state.lang === "zh" ? "孤礁与石径" : "Lone Reef & Causeway"}`, 116, 944);
+  const dict = COPY[state.lang];
+  const stg = stageForEbb(state.ebb);
+  ctx.fillStyle = isNight ? "#F0EDE6" : "#1F302B";
+  ctx.font = '700 52px "Songti SC", "Noto Serif SC", Georgia, serif';
+  ctx.fillText(`${dict["stage_" + stg]} · ${state.lang === "zh" ? "山坡与天光" : "Meadow & Skylight"}`, 116, 944);
 
-        ctx.fillStyle = isNight ? "#9BA9A4" : "#5A6B63";
-        ctx.font = '400 28px "Songti SC", "Noto Serif SC", Georgia, serif';
-        const userNote = ($("postcardNote").value || "").trim();
-        const lineText = userNote || dict["stage_" + stg + "_cap"];
-        ctx.fillText(lineText.slice(0, 42), 116, 1012);
-        if (lineText.length > 42) {
-          ctx.fillText(lineText.slice(42, 80), 116, 1054);
-        }
+  ctx.fillStyle = isNight ? "#9AAAB8" : "#5A6861";
+  ctx.font = '400 28px "Songti SC", "Noto Serif SC", Georgia, serif';
+  const userNote = ($("postcardNote").value || "").trim();
+  const lineText = userNote || dict["stage_" + stg + "_cap"];
+  ctx.fillText(lineText.slice(0, 42), 116, 1012);
+  if (lineText.length > 42) {
+    ctx.fillText(lineText.slice(42, 80), 116, 1054);
+  }
 
-        /* Metadata & Cinnabar Footer */
-        const curSound = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
-        const dateStr = new Date().toISOString().slice(0, 10);
-        ctx.fillStyle = isNight ? "#D88368" : "#9C4B32";
-        ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
-        const modeLabel = state.mode === "focus"
-          ? `${dict.modeFocus} ${state.focusMinutes}m`
-          : (state.mode === "pomodoro" ? `${dict.modePomo} ${state.pomoPreset}` : dict.modeWn);
-        ctx.fillText(`${dateStr}  ·  ${modeLabel}  ·  ${state.lang === "zh" ? curSound.zh : curSound.en}`, 116, 1346);
+  const curSound = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
+  const dateStr = new Date().toISOString().slice(0, 10);
+  ctx.fillStyle = isNight ? "#F09A7E" : "#B85A3A";
+  ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+  const modeLabel = state.mode === "focus"
+    ? `${dict.modeFocus} ${state.focusMinutes}m`
+    : (state.mode === "pomodoro" ? `${dict.modePomo} ${state.pomoPreset}` : dict.modeWn);
+  ctx.fillText(`${dateStr}  ·  ${modeLabel}  ·  ${state.lang === "zh" ? curSound.zh : curSound.en}`, 116, 1346);
 
-        ctx.fillStyle = isNight ? "#9BA9A4" : "#5A6B63";
-        ctx.font = '600 21px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText("石候 · Tidestone in Mie & Mou · 100% 本地离线潮汐声景钟", 116, 1396);
+  ctx.fillStyle = isNight ? "#9AAAB8" : "#5A6861";
+  ctx.font = '600 21px -apple-system, "PingFang SC", sans-serif';
+  ctx.fillText("咩哞 · Mie & Mou · 100% 本地离线山坡天光与自然声景", 116, 1396);
 
-        const link = document.createElement("a");
-        link.download = `tidestone-${dateStr}.png`;
-        link.href = exp.toDataURL("image/png");
-        link.click();
-      }
+  const link = document.createElement("a");
+  link.download = `miemou-meadow-${dateStr}.png`;
+  link.href = exp.toDataURL("image/png");
+  link.click();
+}
 
       /* Event Wiring */
       function togglePlayback() {
@@ -1678,8 +2045,31 @@
       $("openAmbientHeroBtn").addEventListener("click", () => setAmbientOpen(true));
       $("plateShell").addEventListener("click", () => setAmbientOpen(true));
       $("closeAmbientBtn").addEventListener("click", () => setAmbientOpen(false));
+      $("ambientDimmerBtn").addEventListener("click", () => {
+        const steps = [1.0, 0.68, 0.40, 0.20];
+        const idx = steps.findIndex((v) => Math.abs(v - state.ambientLuminance) < 0.06);
+        state.ambientLuminance = steps[(idx + 1) % steps.length];
+        updateUI();
+        kickLoop();
+      });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && state.ambientOpen) setAmbientOpen(false);
+        if (!state.ambientOpen) return;
+        if (e.key === "Escape") {
+          setAmbientOpen(false);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          state.ambientLuminance = Math.min(1.0, Math.round((state.ambientLuminance + 0.10) * 100) / 100);
+          updateUI();
+          kickLoop();
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          state.ambientLuminance = Math.max(0.15, Math.round((state.ambientLuminance - 0.10) * 100) / 100);
+          updateUI();
+          kickLoop();
+        } else if (e.key === " ") {
+          e.preventDefault();
+          togglePlayback();
+        }
       });
 
       $("ambientSoundBtn").addEventListener("click", () => {

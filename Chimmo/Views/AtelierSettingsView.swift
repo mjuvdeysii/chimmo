@@ -55,6 +55,12 @@ public struct AtelierSettingsView: View {
                 TidestonePostcardArchiveDetailSheet(
                     record: record,
                     palette: palette,
+                    hapticsEnabled: vm.hapticsEnabled,
+                    onUpdateInscription: { newText in
+                        if let updated = vm.stats.updatePostcardInscription(id: record.id, inscription: newText) {
+                            inspectingPostcard = updated
+                        }
+                    },
                     onDelete: {
                         vm.stats.deletePostcardRecord(id: record.id)
                         inspectingPostcard = nil
@@ -212,13 +218,13 @@ public struct AtelierSettingsView: View {
             if type >= .xxLarge {
                 VStack(spacing: 8) {
                     statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
-                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "潮尽回合"), accent: palette.homeAnchor)
+                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "完成专注"), accent: palette.homeAnchor)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             } else {
                 HStack(spacing: 10) {
                     statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
-                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "潮尽回合"), accent: palette.homeAnchor)
+                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "完成专注"), accent: palette.homeAnchor)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             }
@@ -271,7 +277,7 @@ public struct AtelierSettingsView: View {
         let records = vm.stats.snapshot.savedPostcards
         return VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "ts_postcard_sheet_title", defaultValue: "潮笺 · 一段时间的留印"),
+                title: String(localized: "ts_postcard_sheet_title", defaultValue: "草甸留影 · 一段时光"),
                 detail: "\(records.count)",
                 isNight: palette.isNight,
                 tint: palette.homeAnchor
@@ -388,7 +394,7 @@ public struct AtelierSettingsView: View {
                             .font(.system(.subheadline, design: .serif).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
-                        Text(String(localized: "atelier_haptics_sub", defaultValue: "切换心情、拨动潮尺或新石浮出时轻柔振动"))
+                        Text(String(localized: "atelier_haptics_sub", defaultValue: "切换心情、拨动天光或进入新阶段时轻柔振动"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
                             .multilineTextAlignment(.leading)
@@ -401,11 +407,11 @@ public struct AtelierSettingsView: View {
 
                 Toggle(isOn: $vm.tidalMilestoneChimesEnabled) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(String(localized: "atelier_chimes_title", defaultValue: "潮汐节点泛音"))
+                        Text(String(localized: "atelier_chimes_title", defaultValue: "天光阶段泛音"))
                             .font(.system(.subheadline, design: .serif).weight(.bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
-                        Text(String(localized: "atelier_chimes_sub", defaultValue: "半潮露第二石、潮尽三石连岸时轻响一缕不惊扰的泛音"))
+                        Text(String(localized: "atelier_chimes_sub", defaultValue: "天光过半与暮合收尾时轻响一缕不惊扰的毛毡泛音"))
                             .font(.caption)
                             .foregroundStyle(palette.secondaryInk)
                             .multilineTextAlignment(.leading)
@@ -436,8 +442,8 @@ public struct AtelierSettingsView: View {
                 } label: {
                     hubRow(
                         icon: .readingGuide,
-                        title: String(localized: "ts_guide_nav_title", defaultValue: "石候手记 · 如何读潮"),
-                        subtitle: String(localized: "ts_atelier_guide_sub", defaultValue: "三石读潮法、平静技术四维美学与桌面/锁屏 Widget 安放指南"),
+                        title: String(localized: "ts_guide_nav_title", defaultValue: "咩哞手记 · 天光与静听"),
+                        subtitle: String(localized: "ts_atelier_guide_sub", defaultValue: "三段天光感知、平静技术美学与桌面/锁屏小组件安放指南"),
                         tint: accent
                     )
                 }
@@ -451,7 +457,7 @@ public struct AtelierSettingsView: View {
                     hubRow(
                         icon: .fullScreenFrame,
                         title: String(localized: "ts_ambient_label", defaultValue: "满屏静观"),
-                        subtitle: String(localized: "ts_atelier_fullscreen_sub", defaultValue: "横竖屏自适应常亮版画潮汐钟，轻点随时切白噪音与番茄潮汐"),
+                        subtitle: String(localized: "ts_atelier_fullscreen_sub", defaultValue: "横竖屏自适应常亮山坡天光视窗，轻点随时切白噪音与番茄节律"),
                         tint: palette.homeAnchor
                     )
                 }
@@ -464,8 +470,8 @@ public struct AtelierSettingsView: View {
                 } label: {
                     hubRow(
                         icon: .cardSeal,
-                        title: String(localized: "ts_postcard_sheet_title", defaultValue: "潮笺 · 一段时间的留印"),
-                        subtitle: String(localized: "ts_atelier_postcard_sub", defaultValue: "将眼前真实水位版画与一句话印制成离线高清潮笺存入相册"),
+                        title: String(localized: "ts_postcard_sheet_title", defaultValue: "草甸留影 · 一段时光"),
+                        subtitle: String(localized: "ts_atelier_postcard_sub", defaultValue: "将眼前山坡天光绘本与一句话印制成离线高清留影卡片存入相册"),
                         tint: palette.nightLampGold
                     )
                 }
@@ -681,10 +687,12 @@ public struct AtelierSettingsView: View {
     }
 }
 
-/// Offline Tide Postcard Herbarium detail preview allowing re-export to Photos/ShareSheet or local removal.
+/// Offline Meadow Keepsake Gallery detail sheet with full-screen magnified lightbox, note editing, re-export, and guarded removal.
 private struct TidestonePostcardArchiveDetailSheet: View {
     let record: ResonanceStatsStore.TidestonePostcardRecord
     let palette: ChimmoPalette
+    let hapticsEnabled: Bool
+    let onUpdateInscription: (String) -> Void
     let onDelete: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -692,6 +700,10 @@ private struct TidestonePostcardArchiveDetailSheet: View {
     @State private var exportedURL: URL? = nil
     @State private var feedbackMessage: String? = nil
     @State private var isSaving: Bool = false
+    @State private var isZoomedLightboxPresented: Bool = false
+    @State private var isEditingNote: Bool = false
+    @State private var draftInscription: String = ""
+    @State private var showDeleteConfirmation: Bool = false
 
     private var spec: ResonanceCardExporter.TidestonePostcardSpec {
         ResonanceCardExporter.TidestonePostcardSpec(
@@ -707,6 +719,10 @@ private struct TidestonePostcardArchiveDetailSheet: View {
         )
     }
 
+    private var renderKey: String {
+        "\(record.id)|\(record.inscription)"
+    }
+
     var body: some View {
         let accent = palette.celadonAccent
 
@@ -716,27 +732,134 @@ private struct TidestonePostcardArchiveDetailSheet: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 16) {
-                        Group {
-                            if let img = renderedImage {
-                                Image(uiImage: img)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                    .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
-                                    .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "石候潮笺预览"))
-                            } else {
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(palette.cardSurface)
-                                    .aspectRatio(1200.0 / 1540.0, contentMode: .fit)
-                                    .overlay(ProgressView().tint(accent))
+                        ZStack(alignment: .bottomTrailing) {
+                            Group {
+                                if let img = renderedImage {
+                                    Image(uiImage: img)
+                                        .resizable()
+                                        .scaledToFit()
+                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                        .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
+                                        .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "咩哞草甸留影卡片预览"))
+                                        .accessibilityHint(String(localized: "ts_postcard_zoom_hint", defaultValue: "轻点卡片可全屏放大静观"))
+                                        .onTapGesture {
+                                            if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+                                            isZoomedLightboxPresented = true
+                                        }
+                                } else {
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(palette.cardSurface)
+                                        .aspectRatio(1200.0 / 1540.0, contentMode: .fit)
+                                        .overlay(ProgressView().tint(accent))
+                                }
+                            }
+                            .frame(maxHeight: 400)
+
+                            if renderedImage != nil {
+                                Button {
+                                    if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+                                    isZoomedLightboxPresented = true
+                                } label: {
+                                    Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(Color.white)
+                                        .frame(width: 34, height: 34)
+                                        .background(Circle().fill(Color.black.opacity(0.45)))
+                                }
+                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                                .padding(10)
+                                .accessibilityLabel(String(localized: "ts_postcard_zoom_hint", defaultValue: "轻点卡片可全屏放大静观"))
                             }
                         }
-                        .frame(maxHeight: 420)
+
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(spacing: 8) {
+                                Text(record.createdAt, style: .date)
+                                    .font(.system(.caption2, design: .rounded).monospacedDigit().weight(.semibold))
+                                    .foregroundStyle(palette.secondaryInk)
+                                Text("·")
+                                    .foregroundStyle(palette.secondaryInk.opacity(0.5))
+                                Text(record.soundTitle)
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(palette.secondaryInk)
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                Button {
+                                    if !isEditingNote {
+                                        draftInscription = record.inscription
+                                    }
+                                    isEditingNote.toggle()
+                                } label: {
+                                    Text(isEditingNote
+                                         ? String(localized: "action_cancel", defaultValue: "取消")
+                                         : String(localized: "ts_postcard_edit_note_btn", defaultValue: "编辑手记"))
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(accent)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 5)
+                                        .background(Capsule().fill(palette.insetStageSurface))
+                                }
+                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                            }
+
+                            if isEditingNote {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    TextField(
+                                        String(localized: "ts_postcard_note_placeholder", defaultValue: "也可以留白。"),
+                                        text: $draftInscription
+                                    )
+                                    .font(.system(.subheadline, design: .serif))
+                                    .foregroundStyle(palette.primaryInk)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 10)
+                                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(palette.insetStageSurface))
+                                    .onChange(of: draftInscription) { _, newValue in
+                                        if newValue.count > 80 {
+                                            draftInscription = String(newValue.prefix(80))
+                                        }
+                                    }
+
+                                    HStack {
+                                        Text("\(draftInscription.count)/80")
+                                            .font(.caption2.monospacedDigit())
+                                            .foregroundStyle(palette.secondaryInk.opacity(0.75))
+                                        Spacer()
+                                        Button {
+                                            let trimmed = draftInscription.trimmingCharacters(in: .whitespacesAndNewlines)
+                                            onUpdateInscription(trimmed)
+                                            isEditingNote = false
+                                            if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+                                            feedbackMessage = String(localized: "ts_postcard_note_updated", defaultValue: "手记已更新，并已重新渲染 1200×1540 高清留影")
+                                        } label: {
+                                            Text(String(localized: "ts_postcard_save_note_btn", defaultValue: "保存手记"))
+                                                .font(.caption.weight(.bold))
+                                                .foregroundStyle(palette.contrastInkOnAccent)
+                                                .padding(.horizontal, 14)
+                                                .padding(.vertical, 7)
+                                                .background(Capsule().fill(accent))
+                                        }
+                                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                                    }
+                                }
+                            } else if !record.inscription.isEmpty {
+                                Text(record.inscription)
+                                    .font(.system(.subheadline, design: .serif))
+                                    .foregroundStyle(palette.primaryInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            } else {
+                                Text(String(localized: "ts_postcard_note_placeholder", defaultValue: "也可以留白。"))
+                                    .font(.system(.caption, design: .serif))
+                                    .foregroundStyle(palette.secondaryInk.opacity(0.7))
+                            }
+                        }
+                        .padding(14)
+                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner)
 
                         if let feedbackMessage {
                             Text(feedbackMessage)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(accent)
+                                .multilineTextAlignment(.center)
                         }
 
                         HStack(spacing: 12) {
@@ -756,7 +879,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                 Label(
                                     isSaving
                                         ? String(localized: "card_saving", defaultValue: "保存中...")
-                                        : String(localized: "ts_postcard_save_btn", defaultValue: "保存潮笺"),
+                                        : String(localized: "ts_postcard_save_btn", defaultValue: "保存留影"),
                                     systemImage: "square.and.arrow.down"
                                 )
                                 .font(.system(.subheadline, design: .serif).weight(.bold))
@@ -776,12 +899,22 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                         }
 
                         Button(role: .destructive) {
-                            onDelete()
+                            showDeleteConfirmation = true
                         } label: {
-                            Text(String(localized: "action_cancel", defaultValue: "取消"))
+                            Text(String(localized: "ts_postcard_delete_btn", defaultValue: "删除此留影"))
                                 .font(.caption.weight(.semibold))
-                                .foregroundStyle(palette.secondaryInk)
+                                .foregroundStyle(Color.red.opacity(0.85))
                                 .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
+                        }
+                        .confirmationDialog(
+                            String(localized: "ts_postcard_delete_confirm_title", defaultValue: "要从草甸留影馆删除这张离线留影吗？"),
+                            isPresented: $showDeleteConfirmation,
+                            titleVisibility: .visible
+                        ) {
+                            Button(String(localized: "ts_postcard_delete_confirm_btn", defaultValue: "确认删除"), role: .destructive) {
+                                onDelete()
+                            }
+                            Button(String(localized: "action_cancel", defaultValue: "取消"), role: .cancel) {}
                         }
                     }
                     .padding(18)
@@ -797,7 +930,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                     .frame(minWidth: 44, minHeight: 44)
                 }
             }
-            .task {
+            .task(id: renderKey) {
                 let img = await ResonanceCardExporter.renderTidestonePostcardImage(spec: spec)
                 guard !Task.isCancelled else { return }
                 renderedImage = img
@@ -806,6 +939,106 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                     band: .alpha,
                     date: record.createdAt
                 )
+            }
+            .fullScreenCover(isPresented: $isZoomedLightboxPresented) {
+                if let img = renderedImage {
+                    KeepsakeGalleryLightboxView(image: img)
+                }
+            }
+        }
+    }
+}
+
+/// Full-screen museum lightbox supporting pinch-to-zoom (1x...3x), double-tap 2x inspect, and drag pan.
+private struct KeepsakeGalleryLightboxView: View {
+    let image: UIImage
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var scale: CGFloat = 1.0
+    @State private var lastScale: CGFloat = 1.0
+    @State private var offset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Color(hex: 0x0B0E13).ignoresSafeArea()
+
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .scaleEffect(scale)
+                .offset(offset)
+                .padding(16)
+                .gesture(
+                    MagnificationGesture()
+                        .onChanged { value in
+                            scale = max(1.0, min(3.0, lastScale * value))
+                        }
+                        .onEnded { _ in
+                            lastScale = scale
+                            if scale <= 1.02 {
+                                resetTransform()
+                            }
+                        }
+                )
+                .simultaneousGesture(
+                    DragGesture()
+                        .onChanged { value in
+                            guard scale > 1.05 else { return }
+                            offset = CGSize(
+                                width: lastOffset.width + value.translation.width,
+                                height: lastOffset.height + value.translation.height
+                            )
+                        }
+                        .onEnded { _ in
+                            lastOffset = offset
+                        }
+                )
+                .onTapGesture(count: 2) {
+                    if scale > 1.1 {
+                        resetTransform()
+                    } else if reduceMotion {
+                        scale = 2.0
+                        lastScale = 2.0
+                    } else {
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                            scale = 2.0
+                            lastScale = 2.0
+                        }
+                    }
+                }
+
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Color.white.opacity(0.92))
+                    .frame(width: 44, height: 44)
+                    .background(Circle().fill(Color.white.opacity(0.14)))
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+            .padding(.top, 16)
+            .padding(.trailing, 18)
+            .accessibilityLabel(String(localized: "ts_postcard_zoom_close", defaultValue: "退出放大静观"))
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func resetTransform() {
+        let apply = {
+            scale = 1.0
+            lastScale = 1.0
+            offset = .zero
+            lastOffset = .zero
+        }
+        if reduceMotion {
+            apply()
+        } else {
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
+                apply()
             }
         }
     }

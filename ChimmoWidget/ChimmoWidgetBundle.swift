@@ -97,9 +97,9 @@ private struct TidestoneWidgetPaperBackground: View {
         let night = isNight || (scheme == .dark)
         if renderingMode == .fullColor {
             if night {
-                Color(.sRGB, red: 16 / 255.0, green: 23 / 255.0, blue: 24 / 255.0, opacity: 1.0)
+                Color(.sRGB, red: 12 / 255.0, green: 19 / 255.0, blue: 27 / 255.0, opacity: 1.0)
             } else {
-                Color(.sRGB, red: 248 / 255.0, green: 246 / 255.0, blue: 237 / 255.0, opacity: 1.0)
+                Color(.sRGB, red: 246 / 255.0, green: 243 / 255.0, blue: 235 / 255.0, opacity: 1.0)
             }
         } else {
             Color.clear
@@ -117,8 +117,8 @@ struct TidestoneHomeWidget: Widget {
                     TidestoneWidgetPaperBackground(isNight: entry.state.isNightAppearance)
                 }
         }
-        .configurationDisplayName(String(localized: "ts_widget_home_name", defaultValue: "石候 · 潮汐与白噪音"))
-        .description(String(localized: "ts_widget_home_desc", defaultValue: "三块礁石读出一段时间。直接在桌面或待机屏开始退潮专注、番茄循环或切换离线自然白噪音。"))
+        .configurationDisplayName(String(localized: "ts_widget_home_name", defaultValue: "咩哞 · 草甸天光与白噪音"))
+        .description(String(localized: "ts_widget_home_desc", defaultValue: "天光与流云读出一段时间。直接在桌面或待机屏开启专注时光、番茄节律或切换离线自然白噪音。"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
@@ -143,27 +143,27 @@ private struct TidestoneHomeWidgetView: View {
     }
 
     private var primaryInk: Color {
-        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0xECEBE4 : 0x223630)
+        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0xEEF2F5 : 0x20322C)
     }
 
     private var secondaryInk: Color {
-        isAccentedOrStandBy ? .secondary : pal.color(isNight ? 0x9BA69E : 0x565F57)
+        isAccentedOrStandBy ? .secondary : pal.color(isNight ? 0x9BB0BE : 0x56645D)
     }
 
     private var seaAccent: Color {
-        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0x7ECBC5 : 0x244D49)
+        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0x7CD4C2 : 0x2E5E4E)
     }
 
     private var rustAccent: Color {
-        isAccentedOrStandBy ? .primary : pal.color(pal.chopRustHex)
+        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0xF0A373 : 0xC46E42)
     }
 
     private var chipSurface: Color {
-        isAccentedOrStandBy ? Color.primary.opacity(0.10) : pal.color(isNight ? 0x1A2526 : 0xEAE8DD)
+        isAccentedOrStandBy ? Color.primary.opacity(0.10) : pal.color(isNight ? 0x162230 : 0xECE8DC)
     }
 
     private var contrastOnAccent: Color {
-        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0x090E0F : 0xFAF8F1)
+        isAccentedOrStandBy ? .primary : pal.color(isNight ? 0x0A1017 : 0xFCFBF7)
     }
 
     private var isActiveSession: Bool {
@@ -176,7 +176,7 @@ private struct TidestoneHomeWidgetView: View {
         }
         return entry.state.mode == .whiteNoise
             ? String(localized: "ts_begin_wn", defaultValue: "开启白噪音")
-            : String(localized: "ts_begin_ebb", defaultValue: "开始退潮")
+            : String(localized: "ts_begin_ebb", defaultValue: "开始专注")
     }
 
     var body: some View {
@@ -399,10 +399,10 @@ private struct TidestoneHomeWidgetView: View {
                     if !isAccentedOrStandBy {
                         TidestoneBrandCrestView(isNight: isNight, size: 19)
                     }
-                    Text(String(localized: "ts_brand_short", defaultValue: "石候"))
+                    Text(String(localized: "ts_brand_short", defaultValue: "咩哞"))
                         .font(.system(size: 16, weight: .bold, design: .serif))
                         .foregroundStyle(primaryInk)
-                    Text("Tidestone")
+                    Text("Mie & Mou")
                         .font(.system(size: 11.5, weight: .regular, design: .serif).italic())
                         .foregroundStyle(rustAccent)
                 }
@@ -421,30 +421,32 @@ private struct TidestoneHomeWidgetView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
 
-            // Mini Non-Numeric Tide Ruler Gauge
+            // Smooth Meadow Skylight Progress Ribbon
             GeometryReader { geo in
                 let w = max(1, geo.size.width)
-                let x = CGFloat(max(0.0, min(1.0, entry.ebbProgress))) * w
+                let p = CGFloat(max(0.0, min(1.0, entry.ebbProgress)))
+                let x = max(5, min(w - 5, p * w))
                 Canvas { ctx, size in
-                    let y = size.height * 0.72
-                    var line = Path()
-                    line.move(to: CGPoint(x: 0, y: y))
-                    line.addLine(to: CGPoint(x: size.width, y: y))
-                    ctx.stroke(line, with: .color(secondaryInk.opacity(0.28)), lineWidth: 1)
-                    for i in 0...20 {
-                        let tx = CGFloat(i) / 20.0 * size.width
-                        let th: CGFloat = i.isMultiple(of: 5) ? 7 : 3.5
-                        var tick = Path()
-                        tick.move(to: CGPoint(x: tx, y: y - th))
-                        tick.addLine(to: CGPoint(x: tx, y: y))
-                        ctx.stroke(tick, with: .color(secondaryInk.opacity(i.isMultiple(of: 5) ? 0.6 : 0.3)), lineWidth: 1)
-                    }
-                    var ptr = Path()
-                    ptr.move(to: CGPoint(x: x - 4, y: y - 12))
-                    ptr.addLine(to: CGPoint(x: x + 4, y: y - 12))
-                    ptr.addLine(to: CGPoint(x: x, y: y - 5))
-                    ptr.closeSubpath()
-                    ctx.fill(ptr, with: .color(rustAccent))
+                    let midY = size.height * 0.5
+                    let trackRect = CGRect(x: 0, y: midY - 2.0, width: size.width, height: 4.0)
+                    ctx.fill(Path(roundedRect: trackRect, cornerRadius: 2.0), with: .color(secondaryInk.opacity(0.18)))
+
+                    let fillRect = CGRect(x: 0, y: midY - 2.0, width: max(4.0, x), height: 4.0)
+                    ctx.fill(
+                        Path(roundedRect: fillRect, cornerRadius: 2.0),
+                        with: .linearGradient(
+                            Gradient(colors: [seaAccent.opacity(0.75), rustAccent]),
+                            startPoint: CGPoint(x: 0, y: midY),
+                            endPoint: CGPoint(x: max(8.0, x), y: midY)
+                        )
+                    )
+
+                    let halo = CGRect(x: x - 6.5, y: midY - 6.5, width: 13.0, height: 13.0)
+                    ctx.fill(Path(ellipseIn: halo), with: .color(rustAccent.opacity(0.24)))
+                    let bead = CGRect(x: x - 4.0, y: midY - 4.0, width: 8.0, height: 8.0)
+                    ctx.fill(Path(ellipseIn: bead), with: .color(rustAccent))
+                    let core = CGRect(x: x - 1.8, y: midY - 1.8, width: 3.6, height: 3.6)
+                    ctx.fill(Path(ellipseIn: core), with: .color(contrastOnAccent.opacity(0.90)))
                 }
             }
             .frame(height: 16)
@@ -510,7 +512,7 @@ private struct TidestoneHomeWidgetView: View {
                             .font(.system(size: 11, weight: .bold))
                         Text(isActiveSession
                              ? String(localized: "action_pause", defaultValue: "暂停")
-                             : String(localized: "ts_start_ebb", defaultValue: "退潮"))
+                             : String(localized: "ts_start_ebb", defaultValue: "专注"))
                             .font(.system(size: 12, weight: .bold, design: .serif))
                             .lineLimit(1)
                     }
@@ -545,8 +547,8 @@ struct TidestoneLockWidget: Widget {
             TidestoneLockWidgetView(entry: entry)
                 .containerBackground(for: .widget) { Color.clear }
         }
-        .configurationDisplayName(String(localized: "ts_widget_lock_name", defaultValue: "石候 · 锁屏三石读潮"))
-        .description(String(localized: "ts_widget_lock_desc", defaultValue: "在锁屏以露出的礁石数量安静读出专注与番茄进度，点击直达满屏静观。"))
+        .configurationDisplayName(String(localized: "ts_widget_lock_name", defaultValue: "咩哞 · 锁屏天光进度"))
+        .description(String(localized: "ts_widget_lock_desc", defaultValue: "在锁屏以三枚天光星点安静读出专注与番茄进度，点击直达满屏静观。"))
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }
@@ -558,7 +560,7 @@ private struct TidestoneLockWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            Text("\(String(localized: "ts_brand_short", defaultValue: "石候")) · \(entry.statusBadge) · \(entry.state.washDescriptor.title)")
+            Text("\(String(localized: "ts_brand_short", defaultValue: "咩哞")) · \(entry.statusBadge) · \(entry.state.washDescriptor.title)")
                 .widgetURL(TidestoneLinks.fullScreen)
 
         case .accessoryCircular:
@@ -600,7 +602,7 @@ private struct TidestoneLockWidgetView: View {
                     .frame(width: 22, height: 15)
                     .widgetAccentable()
 
-                    Text("\(String(localized: "ts_brand_short", defaultValue: "石候")) · \(entry.statusBadge)")
+                    Text("\(String(localized: "ts_brand_short", defaultValue: "咩哞")) · \(entry.statusBadge)")
                         .font(.system(size: 13, weight: .bold, design: .serif))
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
@@ -613,26 +615,15 @@ private struct TidestoneLockWidgetView: View {
                     .minimumScaleFactor(0.85)
 
                 Canvas { ctx, size in
-                    let y = size.height - 1.5
-                    var base = Path()
-                    base.move(to: CGPoint(x: 0, y: y))
-                    base.addLine(to: CGPoint(x: size.width, y: y))
-                    ctx.stroke(base, with: .color(.secondary.opacity(0.32)), lineWidth: 1)
-                    for i in 0...16 {
-                        let tx = CGFloat(i) / 16.0 * size.width
-                        let th: CGFloat = i.isMultiple(of: 4) ? 5.5 : 3.0
-                        var tick = Path()
-                        tick.move(to: CGPoint(x: tx, y: y - th))
-                        tick.addLine(to: CGPoint(x: tx, y: y))
-                        ctx.stroke(tick, with: .color(.secondary.opacity(i.isMultiple(of: 4) ? 0.72 : 0.36)), lineWidth: 1)
-                    }
-                    let px = CGFloat(max(0.0, min(1.0, entry.ebbProgress))) * size.width
-                    var ptr = Path()
-                    ptr.move(to: CGPoint(x: px - 3.5, y: 0.5))
-                    ptr.addLine(to: CGPoint(x: px + 3.5, y: 0.5))
-                    ptr.addLine(to: CGPoint(x: px, y: 5.5))
-                    ptr.closeSubpath()
-                    ctx.fill(ptr, with: .color(.primary))
+                    let midY = size.height * 0.5
+                    let track = CGRect(x: 0, y: midY - 1.5, width: size.width, height: 3.0)
+                    ctx.fill(Path(roundedRect: track, cornerRadius: 1.5), with: .color(.secondary.opacity(0.28)))
+                    let p = CGFloat(max(0.0, min(1.0, entry.ebbProgress)))
+                    let px = max(3.5, min(size.width - 3.5, p * size.width))
+                    let filled = CGRect(x: 0, y: midY - 1.5, width: max(3.0, px), height: 3.0)
+                    ctx.fill(Path(roundedRect: filled, cornerRadius: 1.5), with: .color(.primary.opacity(0.85)))
+                    let bead = CGRect(x: px - 3.5, y: midY - 3.5, width: 7.0, height: 7.0)
+                    ctx.fill(Path(ellipseIn: bead), with: .color(.primary))
                 }
                 .frame(height: 11)
                 .widgetAccentable()
@@ -653,8 +644,8 @@ struct TidestoneLiveActivity: Widget {
         } dynamicIsland: { context in
             let shared = context.state.asSharedState
             let stage = shared.stage(at: Date())
-            let seaTeal = Color(.sRGB, red: 126 / 255.0, green: 203 / 255.0, blue: 197 / 255.0, opacity: 1.0)
-            let rust = Color(.sRGB, red: 217 / 255.0, green: 107 / 255.0, blue: 78 / 255.0, opacity: 1.0)
+            let seaTeal = Color(.sRGB, red: 124 / 255.0, green: 212 / 255.0, blue: 194 / 255.0, opacity: 1.0)
+            let rust = Color(.sRGB, red: 240 / 255.0, green: 163 / 255.0, blue: 115 / 255.0, opacity: 1.0)
 
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -720,7 +711,7 @@ struct TidestoneLiveActivity: Widget {
                             .buttonStyle(.plain)
                             .accessibilityLabel(
                                 shared.phase.isRestFlood
-                                    ? String(localized: "ts_begin_ebb", defaultValue: "开始退潮")
+                                    ? String(localized: "ts_begin_ebb", defaultValue: "开始专注")
                                     : String(localized: "ts_island_rest_short", defaultValue: "休整")
                             )
                         }
@@ -737,7 +728,7 @@ struct TidestoneLiveActivity: Widget {
                         .accessibilityLabel(
                             isIslandActive
                                 ? String(localized: "action_pause", defaultValue: "暂停")
-                                : String(localized: "ts_begin_ebb", defaultValue: "开始退潮")
+                                : String(localized: "ts_begin_ebb", defaultValue: "开始专注")
                         )
                     }
                     .padding(.top, 4)
@@ -778,8 +769,8 @@ private struct TidestoneLockScreenBannerView: View {
         let now = Date()
         let ebb = shared.ebbProgress(at: now)
         let stage = shared.stage(at: now)
-        let seaTeal = Color(.sRGB, red: 126 / 255.0, green: 203 / 255.0, blue: 197 / 255.0, opacity: 1.0)
-        let rust = Color(.sRGB, red: 217 / 255.0, green: 107 / 255.0, blue: 78 / 255.0, opacity: 1.0)
+        let seaTeal = Color(.sRGB, red: 124 / 255.0, green: 212 / 255.0, blue: 194 / 255.0, opacity: 1.0)
+        let rust = Color(.sRGB, red: 240 / 255.0, green: 163 / 255.0, blue: 115 / 255.0, opacity: 1.0)
         let active = (shared.mode == .whiteNoise) ? shared.isPlayingAudio : shared.phase.isRunning
 
         HStack(spacing: 12) {
@@ -795,11 +786,11 @@ private struct TidestoneLockScreenBannerView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text("\(String(localized: "ts_brand_short", defaultValue: "石候")) · \(shared.statusBadgeText(at: now))")
+                    Text("\(String(localized: "ts_brand_short", defaultValue: "咩哞")) · \(shared.statusBadgeText(at: now))")
                         .font(.system(size: 15, weight: .bold, design: .serif))
                         .foregroundStyle(.white)
                     if shared.mode == .pomodoro {
-                        Text(String(format: String(localized: "ts_pomo_cycle_tag_fmt", defaultValue: "第%lld潮"), Int64(shared.pomodoroCycleIndex)))
+                        Text(String(format: String(localized: "ts_pomo_cycle_tag_fmt", defaultValue: "第%lld节"), Int64(shared.pomodoroCycleIndex)))
                             .font(.system(size: 10.5, weight: .bold))
                             .foregroundStyle(rust)
                     }
@@ -837,12 +828,12 @@ private struct TidestoneLockScreenBannerView: View {
                     ? String(localized: "action_pause", defaultValue: "暂停")
                     : (shared.mode == .whiteNoise
                        ? String(localized: "ts_begin_wn", defaultValue: "开启白噪音")
-                       : String(localized: "ts_begin_ebb", defaultValue: "开始退潮"))
+                       : String(localized: "ts_begin_ebb", defaultValue: "开始专注"))
             )
         }
         .padding(14)
         .opacity(dim ? 0.86 : 1.0)
-        .activityBackgroundTint(Color(.sRGB, red: 11 / 255.0, green: 17 / 255.0, blue: 18 / 255.0, opacity: dim ? 0.96 : 0.94))
+        .activityBackgroundTint(Color(.sRGB, red: 12 / 255.0, green: 19 / 255.0, blue: 27 / 255.0, opacity: dim ? 0.96 : 0.94))
         .activitySystemActionForegroundColor(.white)
     }
 }
@@ -870,20 +861,20 @@ struct TidestoneWhiteNoiseControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "tidestone.control.whitenoise", provider: TidestoneWhiteNoiseValueProvider()) { isOn in
             ControlWidgetToggle(
-                String(localized: "ts_ctrl_wn_title", defaultValue: "石候白噪音"),
+                String(localized: "ts_ctrl_wn_title", defaultValue: "咩哞白噪音"),
                 isOn: isOn,
                 action: SetTidestoneWhiteNoiseIntent()
             ) { running in
                 Label(
                     running
-                        ? String(localized: "ts_ctrl_wn_on", defaultValue: "听海中")
+                        ? String(localized: "ts_ctrl_wn_on", defaultValue: "聆听中")
                         : String(localized: "ts_ctrl_wn_off", defaultValue: "白噪音"),
-                    systemImage: "water.waves"
+                    systemImage: "wind"
                 )
             }
-            .tint(Color(.sRGB, red: 36 / 255.0, green: 77 / 255.0, blue: 73 / 255.0, opacity: 1.0))
+            .tint(Color(.sRGB, red: 46 / 255.0, green: 94 / 255.0, blue: 78 / 255.0, opacity: 1.0))
         }
-        .displayName(LocalizedStringResource("石候白噪音"))
+        .displayName(LocalizedStringResource("咩哞白噪音"))
         .description(LocalizedStringResource("在控制中心、锁屏或操作按钮一键开关纯离线自然白噪音。"))
     }
 }
@@ -892,20 +883,20 @@ struct TidestoneFocusControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "tidestone.control.focus", provider: TidestoneFocusValueProvider()) { isRunning in
             ControlWidgetToggle(
-                String(localized: "ts_ctrl_focus_title", defaultValue: "石候退潮专注"),
+                String(localized: "ts_ctrl_focus_title", defaultValue: "咩哞专注时光"),
                 isOn: isRunning,
                 action: SetTidestoneFocusIntent()
             ) { running in
                 Label(
                     running
-                        ? String(localized: "ts_ctrl_focus_on", defaultValue: "退潮中")
-                        : String(localized: "ts_ctrl_focus_off", defaultValue: "开始退潮"),
-                    systemImage: "hourglass"
+                        ? String(localized: "ts_ctrl_focus_on", defaultValue: "专注中")
+                        : String(localized: "ts_ctrl_focus_off", defaultValue: "开始专注"),
+                    systemImage: "sun.horizon.fill"
                 )
             }
-            .tint(Color(.sRGB, red: 156 / 255.0, green: 75 / 255.0, blue: 50 / 255.0, opacity: 1.0))
+            .tint(Color(.sRGB, red: 196 / 255.0, green: 110 / 255.0, blue: 66 / 255.0, opacity: 1.0))
         }
-        .displayName(LocalizedStringResource("石候退潮专注"))
-        .description(LocalizedStringResource("在控制中心、锁屏或操作按钮一键开启退潮专注并同步礁石进度。"))
+        .displayName(LocalizedStringResource("咩哞专注时光"))
+        .description(LocalizedStringResource("在控制中心、锁屏或操作按钮一键开启专注时光并同步天光进度。"))
     }
 }

@@ -42,6 +42,9 @@ UNDECLARED_KEYBOARDS_RE = re.compile(r"\bactiveInputModes\b")
 LOCALIZED_KEY_RE = re.compile(r'String\(\s*localized:\s*"([^"]+)"')
 UNSAFE_JS_SINK_RE = re.compile(r"\b(eval\s*\(|document\.write\s*\(|new\s+Function\s*\()")
 LOCAL_USER_LINK_RE = re.compile(r"file:///Users/")
+LEGACY_BRAND_LEAK_RE = re.compile(
+    r"(\u77f3\u5019|\u5b64\u7901\u4e0e\u77f3\u5f84|\u6731\u7802\u65b9\u5370|\u6f6e\u7b3a|\u9732\u51fa\u7684\u7901\u77f3|\u542c\u6d77\u4e2d|\u7b2c%lld\u6f6e)"
+)
 
 
 def _iter_workspace_files() -> list[Path]:
@@ -294,6 +297,49 @@ def check_web_and_docs() -> list[str]:
     return errs
 
 
+def check_meadow_brand_and_vector_purity() -> list[str]:
+    errs: list[str] = []
+    canvas_path = ROOT / "Shared/TidestonePrintCanvas.swift"
+    if canvas_path.exists():
+        for idx, line in enumerate(canvas_path.read_text(encoding="utf-8").splitlines(), 1):
+            if "addRect(" in line and not line.strip().startswith("//"):
+                errs.append(f"Forbidden pixel-grid addRect() regression at Shared/TidestonePrintCanvas.swift:{idx}")
+
+    web_index = ROOT / "docs/index.html"
+    if web_index.exists():
+        for idx, line in enumerate(web_index.read_text(encoding="utf-8").splitlines(), 1):
+            if "createImageData" in line:
+                errs.append(f"Forbidden pixel-grid createImageData regression at docs/index.html:{idx}")
+
+    brand_targets: list[Path] = [
+        ROOT / "Chimmo/Resources/Localizable.xcstrings",
+        ROOT / "Chimmo/Resources/InfoPlist.xcstrings",
+        ROOT / "README.md",
+        ROOT / "Tools/asc.py",
+    ]
+    docs_dir = ROOT / "docs"
+    if docs_dir.is_dir():
+        brand_targets.extend(sorted(docs_dir.glob("*.html")))
+
+    for fp in brand_targets:
+        if not fp.exists():
+            continue
+        rel = fp.relative_to(ROOT).as_posix()
+        for idx, line in enumerate(fp.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            m = LEGACY_BRAND_LEAK_RE.search(line)
+            if m:
+                errs.append(f"Legacy brand leak '{m.group(1)}' at {rel}:{idx}")
+
+    for fp in _iter_swift_files():
+        rel = fp.relative_to(ROOT).as_posix()
+        for idx, line in enumerate(fp.read_text(encoding="utf-8").splitlines(), 1):
+            if "String(localized:" in line:
+                m = LEGACY_BRAND_LEAK_RE.search(line)
+                if m:
+                    errs.append(f"Legacy brand leak '{m.group(1)}' in localized default at {rel}:{idx}")
+    return errs
+
+
 def check_git_hygiene() -> list[str]:
     if not (ROOT / ".git").exists():
         return []
@@ -369,6 +415,7 @@ def main() -> int:
         ("localizable_xcstrings", check_localizable_xcstrings()),
         ("app_icons_spec", check_app_icons()),
         ("web_and_docs", check_web_and_docs()),
+        ("meadow_brand_vector_purity", check_meadow_brand_and_vector_purity()),
         ("git_hygiene", check_git_hygiene()),
         ("python_tools_and_tests", check_python_tools_and_tests()),
     ]

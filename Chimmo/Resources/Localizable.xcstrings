@@ -398,13 +398,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soft non-startling overtone chime when Stone 2 emerges at Half Tide and Stone 3 connects at Low Strand"
+            "value": "Soft non-startling felt overtone chime at Mid-Sky Cloud Drift and Amber Dusk"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "半潮露第二石、潮尽三石连岸时轻响一缕不惊扰的泛音"
+            "value": "天光过半与暮合收尾时轻响一缕不惊扰的毛毡泛音"
           }
         }
       }
@@ -415,13 +415,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidal Milestone Harmonics"
+            "value": "Skylight Stage Chimes"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "潮汐节点泛音"
+            "value": "天光阶段泛音"
           }
         }
       }
@@ -500,13 +500,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle tactile pulse when scrubbing the Tide Ruler or as reef stones emerge"
+            "value": "Gentle tactile pulse when scrubbing the Skylight Track or entering a new stage"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换心情、拨动潮尺或新石浮出时轻柔振动"
+            "value": "切换心情、拨动天光或进入新阶段时轻柔振动"
           }
         }
       }
@@ -1180,13 +1180,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Draws from bookmaking and print mounting, leaving quiet paper margins and colophon breath."
+            "value": "Draws from classic nature picture books, leaving generous visual breathing room for skylight and wind."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "借鉴书籍、画册与版画装裱的排版秩序，留出安静呼吸的纸边与题记。"
+            "value": "借鉴经典自然绘本与艺术画册的呼吸秩序，把大面积视觉空间留给光影与风。"
           }
         }
       }
@@ -1197,13 +1197,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Editorial Design"
+            "value": "Storybook Breathing Room"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "编辑式设计"
+            "value": "绘本式留白"
           }
         }
       }
@@ -1214,13 +1214,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minimal yet warm, restrained yet personal—replacing cold gauges with three reef stones and gentle sound."
+            "value": "Minimal yet warm—replacing anxious countdown gauges with hillside skylight, drifting clouds, and Mie & Mou."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "极简但不冷漠，克制但不失去个性。以三块礁石与温润声景取代冰冷仪表。"
+            "value": "极简但不冰冷。以山坡草甸的天光云影与咩哞陪伴取代焦虑跳秒仪表。"
           }
         }
       }
@@ -1248,13 +1248,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Embraces deckled paper edges, organic rock contours, and woodcut marks so time reveals itself naturally."
+            "value": "Follows the gentle progression of morning glow, drifting clouds, dusk, and rain so time unfolds calmly."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "接纳手工撕边、不规则等高岩纹与版画刀触痕迹，让时间自然显露。"
+            "value": "顺应晨光、流云、暮色与雨风的柔和演进，让一段时间的流逝安静可感。"
           }
         }
       }
@@ -1265,13 +1265,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wabi-Sabi Aesthetics"
+            "value": "Natural Cadence"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "侘寂美学"
+            "value": "自然呼吸节律"
           }
         }
       }
@@ -1282,13 +1282,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Builds tactile warmth through cotton paper grain, mineral sea teal, cinnabar seal ink, and felt piano."
+            "value": "Builds genuine emotional warmth through matte porcelain, meadow sage, golden dusk light, and felt piano overtones."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过宣纸肌理、矿石青绿、朱砂印泥与毛毡琴音建立真实可触的情感温度。"
+            "value": "以温润素瓷、草木青绿、晨昏暖光与毛毡钢琴泛音建立真实可触的情感温度。"
           }
         }
       }
@@ -1299,13 +1299,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm Minimalism"
+            "value": "Warm Tactile Craft"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "温暖极简主义"
+            "value": "温暖器物质感"
           }
         }
       }
@@ -3067,13 +3067,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Microphone access is used strictly on-demand during Hum Pitch Tuning to compute vocal fundamental (Hz) in RAM—never written to disk or uploaded.\n2. Photos add-only access is used strictly when you tap Save Tide Postcard to write a locally rendered 1200x1540 static PNG, never reading existing photos.\n3. Both the main app and Tidestone Widget declare only Required Reason APIs CA92.1 (app preferences), 1C8F.1 (on-device App Group tidal sync), and 35F9.1 (monotonic timer calibration)."
+            "value": "1. Microphone access is used strictly on-demand during Hum Pitch Tuning to compute vocal fundamental (Hz) in RAM—never written to disk or uploaded.\n2. Photos add-only access is used strictly when you tap Save Keepsake to write a locally rendered 1200x1540 static PNG Meadow Keepsake, never reading existing photos.\n3. Both the main app and Mie & Mou Widget declare only Required Reason APIs CA92.1 (app preferences), 1C8F.1 (on-device App Group progress sync), and 35F9.1 (monotonic timer calibration)."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. 麦克风仅在您主动开启「跟着轻哼调音高」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「保存潮笺」时将本地绘制的 1200×1540 静态 PNG 潮笺写入相册，绝不读取既有照片。\n3. 主应用与石候桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1（应用内偏好）、1C8F.1（主应用与本机 Widget 扩展共享潮汐状态）与 35F9.1（单调时钟运行时间片校准）三项本机必要 API。"
+            "value": "1. 麦克风仅在您主动开启「跟着轻哼调音高」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「保存留影」时将本地绘制的 1200×1540 静态 PNG 草甸留影卡片写入相册，绝不读取既有照片。\n3. 主应用与桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1（应用内偏好）、1C8F.1（主应用与本机 Widget 扩展共享进度状态）与 35F9.1（单调时钟运行时间片校准）三项本机必要 API。"
           }
         }
       }
@@ -3237,13 +3237,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You may freely save and share 1200x1540 static PNG Tide Postcards imprinted locally on device; do not use generated cards or audio for misleading medical claims."
+            "value": "You may freely save and share 1200x1540 static PNG Meadow Keepsake cards rendered locally on device; do not use generated cards or audio for misleading medical claims."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "您可自由导出保存本地印制的 1200×1540 静态 PNG 潮笺并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。"
+            "value": "您可自由导出保存本地生成的 1200×1540 静态 PNG 草甸留影卡片并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。"
           }
         }
       }
@@ -7266,13 +7266,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone"
+            "value": "Listen"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候"
+            "value": "聆听"
           }
         }
       }
@@ -7725,7 +7725,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full-Screen Tide"
+            "value": "Full-Screen View"
           }
         },
         "zh-Hans": {
@@ -7742,13 +7742,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portrait & landscape always-on woodcut tidal clock with one-tap white noise and Pomodoro switching"
+            "value": "Portrait & landscape always-on meadow skylight window with one-tap white noise and Pomodoro switching"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "横竖屏自适应常亮版画潮汐钟，轻点随时切白噪音与番茄潮汐"
+            "value": "横竖屏自适应常亮山坡天光视窗，轻点随时切白噪音与番茄节律"
           }
         }
       }
@@ -7759,13 +7759,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Three-stone tide reading, four Calm Technology design pillars, and Home/Lock Widget guide"
+            "value": "Three-stage skylight time perception, Calm Technology design pillars, and Home/Lock Widget guide"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三石读潮法、平静技术四维美学与桌面/锁屏 Widget 安放指南"
+            "value": "三段天光感知、平静技术美学与桌面/锁屏小组件安放指南"
           }
         }
       }
@@ -7776,13 +7776,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imprint the live intertidal woodcut and an inscription into a 1200x1540 offline Tide Postcard"
+            "value": "Capture the live meadow skylight scene and a personal line into a 1200x1540 offline Meadow Keepsake"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将眼前真实水位版画与一句话印制成离线高清潮笺存入相册"
+            "value": "将眼前山坡天光绘本与一句话生成离线高清草甸留影卡片存入相册"
           }
         }
       }
@@ -7793,13 +7793,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Begin Ebb"
+            "value": "Begin Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开始退潮"
+            "value": "开始专注"
           }
         }
       }
@@ -7810,13 +7810,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start Pomodoro Tide"
+            "value": "Start Pomodoro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启番茄潮"
+            "value": "开启番茄"
           }
         }
       }
@@ -7844,13 +7844,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone"
+            "value": "Mie & Mou"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候"
+            "value": "咩哞"
           }
         }
       }
@@ -7861,13 +7861,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Begin Ebb"
+            "value": "Begin Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开始退潮"
+            "value": "开始专注"
           }
         }
       }
@@ -7878,13 +7878,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ebbing"
+            "value": "Focusing"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退潮中"
+            "value": "专注中"
           }
         }
       }
@@ -7895,13 +7895,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone Focus Ebb"
+            "value": "Mie & Mou Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候退潮专注"
+            "value": "咩哞专注时光"
           }
         }
       }
@@ -7935,7 +7935,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "听海中"
+            "value": "聆听中"
           }
         }
       }
@@ -7946,13 +7946,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone White Noise"
+            "value": "Mie & Mou White Noise"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候白噪音"
+            "value": "咩哞白噪音"
           }
         }
       }
@@ -7963,13 +7963,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set an ebb duration (1 to 180 minutes)"
+            "value": "Set a focus span (1 to 180 minutes)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "设定一段退潮时间（1 至 180 分钟）"
+            "value": "设定一段专注天光（1 至 180 分钟）"
           }
         }
       }
@@ -8065,13 +8065,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The tide is slowly rising back. Rest your eyes and shoulders until the next ebb."
+            "value": "Skylight softens gently for a breather. Rest your eyes and shoulders before the next focus span."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "潮水正缓缓回漫，放松视线与肩膀，等下一轮退潮。"
+            "value": "天光正轻缓回舒，放松视线与肩膀，等下一段专注。"
           }
         }
       }
@@ -8082,13 +8082,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld min Ebb"
+            "value": "%lld min Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld 分钟退潮"
+            "value": "%lld 分钟专注"
           }
         }
       }
@@ -8116,13 +8116,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mounted"
+            "value": "Framed"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纸框装裱"
+            "value": "绘本视窗"
           }
         }
       }
@@ -8133,13 +8133,29 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open Tidestone Full-Screen Quiet View"
+            "value": "Open Meadow Full-Screen Quiet View"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "进入石候满屏静观"
+            "value": "进入山坡满屏静观"
+          }
+        }
+      }
+    },
+    "ts_fullscreen_plate_vo_hint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to toggle controls; swipe up or down to adjust brightness or skylight progress"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点唤出或收起控制栏，上下轻扫调节静观亮度或天光"
           }
         }
       }
@@ -8167,13 +8183,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reading Time by Three Stones"
+            "value": "Three Skylight Stages"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三石读潮法"
+            "value": "三段天光感知"
           }
         }
       }
@@ -8201,13 +8217,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set this sea at the corner of your view. Three stones are enough to read a span of time."
+            "value": "Set this hillside at the corner of your view. Skylight and drifting clouds are enough to read a span of time."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把这片海放在视野一角。三块石头，足够读出一段时间。"
+            "value": "把这片山坡放在视野一角。天光与流云，足够读出一段时间。"
           }
         }
       }
@@ -8218,13 +8234,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone Notes · Reading the Tide"
+            "value": "Mie & Mou Guide · Skylight & Calm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候手记 · 如何读潮"
+            "value": "咩哞手记 · 天光与静听"
           }
         }
       }
@@ -8252,13 +8268,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One shared intertidal woodcut plate"
+            "value": "Continuous morning-to-dusk vector skylight"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "共用一张原创地形底版"
+            "value": "晨昏光影连续推移"
           }
         }
       }
@@ -8269,13 +8285,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the print on Home to enter Full Screen. Prop your phone sideways as an ambient tidal desk clock; tap anywhere to switch white noise, focus, or Pomodoro, and tap Remaining only when you want exact minutes."
+            "value": "Tap the meadow window on Home to enter Full Screen. Prop your phone sideways as an ambient desk skylight; tap anywhere to switch white noise, focus, or Pomodoro, and tap Remaining only when you want exact minutes."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点首页版画即入满屏。横放桌边支架可作全屏版画潮汐钟；轻点画面随时切白噪音、专注或番茄循环，想看精确分钟再点「看余时」。"
+            "value": "轻点首页山坡视窗即入满屏。横放桌边支架可作常亮微缩自然绘本窗；轻点画面随时切白噪音、专注或番茄节律，想看精确分钟再点「看余时」。"
           }
         }
       }
@@ -8303,13 +8319,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "While you work in other apps, the Dynamic Island skips ticking seconds and quietly shows 1 to 3 emerged reef stones; in Pomodoro mode, ebb guides focus and flood guides rest with a gentle felt-piano fifth chime."
+            "value": "While you work in other apps, the Dynamic Island skips ticking seconds and quietly shows 1 to 3 skylight pearls; in Pomodoro mode, focus and rest connect gently with a felt-piano fifth chime."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切去处理其他工作时，灵动岛默认不显示催促读秒，只以露出的 1 至 3 块礁石安静提示进度；番茄模式下退潮专注、涨潮休整，以五度毛毡琴音温和衔接。"
+            "value": "切去处理其他工作时，灵动岛默认不显示催促读秒，只以 1 至 3 枚天光星点安静提示进度；番茄模式下专注与小憩以五度毛毡琴音温和衔接。"
           }
         }
       }
@@ -8320,13 +8336,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dynamic Island Reef & Pomodoro Tides"
+            "value": "Dynamic Island Skylight & Pomodoro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "灵动岛礁石与番茄涨退潮"
+            "value": "灵动岛天光与番茄节律"
           }
         }
       }
@@ -8337,13 +8353,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Long-press your iPhone Home Screen, tap '+', and search 'Mie & Mou' to add Small, Medium, or Large Tidestone widgets. Start an ebb, toggle Pomodoro, or cycle rain and ocean white noise directly from your Home Screen or StandBy."
+            "value": "Long-press your iPhone Home Screen, tap \"+\", and search \"Mie & Mou\" to add Small, Medium, or Large widgets. Start focus, toggle Pomodoro, or cycle rain and stream white noise directly from Home Screen or StandBy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号「石候潮汐」组件。无需打开应用，直接在桌面点按即可开始退潮、切换番茄或换细雨/海浪白噪音。"
+            "value": "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号桌面组件。无需打开应用，直接在桌面点按即可开启专注、切换番茄或换细雨/溪流白噪音。"
           }
         }
       }
@@ -8388,13 +8404,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imprint Now"
+            "value": "Keepsake"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收在此刻"
+            "value": "留影"
           }
         }
       }
@@ -8405,13 +8421,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Capture this moment as a Tide Postcard"
+            "value": "Capture this moment as a Meadow Keepsake"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收在此刻并印制潮笺"
+            "value": "记下此刻草甸留影卡片"
           }
         }
       }
@@ -8422,13 +8438,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou · A Tidal Soundscape Clock"
+            "value": "Meadow Skylight & Offline Soundscapes"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 一枚潮汐声景钟"
+            "value": "山坡天光与离线自然声景"
           }
         }
       }
@@ -8439,13 +8455,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leave a span of time for what is at hand. Look up to see how far the tide has ebbed."
+            "value": "Leave a span of time for what is at hand. Look up to see how far skylight has crossed the hillside."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "留一段时间给手边的事。抬眼，看潮退了多远。"
+            "value": "留一段时间给手边的事。抬眼，看天光漫过山坡。"
           }
         }
       }
@@ -8456,13 +8472,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Focus while the tide ebbs; drop your shoulders and rest as the tide rises back."
+            "value": "Focus as skylight glides across the meadow; drop your shoulders and rest during the breeze breather."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退潮时专注手边事，涨潮时松肩歇口气。"
+            "value": "天光移步时专注手边事，晴风回舒时松肩歇口气。"
           }
         }
       }
@@ -8473,13 +8489,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No countdown. Let this quiet sea and natural sound rest at the edge of your view."
+            "value": "No countdown. Let hillside wind, natural sound, and Mie & Mou keep you quiet company."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不设倒计时。让这片海与自然声安静留在视野一角。"
+            "value": "不设倒计时。让山坡风声与咩哞安静陪在手边。"
           }
         }
       }
@@ -8524,13 +8540,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Focus Ebb"
+            "value": "Focus Span"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "专注退潮"
+            "value": "专注时光"
           }
         }
       }
@@ -8558,13 +8574,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomodoro Tide"
+            "value": "Pomodoro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "番茄潮汐"
+            "value": "番茄节律"
           }
         }
       }
@@ -8643,13 +8659,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ebb Focus · Flood Rest · Mountain Wind & Warm Piano"
+            "value": "Skylight Focus · Breeze Rest · Mountain Wind & Warm Piano"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退潮专注 · 涨潮休整 · 山风与温暖琴音"
+            "value": "天光专注 · 晴风小憩 · 山风与温暖琴音"
           }
         }
       }
@@ -8660,13 +8676,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomodoro Tide · 25m Focus"
+            "value": "Pomodoro · 25m Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "番茄潮汐 · 25 分专注"
+            "value": "番茄节律 · 25 分专注"
           }
         }
       }
@@ -8677,13 +8693,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your pace: read time quietly through a receding woodcut tide, or listen to offline white noise and chamber piano."
+            "value": "Choose your pace: sense time quietly through hillside skylight and drifting clouds, or listen to offline white noise and chamber piano."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点选当下场景：用版画潮水退落感知时间，或开启纯离线白噪音与轻音乐。"
+            "value": "点选当下场景：用山坡天光与流云感知时间，或开启纯离线白噪音与室内乐。"
           }
         }
       }
@@ -8711,13 +8727,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lone Reef & Causeway"
+            "value": "Meadow & Skylight"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "孤礁与石径"
+            "value": "山坡与天光"
           }
         }
       }
@@ -8745,13 +8761,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone intertidal woodcut canvas"
+            "value": "Mie & Mou meadow skylight storybook window"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候潮间带版画画布"
+            "value": "咩哞山坡草甸天光绘本视窗"
           }
         }
       }
@@ -8762,13 +8778,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brisk Tide 15·3"
+            "value": "Brisk Span 15·3"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻快短潮 15·3"
+            "value": "轻快短节 15·3"
           }
         }
       }
@@ -8796,13 +8812,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deep Tide 45·10"
+            "value": "Deep Span 45·10"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "深度长潮 45·10"
+            "value": "深度长节 45·10"
           }
         }
       }
@@ -8813,13 +8829,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide %lld/%lld"
+            "value": "Span %lld/%lld"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第 %lld/%lld 潮"
+            "value": "第 %lld/%lld 节"
           }
         }
       }
@@ -8830,13 +8846,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide %lld · Skip"
+            "value": "Span %lld · Skip"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第%lld潮 · 跳段"
+            "value": "第%lld节 · 跳段"
           }
         }
       }
@@ -8847,13 +8863,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide %lld"
+            "value": "Span %lld"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第%lld潮"
+            "value": "第%lld节"
           }
         }
       }
@@ -8864,13 +8880,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ebb Focus · Flood Rest (Min)"
+            "value": "Focus Span · Breeze Rest (Min)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退潮专注 · 涨潮休整（分钟）"
+            "value": "专注天光 · 晴风小憩（分钟）"
           }
         }
       }
@@ -8881,13 +8897,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide %lld/%lld · %lld completed today"
+            "value": "Span %lld/%lld · %lld completed today"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第 %lld/%lld 潮 · 今日已完成 %lld 潮"
+            "value": "第 %lld/%lld 节 · 今日已完成 %lld 节"
+          }
+        }
+      }
+    },
+    "ts_postcard_delete_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Keepsake"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此留影"
+          }
+        }
+      }
+    },
+    "ts_postcard_delete_confirm_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "确认删除"
+          }
+        }
+      }
+    },
+    "ts_postcard_delete_confirm_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this offline keepsake from your Meadow Gallery?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要从草甸留影馆删除这张离线留影吗？"
+          }
+        }
+      }
+    },
+    "ts_postcard_edit_note_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑手记"
           }
         }
       }
@@ -8898,13 +8982,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone in Mie & Mou · 100% On-Device Tidal Soundscape"
+            "value": "Mie & Mou · 100% On-Device Meadow Skylight & Natural Soundscapes"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候 · Tidestone in Mie & Mou · 100% 本地离线声景钟"
+            "value": "咩哞 · Mie & Mou · 100% 本地离线山坡天光与自然声景"
           }
         }
       }
@@ -8915,13 +8999,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MIE & MOU · TIDESTONE IMPRINT"
+            "value": "MIE & MOU · MEADOW KEEPSAKE"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 石候潮笺"
+            "value": "咩哞 · 草甸留影"
           }
         }
       }
@@ -8932,13 +9016,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Focus Ebb %lld min · Ebb %lld%%"
+            "value": "Focus Span %lld min · Skylight %lld%%"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "专注退潮 %lld 分钟 · 潮位 %lld%%"
+            "value": "专注时光 %lld 分钟 · 天光 %lld%%"
           }
         }
       }
@@ -8949,13 +9033,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pomodoro Tide %lld min · Tide %lld Today"
+            "value": "Pomodoro %lld min · Span %lld Today"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "番茄潮汐 %lld 分钟 · 今日第 %lld 潮"
+            "value": "番茄节律 %lld 分钟 · 今日第 %lld 节"
           }
         }
       }
@@ -8966,13 +9050,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ambient Tide · 100% Offline White Noise"
+            "value": "Meadow Companion · 100% Offline White Noise"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "静潮常伴 · 纯离线自然白噪音"
+            "value": "山坡常伴 · 纯离线自然白噪音"
           }
         }
       }
@@ -9011,19 +9095,36 @@
         }
       }
     },
+    "ts_postcard_note_updated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note updated and 1200×1540 keepsake re-rendered"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手记已更新，并已重新渲染 1200×1540 高清留影"
+          }
+        }
+      }
+    },
     "ts_postcard_preview_vo": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone Postcard Preview"
+            "value": "Mie & Mou Meadow Keepsake Preview"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候潮笺预览"
+            "value": "咩哞草甸留影卡片预览"
           }
         }
       }
@@ -9034,13 +9135,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save Postcard"
+            "value": "Save Keepsake"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保存潮笺"
+            "value": "保存留影"
+          }
+        }
+      }
+    },
+    "ts_postcard_save_note_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save Note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存手记"
           }
         }
       }
@@ -9051,13 +9169,47 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide Postcard · An Imprint of Time"
+            "value": "Meadow Keepsake · A Quiet Span"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "潮笺 · 一段时间的留印"
+            "value": "草甸留影 · 一段时光"
+          }
+        }
+      }
+    },
+    "ts_postcard_zoom_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exit Full-Screen View"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出放大静观"
+          }
+        }
+      }
+    },
+    "ts_postcard_zoom_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap card for full-screen gallery inspection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点卡片可全屏放大静观"
           }
         }
       }
@@ -9102,13 +9254,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset back to Full Tide"
+            "value": "Reset back to Morning Glow"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置回满潮"
+            "value": "重置回初晴晨光"
           }
         }
       }
@@ -9119,13 +9271,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resume Ebb"
+            "value": "Resume Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "继续退潮"
+            "value": "继续专注"
           }
         }
       }
@@ -9142,7 +9294,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "继续番茄潮"
+            "value": "继续番茄"
           }
         }
       }
@@ -9170,13 +9322,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tide Ruler Water Level"
+            "value": "Skylight Progress Track"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "潮尺水位刻度"
+            "value": "天光进度滑轨"
           }
         }
       }
@@ -9187,13 +9339,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full Tide"
+            "value": "Morning"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "满潮"
+            "value": "初晴"
           }
         }
       }
@@ -9204,13 +9356,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the outer lone reef stands above the water."
+            "value": "Morning light clears the distant ridge as Mie and Mou settle on the grassy slope."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "孤礁露在水面。"
+            "value": "晨光刚漫过远山，咩与哞在草坡安坐。"
           }
         }
       }
@@ -9221,13 +9373,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Outer Reef"
+            "value": "First Light"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "孤礁初露"
+            "value": "晨光初起"
           }
         }
       }
@@ -9238,13 +9390,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Half Tide"
+            "value": "Cloud Drift"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "半潮"
+            "value": "云漫"
           }
         }
       }
@@ -9255,13 +9407,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The middle ridge emerges while the nearshore stone remains submerged."
+            "value": "Soft clouds drift across the middle hillside while wind and felt piano breathe."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "中间的石脊露出，近岸的小石仍在水中。"
+            "value": "流云轻轻掠过半坡，风声与琴音正温润。"
           }
         }
       }
@@ -9272,13 +9424,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mid Ridge"
+            "value": "Mid-Sky"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "中脊显露"
+            "value": "流云过半"
           }
         }
       }
@@ -9289,13 +9441,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low Strand"
+            "value": "Amber Dusk"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "潮尽"
+            "value": "暮合"
           }
         }
       }
@@ -9306,13 +9458,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All three stones connect to the shore. The print rests here until you look up."
+            "value": "Warm dusk settles gently across the meadow with the first quiet star, waiting for your gaze."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三块石头与岸相连。画面停在这里，等你抬眼。"
+            "value": "暮光柔和落在草甸尽头，初星微亮，等你抬眼。"
           }
         }
       }
@@ -9323,13 +9475,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Causeway Whole"
+            "value": "First Star"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三石连岸"
+            "value": "暮星微亮"
           }
         }
       }
@@ -9340,13 +9492,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ebb"
+            "value": "Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "退潮"
+            "value": "专注"
           }
         }
       }
@@ -9363,7 +9515,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "听海"
+            "value": "听风"
           }
         }
       }
@@ -9374,13 +9526,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tides Completed"
+            "value": "Spans Done"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "潮尽回合"
+            "value": "完成专注"
           }
         }
       }
@@ -9391,13 +9543,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rising Rest"
+            "value": "Breeze Rest"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "涨潮休整"
+            "value": "晴风小憩"
           }
         }
       }
@@ -9425,13 +9577,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ambient Tide On"
+            "value": "Meadow On"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "静潮常伴"
+            "value": "山坡常伴"
           }
         }
       }
@@ -9476,13 +9628,125 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset to Full Tide"
+            "value": "Reset to Morning Glow"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已复归满潮"
+            "value": "已回到初晴晨光"
+          }
+        }
+      }
+    },
+    "ts_vo_action_dim_down": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dim Quiet-Viewing Brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调暗静观亮度"
+          }
+        }
+      }
+    },
+    "ts_vo_action_dim_up": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brighten Quiet-Viewing Brightness"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调亮静观亮度"
+          }
+        }
+      }
+    },
+    "ts_vo_action_next_milestone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump to Next Skylight Stage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳至下一天光阶段"
+          }
+        }
+      }
+    },
+    "ts_vo_action_next_wash": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Natural White Noise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换下一自然白噪音"
+          }
+        }
+      }
+    },
+    "ts_vo_action_play_pause": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play or Pause"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放或暂停"
+          }
+        }
+      }
+    },
+    "ts_vo_action_prev_milestone": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump to Previous Skylight Stage"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到上一天光阶段"
+          }
+        }
+      }
+    },
+    "ts_vo_action_toggle_hud": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle Controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "唤出或收起控制栏"
           }
         }
       }
@@ -9493,13 +9757,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read a span of time from three reef stones. Start focus ebbs, Pomodoro cycles, or offline natural white noise right from Home Screen or StandBy."
+            "value": "Sense a span of time from hillside skylight and drifting clouds. Start focus, Pomodoro cycles, or offline white noise right from Home Screen or StandBy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三块礁石读出一段时间。直接在桌面或待机屏开始退潮专注、番茄循环或切换离线自然白噪音。"
+            "value": "天光与流云读出一段时间。直接在桌面或待机屏开启专注时光、番茄节律或切换离线自然白噪音。"
           }
         }
       }
@@ -9510,13 +9774,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone · Tide & White Noise"
+            "value": "Mie & Mou · Meadow & White Noise"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候 · 潮汐与白噪音"
+            "value": "咩哞 · 草甸天光与白噪音"
           }
         }
       }
@@ -9527,13 +9791,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read focus and Pomodoro progress quietly from emerged reef stones on your Lock Screen, and tap to open Full-Screen Quiet View."
+            "value": "Read focus and Pomodoro progress quietly from skylight pearls on your Lock Screen, and tap to open Full-Screen Quiet View."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在锁屏以露出的礁石数量安静读出专注与番茄进度，点击直达满屏静观。"
+            "value": "在锁屏以天光星点安静读出专注与番茄进度，点击直达满屏静观。"
           }
         }
       }
@@ -9544,13 +9808,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidestone · Three-Stone Tide"
+            "value": "Mie & Mou · Lock Screen Skylight"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石候 · 锁屏三石读潮"
+            "value": "咩哞 · 锁屏天光进度"
           }
         }
       }
@@ -9748,13 +10012,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine-second slow coastal swells and receding ebb tides that pace a calm breathing rhythm."
+            "value": "Gentle distant coastal swells and sea breeze breathing softly across an open hillside."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "约九秒一轮的温柔涨潮与退潮浪花，带你跟着海呼吸。"
+            "value": "远海微风与柔和浪涌轻缓起伏，像在海岸远坡静听呼吸。"
           }
         }
       }
@@ -9959,134 +10223,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stream"
-          }
-        }
-      }
-    },
-    "ts_vo_action_next_wash": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Next Natural White Noise"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "切换下一自然白噪音"
-          }
-        }
-      }
-    },
-    "ts_vo_action_next_milestone": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jump to Next Tide Stone Milestone"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "跳至下一潮位石标"
-          }
-        }
-      }
-    },
-    "ts_vo_action_prev_milestone": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jump to Previous Tide Stone Milestone"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回到上一潮位石标"
-          }
-        }
-      }
-    },
-    "ts_fullscreen_plate_vo_hint": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap to toggle controls; swipe up or down to adjust brightness or tide level"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点唤出或收起控制栏，上下轻扫调节静观亮度或水位"
-          }
-        }
-      }
-    },
-    "ts_vo_action_toggle_hud": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toggle Controls"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "唤出或收起控制栏"
-          }
-        }
-      }
-    },
-    "ts_vo_action_play_pause": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play or Pause"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "播放或暂停"
-          }
-        }
-      }
-    },
-    "ts_vo_action_dim_down": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dim Quiet-Viewing Brightness"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "调暗静观亮度"
-          }
-        }
-      }
-    },
-    "ts_vo_action_dim_up": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brighten Quiet-Viewing Brightness"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "调亮静观亮度"
           }
         }
       }

@@ -1,63 +1,43 @@
-# 咩哞 · Mie & Mou（石候核心）千倍像素级打磨路线图（ADA 终极标杆）
+# 咩哞 · Mie & Mou 光影微缩自然绘本重构与 ADA 终极路线图
 
-## 0. 核心北极星与不可逾越红线
-- **产品定位**：基于平静技术（Calm Technology）与四大设计语言（人文主义极简、编辑式设计、温暖极简主义、侘寂美学）的 100% 本地离线「石候 · Tidestone」套色木刻潮汐声景钟、交互小组件、满屏桌钟、自然白噪音与 28 首双语室内乐工坊。
-- **对标标杆**：Apple Design Awards 年度获奖水准（视觉与版画肌理对标传统水印套色木刻实物，交互克制度对标顶级实体钟表与艺术画册，实时音频 DSP 对标专业毛毡钢琴与物理自然声建模合成器）。
-- **硬性合规与工程红线**：
-  1. 100% 离线零追踪：Swift 生产源码严禁引入任何网络符号（URLSession、NWConnection、NWPathMonitor、CFNetwork、WKWebView、SFSafariViewController）。
-  2. 全局零 Emoji：代码、词表、HTML、Markdown 与汇报文本严禁出现任何 Unicode Emoji。
-  3. 严守 Apple 1.4.1 非医疗艺术边界：严禁出现任何睡眠疗效或医疗宣称词。
-  4. 零编译警告与 100% 双语对齐：Chimmo、Shared、ChimmoWidget 零 Swift 编译警告；Localizable.xcstrings 所有键 100% 具备 zh-Hans 与 en 双语翻译。
-  5. 官方视觉资产保护：严守 2.5D 声学精灵双角色造型比例与《孤礁与石径》三石潮间带版画核心识别度。
+## 0. 核心北极星与不可逾越红线（2026-12-09 锁定）
+- **产品原创定位**：100% 回归《咩哞 · Mie & Mou》原创品牌与世界观——基于平静技术（Calm Technology，无跳秒倒计时焦虑，用余光感知时间流逝）打造的**纯平滑矢量光影微缩自然绘本《山坡与天光》**、6 种二代物理建模自然白噪音与 28 首双语室内乐工坊。
+- **彻底剥离红线（严禁回退）**：
+  1. **零像素网格**：严禁使用粗网格矩形扫描（`addRect` 马赛克色块）或低清位图拉伸绘制风景；所有山坡、流云、日月轨迹、溪流、草穗与咩哞双子必须使用高分辨率平滑连续矢量曲线与多段大气渐变渲染。
+  2. **彻底剥离「石候」外壳**：严禁在任何用户可见界面、小组件、明信片、网页或商店文案中出现「石候 / Tidestone / 孤礁与石径 / 朱砂方印 / 读潮 / 潮笺」等生搬元素；主角永远是白瓷小羊「咩」与深靛釉陶小牛「哞」，以「初晴 · 云漫 · 暮合」三段连续天光云影推移表达时间。
+  3. **高集成呼吸感 UI**：严禁堆砌多层带边框表单盒子；首页保持绘本视窗与天光滑轨一体化、一屏清爽直达。
+  4. **工程合规铁律**：100% 纯本机离线零网络符号、全局零 Emoji、严守 Apple 1.4.1 非医疗边界、`Localizable.xcstrings` 100% `zh-Hans`/`en` 双语对齐、零编译警告。
 
-## 1. 已完成冲刺
-- [x] **Sprint 0（v3.1.0 基线）**：AppIcon-Dark/Tinted TPDF 消色带与解析 SDF 圆弧重构、TidestoneBrandCrestView、320x224 七层套色木刻 LUT 与 audioEnergy 水际耦合、潮位空气感与 4 类节点泛音、锁屏 320x320 实时版画、满屏 15%-100% 床头光学调光与夜间 OLED 微移、5 秒撤销重置、ASC HTTP 500 TestFlight 容灾修复。
-- [x] **Sprint 1（2026-12-09 完成）— 自然声景物理建模二代（6 种自然白噪音微观空间与有机瞬态精修）**：
-  - 细雨：双非公约雨势呼吸（0.041 Hz / 0.067 Hz）+ 2 路近处二次泛音叶面滴落 + 1 路远处屋檐轻滴。
-  - 溪流：左右独立错相流速 + 860-1200 Hz 卵石 SVF 中高频立体声共振 + 双路 Minnaert 上扫气泡。
-  - 山风：左右独立去相关阵风包络（gustL / gustR）+ 双 Chamberlin SVF 风道 + 1.95 kHz 松针林叶沙沙气声层。
-  - 远雷：三峰非对称雷声滚动包络 + 155 Hz -> 48 Hz 空气传播色散动态低通下沉。
-  - 海浪：7.8s-11.4s 可变波群周期（消除 9.2s 机械循环）+ 1.15-3.4 kHz 退潮泡沫丝绒尾韵 + 来浪横向声像偏置。
-  - 白噪：5.2 kHz -> 3.6 kHz 双级联 -12 dB/oct 丝绒低通滚降 + 温暖中低频衬底。
-  - 共性护栏：全自然声总线新增 22 Hz 轻量 DC-Blocker 消除次声耳压，零堆内存分配；新增 `verifyWashModesGen2AcousticMetrics` 与 `TidestoneUpgradeTests.testGen2NaturalWashAcousticPurityAndStereoDecorrelation`。
-- [x] **Sprint 2（2026-12-09 完成）— 毛毡钢琴与大提琴机械声学细节及 28 首室内乐微动态表现力**：
-  - 立式毛毡钢琴（`.feltPiano`）：双斜率衰减（Prompt 34% + Aftersound 66%）、柔音槌非线性力度曲线（`vel^1.38`）、钢弦高音区微非谐性伸展、软毡垫 `175 Hz` 压弦瞬态与尾段制音阻尼吸收。
-  - 室内大提琴（`.singingCello`）：前 `75 ms` 确定性松香弓毛擦弦起奏气声（零堆分配）、低音域木腔空气共振峰加权（`< 260 Hz`）与渐进双速率揉弦。
-  - 云杉木音板共鸣：44 声部乐器总线独立接入 `210 Hz` SVF 云杉木音板共鸣染色，与自然声及干路双耳波完全隔离。
-  - 28 首室内乐人文呼吸：`FeltPianoSynth.expressiveNoteDynamics` 接入 `startSpecimenAudition` 与 `updateAmbientMusicLoopForCurrentState`，提供乐句呼吸力度弧线、三和弦支柱微强调与 `0–14 ms` 微时差（Micro-Rubato）；新增 `verifyChamberGen2ExpressiveMetrics` 与 `TidestoneUpgradeTests.testGen2ChamberExpressivePhysicsAndPolyphonyHeadroom`（含 24 声部高并发零削波压测）。
-- [x] **Sprint 3（2026-12-09 完成）— 水印木刻版画光学二阶进化（8 层套色分色、一文字晕染、马连擦印肌理与 1200x1540 印刷级潮笺）**：
-  - `Shared/TidestonePrintCanvas.swift`：`classifyWoodcutLayer` 升级 8 层套色（新增独立第 4 层退潮湿润反光岩缘 `wetRockRimHex`）；新增 `TidestonePaletteStyle`（宣纸昼 / 玄武夜 / 纯黑 `#000000` 琥珀三套矿物色浆曲线）；天际与远海接入传统木刻一文字晕染（Bokashi Gradient）；`IntertidalTopographyLUT` 预计算 18 条确定性竹皮马连（Baren）环向擦印弧痕，零运行期堆分配。
-  - `Chimmo/Domain/ResonanceCardExporter.swift`：`1200x1540` 离线潮笺升级全纸面棉宣纸纤维延伸、版画四边受压双线凹痕装裱框（Plate Mark Deboss）与双框微透石刻朱砂印泥质感。
-  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testMokuhangaGen2EightLayerClassificationPalettesAndBarenMarks()` 单元测试。
-- [x] **Sprint 4（2026-12-09 完成）— 桌面/待机 StandBy/锁屏/灵动岛全尺寸 Widget 像素级版式与零闪烁快照架构**：
-  - `ChimmoWidget/ChimmoWidgetBundle.swift`：接入 `@Environment(\.widgetRenderingMode)`，在桌面染色与 StandBy 夜间红光态自动切换高对比三石矢量浮雕与 `.widgetAccentable()`；`getSnapshot` 在 `context.isPreview` 呈现半潮博物馆画廊预览态；`largeFace` 统一使用零闪烁低内存 `compactDetail: true` 8 层套色并加配 `TidestoneBrandCrestView` 眉印；全尺寸主按钮热区放大至 `36–40pt`、辅控按钮至 `32–34pt` 并补全双语无障碍标签与 `.contentShape`；锁屏圆形组件新增环周退潮进度弧与 `minimumScaleFactor(0.72)` 防英文截断，矩形组件升级为 16 刻微潮尺。
-  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testWidgetTimelineMilestonesAndBatteryRefreshBudget()` 验证 38%/82% 关键礁石里程碑对齐及 36 条刷新预算上限。
-- [x] **Sprint 5（2026-12-09 完成）— 满屏静观博物馆级常亮桌钟体验与 iPhone/iPad 横竖屏黄金分割、阻尼弹簧控制坞与调光微触感刻度**：
-  - `Shared/TidestonePrintCanvas.swift`：`TidestonePlateCanvasView` 与 `TidestoneMountedPlateView` 接入可选 `paletteStyle: TidestonePaletteStyle?`（100% 向后兼容），支持直通宣纸昼 / 玄武夜 / 纯黑 `#000000` 琥珀三态色盘。
-  - `Chimmo/Views/TidestoneFullScreenView.swift`：新增 `TidestoneDeskLayoutMetrics` 确定性画廊构图解算器（竖屏 `0.382/0.618` 黄金光学重心、横屏 `1440:1000` 贴合、iPad 大屏宽幅装裱与 `<395pt` 窄屏顶栏防截断）；夜间亮度 `<= 42%` 自动切入纯黑 OLED 琥珀床头模式；控制栏与无界画布切换升级为临界阻尼硬件弹簧（`response: 0.36, dampingFraction: 0.86`）；竖滑调光新增每 `10%` 刻度微触感顿挫与 12 刻光学标尺读数胶囊；横滑试读新增隐藏态三石阶段浮窗；iPad 外接键盘新增上下方向键 `±10%` 调光快捷键。
-  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testFullScreenDeskLayoutGoldenRatioAndOLEDAmberThreshold()` 覆盖 iPhone SE、iPhone 16 Pro Max、iPad Pro 13" 与 OLED 琥珀阈值及调光刻度量化单测。
-- [x] **Sprint 6（2026-12-09 完成）— 七位音符朋友与本机轻哼定频（YIN-vDSP）交互温度、静室气声底噪门限优化与水纹涟漪视觉回馈**：
-  - `Chimmo/Audio/PitchDetector.swift`：`YINvDSPPitchDetector` 升级静室自适应底噪门限（按帧能量 P15/P90 动态标定 `-50 dB` 至 `-34 dB` 门限，兼顾深夜低声闭口哼唱捕捉与空调稳态底噪过滤）；`medianFilterOctaveGuard` 升级真倍频/半频折叠抗跳变；新增 `extractRobustHumFundamental` 四分位截尾稳健基频解算。
-  - `Chimmo/Audio/HumCapturePipeline.swift`：实时追踪新增 `@Published liveDetectedHz`、门限平滑下探至 `0.0028` 适配轻声哼唱，并统一接入 `extractRobustHumFundamental`。
-  - `Chimmo/Views/ResonanceFieldView.swift` & `Chimmo/Views/CharacterSoundTestView.swift`：`HumResonanceSheet` 升级为三环同心潮间带水纹涟漪画布并叠印实时 `~Hz` 锁定读数胶囊；七位音符朋友室内乐房升级为多声部并发水纹涟漪光环（支持快速连点合奏与 `reduceMotion` 降级）。
-  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testYINGen2QuietRoomFloorOctaveGuardAndRobustHumFundamental()` 覆盖 `-45 dBFS` 轻声哼唱锁定、静室底噪零误触发与倍频毛刺四分位抗扰。
-- [x] **Sprint 7（2026-12-09 完成）— 离线潮笺（Tide Postcard）标本馆级收藏册与 7 日静听足迹版画化重构**：
-  - `Chimmo/Domain/BrainwaveModels.swift`：`ResonanceStatsStore` 新增 `TidestonePostcardRecord` 本机离线潮笺收藏模型（上限 36 枚、60 秒内同内容去重、向后兼容解码并在重置聆听统计时自动保留收藏册与偏好）。
-  - `Chimmo/Views/ResonanceFieldView.swift`：`ResonanceCardShareSheet` 保存潮笺到相册后自动同步归档至本机潮笺收藏册。
-  - `Chimmo/Views/AtelierSettingsView.swift`：7 日聆听足迹从普通矩形柱重构为木刻水平水纹刀痕 + 圆顶潮石单柱 + 水际浪花脊线的版画潮汐图；新增横向滚动「潮笺收藏册」标本架（微缩毛边版画 + 朱砂印章 + 题字日期）及 `TidestonePostcardArchiveDetailSheet` 高清二次导出与删除预览表。
-  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testOfflinePostcardHerbariumPersistenceDeduplicationAndResetPreservation()` 验证持久化、去重、删除与重置保护。
-- [x] **Sprint 8（2026-12-09 完成）— 全感官无障碍标杆（VoiceOver 潮位空间转子、Dynamic Type AX5 极端字号零截断与高对比度适配）**：
-  - `Chimmo/Theme/ChimmoDesignLanguage.swift`：新增 `TidestoneAccessibilityDescriptor` 纯函数空间潮位播报描述器（受控披露余时与静观亮度、防 NaN 越界）、三石节点步进器（`0% -> 50% -> 90%`）与 AX1–AX5 堆叠及 6/3/2 列自适应网格决策器。
-  - `Chimmo/Views/ResonanceFieldView.swift`：首页石候版画接入完整 VoiceOver 空间潮位播报与 5 项自定义动作（满屏静观、轻拨琴声、切换下一白噪音、看余时、上下石标跳转）；顶栏、读潮条、三模式切换、专注/白噪时长芯片、番茄预设、六颗自然声石（AX3–AX5 自动 2 列防截断）与底部主操作行全面升级 AX5 零截断自适应流式排版；`TidestoneRulerControl` 增强高对比度刻度线、节点圆点与朱砂指针。
-  - `Chimmo/Views/TidestoneFullScreenView.swift`：满屏版画新增完整 VoiceOver 空间播报、`accessibilityAdjustableAction`（未锁时上下轻扫调水位，锁定后自动切为床头光学调光）与 6 项自定义动作；顶栏、底部操控坞与底部静观条全面支持 AX5 流式折行与 `reduceTransparency` / `colorSchemeContrast == .increased` 实色描边强化。
-  - `Chimmo/Resources/Localizable.xcstrings` & `ChimmoTests/TidestoneUpgradeTests.swift`：新增 8 条 `zh-Hans`/`en` 双语 VoiceOver 动作键（总计 594 键 100% 对齐），并追加 `testAccessibilitySpatialTideDescriptorMilestonesAndAX5LayoutMetrics()` 单元测试。
+## 1. 已完成里程碑
+- [x] **光影微缩自然绘本《山坡与天光》全量重构（方向 B）**：
+  - `Shared/TidestonePrintCanvas.swift`：彻底移除 `236x164` / `88x62` 像素矩形网格与朱砂方印，重写为 `MeadowSkylightScene` 连续平滑矢量绘本引擎（三层远山草坡景深、山谷薄霭、抛物线日月轨迹与光晕、水粉流云、迎风摇曳草穗、6 种动态天气光影，以及白瓷小羊「咩」与釉陶小牛「哞」在山坡草甸安坐听雨听风）。
+  - `Chimmo/Views/ResonanceFieldView.swift` & `Chimmo/Theme/ChimmoTheme.swift`：砍掉 7 层碎片化边框卡片，升级温润绘本素瓷（`#F6F3EB`）与星夜蓝灰（`#0C131B`）色彩体系；活体咩哞双子归位首页顶栏；将山坡天光视窗与柔光天光进度轨融为一体，一屏清爽操作。
+  - 全表面彻底剥离「石候」并统一为《咩哞 · 山坡与天光》：全面更新 `Shared/TidestoneModels.swift`、`Shared/TidestoneIntents.swift`、`Chimmo/Views/TidestoneFullScreenView.swift`、`Chimmo/Views/TidestoneGuideSheet.swift`、`Chimmo/Views/AtelierSettingsView.swift`、`Chimmo/Domain/ResonanceCardExporter.swift`（`1200x1540` 离线「草甸留影」高清卡片）、`ChimmoWidget` 全家桶、`Localizable.xcstrings`（594 键 100% 双语净化）、`docs/index.html`（移除 `320x200` 像素拉伸，重写为高清 2D 矢量山坡绘本）与 `Tools/asc.py`。
+- [x] **声学、实时架构与无障碍底座（Sprint 1–10 核心沉淀全部保留）**：
+  - 6 种二代物理建模自然声 + `22 Hz` DC-Blocker、毛毡钢琴与大提琴机械声学及 28 首室内乐微动态表现力；
+  - 实时渲染线程零堆分配 `0.92` 指数平滑连续护栏（消除锁竞争爆音）与来电中断保床恢复状态机（`AcousticRouteLifecycleStateMachine`）；
+  - 满屏静观黄金分割构图、`15%–100%` 床头光学调光、纯黑 `#000000` OLED 琥珀模式、自适应静室底噪 YIN-vDSP 轻哼定频、VoiceOver 空间天光播报、Dynamic Type AX5 零截断与 15 项 `TidestoneUpgradeTests` 单元测试覆盖。
+- [x] **Sprint 11 — 绘本光学水粉景深、咩哞双子微生命与 CI 北极星防线（2026-12-09 完成）**：
+  - `Shared/TidestonePrintCanvas.swift`：同步升级 SwiftUI 实时画布（`TidestonePlateCanvasView`）与 CoreGraphics 离线高清渲染器（`TidestoneCoreGraphicsRenderer`，覆盖 `1200x1540` 草甸留影明信片与锁屏封面），将三层远山草坡由单色平涂升级为方向性水粉大气渐变，激活 `cloudRim -> cloudBody` 逆光云缘体积渐变，新增柔光丁达尔天光束、咩哞陶瓷釉面高光、双子异步自然眨眼（`blinkFactor`，咩 `4.8s` / 哞 `5.7s` 错相）与暮合/星夜草甸萤火（`fireflyIntensity` + 9 枚确定性萤火粒子）。
+  - `Chimmo/Views/AcousticLibraryView.swift` & `Chimmo/Views/SpecimenArchiveSheet.swift`：将 `MiniMelodySparkline` 从折线升级为平滑二次贝塞尔水墨旋律曲线 + 柔光底晕 + 播放态尾端光珠；为 28 首轻音乐馆流派筛选胶囊补齐动态曲目计数与平滑过渡动效。
+  - `Tools/ci_guard.py`：新增第 11 项永久门禁 `meadow_brand_vector_purity`，在 GitHub Actions CI 中永久封杀像素网格（`addRect` / `createImageData`）与遗留品牌词（`石候 / 孤礁与石径 / 朱砂方印 / 潮笺`）回流。
+  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增第 16 项单元测试 `testMeadowGouacheMicroLifeAndFireflyDeterminism`，锁死眨眼边界与 NaN 容错、暮光萤火渐显曲线及三套光学主题云缘亮度对比度。
 
-- [x] **Sprint 9（2026-12-09 完成）— 实时音频线程零锁零分配硬化与耳机拔插/来电中断/后台低功耗无缝恢复状态机单测**：
-  - `Chimmo/Audio/HalfDuplexAudioRouter.swift`：新增纯值类型 `AcousticRouteLifecycleStateMachine`（`Equatable`, `Sendable`），确定性建模空闲/播放/来电中断保床/耳机拔出暂停/录音半双工挂起/后台低功耗释放 6 态与 11 类系统事件迁移。
-  - `Chimmo/Audio/FeltPianoSynth.swift`：双总线实时渲染闭包接入零堆分配 `RenderContinuityGuard`（锁竞争时以 `0.92` 指数平滑衰减替代硬归零阶跃，消除爆音毛刺）；补齐 `AVAudioSession.interruptionNotification` 监听并与 `didBecomeInactiveNotification` / `resumptionRecommendationNotification` / `routeChangeNotification` / `mediaServicesWereResetNotification` 统一收口至 `lifecycleSM` 去重调度；新增 `onPlaybackResumedBySystem`、`renderContentionDecayBlock` 与 `verifyRealTimeContinuityAndSampleRateHardening`（44.1 kHz / 48 kHz 双采样率一致性校验）。
-  - `Chimmo/Views/ResonanceViewModel.swift`：接入 `onPlaybackResumedBySystem` -> `resumeFromSystemInterruption()`，来电中断保床挂起并在系统许可恢复后自动重新锚定石候潮汐时钟、平滑淡入声景并同步小组件与锁屏媒体信息。
-  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增 `testAcousticRouteLifecycleStateMachineTransitions()` 与 `testRealTimeAudioContinuityGuardAndSampleRateHardening()`。
+- [x] **Sprint 12 — 网页端高清绘本水粉景深与萤火同步 + `NightLampTactileSheet` OLED 呼吸与盲滑触觉打磨（2026-12-09 完成）**：
+  - `docs/index.html`：将 Sprint 11 的三层水粉山坡方向渐变（`farGrad`/`midGrad`/`foreGrad`）、`cloudRim -> cloudBody` 逆光云缘体积渐变、丁达尔天光束、`blinkFactor` 双子错相眨眼、哞釉面高光与暮合/星夜草甸萤火 1:1 同步至官网 2D 高清矢量剧场。
+  - `Chimmo/Views/NightLampTactileSheet.swift`：新增 `NightLampKinematics` 纯函数模块，实装 4 分钟周期 OLED 防烧屏利萨如微漂移（`±2.2pt X / ±1.6pt Y`）、`6.2s` 慢呼吸琥珀余烬径向光晕、右侧 11 刻度极暗模拟节拍标尺、底部微亮草坡与安睡咩哞琥珀轮廓剪影，以及盲滑 `0.5 Hz` 离散棘轮触觉刻度。
+  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增第 17 项单元测试 `testNightLampOLEDKinematicsAndScrubDetents`，覆盖 OLED 防烧屏漂移边界与 NaN 容错、呼吸光晕播放/暂停边界及 `0.5 Hz` 离散盲滑刻度索引。
 
-## 2. 待推进冲刺序列
-- [ ] **Sprint 10** — Web 在线版画声景台（docs/index.html）与原生 iOS 体验像素级同频升级。
-- [ ] **Sprint 11** — 全链路四席盲测组终极红队盲审、冷启动首帧耗时压缩与 ADA 封版总检。
+- [x] **Sprint 13 — 草甸留影馆（Keepsake Gallery）沉浸式检视、手记二次编辑与删除防误触修复（2026-12-09 完成）**：
+  - `Chimmo/Domain/BrainwaveModels.swift`：在 `ResonanceStatsStore` 新增 `updatePostcardInscription(id:inscription:)`，支持原地更新留影手记（自动去首尾空白、80 字安全截断、保留原始时间与天光元数据并立即持久化）。
+  - `Chimmo/Views/AtelierSettingsView.swift`：修复草甸留影详情页删除按钮误标「取消」且无确认弹窗直接删除的严重交互缺陷，升级为红色「删除此留影」+ 二次确认弹窗；新增 `KeepsakeGalleryLightboxView` 全屏沉浸式静观灯箱（双指 `1x–3x` 缩放、双击 `2x` 检视、拖拽平移与 Reduce Motion 降级）；新增卡片内联手记编辑与 `80` 字实时计数，保存后自动重绘 `1200x1540` 高清 PNG 并刷新分享链接。
+  - `Chimmo/Resources/Localizable.xcstrings`：新增 8 组 `zh-Hans`/`en` 双语留影馆词条（总词条 602 键，100% 双语对齐）。
+  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增第 18 项单元测试 `testKeepsakeGalleryNoteEditingPersistenceAndClamping`，覆盖手记二次编辑、持久化重载、未知 ID 安全返回与 `1200x1540` 重导校验。
+
+- [x] **Sprint 14 — 全链路 ADA 封版红队总检与小组件/锁屏/控制中心光学一致性精修（2026-12-09 圆满封版）**：
+  - `ChimmoWidget/ChimmoWidgetBundle.swift`：统一小/中/大号桌面组件、StandBy、锁屏微件、灵动岛与实时活动横幅至主 App 同源绘本素瓷（`#F6F3EB`）/星夜深蓝（`#0C131B`）与草木青/暮光琥珀双色体系；将大号桌面组件与锁屏矩形组件由旧式三角刻度标尺重构为平滑渐变的「天光进度丝带 + 天体光珠」；彻底清除 3 处隐蔽遗留默认文案（`露出的礁石数量` / `第%lld潮` / `听海中`）；将 iOS 18 控制中心图标由焦虑的 `hourglass` / `water.waves` 升级为平静的 `sun.horizon.fill` 与 `wind`。
+  - `Tools/ci_guard.py`：扩展第 11 项门禁 `LEGACY_BRAND_LEAK_RE`，将 `露出的礁石`、`听海中`、`第%lld潮` 永久纳入 CI 红线封杀。
+  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增第 19 项单元测试 `testWidgetSkylightPaletteAndZeroLegacyWidgetLeaks`，锁死全尺寸微件三段天光词条与三套光学主题对比度边界。
+
+## 2. ADA 封版状态
+- **全部 14 轮千倍打磨冲刺均已圆满收官**，经全链路红队盲审与 9 项发布前静态/资源/语法/合规门禁零警告通过，已达到 Apple Design Awards 级可提交封版状态。

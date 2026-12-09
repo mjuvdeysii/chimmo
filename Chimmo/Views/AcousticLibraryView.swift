@@ -362,9 +362,10 @@ public struct AcousticLibraryView: View {
 
                                 MiniMelodySparkline(
                                     points: cap.sparklinePoints,
-                                    color: playing ? accent : palette.secondaryInk.opacity(0.55)
+                                    color: playing ? accent : palette.secondaryInk.opacity(0.55),
+                                    isPlaying: playing
                                 )
-                                .frame(width: 44, height: 22)
+                                .frame(width: 46, height: 22)
                             }
                             .padding(.horizontal, 14)
                             .padding(.vertical, 12)
@@ -462,14 +463,16 @@ public struct AcousticLibraryView: View {
     }
 }
 
-/// Compact melody pitch-contour sparkline rendered directly from musical notes.
+/// Smooth calligraphic Bezier melody pitch-contour sparkline with soft translucent wash.
 public struct MiniMelodySparkline: View {
     public let points: [Double]
     public let color: Color
+    public var isPlaying: Bool = false
 
-    public init(points: [Double], color: Color) {
+    public init(points: [Double], color: Color, isPlaying: Bool = false) {
         self.points = points
         self.color = color
+        self.isPlaying = isPlaying
     }
 
     public var body: some View {
@@ -477,18 +480,58 @@ public struct MiniMelodySparkline: View {
             guard points.count >= 2 else { return }
             let w = size.width
             let h = size.height
-            var path = Path()
-            for (idx, val) in points.enumerated() {
-                let x = CGFloat(idx) / CGFloat(points.count - 1) * (w - 4) + 2
-                let y = h - (CGFloat(max(0.05, min(0.95, val))) * (h - 4) + 2)
-                let pt = CGPoint(x: x, y: y)
-                if idx == 0 {
-                    path.move(to: pt)
-                } else {
-                    path.addLine(to: pt)
+            let padX: CGFloat = 3.0
+            let padY: CGFloat = 3.0
+            let coords: [CGPoint] = points.enumerated().map { idx, val in
+                let x = CGFloat(idx) / CGFloat(points.count - 1) * (w - padX * 2) + padX
+                let y = h - (CGFloat(max(0.06, min(0.94, val))) * (h - padY * 2) + padY)
+                return CGPoint(x: x, y: y)
+            }
+
+            var curve = Path()
+            curve.move(to: coords[0])
+            if coords.count == 2 {
+                curve.addLine(to: coords[1])
+            } else {
+                for i in 1..<(coords.count - 1) {
+                    let mid = CGPoint(
+                        x: (coords[i].x + coords[i + 1].x) * 0.5,
+                        y: (coords[i].y + coords[i + 1].y) * 0.5
+                    )
+                    curve.addQuadCurve(to: mid, control: coords[i])
+                }
+                if let last = coords.last {
+                    curve.addLine(to: last)
                 }
             }
-            ctx.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+
+            var area = curve
+            if let last = coords.last, let first = coords.first {
+                area.addLine(to: CGPoint(x: last.x, y: h))
+                area.addLine(to: CGPoint(x: first.x, y: h))
+                area.closeSubpath()
+                ctx.fill(
+                    area,
+                    with: .linearGradient(
+                        Gradient(colors: [color.opacity(isPlaying ? 0.28 : 0.14), color.opacity(0.0)]),
+                        startPoint: CGPoint(x: w * 0.5, y: 0),
+                        endPoint: CGPoint(x: w * 0.5, y: h)
+                    )
+                )
+            }
+
+            ctx.stroke(
+                curve,
+                with: .color(color),
+                style: StrokeStyle(lineWidth: isPlaying ? 2.0 : 1.65, lineCap: .round, lineJoin: .round)
+            )
+
+            if isPlaying, let last = coords.last {
+                let haloR: CGFloat = 4.2
+                let beadR: CGFloat = 2.2
+                ctx.fill(Path(ellipseIn: CGRect(x: last.x - haloR, y: last.y - haloR, width: haloR * 2, height: haloR * 2)), with: .color(color.opacity(0.28)))
+                ctx.fill(Path(ellipseIn: CGRect(x: last.x - beadR, y: last.y - beadR, width: beadR * 2, height: beadR * 2)), with: .color(color))
+            }
         }
         .accessibilityHidden(true)
     }

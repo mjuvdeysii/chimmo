@@ -1,6 +1,31 @@
 import QuartzCore
 import SwiftUI
 
+/// Pure deterministic kinematics for the OLED bedside night lamp:
+/// 4-minute Lissajous burn-in drift, 6.2s slow amber ember breath, and 0.5 Hz blind-sweep haptic detents.
+public enum NightLampKinematics {
+    /// Gentle 4-minute Lissajous micro-drift (<= 2.2 pt X, <= 1.6 pt Y) preventing static OLED pixel retention.
+    public static func oledBurnInOffset(at phaseTime: Double) -> CGSize {
+        guard phaseTime.isFinite else { return .zero }
+        let dx = sin(phaseTime * 2.0 * .pi / 240.0) * 2.2
+        let dy = cos(phaseTime * 2.0 * .pi / 187.0) * 1.6
+        return CGSize(width: dx, height: dy)
+    }
+
+    /// Slow 6.2-second ember breath scale (0.88...1.12) while playing; calm 1.0 baseline when paused.
+    public static func emberBreathScale(at phaseTime: Double, isPlaying: Bool) -> Double {
+        guard isPlaying, phaseTime.isFinite else { return 1.0 }
+        return 1.0 + 0.12 * sin(phaseTime * 1.02)
+    }
+
+    /// Discrete 0.5 Hz detent index for eyes-closed tactile sweep ticks.
+    public static func scrubDetentIndex(forBeatHz hz: Double) -> Int {
+        guard hz.isFinite else { return 0 }
+        let clamped = ResonanceKinematics.clampedBeatHz(hz)
+        return Int((clamped * 2.0).rounded())
+    }
+}
+
 /// Pure OLED Night Lamp Acoustic Sanctuary:
 /// Pure `#000000` frameless OLED backdrop + dim warm amber standing-wave beacon + relative blind sweep (1.5–42 Hz).
 public struct NightLampTactileSheet: View {
@@ -20,6 +45,7 @@ public struct NightLampTactileSheet: View {
     @State private var burstStartTime: TimeInterval = 0.0
     @State private var isBurstAnimating: Bool = false
     @State private var burstStopTask: Task<Void, Never>? = nil
+    @State private var lastScrubDetent: Int = -1
 
     private let lampPalette = ChimmoPalette(isNight: true)
     private let amberGlow = Color(hex: 0xE89B38)
@@ -75,6 +101,7 @@ public struct NightLampTactileSheet: View {
             isPressingPad = false
             dragStartNorm = nil
             dragBeatPreview = nil
+            lastScrubDetent = -1
             holdCharge = 0.0
         }
     }
@@ -127,7 +154,8 @@ public struct NightLampTactileSheet: View {
 
                 TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: !shouldTick)) { timeline in
                     let t = shouldTick ? timeline.date.timeIntervalSinceReferenceDate : 0.0
-                    let breatheDelta: CGFloat = (!reduceMotion && vm.isResonancePlaying) ? CGFloat(sin(t * 1.4) * 5.0) : 0.0
+                    let drift = (!reduceMotion && shouldTick) ? NightLampKinematics.oledBurnInOffset(at: t) : .zero
+                    let breathScale = (!reduceMotion) ? NightLampKinematics.emberBreathScale(at: t, isPlaying: vm.isResonancePlaying) : 1.0
                     let burstProgress: Double = {
                         guard isBurstAnimating, burstStartTime > 0, !reduceMotion else { return 0.0 }
                         let dt = CACurrentMediaTime() - burstStartTime
@@ -138,20 +166,92 @@ public struct NightLampTactileSheet: View {
                         let cw = size.width
                         let ch = size.height
                         let indicatorY = ch * (1.0 - (0.18 + norm * 0.64))
-                        let beaconCenter = CGPoint(x: cw * 0.5, y: indicatorY)
+                        let beaconCenter = CGPoint(x: cw * 0.5 + drift.width, y: indicatorY + drift.height)
+
+                        // Soft warm amber ember radial core (zero harsh blue light, pure OLED black outer falloff)
+                        let baseR: CGFloat = (!reduceMotion && isPressingPad) ? 94 : 84
+                        let ringR: CGFloat = baseR * CGFloat(breathScale)
+                        let emberR = ringR * 1.65
+                        let emberRect = CGRect(x: beaconCenter.x - emberR, y: beaconCenter.y - emberR, width: emberR * 2, height: emberR * 2)
+                        ctx.fill(
+                            Path(ellipseIn: emberRect),
+                            with: .radialGradient(
+                                Gradient(colors: [
+                                    amberGlow.opacity(vm.isResonancePlaying ? 0.18 : 0.08),
+                                    amberGlow.opacity(vm.isResonancePlaying ? 0.05 : 0.02),
+                                    Color.clear
+                                ]),
+                                center: beaconCenter,
+                                startRadius: 4,
+                                endRadius: emberR
+                            )
+                        )
 
                         // Minimalist precision amber concentric rings on pure OLED black
-                        let ringR: CGFloat = ((!reduceMotion && isPressingPad) ? 94 : 84) + breatheDelta
                         for (idx, mult) in [CGFloat(1.0), 1.32, 1.66].enumerated() {
                             let r = ringR * mult
                             let rect = CGRect(x: beaconCenter.x - r, y: beaconCenter.y - r, width: r * 2, height: r * 2)
-                            let alpha = idx == 0 ? 0.42 : (idx == 1 ? 0.20 : 0.09)
+                            let alpha = idx == 0 ? 0.44 : (idx == 1 ? 0.21 : 0.09)
                             ctx.stroke(
                                 Path(ellipseIn: rect),
                                 with: .color(amberGlow.opacity(alpha)),
                                 lineWidth: idx == 0 ? 1.8 : 1.0
                             )
                         }
+
+                        // Right-edge dim analog cadence scale ticks for eyes-closed vertical sweep orientation
+                        if !vm.pureAmbientWashOnly {
+                            let tickCount = 11
+                            let trackTop = ch * 0.18
+                            let trackSpan = ch * 0.64
+                            let rightX = cw - 12 + drift.width * 0.5
+                            for idx in 0..<tickCount {
+                                let frac = CGFloat(idx) / CGFloat(tickCount - 1)
+                                let ty = trackTop + (1.0 - frac) * trackSpan + drift.height * 0.5
+                                let distNorm = abs(Double(frac) - norm)
+                                let isNear = distNorm < 0.09
+                                let tickLen: CGFloat = isNear ? 16 : (idx % 5 == 0 ? 10 : 6)
+                                var tick = Path()
+                                tick.move(to: CGPoint(x: rightX - tickLen, y: ty))
+                                tick.addLine(to: CGPoint(x: rightX, y: ty))
+                                ctx.stroke(
+                                    tick,
+                                    with: .color(amberGlow.opacity(isNear ? 0.72 : (idx % 5 == 0 ? 0.24 : 0.12))),
+                                    style: StrokeStyle(lineWidth: isNear ? 1.8 : 1.0, lineCap: .round)
+                                )
+                            }
+                        }
+
+                        // Whisper-dim sleeping meadow horizon + Mie & Mou amber-outline silhouettes at bottom edge
+                        let hillY = ch * 0.89 + drift.height * 0.4
+                        var hill = Path()
+                        hill.move(to: CGPoint(x: 0, y: hillY + 12))
+                        hill.addQuadCurve(to: CGPoint(x: cw, y: hillY + 8), control: CGPoint(x: cw * 0.48, y: hillY - 12))
+                        ctx.stroke(hill, with: .color(amberGlow.opacity(0.14)), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
+
+                        let mieCenter = CGPoint(x: cw * 0.44 + drift.width * 0.5, y: hillY - 2)
+                        let mouCenter = CGPoint(x: cw * 0.57 + drift.width * 0.5, y: hillY - 3)
+                        // Sleeping Mie (rounded ceramic sheep contour)
+                        ctx.stroke(
+                            Path(ellipseIn: CGRect(x: mieCenter.x - 11, y: mieCenter.y - 7, width: 22, height: 14)),
+                            with: .color(amberGlow.opacity(0.22)),
+                            lineWidth: 1.1
+                        )
+                        ctx.stroke(
+                            Path(ellipseIn: CGRect(x: mieCenter.x - 15, y: mieCenter.y - 6, width: 8, height: 7)),
+                            with: .color(amberGlow.opacity(0.20)),
+                            lineWidth: 1.0
+                        )
+                        // Sleeping Mou (calm indigo-glaze cow contour with tiny horns)
+                        ctx.stroke(
+                            Path(ellipseIn: CGRect(x: mouCenter.x - 13, y: mouCenter.y - 8, width: 26, height: 16)),
+                            with: .color(amberGlow.opacity(0.20)),
+                            lineWidth: 1.1
+                        )
+                        var mouHorn = Path()
+                        mouHorn.move(to: CGPoint(x: mouCenter.x + 10, y: mouCenter.y - 7))
+                        mouHorn.addQuadCurve(to: CGPoint(x: mouCenter.x + 15, y: mouCenter.y - 11), control: CGPoint(x: mouCenter.x + 13, y: mouCenter.y - 8))
+                        ctx.stroke(mouHorn, with: .color(amberGlow.opacity(0.18)), style: StrokeStyle(lineWidth: 1.0, lineCap: .round))
 
                         if holdCharge > 0.01 {
                             let chargeR = ringR * 0.86
@@ -248,6 +348,11 @@ public struct NightLampTactileSheet: View {
                                 let nextNorm = max(0.0, min(1.0, baseNorm + deltaNorm))
                                 let nextHz = ResonanceKinematics.beatHz(forNormalizedDialPosition: nextNorm)
                                 dragBeatPreview = nextHz
+                                let detent = NightLampKinematics.scrubDetentIndex(forBeatHz: nextHz)
+                                if detent != lastScrubDetent {
+                                    lastScrubDetent = detent
+                                    AcousticHapticsEngine.shared.playScrubTick()
+                                }
                                 if abs(nextHz - vm.beatHz) >= 0.49 {
                                     vm.updateInteractiveDial(beatHz: nextHz)
                                 }
@@ -262,6 +367,7 @@ public struct NightLampTactileSheet: View {
                         isPressingPad = false
                         dragStartNorm = nil
                         dragBeatPreview = nil
+                        lastScrubDetent = -1
                         didDragSweep = false
                         didTriggerHoldBloom = false
                         if shouldToggle {

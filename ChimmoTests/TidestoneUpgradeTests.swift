@@ -413,7 +413,7 @@ final class TidestoneUpgradeTests: XCTestCase {
             durationMinutes: 25,
             washRawValue: AcousticWashKind.kilnOvertone.rawValue,
             soundTitle: "海浪 · 萨蒂",
-            inscription: "潮尽三石连岸，记下此刻安静。",
+            inscription: "暮光落在山坡，记下此刻安静。",
             isNight: false
         )
         store.recordPostcardImprint(rec1)
@@ -427,7 +427,7 @@ final class TidestoneUpgradeTests: XCTestCase {
             durationMinutes: 25,
             washRawValue: AcousticWashKind.kilnOvertone.rawValue,
             soundTitle: "海浪 · 萨蒂",
-            inscription: "潮尽三石连岸，记下此刻安静。",
+            inscription: "暮光落在山坡，记下此刻安静。",
             isNight: false
         )
         store.recordPostcardImprint(dup)
@@ -441,12 +441,12 @@ final class TidestoneUpgradeTests: XCTestCase {
             durationMinutes: 45,
             washRawValue: AcousticWashKind.rainBrown.rawValue,
             soundTitle: "细雨",
-            inscription: "半潮微雨",
+            inscription: "山坡微雨",
             isNight: true
         )
         store.recordPostcardImprint(rec2)
         XCTAssertEqual(store.snapshot.savedPostcards.count, 2)
-        XCTAssertEqual(store.snapshot.savedPostcards.first?.inscription, "半潮微雨")
+        XCTAssertEqual(store.snapshot.savedPostcards.first?.inscription, "山坡微雨")
 
         // Resetting listening stats preserves both favorites and saved Tide Postcards
         store.recordResonanceSeconds(120, band: .alpha)
@@ -466,14 +466,14 @@ final class TidestoneUpgradeTests: XCTestCase {
         let hiddenRemaining = TidestoneAccessibilityDescriptor.spatialTideAnnouncement(
             ebbProgress: 0.52,
             exposedStoneCount: 2,
-            stageHeadline: "半潮",
-            readingDescription: "第二石渐露",
+            stageHeadline: "云漫",
+            readingDescription: "流云轻轻掠过半坡",
             soundTitle: "细雨",
             remainingLabel: "12 分钟",
             showRemaining: false,
             luminancePercent: nil
         )
-        XCTAssertTrue(hiddenRemaining.contains("半潮 52%"))
+        XCTAssertTrue(hiddenRemaining.contains("云漫 52%"))
         XCTAssertTrue(hiddenRemaining.contains("2/3"))
         XCTAssertTrue(hiddenRemaining.contains("细雨"))
         XCTAssertFalse(hiddenRemaining.contains("12 分钟"))
@@ -481,14 +481,14 @@ final class TidestoneUpgradeTests: XCTestCase {
         let revealedFullScreen = TidestoneAccessibilityDescriptor.spatialTideAnnouncement(
             ebbProgress: .nan,
             exposedStoneCount: 9,
-            stageHeadline: "满潮",
-            readingDescription: "孤礁独立",
-            soundTitle: "海浪",
+            stageHeadline: "初晴",
+            readingDescription: "晨光刚漫过远山",
+            soundTitle: "山风",
             remainingLabel: "25 分钟",
             showRemaining: true,
             luminancePercent: 8
         )
-        XCTAssertTrue(revealedFullScreen.contains("满潮 0%"))
+        XCTAssertTrue(revealedFullScreen.contains("初晴 0%"))
         XCTAssertTrue(revealedFullScreen.contains("3/3"))
         XCTAssertTrue(revealedFullScreen.contains("25 分钟"))
         XCTAssertTrue(revealedFullScreen.contains("15%"))
@@ -598,5 +598,190 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertLessThan(metrics.peak48k, 0.98, "48.0 kHz render must never clip")
         XCTAssertGreaterThan(metrics.sampleRateParityRatio, 0.55)
         XCTAssertLessThan(metrics.sampleRateParityRatio, 1.80)
+    }
+
+    func testColdStartPrewarmAndFullReleaseInvariants() {
+        // 1. Background LUT prewarm is idempotent and yields full 320x224 finite table
+        IntertidalTopographyLUT.prewarmIfNeeded()
+        let lut = IntertidalTopographyLUT.shared
+        XCTAssertEqual(lut.width, 320)
+        XCTAssertEqual(lut.height, 224)
+        XCTAssertEqual(lut.elevations.count, 320 * 224)
+        XCTAssertEqual(lut.reliefSlopes.count, 320 * 224)
+        XCTAssertTrue(lut.elevations.allSatisfy { $0.isFinite && $0 >= 0.0 && $0 <= 1.0 })
+        XCTAssertTrue(lut.reliefSlopes.allSatisfy { $0.isFinite })
+
+        // 2. Boundary & NaN resilience for intertidal water elevation and stage classification
+        for probe in [-0.5, 0.0, 0.38, 0.50, 0.82, 1.0, 1.5, Double.nan] {
+            let w = IntertidalTerrainField.waterElevation(forEbbProgress: probe)
+            XCTAssertTrue(w.isFinite && w >= 0.16 && w <= 0.80)
+            let stage = TidestoneStage.from(ebbProgress: probe)
+            XCTAssertTrue((1...3).contains(stage.exposedStoneCount))
+        }
+    }
+
+    func testMeadowSkylightVectorSceneAndOriginalBrandIdentity() {
+        // 1. Parabolic sun/moon arc travels left -> midday apex -> right cleanly
+        let morningSun = MeadowSkylightScene.celestialCenter(forProgress: 0.0)
+        let middaySun = MeadowSkylightScene.celestialCenter(forProgress: 0.5)
+        let duskSun = MeadowSkylightScene.celestialCenter(forProgress: 1.0)
+        XCTAssertLessThan(morningSun.x, middaySun.x)
+        XCTAssertLessThan(middaySun.x, duskSun.x)
+        XCTAssertLessThan(middaySun.y, morningSun.y)
+        XCTAssertLessThan(middaySun.y, duskSun.y)
+
+        // 2. Smooth 3-layer hillside depth ordering across full viewport width
+        for step in 0...20 {
+            let u = Double(step) / 20.0
+            let farV = MeadowSkylightScene.farMountainV(u: u)
+            let midV = MeadowSkylightScene.midHillV(u: u)
+            let foreV = MeadowSkylightScene.foreMeadowV(u: u)
+            XCTAssertLessThan(farV, midV)
+            XCTAssertLessThan(midV, foreV)
+        }
+
+        // 3. Atmosphere color progression: morning clear -> amber dusk first stars -> starry crescent night & OLED black
+        let atmMorning = MeadowSkylightScene.atmosphere(forProgress: 0.05, style: .dayPaper)
+        let atmDusk = MeadowSkylightScene.atmosphere(forProgress: 0.95, style: .dayPaper)
+        let atmNight = MeadowSkylightScene.atmosphere(forProgress: 0.50, style: .nightBasalt)
+        let atmAmber = MeadowSkylightScene.atmosphere(forProgress: 0.50, style: .oledAmber)
+        XCTAssertEqual(atmMorning.starOpacity, 0.0, accuracy: 0.001)
+        XCTAssertGreaterThan(atmDusk.starOpacity, 0.40)
+        XCTAssertFalse(atmMorning.isCrescentMoon)
+        XCTAssertTrue(atmNight.isCrescentMoon)
+        XCTAssertTrue(atmAmber.isCrescentMoon)
+        XCTAssertEqual(atmAmber.skyZenith, MeadowSkylightScene.RGB(hex: 0x000000))
+
+        // 4. Zero legacy Tidestone / 石候 brand leakage in user-facing Stage and Mode titles
+        for stage in TidestoneStage.allCases {
+            XCTAssertFalse(stage.title.contains("石候"))
+            XCTAssertFalse(stage.title.contains("Tidestone"))
+            XCTAssertFalse(stage.readingCaption.contains("孤礁"))
+        }
+        for mode in TidestoneMode.allCases {
+            XCTAssertFalse(mode.title.contains("石候"))
+            XCTAssertFalse(mode.title.contains("Tidestone"))
+        }
+    }
+
+    func testMeadowGouacheMicroLifeAndFireflyDeterminism() {
+        // 1. Asynchronous blinking openness stays bounded [0, 1], dips cleanly during blink window, and handles NaN
+        XCTAssertEqual(MeadowSkylightScene.blinkFactor(at: 1.2, period: 4.6, phaseOffset: 0.0), 1.0, accuracy: 0.0001)
+        let midBlink = MeadowSkylightScene.blinkFactor(at: 4.49, period: 4.6, phaseOffset: 0.0)
+        XCTAssertLessThan(midBlink, 0.25)
+        XCTAssertGreaterThanOrEqual(midBlink, 0.0)
+        XCTAssertEqual(MeadowSkylightScene.blinkFactor(at: .nan, period: 4.6, phaseOffset: 0.0), 1.0, accuracy: 0.0001)
+
+        // 2. Meadow fireflies stay off in morning/midday, bloom smoothly at amber dusk, and glow gently at night/OLED
+        XCTAssertEqual(MeadowSkylightScene.fireflyIntensity(forProgress: 0.15, style: .dayPaper), 0.0, accuracy: 0.0001)
+        XCTAssertGreaterThan(MeadowSkylightScene.fireflyIntensity(forProgress: 0.95, style: .dayPaper), 0.65)
+        XCTAssertGreaterThan(MeadowSkylightScene.fireflyIntensity(forProgress: 0.50, style: .nightBasalt), 0.75)
+        XCTAssertGreaterThan(MeadowSkylightScene.fireflyIntensity(forProgress: 0.50, style: .oledAmber), 0.40)
+        XCTAssertEqual(MeadowSkylightScene.deterministicFireflies.count, 9)
+
+        // 3. Gouache cloud sunlit rim is always brighter than cloud belly across all 3 optical palettes
+        for style in TidestonePaletteStyle.allCases {
+            let atm = MeadowSkylightScene.atmosphere(forProgress: 0.50, style: style)
+            XCTAssertGreaterThanOrEqual(atm.cloudRim.luminance, atm.cloudBody.luminance)
+        }
+    }
+
+    func testNightLampOLEDKinematicsAndScrubDetents() {
+        // 1. 4-minute OLED burn-in Lissajous drift stays strictly within sub-pixel bounds and handles NaN
+        for t in [0.0, 45.0, 120.0, 187.0, 240.0] {
+            let drift = NightLampKinematics.oledBurnInOffset(at: t)
+            XCTAssertLessThanOrEqual(abs(drift.width), 2.25)
+            XCTAssertLessThanOrEqual(abs(drift.height), 1.65)
+        }
+        XCTAssertEqual(NightLampKinematics.oledBurnInOffset(at: .nan), .zero)
+
+        // 2. Ember core breathing scale stays calm (0.88...1.12) when playing and neutral (1.0) when paused
+        XCTAssertEqual(NightLampKinematics.emberBreathScale(at: 1.5, isPlaying: false), 1.0, accuracy: 0.0001)
+        let playingScale = NightLampKinematics.emberBreathScale(at: 1.5, isPlaying: true)
+        XCTAssertGreaterThanOrEqual(playingScale, 0.88)
+        XCTAssertLessThanOrEqual(playingScale, 1.12)
+
+        // 3. Discrete 0.5 Hz blind-sweep detent quantization
+        XCTAssertEqual(NightLampKinematics.scrubDetentIndex(forBeatHz: 5.5), 11)
+        XCTAssertEqual(NightLampKinematics.scrubDetentIndex(forBeatHz: 6.0), 12)
+        XCTAssertEqual(NightLampKinematics.scrubDetentIndex(forBeatHz: .nan), 0)
+    }
+
+    func testKeepsakeGalleryNoteEditingPersistenceAndClamping() throws {
+        let suiteName = "app.chimmo.tests.keepsake.s13.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let store = ResonanceStatsStore(preferences: defs)
+        let t0 = Date(timeIntervalSince1970: 1_800_050_000)
+        let original = ResonanceStatsStore.TidestonePostcardRecord(
+            createdAt: t0,
+            modeRawValue: TidestoneMode.focus.rawValue,
+            ebbProgress: 0.64,
+            durationMinutes: 25,
+            washRawValue: AcousticWashKind.breezePink.rawValue,
+            soundTitle: "山风 · 萨蒂",
+            inscription: "初稿手记",
+            isNight: false
+        )
+        store.recordPostcardImprint(original)
+
+        // 1. Editing note trims whitespace, clamps to 80 chars, and preserves immutable metadata
+        let longNote = "  " + String(repeating: "风", count: 95) + "\n"
+        let updated = try XCTUnwrap(store.updatePostcardInscription(id: original.id, inscription: longNote))
+        XCTAssertEqual(updated.id, original.id)
+        XCTAssertEqual(updated.inscription.count, 80)
+        XCTAssertEqual(updated.ebbProgress, 0.64, accuracy: 0.0001)
+        XCTAssertEqual(updated.washRawValue, AcousticWashKind.breezePink.rawValue)
+        XCTAssertEqual(updated.createdAt.timeIntervalSince1970, t0.timeIntervalSince1970, accuracy: 0.1)
+
+        // 2. Persists across fresh ResonanceStatsStore reload & returns nil on unknown ID
+        let reloaded = ResonanceStatsStore(preferences: defs)
+        XCTAssertEqual(reloaded.snapshot.savedPostcards.first?.inscription.count, 80)
+        XCTAssertNil(reloaded.updatePostcardInscription(id: "nonexistent-id", inscription: "测试"))
+
+        // 3. Re-exporting edited keepsake produces exact 1200x1540 image
+        #if canImport(UIKit)
+        let spec = ResonanceCardExporter.TidestonePostcardSpec(
+            mode: updated.mode,
+            ebbProgress: updated.ebbProgress,
+            durationMinutes: updated.durationMinutes,
+            completedCycles: 1,
+            washKind: updated.washKind,
+            activeSoundTitle: updated.soundTitle,
+            inscription: updated.inscription,
+            isNight: updated.isNight,
+            generatedDate: updated.createdAt
+        )
+        let img = ResonanceCardExporter.buildTidestonePostcardImage(spec: spec)
+        XCTAssertEqual(img.size.width * img.scale, 1200.0, accuracy: 0.5)
+        XCTAssertEqual(img.size.height * img.scale, 1540.0, accuracy: 0.5)
+        #endif
+    }
+
+    func testWidgetSkylightPaletteAndZeroLegacyWidgetLeaks() {
+        // 1. All 3 Skylight stages expose clean calm readings without legacy reef/maritime terms
+        for stage in TidestoneStage.allCases {
+            XCTAssertFalse(stage.compactReading.isEmpty)
+            XCTAssertFalse(stage.compactReading.contains("礁"))
+            XCTAssertFalse(stage.compactReading.contains("潮"))
+        }
+
+        // 2. Day, Night, and OLED Amber palettes preserve distinct mount/sky luminance separation
+        let day = TidestonePrintColors(style: .dayPaper)
+        let night = TidestonePrintColors(style: .nightBasalt)
+        let oled = TidestonePrintColors(style: .oledAmber)
+        XCTAssertNotEqual(day.mountPaperHex, night.mountPaperHex)
+        XCTAssertEqual(oled.plateSkyHex, 0x000000)
+
+        // 3. Shared state status badges stay clean across all 3 modes
+        let t0 = Date(timeIntervalSince1970: 1_800_100_000)
+        for mode in TidestoneMode.allCases {
+            let st = TidestoneSharedState(mode: mode, phase: .idle, isPlayingAudio: false)
+            let badge = st.statusBadgeText(at: t0)
+            XCTAssertFalse(badge.isEmpty)
+            XCTAssertFalse(badge.contains("石候"))
+            XCTAssertFalse(badge.contains("礁"))
+        }
     }
 }
