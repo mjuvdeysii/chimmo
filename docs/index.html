@@ -164,34 +164,38 @@
     .meta-tag { padding: 6px 11px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); }
     .hero-cta-row { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 
-    /* Mounted Woodcut Plate Card */
+    /* Open-Vellum Zen Meadow Stage Card */
     .studio-card {
       background: var(--mount); border: 1px solid var(--border);
-      border-radius: var(--radius-stage); padding: 18px; box-shadow: var(--shadow);
+      border-radius: var(--radius-stage); padding: 22px; box-shadow: var(--shadow);
     }
     .plate-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 10px; font-size: 0.82rem; color: var(--muted);
+      margin-bottom: 12px; font-size: 0.82rem; color: var(--muted);
     }
     .plate-title-group { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); }
     .mount-frame {
       position: relative;
-      padding: 13px;
-      border-radius: 16px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      margin-bottom: 12px;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      border: none;
+      margin-bottom: 14px;
     }
     .canvas-shell {
       position: relative;
       aspect-ratio: 16 / 10;
       width: 100%;
-      border-radius: 10px;
+      border-radius: 16px;
       overflow: hidden;
       background: var(--mount);
-      border: 1px solid var(--border);
-      cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+      box-shadow: 0 12px 30px rgba(24, 38, 34, 0.10);
+      cursor: grab;
+      touch-action: pan-y;
+      user-select: none;
     }
+    .canvas-shell.scrubbing { cursor: grabbing; }
     #tideCanvas { width: 100%; height: 100%; display: block; }
     .plate-caption-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -270,7 +274,7 @@
       border: 1px solid var(--border); background: var(--mount); font-size: 0.88rem;
     }
 
-    /* Full-Screen Quiet Viewing Overlay */
+    /* Full-Screen Quiet Viewing Overlay (4.0s Auto-Dissolving Zen HUD) */
     .ambient-overlay {
       position: fixed; inset: 0; z-index: 120;
       background: var(--bg); color: var(--ink);
@@ -278,9 +282,28 @@
       padding: 20px; transition: background .28s ease, color .28s ease;
     }
     .ambient-overlay.open { display: flex; }
+    .ambient-top,
+    .ambient-bar {
+      transition: opacity 0.45s ease;
+    }
+    .ambient-overlay.hud-hidden .ambient-top,
+    .ambient-overlay.hud-hidden .ambient-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ambient-zen-footer {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 0.84rem; letter-spacing: 0.08em;
+      opacity: 0; pointer-events: none; transition: opacity 0.55s ease;
+    }
+    .ambient-overlay.hud-hidden .ambient-zen-footer { opacity: 0.42; }
+    .zen-pearls { display: inline-flex; gap: 5px; align-items: center; }
+    .zen-pearls i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .zen-pearls i.dim { opacity: 0.28; }
     .ambient-overlay.oled-amber { background: #000000; color: #F2C97D; }
     .ambient-overlay.oled-amber .ambient-mount {
-      background: #000000; border-color: rgba(242, 201, 125, 0.22); box-shadow: none;
+      background: #000000; border: none; box-shadow: none;
     }
     .ambient-overlay.oled-amber .ambient-bar {
       background: rgba(10, 10, 10, 0.92); border-color: rgba(242, 201, 125, 0.24);
@@ -296,12 +319,12 @@
       flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: 8px 0;
     }
     .ambient-mount {
-      width: min(94vw, 1180px); height: min(74vh, 720px);
-      padding: 18px; border-radius: 20px; background: var(--mount);
-      border: 1px solid var(--border); box-shadow: var(--shadow);
+      width: min(94vw, 1240px); height: min(78vh, 760px);
+      padding: 0; border-radius: 20px; background: transparent;
+      border: none; box-shadow: none;
       display: flex; flex-direction: column; transition: opacity .2s ease;
     }
-    #ambientCanvas { width: 100%; height: 100%; border-radius: 12px; display: block; }
+    #ambientCanvas { width: 100%; height: 100%; border-radius: 18px; display: block; cursor: grab; touch-action: pan-y; }
     .ambient-bar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 10px; padding: 10px 16px; border-radius: 999px;
@@ -511,7 +534,7 @@
         </div>
 
         <div class="mount-frame">
-          <div class="canvas-shell" id="plateShell" title="点击进入满屏静观">
+          <div class="canvas-shell" id="plateShell" title="左右轻拂拨动天光，轻点进入满屏静观">
             <canvas id="tideCanvas" width="800" height="500"></canvas>
           </div>
           <div class="plate-caption-bar">
@@ -720,9 +743,9 @@
     </section>
   </main>
 
-  <!-- Full-Screen Quiet Viewing Modal -->
+  <!-- Full-Screen Quiet Viewing Modal (4.0s Auto-Dissolving Zen HUD) -->
   <div class="ambient-overlay" id="ambientOverlay" role="dialog" aria-modal="true" aria-label="咩哞满屏静观">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+    <div class="ambient-top" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
       <div style="display:inline-flex;align-items:center;gap:8px;">
         <span class="chop-tag">天光</span>
         <strong class="serif" id="ambientStageTitle">初晴 · 晨光初起</strong>
@@ -746,9 +769,13 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
         <span id="ambientRemText" style="font-size:0.84rem;font-weight:700;color:var(--rust);"></span>
-        <button id="ambientSoundBtn" class="pill-btn" type="button">细雨</button>
+        <button id="ambientSoundBtn" class="pill-btn" type="button">山风</button>
         <button id="ambientPlayBtn" class="pill-btn primary" type="button">开始</button>
       </div>
+    </div>
+    <div class="ambient-zen-footer" aria-hidden="true">
+      <span class="zen-pearls" id="ambientZenPearls"><i></i><i class="dim"></i><i class="dim"></i></span>
+      <span class="serif" id="ambientZenText">初晴 · 山风</span>
     </div>
   </div>
 
@@ -842,8 +869,8 @@ const COPY = {
     navStudio: "← 磨石工坊", navTide: "山坡天光", navSurfaces: "组件与满屏", navCalm: "平静技术", navSafety: "非医疗声明",
     themeBtn: "星夜蓝", themeDayBtn: "绘本昼",
     eyebrow: "咩哞 v3.1 · 平静技术微缩自然绘本与离线声景",
-    heroTitle: "把这片山坡放在视野一角。天光与流云，足够读出一段时间。",
-    heroLead: "不靠跳动催促的倒计时读秒。咩哞以纯矢量微缩自然绘本《山坡与天光》融合 100% 本地离线的 6 种物理建模自然白噪音、番茄节律与 28 首双语室内乐：通过桌面 Widget 或满屏静观，让「咩」与「哞」在余光里安静陪伴你。",
+    heroTitle: "天苍苍，野茫茫，风吹草低见牛羊。",
+    heroLead: "不靠跳动催促的倒计时读秒。咩哞以五层大气透视和纸版画《草原与天光》融合 100% 本地离线的 6 种物理建模自然白噪音、番茄节律与 28 首双语室内乐：手指轻拂山坡即可拨动晨昏天光，在伏风芦苇浪间与白瓷「咩」、深靛釉陶「哞」静静相伴。",
     st1Title: "01 初晴 · 晨光", st1Desc: "晨光刚漫过远山，咩与哞在草坡安坐",
     st2Title: "02 云漫 · 流云", st2Desc: "流云轻轻掠过半坡，时间已安稳行至中途",
     st3Title: "03 暮合 · 初星", st3Desc: "暮光柔和落在草甸尽头，初星微亮等你抬眼",
@@ -851,7 +878,7 @@ const COPY = {
     tfBtn: "加入 iOS TestFlight 公测", fullHeroBtn: "开启网页满屏静观",
     plateTitle: "山坡与天光 · Meadow & Skylight",
     revealBtn: "看余时", demoBtn: "24秒试映", fullShortBtn: "满屏静观", exitFullBtn: "退出满屏",
-    rulerLeft: "初晴（晨光）", rulerMid: "拖动天光轨预览山坡晨昏光影", rulerRight: "暮合（初星）",
+    rulerLeft: "初晴（晨光）", rulerMid: "轻拂画布或天光轨预览晨昏光影", rulerRight: "暮合（初星）",
     modeFocus: "专注时光", modeFocusSub: "天光漫过山坡",
     modePomo: "番茄节律", modePomoSub: "天光专注 · 晴风小憩",
     modeWn: "常伴白噪音", modeWnSub: "不设倒计时静听",
@@ -866,7 +893,7 @@ const COPY = {
     surfTitle: "以小组件与满屏静观为核心交互",
     surfLead: "无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。",
     m1Title: "01 桌面与待机交互小组件（Widget）", m1Desc: "支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切番茄或换细雨溪流白噪音。",
-    m2Title: "02 屏幕满屏静观（床头调光 + 防烧屏）", m2Desc: "90% 画面留给零锯齿平滑矢量的山坡草甸、流云与咩哞双子，支持 15%–100% 光学调光、纯黑 OLED 琥珀模式与夜间亚像素护屏偏移。",
+    m2Title: "02 满屏静观（4 秒自动隐去浮层 + 床头调光）", m2Desc: "静止 4 秒自动隐去顶底浮层，仅留五层草原天光画卷与三珠铭文；支持 15%–100% 光学调光、纯黑 OLED 琥珀模式与防烧屏漂移。",
     m3Title: "03 灵动岛天光、锁屏实时绘本与 28 首室内乐", m3Desc: "灵动岛默认不跳秒催促，锁屏与控制中心实时渲染当前山坡天光；曲库完整保留 7 位音符朋友与 28 首双语作品。",
     m4Title: "04 纯黑 OLED 琥珀夜灯与草甸留影", m4Desc: "夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前山坡天光生成 1200×1540 静态草甸留影卡片。",
     calmTitle: "平静技术（Calm Technology）与四维设计语言",
@@ -883,8 +910,8 @@ const COPY = {
     navStudio: "← Mosto Works", navTide: "Meadow Skylight", navSurfaces: "Widgets & Full Screen", navCalm: "Calm Tech", navSafety: "Safety",
     themeBtn: "Starry Night", themeDayBtn: "Storybook Day",
     eyebrow: "Mie & Mou v3.1 · Calm Technology Meadow Storybook & Soundscapes",
-    heroTitle: "Set this hillside at the corner of your view. Skylight and drifting clouds are enough to read a span of time.",
-    heroLead: "No ticking countdown anxiety. Mie & Mou pairs an original smooth-vector Meadow & Skylight picture book with 6 physical-modeled offline white noises, Pomodoro cycles, and 28 chamber pieces across interactive Widgets and Full-Screen Quiet Viewing.",
+    heroTitle: "Vast sky, boundless prairie—wind parts the tall reeds to reveal Mie & Mou.",
+    heroLead: "No ticking countdown anxiety. Mie & Mou pairs a 5-plane atmospheric washi-print prairie storybook with 6 physical-modeled offline white noises, Pomodoro cycles, and 28 chamber pieces—scrub skylight directly across the meadow or rest in 4-second auto-hiding Full-Screen Quiet Viewing.",
     st1Title: "01 Morning · First Light", st1Desc: "Morning light clears the distant ridge as Mie and Mou settle in",
     st2Title: "02 Cloud Drift · Mid-Sky", st2Desc: "Soft clouds cross the middle hillside halfway through your span",
     st3Title: "03 Amber Dusk · First Star", st3Desc: "Warm dusk settles across the meadow, waiting quietly for your gaze",
@@ -892,7 +919,7 @@ const COPY = {
     tfBtn: "Join iOS TestFlight Beta", fullHeroBtn: "Open Full-Screen Quiet View",
     plateTitle: "Meadow & Skylight · Mie & Mou",
     revealBtn: "Remaining", demoBtn: "24s Preview", fullShortBtn: "Full Screen", exitFullBtn: "Exit Full Screen",
-    rulerLeft: "Morning", rulerMid: "Drag Skylight Track to preview morning-to-dusk light", rulerRight: "Amber Dusk",
+    rulerLeft: "Morning", rulerMid: "Drag meadow canvas or track to preview morning-to-dusk light", rulerRight: "Amber Dusk",
     modeFocus: "Focus Span", modeFocusSub: "Morning to Amber Dusk",
     modePomo: "Pomodoro", modePomoSub: "Skylight Focus · Breeze Rest",
     modeWn: "White Noise", modeWnSub: "Continuous hillside wind",
@@ -907,7 +934,7 @@ const COPY = {
     surfTitle: "Built Around Widgets & Full-Screen Viewing",
     surfLead: "Skip deep menus: start white noise or Pomodoro cycles straight from your Home Screen widget, or prop your phone sideways as an ambient meadow window.",
     m1Title: "01 Interactive Home & StandBy Widgets", m1Desc: "Small, Medium, and Large interactive meadow windows let you start focus, switch Pomodoro, or cycle rain and stream white noise on your Home Screen.",
-    m2Title: "02 Full-Screen Quiet Viewing (Optical Dimmer + Burn-In Guard)", m2Desc: "90% smooth vector hillside skylight, drifting clouds, and Mie & Mou companions with 15%–100% bedside dimming, OLED amber mode, and sub-pixel burn-in drift.",
+    m2Title: "02 Full-Screen Quiet Viewing (4s Auto-Dissolving Zen HUD)", m2Desc: "Controls dissolve smoothly after 4 seconds of stillness, leaving pure 5-plane prairie skylight, 15%–100% bedside dimming, OLED amber mode, and burn-in drift.",
     m3Title: "03 Dynamic Island Skylight, Live Lock Artwork & 28 Pieces", m3Desc: "Dynamic Island shows 1–3 calm skylight pearls while Lock Screen renders live meadow scenes alongside 28 bilingual chamber works.",
     m4Title: "04 Pure Black OLED Night Lamp & Meadow Keepsakes", m4Desc: "True #000000 low-glare bedside touch gestures and one-tap 1200×1540 offline Meadow Keepsake postcard rendering.",
     calmTitle: "Calm Technology & Four Design Languages",
@@ -940,12 +967,13 @@ const COPY = {
         pomoPreset: "25-5",     // 15-3 | 25-5 | 45-10
         pomoCycle: 1,
         wnTimerMins: 0,         // 0 = continuous, 30, 60
-        sound: "rain",
+        sound: "wind",
         playing: false,
         demo24s: false,
         revealTime: false,
         revealTimerId: null,
         ambientOpen: false,
+        ambientHudTimer: null,
         ambientLuminance: 1.0,
         lastMilestoneStage: "flood",
         phaseStartMs: 0,
@@ -1008,14 +1036,144 @@ function rgbCss(c, a = 1) {
   return a >= 0.999 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
 }
 
+/* 5-Plane Prairie Atmospheric Curves (1:1 parity with iOS Prairie Skylight canvas) */
 function farMountainV(u) {
-  return 0.515 - 0.068 * Math.sin(u * Math.PI * 1.18 + 0.18) - 0.028 * Math.cos(u * Math.PI * 2.6 - 0.5);
+  return 0.505 - 0.068 * Math.sin(u * Math.PI * 1.18 + 0.18) - 0.026 * Math.cos(u * Math.PI * 2.6 - 0.5);
+}
+function foothillV(u) {
+  return 0.575 - 0.048 * Math.cos(u * Math.PI * 1.32 - 0.42) + 0.018 * Math.sin(u * Math.PI * 2.9 + 0.2);
 }
 function midHillV(u) {
-  return 0.645 - 0.072 * Math.sin(u * Math.PI * 0.92 - 0.25) + 0.022 * Math.sin(u * Math.PI * 2.1 + 0.4);
+  return 0.648 - 0.070 * Math.sin(u * Math.PI * 0.92 - 0.25) + 0.022 * Math.sin(u * Math.PI * 2.1 + 0.4);
 }
 function foreMeadowV(u) {
   return 0.775 + 0.052 * Math.cos(u * Math.PI * 1.08 + 0.35) - 0.036 * Math.exp(-Math.pow((u - 0.71) / 0.22, 2));
+}
+
+/* Deterministic PRNG for Mulberry Washi Fibers (84), Baren Rubbing Marks (18) & 2-Layer Prairie Reeds (76) */
+function createPrng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const WASHI_FIBERS = (() => {
+  const rnd = createPrng(20261209);
+  const arr = [];
+  for (let i = 0; i < 84; i++) {
+    arr.push([0.03 + rnd() * 0.94, 0.04 + rnd() * 0.92, 0.008 + rnd() * 0.010, rnd() * Math.PI]);
+  }
+  return arr;
+})();
+
+const BAREN_MARKS = (() => {
+  const rnd = createPrng(20261215);
+  const arr = [];
+  for (let i = 0; i < 18; i++) {
+    arr.push([0.06 + rnd() * 0.88, 0.16 + rnd() * 0.78, 0.055 + rnd() * 0.085, rnd() * Math.PI * 2, 0.45 + rnd() * 0.85]);
+  }
+  return arr;
+})();
+
+const PRAIRIE_BLADES = (() => {
+  const rnd = createPrng(778899);
+  const arr = [];
+  for (let idx = 0; idx < 76; idx++) {
+    const u = 0.018 + (idx / 75) * 0.964 + (rnd() - 0.5) * 0.010;
+    const isFore = (idx % 3 !== 0);
+    const inDuoWindow = (u > 0.585 && u < 0.825);
+    const depthV = isFore
+      ? (inDuoWindow ? 0.048 + rnd() * 0.058 : 0.014 + rnd() * 0.085)
+      : (-0.010 + rnd() * 0.018);
+    const hNorm = (inDuoWindow && isFore ? 0.068 : 0.082) + rnd() * (inDuoWindow ? 0.036 : 0.056);
+    const lean = 0.16 + rnd() * 0.28;
+    const plume = (idx % 4 === 1);
+    arr.push({ u, isFore, depthV, hNorm, lean, plume, phase: rnd() * Math.PI * 2 });
+  }
+  return arr;
+})();
+
+const DRIFT_SEEDS = [
+  [0.14, 0.56, 1.8, 0.042, 0.3], [0.26, 0.63, 1.5, 0.035, 1.4], [0.35, 0.52, 2.0, 0.048, 2.6],
+  [0.47, 0.67, 1.6, 0.038, 0.9], [0.55, 0.58, 1.9, 0.045, 3.5], [0.63, 0.49, 1.5, 0.032, 2.1],
+  [0.72, 0.61, 2.1, 0.050, 4.2], [0.81, 0.54, 1.7, 0.040, 1.8], [0.89, 0.66, 1.5, 0.036, 5.0],
+  [0.20, 0.72, 1.6, 0.044, 3.1], [0.42, 0.74, 1.8, 0.039, 4.7], [0.77, 0.71, 1.7, 0.046, 0.7]
+];
+
+function windDepression(u, timeSec, liveActive, sound) {
+  if (!liveActive) return 0.34 + 0.14 * Math.sin(u * 3.8 + 0.6);
+  const gustSpeed = (sound === "wind") ? 1.55 : 0.95;
+  const ampBoost = (sound === "wind") ? 1.0 : 0.76;
+  const primary = 0.5 + 0.5 * Math.sin(u * 4.4 - timeSec * gustSpeed);
+  const secondary = 0.5 + 0.5 * Math.sin(u * 7.6 - timeSec * gustSpeed * 1.32 + 1.1);
+  const raw = (primary * 0.68 + secondary * 0.32) * ampBoost + (1 - ampBoost) * 0.32;
+  return Math.max(0.08, Math.min(1.0, raw));
+}
+
+function drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, sound, foreOnly) {
+  const bladeCss = rgbCss(foreOnly ? lerpRgb(atm.grass, atm.midRim, 0.22) : lerpRgb(atm.fore, atm.midRim, 0.30), foreOnly ? 0.80 : 0.54);
+  const plumeCss = rgbCss(lerpRgb(atm.midRim, atm.celCore, 0.45), foreOnly ? 0.70 : 0.44);
+  const baseLw = Math.max(foreOnly ? 1.25 : 0.95, w * (foreOnly ? 0.0021 : 0.0015));
+  ctx.lineCap = "round";
+
+  PRAIRIE_BLADES.forEach((b) => {
+    if (b.isFore !== foreOnly) return;
+    const dep = windDepression(b.u, timeSec, liveActive, sound);
+    const flutter = liveActive ? Math.sin(timeSec * 2.4 + b.phase) * 0.05 : 0;
+    const bx = b.u * w;
+    const by = (foreMeadowV(b.u) + b.depthV) * h;
+    const len = b.hNorm * h;
+    const bend = b.lean + dep * 0.72 + flutter;
+    const tipX = bx + len * bend;
+    const tipY = by - len * Math.max(0.32, 1.0 - dep * 0.42);
+    const ctrlX = bx + len * bend * 0.36;
+    const ctrlY = by - len * 0.58;
+
+    ctx.strokeStyle = bladeCss;
+    ctx.lineWidth = baseLw;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+    ctx.stroke();
+
+    if (b.plume) {
+      ctx.fillStyle = plumeCss;
+      const ang = Math.atan2(tipY - ctrlY, tipX - ctrlX);
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.max(2.6, len * 0.14), Math.max(1.1, len * 0.042), 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+}
+
+function drawWashiAndBarenOverlay(ctx, w, h, atm, isNight) {
+  ctx.strokeStyle = rgbCss(atm.celCore, isNight ? 0.045 : 0.08);
+  ctx.lineWidth = Math.max(0.7, w * 0.001);
+  ctx.beginPath();
+  WASHI_FIBERS.forEach(([u, v, len, ang]) => {
+    const x0 = u * w, y0 = v * h;
+    const dx = Math.cos(ang) * len * w;
+    const dy = Math.sin(ang) * len * w * 0.65;
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x0 + dx, y0 + dy);
+  });
+  ctx.stroke();
+
+  ctx.strokeStyle = rgbCss(atm.cloudRim, isNight ? 0.032 : 0.052);
+  ctx.lineWidth = Math.max(0.8, w * 0.0012);
+  BAREN_MARKS.forEach(([cu, cv, r, sAng, sweep]) => {
+    ctx.beginPath();
+    ctx.arc(cu * w, cv * h, r * Math.min(w, h), sAng, sAng + sweep);
+    ctx.stroke();
+  });
 }
 
 function resolveMeadowAtmosphere(progress, isNight, paletteStyle) {
@@ -1211,11 +1369,17 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
   drawGouacheCloud(ctx, c1u * w, 0.24 * h, w * 0.23, rgbCss(atm.cloudRim, 0.82), rgbCss(atm.cloud, 0.72));
   drawGouacheCloud(ctx, c2u * w, 0.33 * h, w * 0.18, rgbCss(atm.cloudRim, 0.66), rgbCss(atm.cloud, 0.58));
 
-  /* 5. Far mountain ridge (atmospheric depth fade) + Valley mist / Distant bay */
+  /* 5. Five-Plane Prairie Atmospheric Depth: Far Mountain + Secondary Foothill + Valley Mist */
   const farGrad = ctx.createLinearGradient(0, h * 0.42, 0, h * 0.68);
   farGrad.addColorStop(0, rgbCss(atm.far));
   farGrad.addColorStop(1, rgbCss(lerpRgb(atm.far, atm.mist, isNight ? 0.24 : 0.42)));
   drawSmoothHill(ctx, w, h, farMountainV, farGrad, null);
+
+  const foothillGrad = ctx.createLinearGradient(0, h * 0.50, 0, h * 0.72);
+  foothillGrad.addColorStop(0, rgbCss(lerpRgb(atm.far, atm.mid, 0.45), 0.94));
+  foothillGrad.addColorStop(1, rgbCss(lerpRgb(atm.mid, atm.mist, isNight ? 0.22 : 0.36), 0.94));
+  drawSmoothHill(ctx, w, h, foothillV, foothillGrad, null);
+
   if (state.sound === "ocean") {
     ctx.fillStyle = rgbCss(atm.bay, 0.78);
     ctx.fillRect(0, h * 0.53, w, h * 0.13);
@@ -1236,11 +1400,22 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
     ctx.fillRect(0, h * 0.49, w, h * 0.18);
   }
 
-  /* 6. Midground sunlit pasture hill (gouache depth gradient) + optional winding stream */
+  /* 6. Midground sunlit pasture hill + 2 Woodblock Wind Contours + optional winding stream */
   const midGrad = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.84);
   midGrad.addColorStop(0, rgbCss(lerpRgb(atm.mid, atm.midRim, isNight ? 0.08 : 0.14)));
   midGrad.addColorStop(1, rgbCss(lerpRgb(atm.mid, atm.fore, 0.55)));
   drawSmoothHill(ctx, w, h, midHillV, midGrad, rgbCss(atm.midRim, isNight ? 0.36 : 0.58));
+  for (let band = 1; band <= 2; band++) {
+    ctx.strokeStyle = rgbCss(atm.midRim, (isNight ? 0.10 : 0.16) / band);
+    ctx.lineWidth = Math.max(0.8, h * 0.0016);
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const u = i / 48;
+      const y = (midHillV(u) + band * 0.034 + 0.008 * Math.sin(u * 9.0 + band)) * h;
+      if (i === 0) ctx.moveTo(u * w, y); else ctx.lineTo(u * w, y);
+    }
+    ctx.stroke();
+  }
   if (state.sound === "stream") {
     const sy0 = midHillV(0.36) * h + 2;
     ctx.fillStyle = rgbCss(atm.skyMid, 0.72);
@@ -1253,11 +1428,12 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
     ctx.fill();
   }
 
-  /* 7. Foreground meadow knoll (gouache depth gradient) + Mie & Mou companions + grass + dusk fireflies */
+  /* 7. Foreground meadow knoll + Back-Layer Tall Prairie Reeds (behind Mie & Mou) */
   const foreGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
   foreGrad.addColorStop(0, rgbCss(atm.fore));
   foreGrad.addColorStop(1, rgbCss(atm.grass));
   drawSmoothHill(ctx, w, h, foreMeadowV, foreGrad, rgbCss(atm.midRim, isNight ? 0.22 : 0.32));
+  drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, state.sound, false);
 
   const unit = Math.min(w, h) * 0.135;
   const sheepX = 0.645 * w, cowX = 0.765 * w;
@@ -1360,21 +1536,18 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
     }
   });
 
-  /* Foreground swaying meadow grass */
-  const windAmp = state.sound === "wind" ? 1.65 : 1.0;
-  ctx.strokeStyle = rgbCss(atm.grass, 0.74);
-  ctx.lineWidth = Math.max(1.2, w * 0.0022);
-  ctx.beginPath();
-  for (let i = 0; i < 20; i++) {
-    const u = 0.05 + i * 0.047;
-    if (u > 0.58 && u < 0.83) continue;
-    const bx = u * w, by = (foreMeadowV(u) + 0.02 + (i % 3) * 0.035) * h;
-    const bh = h * (0.038 + (i % 4) * 0.011);
-    const sw = liveActive ? Math.sin(timeSec * 1.25 + i * 0.65) * 0.36 * windAmp : 0.14;
-    ctx.moveTo(bx, by);
-    ctx.quadraticCurveTo(bx + bh * sw * 0.35, by - bh * 0.55, bx + bh * sw, by - bh);
-  }
-  ctx.stroke();
+  /* Foreground 2-layer tall prairie grass & feathery reeds (in front of Mie & Mou, bowing to reveal them) */
+  drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, state.sound, true);
+
+  /* 12 Drifting dandelion / reed seed wisps */
+  ctx.fillStyle = rgbCss(atm.celCore, isNight ? 0.34 : 0.48);
+  DRIFT_SEEDS.forEach(([su, sv, sr, spd, ph]) => {
+    const u = liveActive ? ((su + timeSec * spd) % 1.06) - 0.03 : su;
+    const v = sv + (liveActive ? Math.sin(timeSec * 0.9 + ph) * 0.018 : 0);
+    ctx.beginPath();
+    ctx.arc(u * w, v * h, sr * (w / 760), 0, Math.PI * 2);
+    ctx.fill();
+  });
 
   /* Warm dusk & starry night meadow fireflies */
   const ffPower = fireflyIntensity(p, isNight, atm.amber);
@@ -1430,6 +1603,9 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
       ctx.beginPath(); ctx.arc(ux * w, vy * h, Math.max(1.3, w * 0.0032), 0, Math.PI * 2); ctx.fill();
     }
   }
+
+  /* 8. Tactile Mulberry Washi Paper Fibers (84) & Baren Woodblock Rubbing Arcs (18) */
+  drawWashiAndBarenOverlay(ctx, w, h, atm, isNight);
   ctx.restore();
 }
 
@@ -1844,6 +2020,15 @@ function renderRuler() {
         document.querySelectorAll("[data-amb-mode]").forEach((b) => {
           b.setAttribute("aria-pressed", String(b.getAttribute("data-amb-mode") === state.mode));
         });
+        const zenPearls = $("ambientZenPearls");
+        if (zenPearls) {
+          const pCount = stg === "flood" ? 1 : (stg === "half" ? 2 : 3);
+          Array.from(zenPearls.children).forEach((dot, idx) => dot.classList.toggle("dim", idx >= pCount));
+        }
+        const zenText = $("ambientZenText");
+        if (zenText) {
+          zenText.textContent = `${$("stageName").textContent} · ${state.lang === "zh" ? curSound.zh : curSound.en}`;
+        }
 
         syncIcons();
         renderPresets();
@@ -2034,17 +2219,108 @@ function exportTidePostcardPNG() {
         kickLoop();
       });
 
+      function resetAmbientHudTimer() {
+        const ov = $("ambientOverlay");
+        if (!ov) return;
+        ov.classList.remove("hud-hidden");
+        clearTimeout(state.ambientHudTimer);
+        if (state.ambientOpen) {
+          state.ambientHudTimer = setTimeout(() => {
+            if (state.ambientOpen) ov.classList.add("hud-hidden");
+          }, 4000);
+        }
+      }
+
       function setAmbientOpen(open) {
         state.ambientOpen = open;
         $("ambientOverlay").classList.toggle("open", open);
         document.body.style.overflow = open ? "hidden" : "";
+        if (open) {
+          resetAmbientHudTimer();
+        } else {
+          clearTimeout(state.ambientHudTimer);
+          $("ambientOverlay").classList.remove("hud-hidden");
+        }
         updateUI();
         kickLoop();
       }
+      ["pointermove", "pointerdown", "keydown"].forEach((evt) => {
+        $("ambientOverlay").addEventListener(evt, () => {
+          if (state.ambientOpen) resetAmbientHudTimer();
+        });
+      });
       $("openAmbientBtn").addEventListener("click", () => setAmbientOpen(true));
       $("openAmbientHeroBtn").addEventListener("click", () => setAmbientOpen(true));
-      $("plateShell").addEventListener("click", () => setAmbientOpen(true));
       $("closeAmbientBtn").addEventListener("click", () => setAmbientOpen(false));
+
+      /* Direct Horizontal Canvas Scrubbing on #plateShell (>= 6px drag scrubs skylight; clean tap opens Full Screen) */
+      (() => {
+        const shell = $("plateShell");
+        let active = false, startX = 0, startEbb = 0, dragged = false;
+        shell.addEventListener("pointerdown", (e) => {
+          active = true;
+          dragged = false;
+          startX = e.clientX;
+          startEbb = state.ebb;
+          shell.classList.add("scrubbing");
+          try { shell.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        shell.addEventListener("pointermove", (e) => {
+          if (!active) return;
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) >= 6) {
+            dragged = true;
+            const rect = shell.getBoundingClientRect();
+            const next = Math.max(0, Math.min(1, startEbb + dx / Math.max(1, rect.width)));
+            state.demo24s = false;
+            state.ebb = next;
+            if (state.playing && state.mode !== "whitenoise") {
+              state.phaseStartMs = performance.now() - next * currentPhaseSeconds() * 1000;
+            }
+            updateUI();
+            kickLoop();
+          }
+        });
+        function finish(e) {
+          if (!active) return;
+          active = false;
+          shell.classList.remove("scrubbing");
+          if (!dragged && e && e.type === "pointerup") {
+            setAmbientOpen(true);
+          }
+        }
+        shell.addEventListener("pointerup", finish);
+        shell.addEventListener("pointercancel", finish);
+      })();
+
+      /* Direct Horizontal Canvas Scrubbing inside Full-Screen Quiet Viewing */
+      (() => {
+        const ac = $("ambientCanvas");
+        let active = false, startX = 0, startEbb = 0;
+        ac.addEventListener("pointerdown", (e) => {
+          active = true;
+          startX = e.clientX;
+          startEbb = state.ebb;
+          try { ac.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        ac.addEventListener("pointermove", (e) => {
+          if (!active) return;
+          const dx = e.clientX - startX;
+          if (Math.abs(dx) >= 6) {
+            const rect = ac.getBoundingClientRect();
+            const next = Math.max(0, Math.min(1, startEbb + dx / Math.max(1, rect.width)));
+            state.demo24s = false;
+            state.ebb = next;
+            if (state.playing && state.mode !== "whitenoise") {
+              state.phaseStartMs = performance.now() - next * currentPhaseSeconds() * 1000;
+            }
+            updateUI();
+            kickLoop();
+          }
+        });
+        ac.addEventListener("pointerup", () => { active = false; });
+        ac.addEventListener("pointercancel", () => { active = false; });
+      })();
       $("ambientDimmerBtn").addEventListener("click", () => {
         const steps = [1.0, 0.68, 0.40, 0.20];
         const idx = steps.findIndex((v) => Math.abs(v - state.ambientLuminance) < 0.06);

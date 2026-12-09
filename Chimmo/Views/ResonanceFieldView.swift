@@ -291,7 +291,7 @@ public struct ResonanceFieldView: View {
                     showRemaining: vm.isShowingRemainingTime
                 )
             )
-            .accessibilityHint(String(localized: "ts_plate_vo_hint", defaultValue: "轻点进入满屏静观模式，长按弹奏一缕轻柔琴声"))
+            .accessibilityHint(String(localized: "ts_plate_vo_hint", defaultValue: "左右轻拂拨动天光，轻点进入满屏静观模式，长按弹奏一缕轻柔琴声"))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction {
                 vm.isTidestoneFullScreenPresented = true
@@ -481,10 +481,11 @@ public struct ResonanceFieldView: View {
                         Image(systemName: "arrow.counterclockwise")
                             .font(.caption.weight(.bold))
                             .foregroundStyle(palette.secondaryInk)
-                            .frame(width: 34, height: 34)
+                            .frame(width: 36, height: 36)
                             .background(Circle().fill(palette.insetStageSurface.opacity(0.85)))
                     }
                     .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                    .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                     .accessibilityLabel(String(localized: "ts_reset_tide_vo", defaultValue: "重置回初晴晨光"))
                 }
 
@@ -538,9 +539,11 @@ public struct ResonanceFieldView: View {
                 }
                 .foregroundStyle(palette.primaryInk)
                 .padding(.horizontal, 12)
-                .frame(minHeight: 34)
+                .frame(minHeight: 38)
                 .background(Capsule().fill(palette.insetStageSurface.opacity(0.85)))
             }
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityLabel(String(format: String(localized: "ts_focus_mins_opt_fmt", defaultValue: "%lld 分钟专注"), Int64(vm.tidestoneFocusMinutes)))
 
         case .pomodoro:
             Menu {
@@ -560,9 +563,11 @@ public struct ResonanceFieldView: View {
                 }
                 .foregroundStyle(palette.homeAnchor)
                 .padding(.horizontal, 12)
-                .frame(minHeight: 34)
+                .frame(minHeight: 38)
                 .background(Capsule().fill(palette.insetStageSurface.opacity(0.85)))
             }
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityLabel("\(TidestoneMode.pomodoro.title) \(vm.tidestoneFocusMinutes)·\(vm.tidestoneRestMinutes)")
 
         case .whiteNoise:
             Menu {
@@ -587,9 +592,11 @@ public struct ResonanceFieldView: View {
                 }
                 .foregroundStyle(palette.secondaryInk)
                 .padding(.horizontal, 12)
-                .frame(minHeight: 34)
+                .frame(minHeight: 38)
                 .background(Capsule().fill(palette.insetStageSurface.opacity(0.85)))
             }
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityLabel(vm.sleepTimerMinutes.map { "\(TidestoneMode.whiteNoise.title) \($0)m" } ?? String(localized: "ts_wn_endless", defaultValue: "常伴"))
         }
     }
 
@@ -769,9 +776,7 @@ public struct ResonanceFieldView: View {
                             sliderAccessibilityLabel: String(localized: "trio_music_label", defaultValue: "轻音乐音量")
                         )
                     }
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 6)
-                    .chimmoAtelierCard(palette: palette, radius: 22)
+                    .padding(.vertical, 8)
 
                     Spacer(minLength: 0)
                 }
@@ -1545,10 +1550,9 @@ struct OnboardingIntentSheet: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 10) {
-                            ChimmoDuoBadgeView(isNight: palette.isNight, accentColor: accent, melodyActive: true, cowAwake: true)
-                                .frame(width: 40, height: 32)
+                            TidestoneBrandCrestView(isNight: palette.isNight, size: 32)
                             Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · 100% 本地离线"))
                                 .font(.caption.weight(.bold))
                                 .foregroundStyle(accent)
@@ -1564,9 +1568,9 @@ struct OnboardingIntentSheet: View {
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.top, 8)
+                    .padding(.top, 14)
 
-                    VStack(spacing: 12) {
+                    VStack(spacing: 0) {
                         intentCard(
                             intent: .focus,
                             icon: "sun.haze.fill",
@@ -1575,6 +1579,7 @@ struct OnboardingIntentSheet: View {
                             bars: (noise: 0.58, wave: 0.32, music: 0.44),
                             tint: accent
                         )
+                        Divider().overlay(palette.divider.opacity(0.55))
                         intentCard(
                             intent: .unwind,
                             icon: "drop.fill",
@@ -1583,6 +1588,7 @@ struct OnboardingIntentSheet: View {
                             bars: (noise: 0.64, wave: 0.32, music: 0.50),
                             tint: palette.homeAnchor
                         )
+                        Divider().overlay(palette.divider.opacity(0.55))
                         intentCard(
                             intent: .sleep,
                             icon: "cloud.rain.fill",
@@ -1591,6 +1597,7 @@ struct OnboardingIntentSheet: View {
                             bars: (noise: 0.72, wave: 0.30, music: 0.38),
                             tint: BrainwaveBand.delta.accentColor(isNight: palette.isNight)
                         )
+                        Divider().overlay(palette.divider.opacity(0.55))
                         intentCard(
                             intent: .pureRain,
                             icon: "cloud.bolt.rain.fill",
@@ -1610,9 +1617,9 @@ struct OnboardingIntentSheet: View {
                             .foregroundStyle(palette.secondaryInk)
                             .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
                     }
-                    .padding(.top, 2)
+                    .padding(.top, 6)
                 }
-                .padding(20)
+                .padding(22)
             }
         }
     }
@@ -1632,10 +1639,10 @@ struct OnboardingIntentSheet: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .fill(tint.opacity(palette.isNight ? 0.22 : 0.14))
-                        .frame(width: 46, height: 46)
+                        .fill(tint.opacity(palette.isNight ? 0.20 : 0.12))
+                        .frame(width: 44, height: 44)
                     Image(systemName: icon)
-                        .font(.body.weight(.bold))
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(tint)
                 }
                 VStack(alignment: .leading, spacing: 3) {
@@ -1661,10 +1668,10 @@ struct OnboardingIntentSheet: View {
                     trackColor: palette.insetStageSurface
                 )
             }
-            .padding(14)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: tint)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
     }
 }
 

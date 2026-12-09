@@ -851,4 +851,32 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertFalse(ResonancePreset.all.isEmpty)
         XCTAssertFalse(FrissonCapsule.all.isEmpty)
     }
+
+    func testFinalADABlindAuditZenPurityAndAccessibilityMetrics() {
+        // 1. All 3 skylight stages round-trip deterministically from representative progress
+        for stage in TidestoneStage.allCases {
+            XCTAssertEqual(TidestoneStage.from(ebbProgress: stage.representativeProgress), stage)
+            XCTAssertFalse(stage.readingCaption.isEmpty)
+            XCTAssertFalse(stage.readingCaption.contains("石候"))
+            XCTAssertFalse(stage.readingCaption.contains("Tidestone"))
+        }
+
+        // 2. Calm Technology four pillars remain complete and brand-pure
+        XCTAssertEqual(CalmAestheticPillar.all.count, 4)
+        for pillar in CalmAestheticPillar.all {
+            XCTAssertFalse(pillar.chineseTitle.isEmpty)
+            XCTAssertFalse(pillar.englishTitle.isEmpty)
+            XCTAssertFalse(pillar.essence.contains("石候"))
+            XCTAssertFalse(pillar.essence.contains("孤礁"))
+        }
+
+        // 3. All 6 natural washes and 3 core modes expose non-empty localized titles
+        XCTAssertEqual(AcousticWashKind.allCases.count, 6)
+        XCTAssertTrue(AcousticWashKind.allCases.allSatisfy { !$0.title.isEmpty && !$0.iconName.isEmpty })
+        XCTAssertEqual(TidestoneMode.allCases.count, 3)
+        XCTAssertTrue(TidestoneMode.allCases.allSatisfy { !$0.title.isEmpty && !$0.shortTitle.isEmpty })
+
+        // 4. Minimum HIG hit target constant meets Apple 44pt accessibility floor
+        XCTAssertGreaterThanOrEqual(ChimmoAffordance.minHitTarget, 44.0)
+    }
 }

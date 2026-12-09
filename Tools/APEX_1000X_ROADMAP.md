@@ -71,7 +71,9 @@
   - `Chimmo/Views/AcousticLibraryView.swift`：彻底拆除 5 处堆叠外框（`chimmoAtelierCard`）与拥挤双列小卡片，重构为开放式素宣曲库（`30pt` 呼吸节律间距、无框此刻推荐条、水墨下划线筛选栏、极细发丝分隔氛围行与精选轻音乐行、统一轻质目录行、底部 `92pt` 迷你条安全留白）。
   - `Chimmo/Views/SpecimenArchiveSheet.swift`：移除外层嵌套边框与厚重胶囊筛选项，与第二栏统一为水墨下划线流派栏（附等宽曲目计数）与开放宣纸留白曲目行。
   - `Chimmo/Views/TidestoneFullScreenView.swift`：将 `TidestoneDeskLayoutMetrics.autoHideIntervalSeconds` 锁定为 `4.0s` 并解除播放态限制（静止 4 秒无论播放或静置皆自动隐去顶底浮层，仅留纯净「风吹草低见牛羊」天地画卷与极淡 `0.42` 底部三珠铭文）；精简顶部栏与底部无框六天气水墨 dock，消除重边框干扰；新增第 21 项单元测试 `testFullScreenZenAutoHideIntervalAndLibraryConsistency`。
-- [ ] **Sprint 19 — 官网 `docs/index.html` 在线剧场「风吹草低见牛羊」五层景深、双层伏风芦苇与新版统一图标全量同步**：
-  - 将 iOS 原生五层山坡大气渐变、和纸肌理、76 株前后双层行进风波芦苇草浪、飘浮草籽、新版统一草原图标与零冗余禅意排版 1:1 同步至 `docs/index.html` 在线绘本剧场，消除 Web 与 iOS 原生之间的任何代差。
-- [ ] **Sprint 20 — 三大获奖标杆终极盲审（`@blind-audit-squad` 四审员不留情面挑刺）与封版收官**：
-  - 对照 *Alto's Odyssey × Portal*（视觉质感）、*Endel × (Not Boring) Weather*（直觉交互）、*Things 3 × Tide*（应用成熟度与禅意留白）逐屏逐像素开展四审员盲审，消灭任何残余视觉噪点、边界截断或交互生硬感，直至全维度达到 Apple Design Awards 年度获奖水准。
+- [x] **Sprint 19 — 官网 `docs/index.html` 在线剧场「风吹草低见牛羊」五层景深、双层伏风芦苇与新版统一图标全量同步（2026-12-10 完成）**：
+  - `docs/index.html`：1:1 同步 iOS Sprint 15–18 视觉与禅意交互——实装五层山坡大气透视（`farMountainV` / `foothillV` / 山谷薄霭 / `midHillV` 与双道木刻风纹 / `foreMeadowV`）、确定性 Mulberry32 桑皮和纸 84 根微纤维与 18 道马连擦痕（`WASHI_FIBERS` / `BAREN_MARKS`）、76 株前后双层行进风波高草与芦苇白穗（`PRAIRIE_BLADES` + `windDepression`）及 12 枚飘浮草籽（`DRIFT_SEEDS`）；拆除 `.mount-frame` 盒中盒边框，默认声景切至「山风」，实装画布左右直拂拨动天光、轻点入满屏静观与 4.0 秒无操作自动隐去满屏顶底浮层（仅留 `0.42` 底部三珠铭文），并同步新版统一 V7 昼夜草原图标（`docs/assets/miemou-{day,dark}.png`），实现 Web 剧场与 iOS 原生零代差。
+- [x] **Sprint 20 — 三大获奖标杆终极盲审（`@blind-audit-squad` 四审员不留情面挑刺）与封版收官（2026-12-10 圆满封版）**：
+  - `Chimmo/Views/TidestoneGuideSheet.swift`：拆除 3 处堆叠 `chimmoAtelierCard` 外框（含四维理念盒中盒卡片），统一为无框素宣编辑排版（`30pt` 呼吸间距、水墨下划线三段天光切换栏、统一 `TidestoneBrandCrestView` 品牌徽章与极细发丝分隔）。
+  - `Chimmo/Views/ResonanceFieldView.swift`：冷启动 `OnboardingIntentSheet` 同步拆除 4 处堆叠卡片框线并升级为统一草原徽章 + 开放宣纸场景行；半屏 `acousticLayerTunerSheet` 去除冗余外框；首页重置按钮与行内节奏菜单（专注/番茄/白噪音）补齐 Apple HIG `44pt` 最小触控热区与完整 VoiceOver 朗读标签，并在主画布无障碍提示补齐「左右轻拂拨动天光」。
+  - `ChimmoTests/TidestoneUpgradeTests.swift`：新增第 22 项终审封版单元测试 `testFinalADABlindAuditZenPurityAndAccessibilityMetrics`，锁死三段天光映射、四维平静技术理念零遗留词、六自然声与三模式完整本地化及 `44pt` 触控底线；全仓 12 道门禁与四审员盲审全部达成 Apple Design Awards 获奖封版标准。

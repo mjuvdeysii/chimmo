@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Interactive Editorial Monograph: `咩哞手记 · 天光与静听`
-/// Introduces Mie & Mou's 3-Stage Meadow Skylight time perception (`初晴 -> 云漫 -> 暮合`),
+/// Interactive Open-Vellum Editorial Monograph: `咩哞手记 · 天光与静听`
+/// Introduces Mie & Mou's 3-Stage Prairie Skylight time perception (`初晴 -> 云漫 -> 暮合`),
 /// Calm Technology peripheral philosophy, Four Design Pillars, and Widget / Full-Screen usage.
 public struct TidestoneGuideSheet: View {
     @ObservedObject public var vm: ResonanceViewModel
@@ -23,18 +23,18 @@ public struct TidestoneGuideSheet: View {
                 AmbientPaperBackdrop(palette: palette, tint: seaAccent)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 22) {
+                    VStack(alignment: .leading, spacing: 30) {
                         introEditorialHeader(seaAccent: seaAccent)
 
                         interactiveSkylightSpecimen(seaAccent: seaAccent)
 
-                        widgetAndFullScreenUsageCard(seaAccent: seaAccent)
+                        widgetAndFullScreenUsageSection(seaAccent: seaAccent)
 
                         calmPhilosophyFourPillarsSection(seaAccent: seaAccent)
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 12)
-                    .padding(.bottom, 32)
+                    .padding(.horizontal, 22)
+                    .padding(.top, 14)
+                    .padding(.bottom, 36)
                 }
             }
             .navigationTitle(String(localized: "ts_guide_nav_title", defaultValue: "咩哞手记 · 天光与静听"))
@@ -44,17 +44,16 @@ public struct TidestoneGuideSheet: View {
                     Button(String(localized: "action_done", defaultValue: "完成")) {
                         dismiss()
                     }
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                 }
             }
         }
     }
 
     private func introEditorialHeader(seaAccent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                ChimmoDuoBadgeView(isNight: palette.isNight, accentColor: seaAccent, melodyActive: true, cowAwake: true)
-                    .frame(width: 32, height: 26)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 9) {
+                TidestoneBrandCrestView(isNight: palette.isNight, size: 26)
                 Text("CALM TECHNOLOGY · MIE & MOU")
                     .font(.system(size: 11, weight: .bold, design: .serif))
                     .tracking(1.5)
@@ -74,7 +73,7 @@ public struct TidestoneGuideSheet: View {
     }
 
     private func interactiveSkylightSpecimen(seaAccent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             ChimmoSectionTitle(
                 title: String(localized: "ts_guide_3stones_title", defaultValue: "三段天光感知"),
                 detail: String(localized: "ts_guide_shared_plate", defaultValue: "晨昏光影连续推移"),
@@ -82,60 +81,64 @@ public struct TidestoneGuideSheet: View {
                 tint: seaAccent
             )
 
-            VStack(spacing: 12) {
-                TidestoneMountedPlateView(
-                    ebbProgress: previewStage.representativeProgress,
-                    isNight: palette.isNight,
-                    wash: TidestoneWashDescriptor(rawValue: vm.washKind.rawValue) ?? .kilnOvertone,
-                    isPlaying: false,
-                    showSignature: true,
-                    compactDetail: false
-                )
+            TidestoneMountedPlateView(
+                ebbProgress: previewStage.representativeProgress,
+                isNight: palette.isNight,
+                wash: TidestoneWashDescriptor(rawValue: vm.washKind.rawValue) ?? .kilnOvertone,
+                isPlaying: false,
+                showSignature: true,
+                compactDetail: false
+            )
+            .shadow(color: palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.30), radius: 14, y: 6)
 
-                HStack(spacing: 8) {
-                    ForEach(TidestoneStage.allCases) { stage in
-                        let selected = (previewStage == stage)
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.22)) {
-                                previewStage = stage
-                            }
-                            if vm.hapticsEnabled {
-                                AcousticHapticsEngine.shared.playScrubTick()
-                            }
-                        } label: {
-                            VStack(spacing: 3) {
-                                Text(stage.title)
-                                    .font(.system(.subheadline, design: .serif).weight(.bold))
-                                Text(stage.compactReading)
-                                    .font(.caption2)
-                                    .opacity(0.86)
-                            }
-                            .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 9)
-                            .frame(minHeight: ChimmoAffordance.minHitTarget)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(selected ? seaAccent : palette.insetStageSurface)
-                            )
+            // Open-vellum ink underline stage selector (consistent with Library & Archive)
+            HStack(spacing: 0) {
+                ForEach(TidestoneStage.allCases) { stage in
+                    let selected = (previewStage == stage)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.22)) {
+                            previewStage = stage
                         }
-                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                        if vm.hapticsEnabled {
+                            AcousticHapticsEngine.shared.playScrubTick()
+                        }
+                    } label: {
+                        VStack(spacing: 4) {
+                            Text(stage.title)
+                                .font(.system(.subheadline, design: .serif).weight(selected ? .bold : .regular))
+                                .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk)
+                            Text(stage.compactReading)
+                                .font(.caption2)
+                                .foregroundStyle(selected ? seaAccent : palette.secondaryInk.opacity(0.75))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                            Capsule()
+                                .fill(selected ? seaAccent : Color.clear)
+                                .frame(width: 24, height: 2)
+                                .padding(.top, 2)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: ChimmoAffordance.minHitTarget)
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
-
-                Text(previewStage.readingCaption)
-                    .font(.system(.subheadline, design: .serif))
-                    .foregroundStyle(palette.primaryInk)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
             }
-            .padding(14)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(palette.divider.opacity(0.55)).frame(height: 0.7)
+            }
+
+            Text(previewStage.readingCaption)
+                .font(.system(.subheadline, design: .serif))
+                .foregroundStyle(palette.primaryInk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func widgetAndFullScreenUsageCard(seaAccent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+    private func widgetAndFullScreenUsageSection(seaAccent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
             ChimmoSectionTitle(
                 title: String(localized: "ts_guide_surfaces_title", defaultValue: "小组件与满屏桌边陪伴"),
                 detail: nil,
@@ -143,7 +146,7 @@ public struct TidestoneGuideSheet: View {
                 tint: palette.homeAnchor
             )
 
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
                 usageRow(
                     symbol: .fullScreenFrame,
                     title: String(localized: "ts_guide_surf_full_t", defaultValue: "桌边满屏静观（横竖屏常亮）"),
@@ -151,7 +154,7 @@ public struct TidestoneGuideSheet: View {
                     tint: seaAccent
                 )
 
-                Divider().overlay(palette.divider)
+                Divider().overlay(palette.divider.opacity(0.65))
 
                 usageRow(
                     symbol: .soundLibrary,
@@ -160,7 +163,7 @@ public struct TidestoneGuideSheet: View {
                     tint: palette.homeAnchor
                 )
 
-                Divider().overlay(palette.divider)
+                Divider().overlay(palette.divider.opacity(0.65))
 
                 usageRow(
                     symbol: .pomodoroCycle,
@@ -169,13 +172,11 @@ public struct TidestoneGuideSheet: View {
                     tint: palette.nightLampGold
                 )
             }
-            .padding(16)
-            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
         }
     }
 
     private func calmPhilosophyFourPillarsSection(seaAccent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             ChimmoSectionTitle(
                 title: String(localized: "ts_guide_pillars_title", defaultValue: "平静技术 · 四维设计语言"),
                 detail: nil,
@@ -183,8 +184,8 @@ public struct TidestoneGuideSheet: View {
                 tint: seaAccent
             )
 
-            VStack(spacing: 10) {
-                ForEach(CalmAestheticPillar.all) { pillar in
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(CalmAestheticPillar.all.enumerated()), id: \.element.id) { idx, pillar in
                     VStack(alignment: .leading, spacing: 5) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(pillar.chineseTitle)
@@ -200,8 +201,11 @@ public struct TidestoneGuideSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14)
-                    .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner)
+                    .padding(.vertical, 12)
+
+                    if idx < CalmAestheticPillar.all.count - 1 {
+                        Divider().overlay(palette.divider.opacity(0.55))
+                    }
                 }
             }
         }
@@ -209,14 +213,13 @@ public struct TidestoneGuideSheet: View {
 
     private func usageRow(symbol: ChimmoCraftSymbol, title: String, body: String, tint: Color) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            ZStack {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(palette.insetStageSurface)
-                    .frame(width: 36, height: 36)
-                ChimmoCraftMark(symbol, color: tint)
-                    .frame(width: 18, height: 18)
-            }
-            VStack(alignment: .leading, spacing: 3) {
+            ChimmoCraftMark(symbol, color: tint)
+                .frame(width: 18, height: 18)
+                .frame(width: 34, height: 34)
+                .background(
+                    Circle().fill(tint.opacity(palette.isNight ? 0.16 : 0.10))
+                )
+            VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(.subheadline, design: .serif).weight(.bold))
                     .foregroundStyle(palette.primaryInk)
