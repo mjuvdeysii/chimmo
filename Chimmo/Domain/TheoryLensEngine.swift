@@ -198,7 +198,7 @@ public enum TheoryLensEngine {
         guard preset != .off else { return [] }
 
         let total = max(3.2, document.totalDuration)
-        let safeBPM = document.bpm.isFinite ? max(44.0, min(144.0, document.bpm)) : 72.0
+        let safeBPM = document.estimatedBPM.isFinite ? max(44.0, min(144.0, document.estimatedBPM)) : 72.0
         let barSeconds = max(2.4, min(4.2, (60.0 / safeBPM) * 4.0))
         let spanCount = total <= 14.0 ? 4 : max(6, min(44, Int((total / barSeconds).rounded())))
         let step = total / Double(spanCount)
@@ -261,7 +261,8 @@ public enum TheoryLensEngine {
         for cand in candidates {
             var score = 0.0
             for (nIdx, note) in notesInSpan.enumerated() {
-                let weight = (nIdx == 0 ? 1.35 : 1.0) * max(0.45, min(1.8, note.durationBeats))
+                let durSec = note.displayDuration(grooveStrength: document.grooveStrength)
+                let weight = (nIdx == 0 ? 1.35 : 1.0) * max(0.45, min(1.8, durSec))
                 if cand.chordToneDegrees.contains(note.degree) {
                     score += 2.0 * weight
                     if note.degree == cand.rootDegree {

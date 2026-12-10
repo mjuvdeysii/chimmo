@@ -3,6 +3,9 @@ import SwiftUI
 #if canImport(UIKit)
 import UIKit
 #endif
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
 import XCTest
 @testable import Chimmo
 
@@ -936,14 +939,14 @@ final class TidestoneUpgradeTests: XCTestCase {
         let shortPhrase = MelodyDocument(
             title: "Short Phrase",
             subtitle: "4-Bar Test",
-            bpm: 72.0,
             rootMIDI: 60,
-            scaleMode: .major,
+            scaleMode: .brightMajor,
+            estimatedBPM: 72.0,
             notes: [
-                MelodyNote(degree: 1, octaveOffset: 0, startTime: 0.0, duration: 2.0),
-                MelodyNote(degree: 3, octaveOffset: 0, startTime: 3.0, duration: 2.0),
-                MelodyNote(degree: 5, octaveOffset: 0, startTime: 6.0, duration: 2.0),
-                MelodyNote(degree: 1, octaveOffset: 0, startTime: 9.0, duration: 2.5)
+                NoteBead(degree: 1, octaveOffset: 0, rawOnset: 0.0, rawDuration: 2.0),
+                NoteBead(degree: 3, octaveOffset: 0, rawOnset: 3.0, rawDuration: 2.0),
+                NoteBead(degree: 5, octaveOffset: 0, rawOnset: 6.0, rawDuration: 2.0),
+                NoteBead(degree: 1, octaveOffset: 0, rawOnset: 9.0, rawDuration: 2.5)
             ]
         )
         XCTAssertEqual(TheoryLensEngine.buildChordSpans(document: shortPhrase, preset: .autoMatch).count, 4)
@@ -990,25 +993,30 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertFalse(vm.isSpecimenPlaying)
 
         // 3. Live Activity ContentState round-trips manualScrubProgress & isNightAppearance (zero Day/Night sun-vs-moon mismatch)
-        let contentDay = TidestoneActivityAttributes.ContentState(
-            modeRawValue: TidestoneMode.focus.rawValue,
-            phaseRawValue: TidestoneSessionPhase.pausedEbb.rawValue,
+        let sourceShared = TidestoneSharedState(
+            mode: .focus,
+            phase: .idle,
             focusMinutes: 25,
             restMinutes: 5,
             pomodoroCycleIndex: 1,
-            phaseStartEpoch: 1_800_000_000,
-            phaseDurationSeconds: 1500,
-            pausedRemainingSeconds: 690,
-            manualScrubProgress: 0.54,
-            washRawValue: AcousticWashKind.kilnOvertone.rawValue,
-            isPlayingAudio: false,
             completedTidesToday: 2,
+            phaseStartEpoch: nil,
+            phaseDurationSeconds: 1500.0,
+            pausedProgress: 0.46,
+            manualScrubProgress: 0.54,
+            washRawValue: TidestoneWashDescriptor.kilnOvertone.rawValue,
+            isPlayingAudio: false,
             isNightAppearance: false
         )
+        XCTAssertFalse(sourceShared.isNightAppearance)
+        XCTAssertEqual(sourceShared.manualScrubProgress, 0.54, accuracy: 0.001)
+        #if canImport(ActivityKit)
+        let contentDay = TidestoneActivityAttributes.ContentState(from: sourceShared)
         let sharedDay = contentDay.asSharedState
         XCTAssertFalse(sharedDay.isNightAppearance)
         XCTAssertEqual(sharedDay.manualScrubProgress, 0.54, accuracy: 0.001)
-        XCTAssertEqual(sharedDay.ebbProgress(at: Date(timeIntervalSince1970: 1_800_000_810)), 0.54, accuracy: 0.01)
+        XCTAssertEqual(sharedDay.ebbProgress(at: Date(timeIntervalSince1970: 1_800_000_810)), 0.54, accuracy: 0.001)
+        #endif
 
         // 4. Canvas v3.0 distant prairie sky birds & close-foreground parallax reeds invariants + Mint-Celadon exporters
         XCTAssertEqual(MeadowSkylightScene.deterministicSkyBirds.count, 3)
