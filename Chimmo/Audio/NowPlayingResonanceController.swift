@@ -4,7 +4,9 @@ import MediaPlayer
 import UIKit
 #endif
 
-/// Offline lock-screen & Control Center media transport controller rendering live intertidal woodcut artwork.
+/// Offline Lock-Screen & Control Center media transport controller:
+/// Benchmarked to Endel x Apple Music Classical — renders razor-sharp 1024x1024 full-bleed
+/// Mint-Celadon prairie skylight artwork (zero mat frame, zero red square chop) and clean single-brand metadata.
 @MainActor
 public final class NowPlayingResonanceController {
     private let enabled: Bool
@@ -97,6 +99,7 @@ public final class NowPlayingResonanceController {
 
     public func updateNowPlaying(
         title: String,
+        artist: String? = nil,
         bandLabel: String,
         isPlaying: Bool,
         durationSeconds: Double?,
@@ -108,9 +111,10 @@ public final class NowPlayingResonanceController {
     ) {
         guard enabled else { return }
         #if os(iOS)
+        let resolvedArtist = artist ?? String(localized: "brand_full_title", defaultValue: "咩哞 · Mie & Mou")
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
-            MPMediaItemPropertyArtist: String(localized: "brand_full_title", defaultValue: "咩哞 · Mie & Mou"),
+            MPMediaItemPropertyArtist: resolvedArtist,
             MPMediaItemPropertyAlbumTitle: bandLabel,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
             MPNowPlayingInfoPropertyIsLiveStream: durationSeconds == nil
@@ -124,12 +128,13 @@ public final class NowPlayingResonanceController {
 
         let clampedEbb = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
         let stage = TidestoneStage.from(ebbProgress: clampedEbb)
-        let bucket = Int((clampedEbb * 10.0).rounded())
-        let key = "\(accentHex)-\(isNight)-\(stage.rawValue)-\(bucket)-\(wash.rawValue)"
+        let bucket = Int((clampedEbb * 12.0).rounded())
+        let key = "v32-\(accentHex)-\(isNight)-\(stage.rawValue)-\(bucket)-\(wash.rawValue)"
         if key != cachedArtworkKey || cachedArtwork == nil {
             cachedArtworkKey = key
-            cachedArtwork = MPMediaItemArtwork(boundsSize: CGSize(width: 320, height: 320)) { size in
-                let side = max(96.0, min(512.0, min(size.width, size.height)))
+            cachedArtwork = MPMediaItemArtwork(boundsSize: CGSize(width: 1024, height: 1024)) { size in
+                let requested = max(size.width, size.height)
+                let side = max(128.0, min(1024.0, requested.isFinite && requested > 0 ? requested : 1024.0))
                 return Self.renderLockscreenArtwork(
                     size: CGSize(width: side, height: side),
                     accentHex: accentHex,
@@ -183,7 +188,7 @@ public final class NowPlayingResonanceController {
     }
 
     #if os(iOS)
-    /// Renders a gallery-mounted Tidestone woodcut print matching the exact live intertidal water level & natural soundscape.
+    /// Renders full-bleed edge-to-edge Retina Mint-Celadon prairie skylight artwork for iOS Lock Screen & Control Center.
     nonisolated public static func renderLockscreenArtwork(
         size: CGSize,
         accentHex: UInt32,
@@ -198,62 +203,24 @@ public final class NowPlayingResonanceController {
         return renderer.image { ctx in
             let cg = ctx.cgContext
             let rect = CGRect(origin: .zero, size: size)
-            let pal = TidestonePrintColors(isNight: isNight)
-
-            TidestoneCoreGraphicsRenderer.setFill(cg, hex: pal.mountPaperHex)
-            cg.fill(rect)
-
-            let pad = max(8.0, min(size.width, size.height) * 0.068)
-            let bottomMat = max(14.0, min(size.width, size.height) * 0.145)
-            let plateRect = CGRect(
-                x: pad,
-                y: pad,
-                width: max(32.0, size.width - pad * 2.0),
-                height: max(32.0, size.height - pad - bottomMat)
-            )
 
             TidestoneCoreGraphicsRenderer.drawPlate(
                 in: cg,
-                rect: plateRect,
+                rect: rect,
                 ebbProgress: ebbProgress,
                 isNight: isNight,
-                phaseTime: 1.2,
+                phaseTime: 1.4,
                 wash: wash,
                 isPlaying: true,
-                compactDetail: sideIsCompact(size)
+                compactDetail: sideIsCompact(size),
+                fullBleedSquare: true
             )
 
-            TidestoneCoreGraphicsRenderer.setStroke(cg, hex: pal.borderLineHex, alpha: 0.92)
-            cg.setLineWidth(max(1.0, min(size.width, size.height) * 0.004))
-            cg.stroke(plateRect)
-
-            // Bottom colophon tide ruler line + cinnabar chop mark
-            let rulerY = plateRect.maxY + (size.height - plateRect.maxY) * 0.52
-            let chopSide = max(10.0, min(size.width, size.height) * 0.062)
-            let chopCenter = CGPoint(x: plateRect.maxX - chopSide * 0.55, y: rulerY)
-
-            let rulerEnd = chopCenter.x - chopSide * 0.95
-            if rulerEnd > plateRect.minX + 16 {
-                TidestoneCoreGraphicsRenderer.setStroke(cg, hex: pal.borderLineHex, alpha: 0.85)
-                cg.setLineWidth(max(1.0, size.width * 0.004))
-                cg.move(to: CGPoint(x: plateRect.minX, y: rulerY))
-                cg.addLine(to: CGPoint(x: rulerEnd, y: rulerY))
-                cg.strokePath()
-
-                let markerX = plateRect.minX + CGFloat(max(0.0, min(1.0, ebbProgress))) * (rulerEnd - plateRect.minX)
-                TidestoneCoreGraphicsRenderer.setFill(cg, hex: accentHex)
-                let dotR = max(2.2, size.width * 0.014)
-                cg.fillEllipse(in: CGRect(x: markerX - dotR, y: rulerY - dotR, width: dotR * 2, height: dotR * 2))
-            }
-
-            // Cinnabar artist chop square
-            cg.saveGState()
-            cg.translateBy(x: chopCenter.x, y: chopCenter.y)
-            cg.rotate(by: -4.0 * .pi / 180.0)
-            let chopBox = CGRect(x: -chopSide * 0.5, y: -chopSide * 0.5, width: chopSide, height: chopSide)
-            TidestoneCoreGraphicsRenderer.setFill(cg, hex: pal.chopRustHex)
-            cg.fill(chopBox)
-            cg.restoreGState()
+            // Whisper-subtle porcelain inner glaze sheen border so Lock Screen rounding feels tactile
+            let inset = rect.insetBy(dx: 0.75, dy: 0.75)
+            TidestoneCoreGraphicsRenderer.setStroke(cg, hex: isNight ? 0x7AD4C2 : 0xFAFDFB, alpha: isNight ? 0.12 : 0.28)
+            cg.setLineWidth(max(1.0, min(size.width, size.height) * 0.0022))
+            cg.stroke(inset)
         }
     }
 

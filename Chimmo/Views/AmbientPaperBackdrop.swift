@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Architectural porcelain & midnight obsidian canvas backdrop:
-/// Pure neutral surface with a restrained circadian band halo — zero visual clutter.
+/// Mosto Works "沁透薄荷青瓷" (Translucent Mint-Celadon) & Nocturnal Kiln Canvas Backdrop:
+/// Infuses a whisper-subtle top-left porcelain kiln glaze sheen + gentle circadian horizon halo.
 public struct AmbientPaperBackdrop: View {
     public let palette: ChimmoPalette
     public var tint: Color?
@@ -25,17 +25,31 @@ public struct AmbientPaperBackdrop: View {
                 GeometryReader { geo in
                     let w = max(1, geo.size.width)
                     let h = max(1, geo.size.height)
-                    let washColor = bandAccent ?? tint ?? (palette.isNight ? palette.nightLampGold : palette.celadonAccent)
+                    let washColor = bandAccent ?? tint ?? palette.celadonAccent
 
-                    RadialGradient(
-                        colors: [
-                            washColor.opacity(palette.isNight ? 0.13 : 0.06),
-                            Color.clear
-                        ],
-                        center: .init(x: 0.5, y: 0.30),
-                        startRadius: 10,
-                        endRadius: max(w, h) * 0.52
-                    )
+                    ZStack {
+                        // Top-left Mosto Works BG5 translucent Mint-Celadon porcelain sheen
+                        RadialGradient(
+                            colors: [
+                                palette.mintMist.opacity(palette.isNight ? 0.22 : 0.42),
+                                Color.clear
+                            ],
+                            center: .init(x: 0.18, y: 0.10),
+                            startRadius: 8,
+                            endRadius: max(w, h) * 0.56
+                        )
+
+                        // Central acoustic skylight aura
+                        RadialGradient(
+                            colors: [
+                                washColor.opacity(palette.isNight ? 0.12 : 0.065),
+                                Color.clear
+                            ],
+                            center: .init(x: 0.52, y: 0.32),
+                            startRadius: 12,
+                            endRadius: max(w, h) * 0.50
+                        )
+                    }
                     .ignoresSafeArea()
                 }
             }

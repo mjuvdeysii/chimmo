@@ -172,7 +172,6 @@ public struct ChimmoCraftMark: View {
                 ctx.fill(rightCup, with: .color(color))
 
             case .tidestoneReef:
-                // Iconic Tidestone mark (#i-mark: emerging reef silhouette + 2 woodcut tidal lines)
                 var reef = Path()
                 reef.move(to: CGPoint(x: cx - s * 0.34, y: cy + s * 0.08))
                 reef.addQuadCurve(
@@ -201,7 +200,6 @@ public struct ChimmoCraftMark: View {
                 }
 
             case .fullScreenFrame:
-                // Corner framing brackets for Full-Screen Quiet Viewing (#i-window)
                 let d = s * 0.34
                 let arm = s * 0.16
                 var corners = Path()
@@ -233,7 +231,6 @@ public struct ChimmoCraftMark: View {
                 ctx.fill(pointer, with: .color(accent))
 
             case .readingGuide:
-                // Open booklet icon (#i-book)
                 var book = Path()
                 book.move(to: CGPoint(x: cx, y: cy - s * 0.26))
                 book.addLine(to: CGPoint(x: cx, y: cy + s * 0.28))
@@ -248,7 +245,6 @@ public struct ChimmoCraftMark: View {
                 ctx.stroke(book, with: .color(color), style: style)
 
             case .pomodoroCycle:
-                // Ebb & flood dual tidal cycle arc
                 let r = s * 0.32
                 var ebbArc = Path()
                 ebbArc.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: .degrees(-150), endAngle: .degrees(-20), clockwise: false)
@@ -285,16 +281,14 @@ public enum StorybookSurfaceClarityPolicy: Sendable {
         if reduceTransparency {
             return isNight ? 0.24 : 0.20
         }
-        return isNight ? 0.15 : 0.14
+        return isNight ? 0.16 : 0.13
     }
 }
 
 /// Pure VoiceOver spatial tide descriptor, milestone stepper, and Dynamic Type AX1-AX5 layout policy.
 public enum TidestoneAccessibilityDescriptor: Sendable {
-    /// Deterministic stone-emergence milestones (`满潮 0%` -> `半潮 50%` -> `潮尽 90%`) for VoiceOver rotor/action jumps.
     public static let spatialMilestones: [Double] = [0.0, 0.50, 0.90]
 
-    /// Builds a calm, spatial VoiceOver readout describing water level, exposed stones, soundscape, optional remaining time, and optional optical luminance.
     public static func spatialTideAnnouncement(
         ebbProgress: Double,
         exposedStoneCount: Int,
@@ -327,7 +321,6 @@ public enum TidestoneAccessibilityDescriptor: Sendable {
         return parts.joined(separator: "，")
     }
 
-    /// Steps cleanly between the 3 spatial intertidal stone milestones (`0.0 -> 0.50 -> 0.90`) for VoiceOver navigation.
     public static func nextMilestoneProgress(from current: Double, forward: Bool) -> Double {
         let clamped = current.isFinite ? max(0.0, min(1.0, current)) : 0.0
         if forward {
@@ -343,12 +336,10 @@ public enum TidestoneAccessibilityDescriptor: Sendable {
         }
     }
 
-    /// Returns true when Dynamic Type is in Accessibility AX1–AX5 tiers and horizontal control bars should stack cleanly.
     public static func usesStackedAccessibilityLayout(for size: DynamicTypeSize) -> Bool {
         size.isAccessibilitySize
     }
 
-    /// Adaptive column count for the 6 natural white noise pebbles across standard, large, and extreme AX5 font scales.
     public static func naturalPebbleColumnCount(for size: DynamicTypeSize) -> Int {
         if size >= .accessibility3 {
             return 2
@@ -373,6 +364,16 @@ public enum ChimmoAffordance {
     public static let minHitTarget: CGFloat = 44
 }
 
+/// Editorial typography & spacing rhythm benchmarked to Things 3 x Apple Music Classical.
+public enum ChimmoTypography {
+    public static let sectionTracking: CGFloat = 0.45
+    public static let titleTracking: CGFloat = 0.25
+    public static let poeticTracking: CGFloat = 0.55
+    public static let bodyLineSpacing: CGFloat = 4.0
+    public static let rowVerticalPadding: CGFloat = 14.0
+    public static let sectionVerticalSpacing: CGFloat = 28.0
+}
+
 /// Tactile micro-scale and vertical depression feedback honoring Reduce Motion.
 public struct StorybookTactileButtonStyle: ButtonStyle {
     public var sinkY: CGFloat
@@ -392,13 +393,13 @@ public struct StorybookTactileButtonStyle: ButtonStyle {
     }
 }
 
-/// Minimal mineral seal bead accent for section anchors.
+/// Minimal Mint-Celadon porcelain bead accent for editorial section anchors.
 public struct ChimmoResonanceBead: View {
     public var size: CGFloat
     public var isNight: Bool
     public var tint: Color?
 
-    public init(size: CGFloat = 10, isNight: Bool = false, tint: Color? = nil) {
+    public init(size: CGFloat = 9, isNight: Bool = false, tint: Color? = nil) {
         self.size = size
         self.isNight = isNight
         self.tint = tint
@@ -406,11 +407,13 @@ public struct ChimmoResonanceBead: View {
 
     public var body: some View {
         let beadTheme = ChimmoPalette(isNight: isNight)
-        let core = tint ?? (isNight ? beadTheme.nightLampGold : beadTheme.homeAnchor)
+        let core = tint ?? beadTheme.celadonAccent
         ZStack {
-            RoundedRectangle(cornerRadius: size * 0.24, style: .continuous)
+            Circle()
+                .fill(core.opacity(isNight ? 0.28 : 0.18))
+            Circle()
                 .fill(core)
-                .rotationEffect(.degrees(-4))
+                .padding(size * 0.22)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -441,61 +444,68 @@ public struct ChimmoSectionTitle: View {
         let sectionTheme = ChimmoPalette(isNight: isNight)
         Group {
             if type.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .center, spacing: 8) {
-                        ChimmoResonanceBead(size: 9, isNight: isNight, tint: tint)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .center, spacing: 9) {
+                        ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
                         Text(title)
-                            .font(.system(.title3, design: .serif).weight(.bold))
+                            .font(.system(.headline, design: .serif).weight(.bold))
+                            .tracking(ChimmoTypography.sectionTracking)
                             .foregroundStyle(sectionTheme.primaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if let detail, !detail.isEmpty {
                         Text(detail)
-                            .font(.footnote)
+                            .font(.system(.caption, design: .serif).weight(.medium))
+                            .tracking(0.25)
                             .foregroundStyle(sectionTheme.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.leading, 17)
+                            .padding(.leading, 19)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 8) {
-                        ChimmoResonanceBead(size: 9, isNight: isNight, tint: tint)
+                    HStack(alignment: .center, spacing: 9) {
+                        ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
                         Text(title)
-                            .font(.system(.title3, design: .serif).weight(.bold))
+                            .font(.system(.headline, design: .serif).weight(.bold))
+                            .tracking(ChimmoTypography.sectionTracking)
                             .foregroundStyle(sectionTheme.primaryInk)
                             .fixedSize(horizontal: true, vertical: false)
-                        Spacer(minLength: 8)
+                        Spacer(minLength: 10)
                         if let detail, !detail.isEmpty {
                             Text(detail)
-                                .font(.footnote)
+                                .font(.system(.caption, design: .serif).weight(.medium))
+                                .tracking(0.25)
                                 .foregroundStyle(sectionTheme.secondaryInk)
                                 .fixedSize(horizontal: true, vertical: false)
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(alignment: .center, spacing: 8) {
-                            ChimmoResonanceBead(size: 9, isNight: isNight, tint: tint)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .center, spacing: 9) {
+                            ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
                             Text(title)
-                                .font(.system(.title3, design: .serif).weight(.bold))
+                                .font(.system(.headline, design: .serif).weight(.bold))
+                                .tracking(ChimmoTypography.sectionTracking)
                                 .foregroundStyle(sectionTheme.primaryInk)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if let detail, !detail.isEmpty {
                             Text(detail)
-                                .font(.footnote)
+                                .font(.system(.caption, design: .serif).weight(.medium))
+                                .tracking(0.25)
                                 .foregroundStyle(sectionTheme.secondaryInk)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.leading, 17)
+                                .padding(.leading, 19)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
-        .padding(.horizontal, 4)
+        .padding(.horizontal, 2)
+        .padding(.bottom, 2)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }
@@ -564,7 +574,7 @@ public struct ChimmoFlowRow: Layout {
     }
 }
 
-/// Editorial printmaking paper & basalt stone matte card modifier.
+/// Editorial Mint-Celadon porcelain & nocturnal kiln basalt card modifier.
 public struct ChimmoAtelierCardModifier: ViewModifier {
     public let palette: ChimmoPalette
     public var radius: CGFloat
@@ -593,24 +603,24 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
             reduceTransparency: reduceTransparency,
             increasedContrast: increased
         )
-        let cardShadow = palette.elevationShadow(dayOpacity: 0.06, nightOpacity: 0.28)
+        let cardShadow = palette.elevationShadow(dayOpacity: 0.055, nightOpacity: 0.28)
 
         content
             .background {
                 shape
                     .fill(palette.cardSurface)
-                    .shadow(color: cardShadow, radius: dark ? 10 : 7, y: 3)
+                    .shadow(color: cardShadow, radius: dark ? 11 : 8, y: 3)
                     .overlay {
                         if let tint,
                            StorybookSurfaceClarityPolicy.showsTranslucentTintWash(reduceTransparency: reduceTransparency) {
-                            shape.fill(tint.opacity(dark ? 0.13 : 0.06))
+                            shape.fill(tint.opacity(dark ? 0.12 : 0.055))
                         }
                     }
                     .overlay {
                         shape.strokeBorder(
                             (tint != nil && increased)
                                 ? tint!.opacity(0.75)
-                                : (dark ? palette.primaryInk.opacity(borderOpacity) : Color(hex: 0x263D39).opacity(borderOpacity)),
+                                : (dark ? palette.celadonAccent.opacity(borderOpacity * 1.15) : Color(hex: 0x216E61).opacity(borderOpacity)),
                             lineWidth: borderWidth
                         )
                     }
@@ -619,7 +629,7 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
     }
 }
 
-/// Accessible matte mineral pill button with guaranteed foreground contrast in both light and dark themes.
+/// Accessible Mint-Celadon porcelain pill button with guaranteed foreground contrast in both light and dark themes.
 public struct ChimmoVinylButtonStyle: ButtonStyle {
     public let palette: ChimmoPalette
     public var tint: Color?
@@ -658,7 +668,7 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
             if prominent {
                 return increased ? palette.primaryInk : resolvedTint.opacity(0.45)
             }
-            return increased ? resolvedTint.opacity(0.95) : resolvedTint.opacity(dark ? 0.55 : 0.36)
+            return increased ? resolvedTint.opacity(0.95) : resolvedTint.opacity(dark ? 0.50 : 0.34)
         }()
 
         let shadowColor = prominent

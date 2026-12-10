@@ -5,8 +5,9 @@ import UIKit
 #endif
 
 /// Primary `咩哞 · Mie & Mou` Zen Prairie Home Sanctuary:
-/// Single-screen breathable negative-space composition ("天苍苍，野茫茫，风吹草低见牛羊"),
-/// direct-canvas horizontal skylight scrubbing, borderless six-weather ink row, and symmetrical one-thumb console.
+/// Benchmarked to Alto's Odyssey x Endel x Things 3 — Mint-Celadon porcelain negative space,
+/// pixel-level 5-plane prairie canvas, 1-tap unified 40-piece chamber music picker,
+/// borderless six-weather ink row, and symmetrical one-thumb console.
 public struct ResonanceFieldView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -43,6 +44,7 @@ public struct ResonanceFieldView: View {
             && !vm.isHumSheetPresented
             && !vm.isCardSharePresented
             && !vm.isTidestoneGuidePresented
+            && !vm.isMusicPickerPresented
             && !isTunerSheetPresented
     }
 
@@ -79,7 +81,7 @@ public struct ResonanceFieldView: View {
             } else {
                 VStack(spacing: 0) {
                     zenHeaderBar
-                        .padding(.top, 8)
+                        .padding(.top, 10)
 
                     if vm.isSpecimenPlaying {
                         activeSpecimenBanner
@@ -124,38 +126,78 @@ public struct ResonanceFieldView: View {
         }
     }
 
-    // MARK: - 1. Quiet Zen Top Margin (Single Wordmark + Single Night-Lamp Seal, Zero Clutter)
+    // MARK: - 1. Editorial Mint-Celadon Top Margin (Crest + Wordmark + Unified 40-Work Music Pill + Night Lamp)
 
     private var zenHeaderBar: some View {
         let increased = (contrast == .increased)
+        let musicActive = vm.musicLevel > 0.02
 
-        return HStack(alignment: .center, spacing: 10) {
-            HStack(spacing: 9) {
-                TidestoneBrandCrestView(isNight: palette.isNight, size: 26)
+        return HStack(alignment: .center, spacing: 8) {
+            HStack(spacing: 10) {
+                TidestoneBrandCrestView(isNight: palette.isNight, size: 28)
 
                 HStack(alignment: .firstTextBaseline, spacing: 7) {
                     Text(String(localized: "ts_brand_short", defaultValue: "咩哞"))
-                        .font(.system(.title3, design: .serif).weight(.bold))
+                        .font(.system(size: 21, weight: .bold, design: .serif))
+                        .tracking(0.6)
                         .foregroundStyle(palette.primaryInk)
                     Text("Mie & Mou")
-                        .font(.system(.caption, design: .serif).italic())
-                        .foregroundStyle(palette.secondaryInk.opacity(0.85))
+                        .font(.system(size: 12, weight: .regular, design: .serif).italic())
+                        .foregroundStyle(seaAccent.opacity(0.90))
                 }
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
 
-            Spacer(minLength: 12)
+            Spacer(minLength: 6)
+
+            // 1-Tap Unified 40-Piece Chamber Music Selector Pill
+            Button {
+                vm.isMusicPickerPresented = true
+            } label: {
+                HStack(spacing: 5) {
+                    Image(systemName: musicActive ? (vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note") : "music.note")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(musicActive ? seaAccent : palette.secondaryInk)
+                    Text(musicActive
+                         ? vm.currentAmbientSpecimen.shortDisplayTitle
+                         : String(localized: "field_music_pill_off", defaultValue: "选配轻音乐"))
+                        .font(.system(size: 12, weight: musicActive ? .semibold : .regular, design: .serif))
+                        .tracking(0.2)
+                        .foregroundStyle(musicActive ? palette.primaryInk : palette.secondaryInk)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, 11)
+                .frame(height: 36)
+                .background(
+                    Capsule()
+                        .fill(musicActive
+                              ? palette.mintMist.opacity(palette.isNight ? 0.52 : 0.65)
+                              : palette.cardSurface.opacity(palette.isNight ? 0.80 : 0.72))
+                        .overlay(
+                            Capsule().strokeBorder(
+                                increased
+                                    ? seaAccent
+                                    : (musicActive ? seaAccent.opacity(0.30) : palette.divider.opacity(0.65)),
+                                lineWidth: increased ? 1.4 : 0.8
+                            )
+                        )
+                )
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityLabel(String(localized: "field_music_picker_vo", defaultValue: "打开 40 首完整室内乐选曲抽屉"))
+            .accessibilityValue(musicActive ? vm.currentAmbientSpecimen.title : String(localized: "ts_music_off", defaultValue: "琴音关"))
 
             Button {
                 vm.isNightLampPresented = true
             } label: {
                 ChimmoCraftMark(.nightLampHalo, color: palette.nightLampGold)
-                    .frame(width: 18, height: 18)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 17, height: 17)
+                    .frame(width: 38, height: 38)
                     .background(
                         Circle()
-                            .fill(palette.cardSurface.opacity(palette.isNight ? 0.85 : 0.72))
+                            .fill(palette.cardSurface.opacity(palette.isNight ? 0.85 : 0.75))
                             .overlay(
                                 Circle().strokeBorder(
                                     increased ? palette.primaryInk.opacity(0.55) : palette.divider.opacity(0.65),
@@ -172,16 +214,31 @@ public struct ResonanceFieldView: View {
 
     private var activeSpecimenBanner: some View {
         HStack(spacing: 10) {
-            Image(systemName: "music.note")
+            Image(systemName: vm.activeSpecimen?.preferredVoice?.iconName ?? "music.note")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(seaAccent)
 
             Text(String(format: String(localized: "field_specimen_banner_fmt", defaultValue: "正在试听：%@"), vm.activeMasterTitle))
-                .font(.caption.weight(.semibold))
+                .font(.system(.caption, design: .serif).weight(.semibold))
+                .tracking(0.2)
                 .foregroundStyle(palette.primaryInk)
                 .lineLimit(1)
 
             Spacer(minLength: 4)
+
+            if let spec = vm.activeSpecimen {
+                Button {
+                    vm.selectAmbientMusicSpecimen(spec, autoStart: true)
+                } label: {
+                    Text(String(localized: "picker_layer_into_scene", defaultValue: "伴入天光声景"))
+                        .font(.system(size: 11, weight: .bold, design: .serif))
+                        .foregroundStyle(seaAccent)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 5)
+                        .background(Capsule().fill(palette.insetStageSurface))
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
+            }
 
             Button {
                 vm.stopSpecimenPlayback()
@@ -189,7 +246,7 @@ public struct ResonanceFieldView: View {
                 Image(systemName: "pause.circle.fill")
                     .font(.title3)
                     .foregroundStyle(seaAccent)
-                    .frame(width: 44, height: 44)
+                    .frame(width: 40, height: 40)
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
             .accessibilityLabel(String(localized: "action_pause_specimen", defaultValue: "停止试听"))
@@ -199,7 +256,7 @@ public struct ResonanceFieldView: View {
         .frame(minHeight: 42)
         .background(
             Capsule()
-                .fill(palette.cardSurface.opacity(0.90))
+                .fill(palette.cardSurface.opacity(0.92))
                 .overlay(Capsule().strokeBorder(seaAccent.opacity(0.24), lineWidth: 1))
         )
     }
@@ -227,17 +284,16 @@ public struct ResonanceFieldView: View {
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .strokeBorder(Color.white.opacity(palette.isNight ? 0.10 : 0.48), lineWidth: 1)
+                                .strokeBorder(Color.white.opacity(palette.isNight ? 0.12 : 0.56), lineWidth: 1)
                         )
                         .shadow(
-                            color: palette.elevationShadow(dayOpacity: 0.10, nightOpacity: 0.36),
+                            color: palette.elevationShadow(dayOpacity: 0.10, nightOpacity: 0.38),
                             radius: 18,
                             x: 0,
                             y: 8
                         )
 
-                        // Whisper-quiet corner full-screen glyph (zero black pill banners blocking the vast sky)
-                        ChimmoCraftMark(.fullScreenFrame, color: Color.white.opacity(palette.isNight ? 0.52 : 0.68))
+                        ChimmoCraftMark(.fullScreenFrame, color: Color.white.opacity(palette.isNight ? 0.54 : 0.72))
                             .frame(width: 13, height: 13)
                             .padding(14)
                             .allowsHitTesting(false)
@@ -318,7 +374,6 @@ public struct ResonanceFieldView: View {
                 vm.scrubTidestoneRuler(to: prev)
             }
 
-            // Whisper-thin Skylight Horizon Hairline
             TidestoneRulerControl(
                 progress: vm.tidestoneEbbProgress,
                 isLocked: vm.isTidestoneRulerLocked,
@@ -329,30 +384,32 @@ public struct ResonanceFieldView: View {
             )
             .padding(.horizontal, 6)
 
-            // Single Centered Poetic Zen Line (tapping gently reveals/hides remaining minutes in timed modes)
+            // Single Centered Poetic Zen Line with Editorial Tracking
             Button {
                 if vm.tidestoneMode != .whiteNoise {
                     vm.toggleRevealRemainingTime()
                 }
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 7) {
                     Text(vm.tidestoneStageHeadline)
-                        .font(.system(.footnote, design: .serif).weight(.bold))
+                        .font(.system(size: 13.5, weight: .bold, design: .serif))
+                        .tracking(ChimmoTypography.poeticTracking)
                         .foregroundStyle(palette.primaryInk)
 
                     Text("·")
-                        .foregroundStyle(palette.secondaryInk.opacity(0.5))
+                        .foregroundStyle(seaAccent.opacity(0.65))
 
                     Text(vm.tidestoneMode != .whiteNoise && vm.isShowingRemainingTime
                          ? vm.formattedRemainingMinutesLabel
                          : vm.tidestoneReadingDescription)
-                        .font(.system(.footnote, design: .serif))
-                        .foregroundStyle(vm.isShowingRemainingTime && vm.tidestoneMode != .whiteNoise ? palette.homeAnchor : palette.secondaryInk)
+                        .font(.system(size: 13.5, weight: .regular, design: .serif))
+                        .tracking(0.35)
+                        .foregroundStyle(vm.isShowingRemainingTime && vm.tidestoneMode != .whiteNoise ? seaAccent : palette.secondaryInk)
                         .lineLimit(type.isAccessibilitySize ? 2 : 1)
                         .minimumScaleFactor(0.82)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 2)
+                .padding(.vertical, 3)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -360,7 +417,7 @@ public struct ResonanceFieldView: View {
         }
     }
 
-    // MARK: - 3. Borderless Six-Weather Ink Row (Floating on Open Paper, Zero Grid Borders)
+    // MARK: - 3. Borderless Six-Weather Ink Row (Floating on Mint-Celadon Porcelain)
 
     @ViewBuilder
     private var borderlessWeatherStrip: some View {
@@ -379,24 +436,25 @@ public struct ResonanceFieldView: View {
                 VStack(spacing: 5) {
                     Image(systemName: kind.iconName)
                         .font(.system(size: 15, weight: selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? seaAccent : palette.secondaryInk.opacity(0.82))
+                        .foregroundStyle(selected ? seaAccent : palette.secondaryInk.opacity(0.80))
                     Text(kind.title)
-                        .font(.system(.caption2, design: .serif).weight(selected ? .bold : .regular))
+                        .font(.system(size: 11.5, weight: selected ? .bold : .regular, design: .serif))
+                        .tracking(0.35)
                         .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk)
                         .lineLimit(stackedAX ? 2 : 1)
                         .minimumScaleFactor(0.8)
                 }
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 46)
+                .frame(minHeight: 48)
                 .padding(.vertical, 3)
                 .background {
                     if selected {
                         Capsule()
-                            .fill(seaAccent.opacity(palette.isNight ? 0.20 : 0.12))
+                            .fill(palette.mintMist.opacity(palette.isNight ? 0.55 : 0.72))
                             .matchedGeometryEffect(id: "ActiveMoodPill", in: moodNamespace)
                             .overlay(
                                 Capsule()
-                                    .strokeBorder(increased ? seaAccent : seaAccent.opacity(0.28), lineWidth: increased ? 1.8 : 0.9)
+                                    .strokeBorder(increased ? seaAccent : seaAccent.opacity(0.30), lineWidth: increased ? 1.8 : 0.9)
                             )
                     }
                 }
@@ -411,13 +469,13 @@ public struct ResonanceFieldView: View {
                 items
             }
         } else {
-            HStack(spacing: 4) {
+            HStack(spacing: 5) {
                 items
             }
         }
     }
 
-    // MARK: - 4. Ergonomic One-Thumb Zen Console (Mode + Inline Cadence + Symmetrical 3-Point Dock)
+    // MARK: - 4. Ergonomic One-Thumb Zen Console (Mint-Celadon Jade Primary CTA)
 
     private var zenThumbConsole: some View {
         let isRunning: Bool = (vm.tidestoneMode == .whiteNoise) ? vm.isResonancePlaying : vm.tidestonePhase.isRunning
@@ -443,7 +501,6 @@ public struct ResonanceFieldView: View {
         }()
 
         return VStack(spacing: 14) {
-            // Minimalist Mode & Inline Cadence Strip (Zero Box Clutter)
             HStack(spacing: 6) {
                 HStack(spacing: 2) {
                     ForEach(TidestoneMode.allCases) { mode in
@@ -454,9 +511,10 @@ public struct ResonanceFieldView: View {
                             }
                         } label: {
                             Text(mode.shortTitle)
-                                .font(.system(.caption, design: .serif).weight(selected ? .bold : .regular))
+                                .font(.system(size: 12.5, weight: selected ? .bold : .regular, design: .serif))
+                                .tracking(0.3)
                                 .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk)
-                                .padding(.horizontal, 12)
+                                .padding(.horizontal, 13)
                                 .frame(minHeight: 34)
                                 .background(
                                     Capsule()
@@ -470,7 +528,7 @@ public struct ResonanceFieldView: View {
                     }
                 }
                 .padding(3)
-                .background(Capsule().fill(palette.insetStageSurface.opacity(0.85)))
+                .background(Capsule().fill(palette.insetStageSurface.opacity(0.90)))
 
                 Spacer(minLength: 6)
 
@@ -482,7 +540,7 @@ public struct ResonanceFieldView: View {
                             .font(.caption.weight(.bold))
                             .foregroundStyle(palette.secondaryInk)
                             .frame(width: 36, height: 36)
-                            .background(Circle().fill(palette.insetStageSurface.opacity(0.85)))
+                            .background(Circle().fill(palette.insetStageSurface.opacity(0.90)))
                     }
                     .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                     .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
@@ -492,7 +550,6 @@ public struct ResonanceFieldView: View {
                 inlineCadenceMenu
             }
 
-            // Symmetrical 3-Point Bottom Action Bar: [Tuner Sheet] — [Primary Serene Pill] — [Keepsake Imprint]
             if stackedAX {
                 VStack(spacing: 10) {
                     primaryPlayCapsule(label: primaryLabel, isRunning: isRunning, increased: increased, stackedAX: true)
@@ -533,14 +590,14 @@ public struct ResonanceFieldView: View {
             } label: {
                 HStack(spacing: 4) {
                     Text("\(vm.tidestoneFocusMinutes)m")
-                        .font(.system(.caption, design: .serif).weight(.semibold).monospacedDigit())
+                        .font(.system(size: 12.5, weight: .semibold, design: .serif).monospacedDigit())
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 9, weight: .bold))
                 }
                 .foregroundStyle(palette.primaryInk)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 38)
-                .background(Capsule().fill(palette.insetStageSurface.opacity(0.85)))
+                .background(Capsule().fill(palette.insetStageSurface.opacity(0.90)))
             }
             .frame(minHeight: ChimmoAffordance.minHitTarget)
             .accessibilityLabel(String(format: String(localized: "ts_focus_mins_opt_fmt", defaultValue: "%lld 分钟专注"), Int64(vm.tidestoneFocusMinutes)))
@@ -557,14 +614,14 @@ public struct ResonanceFieldView: View {
             } label: {
                 HStack(spacing: 4) {
                     Text("\(vm.tidestoneFocusMinutes)·\(vm.tidestoneRestMinutes)")
-                        .font(.system(.caption, design: .serif).weight(.semibold).monospacedDigit())
+                        .font(.system(size: 12.5, weight: .semibold, design: .serif).monospacedDigit())
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 9, weight: .bold))
                 }
-                .foregroundStyle(palette.homeAnchor)
+                .foregroundStyle(seaAccent)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 38)
-                .background(Capsule().fill(palette.insetStageSurface.opacity(0.85)))
+                .background(Capsule().fill(palette.insetStageSurface.opacity(0.90)))
             }
             .frame(minHeight: ChimmoAffordance.minHitTarget)
             .accessibilityLabel("\(TidestoneMode.pomodoro.title) \(vm.tidestoneFocusMinutes)·\(vm.tidestoneRestMinutes)")
@@ -586,14 +643,14 @@ public struct ResonanceFieldView: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(vm.sleepTimerMinutes.map { "\($0)m" } ?? String(localized: "ts_wn_endless", defaultValue: "常伴"))
-                        .font(.system(.caption, design: .serif).weight(.semibold).monospacedDigit())
+                        .font(.system(size: 12.5, weight: .semibold, design: .serif).monospacedDigit())
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 9, weight: .bold))
                 }
                 .foregroundStyle(palette.secondaryInk)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 38)
-                .background(Capsule().fill(palette.insetStageSurface.opacity(0.85)))
+                .background(Capsule().fill(palette.insetStageSurface.opacity(0.90)))
             }
             .frame(minHeight: ChimmoAffordance.minHitTarget)
             .accessibilityLabel(vm.sleepTimerMinutes.map { "\(TidestoneMode.whiteNoise.title) \($0)m" } ?? String(localized: "ts_wn_endless", defaultValue: "常伴"))
@@ -609,9 +666,9 @@ public struct ResonanceFieldView: View {
                 wave: vm.effectiveWaveLevel,
                 music: vm.musicLevel,
                 noiseColor: seaAccent,
-                waveColor: bandAccent,
+                waveColor: palette.harmonyWash,
                 musicColor: palette.nightLampGold,
-                trackColor: palette.secondaryInk.opacity(0.25),
+                trackColor: palette.secondaryInk.opacity(0.24),
                 barWidth: 3.5,
                 barHeight: 15,
                 barSpacing: 3
@@ -620,7 +677,7 @@ public struct ResonanceFieldView: View {
             .background(
                 Circle()
                     .fill(palette.cardSurface)
-                    .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : palette.divider, lineWidth: increased ? 1.6 : 0.9))
+                    .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : seaAccent.opacity(0.20), lineWidth: increased ? 1.6 : 0.9))
             )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
@@ -628,14 +685,19 @@ public struct ResonanceFieldView: View {
     }
 
     private func primaryPlayCapsule(label: String, isRunning: Bool, increased: Bool, stackedAX: Bool) -> some View {
-        Button {
+        let activeFill = isRunning
+            ? (palette.isNight ? Color(hex: 0x5CC2AE) : Color(hex: 0x1A594E))
+            : seaAccent
+
+        return Button {
             vm.toggleTidestoneSession()
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: isRunning ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.bold))
                 Text(label)
-                    .font(.system(.headline, design: .serif).weight(.bold))
+                    .font(.system(size: 16.5, weight: .bold, design: .serif))
+                    .tracking(0.45)
                     .lineLimit(stackedAX ? 2 : 1)
             }
             .padding(.horizontal, 20)
@@ -645,8 +707,8 @@ public struct ResonanceFieldView: View {
             .foregroundStyle(palette.contrastInkOnAccent)
             .background(
                 Capsule()
-                    .fill(isRunning ? palette.homeAnchor : seaAccent)
-                    .shadow(color: (isRunning ? palette.homeAnchor : seaAccent).opacity(palette.isNight ? 0.26 : 0.18), radius: 10, y: 4)
+                    .fill(activeFill)
+                    .shadow(color: seaAccent.opacity(palette.isNight ? 0.28 : 0.20), radius: 10, y: 4)
                     .overlay(Capsule().strokeBorder(increased ? palette.primaryInk : Color.clear, lineWidth: increased ? 2.0 : 0))
             )
         }
@@ -657,13 +719,13 @@ public struct ResonanceFieldView: View {
         Button {
             vm.isCardSharePresented = true
         } label: {
-            ChimmoCraftMark(.cardSeal, color: palette.homeAnchor)
+            ChimmoCraftMark(.cardSeal, color: seaAccent)
                 .frame(width: 18, height: 18)
                 .frame(width: 48, height: 48)
                 .background(
                     Circle()
                         .fill(palette.cardSurface)
-                        .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : palette.divider, lineWidth: increased ? 1.6 : 0.9))
+                        .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : seaAccent.opacity(0.20), lineWidth: increased ? 1.6 : 0.9))
                 )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
@@ -672,7 +734,7 @@ public struct ResonanceFieldView: View {
 
     private var undoResetBanner: some View {
         HStack(spacing: 10) {
-            ChimmoCraftMark(.appearanceDial, color: palette.homeAnchor)
+            ChimmoCraftMark(.appearanceDial, color: seaAccent)
                 .frame(width: 15, height: 15)
             Text(String(localized: "ts_undo_reset_msg", defaultValue: "已回到初晴晨光"))
                 .font(.system(.caption, design: .serif).weight(.medium))
@@ -696,12 +758,12 @@ public struct ResonanceFieldView: View {
         .background(
             Capsule()
                 .fill(palette.cardSurface)
-                .overlay(Capsule().strokeBorder(palette.homeAnchor.opacity(0.28), lineWidth: 1))
+                .overlay(Capsule().strokeBorder(seaAccent.opacity(0.28), lineWidth: 1))
         )
         .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
-    // MARK: - Dedicated Half-Sheet 3-Track Acoustic Layer Tuner (Keeps Home Zen & Uncluttered)
+    // MARK: - Dedicated Half-Sheet 3-Track Acoustic Layer Tuner + Direct 40-Work Picker Bridge
 
     private var acousticLayerTunerSheet: some View {
         NavigationStack {
@@ -710,11 +772,12 @@ public struct ResonanceFieldView: View {
 
                 VStack(alignment: .leading, spacing: 18) {
                     Text(vm.activeMasterTitle)
-                        .font(.system(.subheadline, design: .serif))
+                        .font(.system(.subheadline, design: .serif).weight(.medium))
+                        .tracking(0.25)
                         .foregroundStyle(palette.secondaryInk)
                         .padding(.horizontal, 8)
 
-                    VStack(spacing: 10) {
+                    VStack(spacing: 11) {
                         VisualTrioFaderRow(
                             iconName: vm.washKind.iconName,
                             shortLabel: vm.washKind.title,
@@ -759,24 +822,60 @@ public struct ResonanceFieldView: View {
                         )
 
                         VisualTrioFaderRow(
-                            iconName: "music.note",
-                            shortLabel: vm.currentMusicCapsule.shortName,
+                            iconName: vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note",
+                            shortLabel: vm.currentAmbientSpecimen.shortDisplayTitle,
                             value: vm.musicLevel,
                             accent: palette.nightLampGold,
-                            pattern: .music(vm.currentMusicCapsule.sparklinePoints),
+                            pattern: .music(vm.currentAmbientSpecimen.sparklinePoints),
                             palette: palette,
-                            onIconTap: { vm.cycleMusicTrack() },
+                            onIconTap: {
+                                isTunerSheetPresented = false
+                                Task { @MainActor in
+                                    try? await Task.sleep(nanoseconds: 200_000_000)
+                                    vm.isMusicPickerPresented = true
+                                }
+                            },
                             onValueChange: { vm.setMusicLevel($0, autoStart: true) },
                             trailingAction: (
-                                icon: "sparkles",
-                                label: String(localized: "trio_spark_vo", defaultValue: "弹一串轻柔琴声"),
-                                handler: { vm.triggerGentleMusicalSpark() }
+                                icon: "forward.end.fill",
+                                label: String(format: String(localized: "trio_music_switch_vo", defaultValue: "切换轻音乐，当前：%@"), vm.currentAmbientSpecimen.shortDisplayTitle),
+                                handler: { vm.cycleMusicTrack(step: 1) }
                             ),
-                            iconAccessibilityLabel: String(format: String(localized: "trio_music_switch_vo", defaultValue: "切换轻音乐，当前：%@"), vm.currentMusicCapsule.shortName),
+                            iconAccessibilityLabel: String(localized: "field_music_picker_vo", defaultValue: "打开 40 首完整室内乐选曲抽屉"),
                             sliderAccessibilityLabel: String(localized: "trio_music_label", defaultValue: "轻音乐音量")
                         )
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 6)
+
+                    // Explicit Full 40-Work Catalog Picker Entry Row
+                    Button {
+                        isTunerSheetPresented = false
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 200_000_000)
+                            vm.isMusicPickerPresented = true
+                        }
+                    } label: {
+                        HStack(spacing: 10) {
+                            ChimmoCraftMark(.soundLibrary, color: seaAccent)
+                                .frame(width: 17, height: 17)
+                            Text(String(localized: "picker_browse_all_btn", defaultValue: "从 40 首完整曲库选曲"))
+                                .font(.system(.subheadline, design: .serif).weight(.semibold))
+                                .tracking(0.25)
+                                .foregroundStyle(palette.primaryInk)
+                            Spacer()
+                            Text("\(vm.currentAmbientSpecimen.preferredVoice?.label ?? "钢琴") · \(vm.currentAmbientSpecimen.formattedDurationLabel)")
+                                .font(.system(size: 11.5, weight: .medium, design: .rounded).monospacedDigit())
+                                .foregroundStyle(seaAccent)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(palette.secondaryInk.opacity(0.65))
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 46)
+                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner, tint: seaAccent)
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                    .padding(.horizontal, 6)
 
                     Spacer(minLength: 0)
                 }
@@ -794,8 +893,6 @@ public struct ResonanceFieldView: View {
             }
         }
     }
-
-    // MARK: - Custom Focus Duration Sheet (1-180 Minutes)
 
     private var customDurationSheet: some View {
         NavigationStack {
@@ -845,7 +942,7 @@ public struct ResonanceFieldView: View {
     }
 }
 
-// MARK: - Smooth Skylight Horizon Track (`初晴` <-> `云漫` <-> `暮合`, replacing dense 50-tick caliper ruler)
+// MARK: - Smooth Mint-Celadon Skylight Horizon Track (`初晴` <-> `云漫` <-> `暮合`)
 
 public struct TidestoneRulerControl: View {
     public let progress: Double
@@ -874,7 +971,8 @@ public struct TidestoneRulerControl: View {
 
         HStack(spacing: 10) {
             Text(String(localized: "ts_stage_flood", defaultValue: "初晴"))
-                .font(.system(.caption2, design: .serif).weight(.semibold))
+                .font(.system(size: 11.5, weight: .semibold, design: .serif))
+                .tracking(0.4)
                 .foregroundStyle(increased ? palette.primaryInk : palette.secondaryInk)
 
             GeometryReader { geo in
@@ -885,7 +983,7 @@ public struct TidestoneRulerControl: View {
 
                 ZStack {
                     Canvas { ctx, size in
-                        let trackH: CGFloat = increased ? 6.0 : 4.5
+                        let trackH: CGFloat = increased ? 6.0 : 4.2
                         let trackRect = CGRect(x: 4, y: midY - trackH * 0.5, width: max(2, size.width - 8), height: trackH)
                         ctx.fill(
                             Capsule().path(in: trackRect),
@@ -897,37 +995,35 @@ public struct TidestoneRulerControl: View {
                         ctx.fill(
                             Capsule().path(in: activeRect),
                             with: .linearGradient(
-                                Gradient(colors: [palette.celadonAccent, palette.homeAnchor]),
+                                Gradient(colors: [palette.celadonAccent.opacity(0.75), palette.celadonAccent]),
                                 startPoint: CGPoint(x: 4, y: midY),
                                 endPoint: CGPoint(x: size.width - 4, y: midY)
                             )
                         )
 
-                        // Milestone pearls at Mid-Sky Cloud Drift (38%) and Amber Dusk (82%)
                         for th in [TidestoneStage.halfEbbThreshold, TidestoneStage.lowStrandThreshold] {
                             let mx = 4 + CGFloat(th) * (size.width - 8)
                             let passed = clamped >= th
-                            let r: CGFloat = increased ? 4.2 : 3.2
+                            let r: CGFloat = increased ? 4.0 : 3.0
                             let dot = CGRect(x: mx - r, y: midY - r, width: r * 2, height: r * 2)
                             ctx.fill(
                                 Path(ellipseIn: dot),
-                                with: .color(passed ? palette.cardSurface : palette.secondaryInk.opacity(0.35))
+                                with: .color(passed ? palette.cardSurface : palette.secondaryInk.opacity(0.32))
                             )
                         }
 
-                        // Warm glowing Skylight Sun-Pearl Thumb
-                        let haloR: CGFloat = 10.5
+                        let haloR: CGFloat = 10.0
                         ctx.fill(
                             Path(ellipseIn: CGRect(x: thumbX - haloR, y: midY - haloR, width: haloR * 2, height: haloR * 2)),
-                            with: .color(palette.homeAnchor.opacity(palette.isNight ? 0.28 : 0.18))
+                            with: .color(palette.celadonAccent.opacity(palette.isNight ? 0.26 : 0.16))
                         )
-                        let coreR: CGFloat = 6.2
+                        let coreR: CGFloat = 6.0
                         let coreRect = CGRect(x: thumbX - coreR, y: midY - coreR, width: coreR * 2, height: coreR * 2)
                         ctx.fill(Path(ellipseIn: coreRect), with: .color(palette.cardSurface))
                         ctx.stroke(
                             Path(ellipseIn: coreRect),
-                            with: .color(palette.homeAnchor),
-                            lineWidth: increased ? 2.8 : 2.2
+                            with: .color(palette.celadonAccent),
+                            lineWidth: increased ? 2.6 : 2.1
                         )
                     }
                     .allowsHitTesting(false)
@@ -955,7 +1051,8 @@ public struct TidestoneRulerControl: View {
             }
 
             Text(String(localized: "ts_stage_strand", defaultValue: "暮合"))
-                .font(.system(.caption2, design: .serif).weight(.semibold))
+                .font(.system(size: 11.5, weight: .semibold, design: .serif))
+                .tracking(0.4)
                 .foregroundStyle(increased ? palette.primaryInk : palette.secondaryInk)
         }
     }
@@ -995,13 +1092,13 @@ private struct VisualTrioFaderRow: View {
                         .font(.caption.weight(.bold))
                         .foregroundStyle(isActive ? accent : palette.secondaryInk)
                     Text(shortLabel)
-                        .font(.system(.caption, design: .rounded).weight(.bold))
+                        .font(.system(.caption, design: .serif).weight(.bold))
                         .foregroundStyle(isActive ? palette.primaryInk : palette.secondaryInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                 }
                 .padding(.horizontal, 10)
-                .frame(width: type >= .xxLarge ? 98 : 80, height: 38, alignment: .leading)
+                .frame(width: type >= .xxLarge ? 104 : 88, height: 38, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: 11, style: .continuous)
                         .fill(isActive ? accent.opacity(palette.isNight ? 0.18 : 0.11) : palette.insetStageSurface)
@@ -1125,7 +1222,7 @@ private struct VisualTrioFaderRow: View {
             if let trailing = trailingAction {
                 Button(action: trailing.handler) {
                     Image(systemName: trailing.icon)
-                        .font(.subheadline.weight(.bold))
+                        .font(.caption.weight(.bold))
                         .foregroundStyle(accent)
                         .frame(width: 38, height: 38)
                         .background(
@@ -1138,8 +1235,8 @@ private struct VisualTrioFaderRow: View {
                 .accessibilityLabel(trailing.label)
             }
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
     }
 }
 
@@ -1169,7 +1266,8 @@ struct HumResonanceSheet: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(String(localized: "hum_sheet_intro", defaultValue: "轻轻哼 2–3 秒任意舒服的单音，本机离线记住你的嗓音高度，让声波贴合你的声音。"))
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .serif))
+                            .lineSpacing(ChimmoTypography.bodyLineSpacing)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
 
@@ -1264,7 +1362,7 @@ struct HumResonanceSheet: View {
                                         }
                                     } label: {
                                         Text(String(localized: "hum_btn_finish", defaultValue: "完成匹配"))
-                                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                                            .font(.system(.subheadline, design: .serif).weight(.bold))
                                             .frame(maxWidth: .infinity)
                                     }
                                     .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: true))
@@ -1273,7 +1371,7 @@ struct HumResonanceSheet: View {
                                         vm.cancelHumCapture()
                                     } label: {
                                         Text(String(localized: "action_cancel", defaultValue: "取消"))
-                                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                                            .font(.system(.subheadline, design: .serif).weight(.bold))
                                     }
                                     .buttonStyle(.chimmoVinyl(palette: palette, tint: palette.secondaryInk, prominent: false))
                                 } else {
@@ -1286,7 +1384,7 @@ struct HumResonanceSheet: View {
                                                 : String(localized: "hum_btn_start", defaultValue: "开始轻哼"),
                                             systemImage: "mic.fill"
                                         )
-                                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                                        .font(.system(.subheadline, design: .serif).weight(.bold))
                                         .frame(maxWidth: .infinity)
                                     }
                                     .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: true))
@@ -1299,7 +1397,7 @@ struct HumResonanceSheet: View {
 
                         VStack(alignment: .leading, spacing: 8) {
                             Text(String(localized: "hum_quick_vocal_header", defaultValue: "直接选一种舒服的音高（无需麦克风）"))
-                                .font(.caption.weight(.bold))
+                                .font(.system(.caption, design: .serif).weight(.bold))
                                 .foregroundStyle(palette.secondaryInk)
 
                             ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
@@ -1309,7 +1407,7 @@ struct HumResonanceSheet: View {
                                         dismiss()
                                     } label: {
                                         Text(Bundle.main.localizedString(forKey: preset.key, value: preset.fallback, table: nil))
-                                            .font(.system(.caption, design: .rounded).weight(.bold))
+                                            .font(.system(.caption, design: .serif).weight(.bold))
                                     }
                                     .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: false))
                                 }
@@ -1338,7 +1436,7 @@ struct HumResonanceSheet: View {
     }
 }
 
-// MARK: - Meadow Keepsake Postcard Sheet (`草甸留影 · 一段时光的留印` 1200x1540 PNG Export)
+// MARK: - Meadow Keepsake Postcard Sheet (`草甸留影 · 一段时光` 1200x1540 PNG Export)
 
 struct ResonanceCardShareSheet: View {
     @ObservedObject var vm: ResonanceViewModel
@@ -1549,22 +1647,25 @@ struct OnboardingIntentSheet: View {
             AmbientPaperBackdrop(palette: palette, tint: accent)
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 18) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 10) {
                             TidestoneBrandCrestView(isNight: palette.isNight, size: 32)
                             Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · 100% 本地离线"))
-                                .font(.caption.weight(.bold))
+                                .font(.system(.caption, design: .serif).weight(.bold))
+                                .tracking(0.35)
                                 .foregroundStyle(accent)
                         }
 
                         Text(String(localized: "ts_onboard_title", defaultValue: "留一段时间给手边的事。"))
                             .font(.system(.title2, design: .serif).weight(.bold))
+                            .tracking(0.35)
                             .foregroundStyle(palette.primaryInk)
                             .fixedSize(horizontal: false, vertical: true)
 
                         Text(String(localized: "ts_onboard_sub", defaultValue: "点选当下场景：用山坡天光与流云感知时间，或开启纯离线白噪音与室内乐。"))
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .serif))
+                            .lineSpacing(ChimmoTypography.bodyLineSpacing)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -1586,7 +1687,7 @@ struct OnboardingIntentSheet: View {
                             title: String(localized: "onboard_unwind_title", defaultValue: "溪流放空"),
                             subtitle: String(localized: "onboard_unwind_sub", defaultValue: "山涧溪流 · 缓波 · 轻柔大提琴"),
                             bars: (noise: 0.64, wave: 0.32, music: 0.50),
-                            tint: palette.homeAnchor
+                            tint: palette.harmonyWash
                         )
                         Divider().overlay(palette.divider.opacity(0.55))
                         intentCard(
@@ -1613,7 +1714,7 @@ struct OnboardingIntentSheet: View {
                         dismiss()
                     } label: {
                         Text(String(localized: "onboard_skip", defaultValue: "先自己逛逛"))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.system(.subheadline, design: .serif).weight(.semibold))
                             .foregroundStyle(palette.secondaryInk)
                             .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
                     }
@@ -1645,9 +1746,10 @@ struct OnboardingIntentSheet: View {
                         .font(.body.weight(.semibold))
                         .foregroundStyle(tint)
                 }
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 3.5) {
                     Text(title)
                         .font(.system(.headline, design: .serif).weight(.bold))
+                        .tracking(0.25)
                         .foregroundStyle(palette.primaryInk)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1702,9 +1804,9 @@ public struct MiniTrioBarsView: View {
     ) {
         self.noise = noise
         self.wave = wave
+        self.waveColor = waveColor
         self.music = music
         self.noiseColor = noiseColor
-        self.waveColor = waveColor
         self.musicColor = musicColor
         self.trackColor = trackColor
         self.barWidth = barWidth

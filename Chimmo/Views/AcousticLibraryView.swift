@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Sound Library Tab (Tab 2):
-/// Things 3 x Tide inspired Zen catalog — generous vellum whitespace, zero card-in-card borders,
-/// ink-underline filter tabs, calm circadian recommendation, and crisp hairline-separated rows.
+/// Benchmarked to Things 3 x Apple Music Classical — Mint-Celadon porcelain whitespace,
+/// editorial serif tracking & rhythm, circadian spotlight, and unified 40-work chamber repertoire entry.
 public struct AcousticLibraryView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -78,28 +78,28 @@ public struct AcousticLibraryView: View {
     }
 
     public var body: some View {
-        let accent = vm.selectedBand.accentColor(isNight: palette.isNight)
+        let accent = palette.celadonAccent
 
         NavigationStack {
             ZStack {
                 AmbientPaperBackdrop(palette: palette, tint: accent)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 30) {
+                    VStack(alignment: .leading, spacing: 32) {
                         circadianSpotlight(accent: accent)
+
+                        archiveEntrySection(accent: accent)
 
                         VStack(alignment: .leading, spacing: 14) {
                             filterRibbon(accent: accent)
                             presetsSection(accent: accent)
                         }
 
-                        archiveEntrySection(accent: accent)
-
                         frissonCapsulesSection(accent: accent)
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 22)
                     .padding(.top, 12)
-                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying) ? 92 : 36)
+                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying) ? 96 : 38)
                 }
             }
             .navigationTitle(String(localized: "tab_library", defaultValue: "曲库"))
@@ -120,27 +120,28 @@ public struct AcousticLibraryView: View {
         }
     }
 
-    // MARK: - Quiet Circadian Header (Frameless Vellum Strip)
+    // MARK: - Quiet Circadian Header (Editorial Mint-Celadon Lead)
 
     private func circadianSpotlight(accent: Color) -> some View {
         let banner = ResonanceKinematics.timeOfDayBanner(forHour: currentHour)
         let recommended = ResonanceKinematics.recommendedPresets(forHour: currentHour).first
-        let recAccent = recommended?.band.accentColor(isNight: palette.isNight) ?? accent
         let active = (recommended != nil && vm.activePreset?.id == recommended?.id && vm.isResonancePlaying)
 
-        return VStack(spacing: 14) {
+        return VStack(spacing: 15) {
             HStack(alignment: .center, spacing: 14) {
-                VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 7) {
                         Circle()
-                            .fill(recAccent)
+                            .fill(accent)
                             .frame(width: 6, height: 6)
                         Text(banner.title)
                             .font(.system(.caption, design: .serif).weight(.semibold))
+                            .tracking(0.4)
                             .foregroundStyle(palette.secondaryInk)
                     }
                     Text(recommended?.title ?? banner.subtitle)
-                        .font(.system(.title3, design: .serif).weight(.semibold))
+                        .font(.system(.title3, design: .serif).weight(.bold))
+                        .tracking(0.3)
                         .foregroundStyle(palette.primaryInk)
                         .lineLimit(2)
                 }
@@ -159,7 +160,7 @@ public struct AcousticLibraryView: View {
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(palette.contrastInkOnAccent)
                             .frame(width: 44, height: 44)
-                            .background(Circle().fill(recAccent))
+                            .background(Circle().fill(accent))
                     }
                     .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
                     .accessibilityLabel(active
@@ -169,7 +170,7 @@ public struct AcousticLibraryView: View {
             }
 
             Rectangle()
-                .fill(palette.divider.opacity(0.65))
+                .fill(palette.divider.opacity(0.70))
                 .frame(height: 0.6)
         }
     }
@@ -178,7 +179,7 @@ public struct AcousticLibraryView: View {
 
     private func filterRibbon(accent: Color) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 20) {
+            HStack(spacing: 22) {
                 ForEach(LibraryFilter.allCases) { item in
                     let selected = (selectedFilter == item)
                     Button {
@@ -189,10 +190,11 @@ public struct AcousticLibraryView: View {
                         VStack(spacing: 6) {
                             Text(item.label)
                                 .font(.system(.subheadline, design: .serif).weight(selected ? .bold : .regular))
+                                .tracking(0.25)
                                 .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk.opacity(0.85))
                             Capsule()
                                 .fill(selected ? accent : Color.clear)
-                                .frame(width: 18, height: 2)
+                                .frame(width: 20, height: 2)
                         }
                         .frame(minHeight: ChimmoAffordance.minHitTarget)
                         .contentShape(Rectangle())
@@ -205,11 +207,11 @@ public struct AcousticLibraryView: View {
         }
     }
 
-    // MARK: - Borderless Zen Scene Rows (Zero Box Clutter)
+    // MARK: - Borderless Zen Scene Rows
 
     @ViewBuilder
     private func presetsSection(accent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             ChimmoSectionTitle(
                 title: String(localized: "lib_section_presets", defaultValue: "氛围搭配"),
                 detail: String(format: String(localized: "lib_count_fmt", defaultValue: "%lld 组"), filteredPresets.count),
@@ -221,7 +223,8 @@ public struct AcousticLibraryView: View {
                 Text(selectedFilter == .favorites
                      ? String(localized: "lib_empty_favorites", defaultValue: "轻点任意声景卡片右上角的心形图标，即可收集常听配方。")
                      : String(localized: "lib_empty_search", defaultValue: "没有匹配该关键词的声景"))
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .serif))
+                    .lineSpacing(ChimmoTypography.bodyLineSpacing)
                     .foregroundStyle(palette.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 18)
@@ -231,9 +234,9 @@ public struct AcousticLibraryView: View {
                         presetRow(preset)
                         if idx < filteredPresets.count - 1 {
                             Rectangle()
-                                .fill(palette.divider.opacity(0.50))
+                                .fill(palette.divider.opacity(0.60))
                                 .frame(height: 0.5)
-                                .padding(.leading, 44)
+                                .padding(.leading, 46)
                         }
                     }
                 }
@@ -242,7 +245,7 @@ public struct AcousticLibraryView: View {
     }
 
     private func presetRow(_ preset: ResonancePreset) -> some View {
-        let rowAccent = preset.band.accentColor(isNight: palette.isNight)
+        let rowAccent = palette.celadonAccent
         let active = (vm.activePreset?.id == preset.id && vm.isResonancePlaying)
         let fav = vm.stats.isFavorite(preset.id)
 
@@ -254,19 +257,20 @@ public struct AcousticLibraryView: View {
                     vm.startPreset(preset)
                 }
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: 13) {
                     ZStack {
                         Circle()
-                            .fill(active ? rowAccent : palette.insetStageSurface.opacity(0.75))
-                            .frame(width: 32, height: 32)
+                            .fill(active ? rowAccent : palette.insetStageSurface.opacity(0.85))
+                            .frame(width: 34, height: 34)
                         Image(systemName: active ? "pause.fill" : preset.band.iconName)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(active ? palette.contrastInkOnAccent : rowAccent)
                     }
 
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(preset.title)
                             .font(.system(.subheadline, design: .serif).weight(active ? .bold : .semibold))
+                            .tracking(ChimmoTypography.titleTracking)
                             .foregroundStyle(active ? rowAccent : palette.primaryInk)
                             .lineLimit(type.isAccessibilitySize ? 3 : 1)
                             .multilineTextAlignment(.leading)
@@ -280,7 +284,7 @@ public struct AcousticLibraryView: View {
 
                     Spacer(minLength: 6)
                 }
-                .padding(.vertical, 12)
+                .padding(.vertical, ChimmoTypography.rowVerticalPadding)
                 .frame(minHeight: ChimmoAffordance.minHitTarget)
                 .contentShape(Rectangle())
             }
@@ -305,27 +309,31 @@ public struct AcousticLibraryView: View {
         }
     }
 
-    // MARK: - Single-Home Directory Links (28 Chamber Works + 7 Note Friends, Zero Heavy Boxes)
+    // MARK: - Single-Home Directory Links (40 Complete Chamber Works + 7 Note Friends)
 
     private func archiveEntrySection(accent: Color) -> some View {
         VStack(spacing: 0) {
-            Rectangle()
-                .fill(palette.divider.opacity(0.60))
-                .frame(height: 0.6)
-
             NavigationLink {
                 SpecimenArchiveSheet(vm: vm, palette: palette)
             } label: {
                 HStack(spacing: 14) {
-                    ChimmoCraftMark(.soundLibrary, color: accent)
-                        .frame(width: 20, height: 20)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(String(localized: "lib_archive_link_title", defaultValue: "全部 28 首轻音乐"))
-                            .font(.system(.subheadline, design: .serif).weight(.semibold))
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(accent.opacity(palette.isNight ? 0.22 : 0.12))
+                            .frame(width: 40, height: 40)
+                        ChimmoCraftMark(.soundLibrary, color: accent)
+                            .frame(width: 20, height: 20)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(String(localized: "lib_archive_link_title", defaultValue: "全部 40 首完整室内乐"))
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
+                            .tracking(0.25)
                             .foregroundStyle(palette.primaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(String(localized: "lib_archive_link_sub", defaultValue: "古典与原创钢琴、大提琴和竖琴，随时离线播放"))
+                        Text(String(localized: "lib_archive_link_sub", defaultValue: "公版古典名作整曲与原创青瓷室内乐，钢琴、大提琴、竖琴与八音盒离线演奏"))
                             .font(.caption)
+                            .lineSpacing(2)
                             .foregroundStyle(palette.secondaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .lineLimit(2)
@@ -334,15 +342,15 @@ public struct AcousticLibraryView: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(palette.secondaryInk.opacity(0.65))
                 }
-                .padding(.vertical, 15)
+                .padding(.vertical, 14)
                 .contentShape(Rectangle())
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
 
             Rectangle()
-                .fill(palette.divider.opacity(0.50))
+                .fill(palette.divider.opacity(0.60))
                 .frame(height: 0.5)
-                .padding(.leading, 34)
+                .padding(.leading, 54)
 
             NavigationLink {
                 CharacterSoundTestView(palette: palette) { member in
@@ -350,11 +358,18 @@ public struct AcousticLibraryView: View {
                 }
             } label: {
                 HStack(spacing: 14) {
-                    ChimmoCraftMark(.frissonSeed, color: palette.nightLampGold)
-                        .frame(width: 20, height: 20)
-                    VStack(alignment: .leading, spacing: 3) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(palette.nightLampGold.opacity(palette.isNight ? 0.20 : 0.12))
+                            .frame(width: 40, height: 40)
+                        ChimmoCraftMark(.frissonSeed, color: palette.nightLampGold)
+                            .frame(width: 20, height: 20)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(String(localized: "lib_friends_title", defaultValue: "音符朋友（7 位）"))
-                            .font(.system(.subheadline, design: .serif).weight(.semibold))
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
+                            .tracking(0.25)
                             .foregroundStyle(palette.primaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(String(localized: "lib_friends_sub", defaultValue: "听 7 位音符朋友的琴声，还能一起合奏"))
@@ -367,32 +382,30 @@ public struct AcousticLibraryView: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(palette.secondaryInk.opacity(0.65))
                 }
-                .padding(.vertical, 15)
+                .padding(.vertical, 14)
                 .contentShape(Rectangle())
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
-
-            Rectangle()
-                .fill(palette.divider.opacity(0.60))
-                .frame(height: 0.6)
         }
+        .padding(.horizontal, 14)
+        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
     }
 
-    // MARK: - Open Vellum Chamber Capsules (Hairline Ink List)
+    // MARK: - Open Porcelain Chamber Highlights (Full-Length Works)
 
     @ViewBuilder
     private func frissonCapsulesSection(accent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             ChimmoSectionTitle(
                 title: String(localized: "lib_section_capsules", defaultValue: "精选轻音乐"),
-                detail: String(localized: "lib_capsules_detail", defaultValue: "点按即听"),
+                detail: String(localized: "lib_capsules_detail", defaultValue: "整曲聆听"),
                 isNight: palette.isNight,
                 tint: palette.harmonyWash
             )
 
             if filteredCapsules.isEmpty {
                 Text(String(localized: "lib_empty_capsules", defaultValue: "没有找到匹配的轻音乐"))
-                    .font(.subheadline)
+                    .font(.system(.subheadline, design: .serif))
                     .foregroundStyle(palette.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 18)
@@ -403,25 +416,26 @@ public struct AcousticLibraryView: View {
                         Button {
                             vm.toggleCapsule(cap)
                         } label: {
-                            HStack(spacing: 12) {
+                            HStack(spacing: 13) {
                                 ZStack {
                                     Circle()
-                                        .fill(playing ? accent : palette.insetStageSurface.opacity(0.75))
-                                        .frame(width: 34, height: 34)
+                                        .fill(playing ? accent : palette.insetStageSurface.opacity(0.85))
+                                        .frame(width: 35, height: 35)
                                     Image(systemName: playing ? "pause.fill" : "play.fill")
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(playing ? palette.contrastInkOnAccent : accent)
                                 }
 
-                                VStack(alignment: .leading, spacing: 3) {
-                                    HStack(spacing: 8) {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack(spacing: 7) {
                                         Text(cap.title)
                                             .font(.system(.subheadline, design: .serif).weight(playing ? .bold : .semibold))
+                                            .tracking(ChimmoTypography.titleTracking)
                                             .foregroundStyle(playing ? accent : palette.primaryInk)
                                             .lineLimit(1)
-                                        Text(cap.badgeTag)
-                                            .font(.caption2.weight(.medium))
-                                            .foregroundStyle(palette.secondaryInk.opacity(0.85))
+                                        Text("\(cap.specimen.preferredVoice?.label ?? "钢琴") · \(cap.specimen.formattedDurationLabel)")
+                                            .font(.system(size: 10.5, weight: .medium, design: .rounded).monospacedDigit())
+                                            .foregroundStyle(accent.opacity(0.88))
                                     }
                                     Text(cap.frissonNote)
                                         .font(.caption)
@@ -433,24 +447,24 @@ public struct AcousticLibraryView: View {
 
                                 MiniMelodySparkline(
                                     points: cap.sparklinePoints,
-                                    color: playing ? accent : palette.secondaryInk.opacity(0.50),
+                                    color: playing ? accent : palette.secondaryInk.opacity(0.48),
                                     isPlaying: playing
                                 )
                                 .frame(width: 44, height: 20)
                             }
-                            .padding(.vertical, 13)
+                            .padding(.vertical, ChimmoTypography.rowVerticalPadding)
                             .frame(minHeight: ChimmoAffordance.minHitTarget)
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
-                        .accessibilityLabel(String(format: String(localized: "vo_pair_fmt", defaultValue: "%@ · %@"), cap.title, cap.frissonNote))
+                        .accessibilityLabel("\(cap.title)，\(cap.specimen.formattedDurationLabel)，\(cap.frissonNote)")
                         .accessibilityValue(playing ? String(localized: "state_playing", defaultValue: "正在播放") : "")
 
                         if idx < filteredCapsules.count - 1 {
                             Rectangle()
-                                .fill(palette.divider.opacity(0.50))
+                                .fill(palette.divider.opacity(0.60))
                                 .frame(height: 0.5)
-                                .padding(.leading, 46)
+                                .padding(.leading, 48)
                         }
                     }
                 }
@@ -459,7 +473,7 @@ public struct AcousticLibraryView: View {
     }
 }
 
-/// Smooth calligraphic Bezier melody pitch-contour sparkline with soft translucent wash.
+/// Smooth calligraphic Bezier melody pitch-contour sparkline with soft translucent Mint-Celadon wash.
 public struct MiniMelodySparkline: View {
     public let points: [Double]
     public let color: Color

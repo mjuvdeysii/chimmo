@@ -747,6 +747,7 @@ public final class ResonanceStatsStore: ObservableObject {
         public var bandMinutes: [String: Int]
         public var recentPresetIDs: [String]
         public var favoritePresetIDs: [String]
+        public var favoriteSpecimenKeys: [String]
         public var dailyMinutes: [String: Int]
         public var dailyDominantBand: [String: String]
         public var savedPostcards: [TidestonePostcardRecord]
@@ -758,6 +759,7 @@ public final class ResonanceStatsStore: ObservableObject {
             bandMinutes: [String: Int],
             recentPresetIDs: [String],
             favoritePresetIDs: [String],
+            favoriteSpecimenKeys: [String] = [],
             dailyMinutes: [String: Int] = [:],
             dailyDominantBand: [String: String] = [:],
             savedPostcards: [TidestonePostcardRecord] = []
@@ -768,6 +770,7 @@ public final class ResonanceStatsStore: ObservableObject {
             self.bandMinutes = bandMinutes
             self.recentPresetIDs = recentPresetIDs
             self.favoritePresetIDs = favoritePresetIDs
+            self.favoriteSpecimenKeys = favoriteSpecimenKeys
             self.dailyMinutes = dailyMinutes
             self.dailyDominantBand = dailyDominantBand
             self.savedPostcards = savedPostcards
@@ -781,6 +784,7 @@ public final class ResonanceStatsStore: ObservableObject {
             self.bandMinutes = try c.decodeIfPresent([String: Int].self, forKey: .bandMinutes) ?? [:]
             self.recentPresetIDs = try c.decodeIfPresent([String].self, forKey: .recentPresetIDs) ?? []
             self.favoritePresetIDs = try c.decodeIfPresent([String].self, forKey: .favoritePresetIDs) ?? []
+            self.favoriteSpecimenKeys = try c.decodeIfPresent([String].self, forKey: .favoriteSpecimenKeys) ?? []
             self.dailyMinutes = try c.decodeIfPresent([String: Int].self, forKey: .dailyMinutes) ?? [:]
             self.dailyDominantBand = try c.decodeIfPresent([String: String].self, forKey: .dailyDominantBand) ?? [:]
             self.savedPostcards = try c.decodeIfPresent([TidestonePostcardRecord].self, forKey: .savedPostcards) ?? []
@@ -793,6 +797,7 @@ public final class ResonanceStatsStore: ObservableObject {
             bandMinutes: [:],
             recentPresetIDs: [],
             favoritePresetIDs: [],
+            favoriteSpecimenKeys: [],
             dailyMinutes: [:],
             dailyDominantBand: [:],
             savedPostcards: []
@@ -820,6 +825,7 @@ public final class ResonanceStatsStore: ObservableObject {
                 bandMinutes: cleanBand,
                 recentPresetIDs: Array(recentPresetIDs.prefix(12)),
                 favoritePresetIDs: Array(favoritePresetIDs.prefix(24)),
+                favoriteSpecimenKeys: Array(favoriteSpecimenKeys.prefix(40)),
                 dailyMinutes: cleanDaily,
                 dailyDominantBand: cleanDailyBand,
                 savedPostcards: Array(savedPostcards.prefix(36))
@@ -947,6 +953,22 @@ public final class ResonanceStatsStore: ObservableObject {
         snapshot.favoritePresetIDs.contains(presetID)
     }
 
+    public func toggleFavoriteSpecimen(_ key: String) {
+        guard !key.isEmpty else { return }
+        if let idx = snapshot.favoriteSpecimenKeys.firstIndex(of: key) {
+            snapshot.favoriteSpecimenKeys.remove(at: idx)
+        } else {
+            snapshot.favoriteSpecimenKeys.append(key)
+        }
+        isDirty = true
+        flush()
+    }
+
+    public func isFavoriteSpecimen(_ key: String?) -> Bool {
+        guard let key, !key.isEmpty else { return false }
+        return snapshot.favoriteSpecimenKeys.contains(key)
+    }
+
     /// Archives a Meadow Keepsake postcard offline inside the local gallery collection (deduplicates within 60s).
     public func recordPostcardImprint(_ record: TidestonePostcardRecord) {
         if let latest = snapshot.savedPostcards.first,
@@ -1005,6 +1027,7 @@ public final class ResonanceStatsStore: ObservableObject {
 
     public func resetAllStats() {
         let keptFavorites = snapshot.favoritePresetIDs
+        let keptSpecimens = snapshot.favoriteSpecimenKeys
         let keptPostcards = snapshot.savedPostcards
         accumulatedSecondsByBand.removeAll()
         snapshot = Snapshot(
@@ -1014,9 +1037,10 @@ public final class ResonanceStatsStore: ObservableObject {
             bandMinutes: [:],
             recentPresetIDs: [],
             favoritePresetIDs: keptFavorites,
+            favoriteSpecimenKeys: keptSpecimens,
             savedPostcards: keptPostcards
         )
-        if keptFavorites.isEmpty && keptPostcards.isEmpty {
+        if keptFavorites.isEmpty && keptSpecimens.isEmpty && keptPostcards.isEmpty {
             isDirty = false
             preferences.removeObject(forKey: storageKey)
         } else {

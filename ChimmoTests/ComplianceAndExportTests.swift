@@ -78,19 +78,21 @@ final class ComplianceAndExportTests: XCTestCase {
         XCTAssertEqual(banned.count, b64Banned.count)
 
         let docs = SpecimenLibrary.all
-        XCTAssertEqual(docs.count, 28)
-        XCTAssertEqual(docs.filter { $0.specimenEra == .classical }.count, 7)
-        XCTAssertEqual(docs.filter { $0.specimenEra == .romantic }.count, 13)
-        XCTAssertEqual(docs.filter { $0.specimenEra == .original }.count, 8)
+        XCTAssertEqual(docs.count, 40)
+        XCTAssertEqual(docs.filter { $0.specimenEra == .classical }.count, 10)
+        XCTAssertEqual(docs.filter { $0.specimenEra == .romantic }.count, 20)
+        XCTAssertEqual(docs.filter { $0.specimenEra == .original }.count, 10)
+        XCTAssertEqual(Set(docs.compactMap(\.specimenKey)).count, 40)
 
         for doc in docs {
             XCTAssertNotNil(doc.specimenEra)
+            XCTAssertGreaterThanOrEqual(doc.totalDuration, 50.0, "Specimen \(doc.title) must be a complete full-length arrangement (>= 50s)")
             let textBlob = [doc.title, doc.subtitle, doc.specimenCategory ?? "", doc.composerInsight ?? ""].joined(separator: " ")
             for word in banned {
                 XCTAssertFalse(textBlob.contains(word), "Banned term '\(word)' in specimen \(doc.title)")
             }
             XCTAssertFalse(containsEmoji(textBlob), "Emoji found in specimen \(doc.title)")
-            XCTAssertFalse(doc.notes.isEmpty)
+            XCTAssertGreaterThanOrEqual(doc.notes.count, 28)
         }
 
         XCTAssertEqual(ChimmoMember.allCases.count, 7)

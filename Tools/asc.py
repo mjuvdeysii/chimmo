@@ -56,7 +56,7 @@ PUBLIC_BETA_APP_DESCRIPTIONS = {
         "核心以纯矢量微缩自然绘本《山坡与天光》取代跳动催促的数字秒表：初晴晨光、午后流云、暮合初星，白瓷小羊「咩」与釉陶小牛「哞」在草坡听雨听风，让时间安静停在视野外周；"
         "支持一键切换专注时光、番茄节律（天光专注·晴风小憩）与常伴自然白噪音，轻点山坡视窗直入横竖屏自适应常亮的「满屏静观」桌边陪伴，"
         "并提供桌面与待机交互小组件、锁屏天光小组件、灵动岛无读秒星点提示及控制中心快捷开关。"
-        "完整内置 6 种二代物理建模自然声（细雨、溪流、山风、远雷、海浪、白噪）、温和立体声/外放柔波、7 位音符朋友与 28 首双语室内乐、"
+        "完整内置 6 种二代物理建模自然声（细雨、溪流、山风、远雷、海浪、白噪）、温和立体声/外放柔波、7 位音符朋友与 40 首完整双语室内乐、"
         "本机轻哼调频、纯黑 OLED 琥珀夜灯与 1200x1540 离线草甸留影卡片导出。"
         "收听留意：若有癫痫病史、耳鸣或佩戴助听植入装置，请选用无脉冲纯自然声床或遵医嘱收听 40 Hz 频段；驾驶及高警觉作业时切勿开启睡前伴眠或夜灯模式。"
     ),
@@ -66,7 +66,7 @@ PUBLIC_BETA_APP_DESCRIPTIONS = {
         "Instead of ticking countdown digits, time unfolds peripherally across a smooth vector hillside scene (Meadow & Skylight) from Morning Glow to Drifting Cloud and Amber Dusk alongside Mie and Mou. "
         "Switch effortlessly between Focus Spans, Pomodoro Cycles, and continuous White Noise via Full-Screen Quiet Viewing (portrait & landscape desk window) "
         "or interactive Home Screen, StandBy, Lock Screen, Dynamic Island, and Control Center widgets. "
-        "Includes 6 physical-modeled natural sounds, optional Pure Ambient Wash (No Pulse), 7 note friends, 28 bilingual chamber pieces, on-device hum pitch matching, pure black OLED amber Night Lamp, and 1200x1540 offline Meadow Keepsake postcard export. "
+        "Includes 6 physical-modeled natural sounds, optional Pure Ambient Wash (No Pulse), 7 note friends, 40 full-length bilingual chamber works, on-device hum pitch matching, pure black OLED amber Night Lamp, and 1200x1540 offline Meadow Keepsake postcard export. "
         "Safety Notice: Consult a physician before 40 Hz listening if you have epilepsy, active tinnitus, or a hearing implant; never use bedtime or Night Lamp modes while driving."
     ),
 }
@@ -85,7 +85,7 @@ PUBLIC_BETA_REVIEW_NOTES_TEMPLATE = (
     "Switch between Focus Span, Pomodoro (25/5, 45/10, 15/3 focus & breeze rest), and continuous White Noise; scrub the Skylight Track, tap '看余时' / 'Remaining' for on-demand minutes, or tap '24秒试映' / '24s Preview'.\n"
     "   - Full-Screen Quiet Viewing (满屏静观): Tap the meadow window to enter Portrait/Landscape full-screen desk view; swipe vertically to dim 15%-100% or export a 1200x1540 '草甸留影' / 'Meadow Keepsake'.\n"
     "   - Interactive Widgets & Dynamic Island: Add the '咩哞 · 草甸天光与白噪音' Home Screen or Lock Screen widgets to toggle focus, Pomodoro, or 6 natural white noises directly without opening the app; verify Dynamic Island shows peripheral skylight pearls without ticking seconds.\n"
-    "   - Soundscape Mixer, Pure Ambient Wash & Night Lamp: Expand the 3-track mixer to balance 6 physical-modeled natural sounds, Pure Ambient Wash (No Pulse) / gentle stereo waves, and 28 bilingual chamber pieces, or tap the top-right crescent icon for pure #000000 OLED Night Lamp bedside control."
+    "   - Soundscape Mixer, Pure Ambient Wash & Night Lamp: Expand the 3-track mixer or top-bar chamber music picker to balance 6 physical-modeled natural sounds, Pure Ambient Wash (No Pulse) / gentle stereo waves, and 40 full-length bilingual chamber works, or tap the top-right crescent icon for pure #000000 OLED Night Lamp bedside control."
 )
 
 
@@ -409,7 +409,7 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     text = (
         f"v{ver}{b}\n"
         "• 纯矢量微缩自然绘本《山坡与天光》：全新零锯齿平滑山坡草甸景深，白瓷小羊咩与釉陶小牛哞在山坡听雨听风，随初晴、云漫与暮合连续天光安静感知时间\n"
-        "• 二代物理建模自然声与毛毡室内乐：升级 6 种离线自然声微观声场与 28 首双语毛毡钢琴大提琴微动态表现，实时渲染线程平滑连续护栏与来电无缝续播\n"
+        "• 沁透薄荷青瓷与 40 首完整双语室内乐：融合磨石工坊薄荷青瓷釉色，扩充至 40 首整曲公版与原创室内乐，首页与曲库互通即选，锁屏实时渲染 1024x1024 无框满幅草原封面\n"
         "• 满屏床头调光与无障碍进化：满屏静观支持上下轻滑 15%-100% 光学调光与纯黑 OLED 琥珀模式，新增草甸留影收藏册及 VoiceOver 与 AX5 大字号适配"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
@@ -421,7 +421,7 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     text = (
         f"v{ver}{b}\n"
         "- Pure Vector Meadow & Skylight Storybook: smooth layered hillside scenery where Mie and Mou listen to rain and breeze as daylight glides from Morning Glow to Amber Dusk\n"
-        "- Gen-2 Physical Natural Sounds & Expressive Chamber Music: upgraded all 6 offline soundscapes, 28 felt piano & cello works, zero-click real-time audio continuity, and seamless call recovery\n"
+        "- Mosshi Mint-Celadon & 40 Complete Chamber Works: unified 40 full-length felt piano & cello works across Home and Library with 1024x1024 full-bleed Lock Screen meadow artwork\n"
         "- Bedside Optical Dimmer, Keepsake Archive & Accessibility: vertical swipe dims Full-Screen Viewing to 15% with pure black OLED Amber mode, offline Meadow Keepsake album, and AX5 support"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text

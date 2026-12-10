@@ -847,7 +847,7 @@ final class TidestoneUpgradeTests: XCTestCase {
         for filter in AcousticLibraryView.LibraryFilter.allCases {
             XCTAssertFalse(filter.label.isEmpty, "Library filter \(filter.rawValue) must expose localized label")
         }
-        XCTAssertEqual(SpecimenLibrary.all.count, 28)
+        XCTAssertEqual(SpecimenLibrary.all.count, 40)
         XCTAssertFalse(ResonancePreset.all.isEmpty)
         XCTAssertFalse(FrissonCapsule.all.isEmpty)
     }
@@ -878,5 +878,56 @@ final class TidestoneUpgradeTests: XCTestCase {
 
         // 4. Minimum HIG hit target constant meets Apple 44pt accessibility floor
         XCTAssertGreaterThanOrEqual(ChimmoAffordance.minHitTarget, 44.0)
+    }
+
+    func testPhaseIIIMosshiCeladonFullRepertoireUnifiedPickerAndFullBleedLockArtwork() throws {
+        let suiteName = "app.chimmo.tests.phase3.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
+
+        // 1. All 40 works are complete multi-section chamber arrangements (>= 50s) with formatted duration & short titles
+        XCTAssertEqual(SpecimenLibrary.all.count, 40)
+        for doc in SpecimenLibrary.all {
+            XCTAssertGreaterThanOrEqual(doc.totalDuration, 50.0)
+            XCTAssertFalse(doc.formattedDurationLabel.isEmpty)
+            XCTAssertFalse(doc.shortDisplayTitle.isEmpty)
+            XCTAssertFalse(doc.composerBadgeLabel.isEmpty)
+            XCTAssertTrue(doc.notes.allSatisfy { (-2...2).contains($0.octaveOffset) })
+        }
+
+        // 2. Unified Home / Full-Screen / Library music selection & track cycling across all 40 works
+        vm.setMusicLevel(0.0, autoStart: false)
+        let targetDoc = try XCTUnwrap(SpecimenLibrary.all.first(where: { $0.specimenKey == "chopin_raindrop" }))
+        vm.selectAmbientMusicSpecimen(targetDoc, autoStart: false)
+        XCTAssertEqual(vm.selectedSpecimenKey, "chopin_raindrop")
+        XCTAssertEqual(vm.currentAmbientSpecimen.id, targetDoc.id)
+        XCTAssertGreaterThan(vm.musicLevel, 0.02)
+
+        let prevIndex = vm.selectedMusicIndex
+        vm.cycleMusicTrack(step: 1)
+        XCTAssertNotEqual(vm.selectedSpecimenKey, "chopin_raindrop")
+        XCTAssertNotEqual(vm.selectedMusicIndex, prevIndex)
+        vm.pauseResonancePlayback()
+
+        // 3. Favorite specimen persistence across store reloads
+        vm.stats.toggleFavoriteSpecimen("debussy_clair")
+        XCTAssertTrue(vm.stats.isFavoriteSpecimen("debussy_clair"))
+        let reloadedStore = ResonanceStatsStore(preferences: defs)
+        XCTAssertTrue(reloadedStore.isFavoriteSpecimen("debussy_clair"))
+
+        // 4. 1024x1024 full-bleed Lock Screen meadow artwork (zero mat border)
+        #if canImport(UIKit)
+        let hiResLock = NowPlayingResonanceController.renderLockscreenArtwork(
+            size: CGSize(width: 1024, height: 1024),
+            accentHex: 0x216E61,
+            isNight: false,
+            ebbProgress: 0.42,
+            wash: .breezePink
+        )
+        XCTAssertEqual(hiResLock.size.width * hiResLock.scale, 1024.0, accuracy: 0.5)
+        XCTAssertEqual(hiResLock.size.height * hiResLock.scale, 1024.0, accuracy: 0.5)
+        #endif
     }
 }

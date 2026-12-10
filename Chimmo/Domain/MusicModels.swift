@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// 五色天光调式光谱（严格遵循五度圈明暗顺序，每相邻两片天空只挪动 1 只咩哞半步！）：
+/// 五色天光调式光谱（严格遵循五度圈明暗顺序，每相邻两片天空只挪动 1 只咩哞半步）：
 /// 云端失重 (#4) -> 晴空晨光 (标准大调) -> 落日余晖 (b7) -> 森林晨雾 (b3 #6 b7) -> 暮色夜曲 (自然小调 b3 b6 b7)
 public enum ScaleMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case cloudLydian      // 云端失重（Lydian: #4 梦境悬浮）
@@ -42,7 +42,7 @@ public enum ScaleMode: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// 专业乐理原名（仅在「音乐家母语镜」或顿悟卡片里轻柔揭晓）
+    /// 专业乐理原名（仅在乐理说明里轻柔揭晓）
     public var theoryName: String {
         switch self {
         case .cloudLydian: return "Lydian 利底亚 (#4)"
@@ -68,7 +68,7 @@ public enum ScaleMode: String, CaseIterable, Codable, Sendable, Identifiable {
         self == .forestDorian || self == .wistfulMinor
     }
 
-    /// 每种情绪风格的辨识度听觉试听音阶（点击即用耳朵区分，无需读文字解释）
+    /// 每种情绪风格的辨识度听觉试听音阶
     public var signaturePreviewDegrees: [Int] {
         switch self {
         case .cloudLydian:      return [1, 3, 4, 5]
@@ -90,14 +90,14 @@ public enum ScaleMode: String, CaseIterable, Codable, Sendable, Identifiable {
         }
     }
 
-    /// 与相邻天光对应的极光天色（统一为咩哞暖瓷窑彩矿石色系，融合于棉纸与夜靛画布）
+    /// 与相邻天光对应的极光天色（融合磨石工坊薄荷青瓷与窑釉矿石色系）
     public func skyAuroraColor(isNight: Bool) -> Color {
         switch self {
-        case .cloudLydian:      return isNight ? Color(hex: 0x78BAFA) : Color(hex: 0x256291)
-        case .brightMajor:      return isNight ? Color(hex: 0x7ECBC5) : Color(hex: 0x2B6865)
-        case .goldenMixolydian: return isNight ? Color(hex: 0xFFB84D) : Color(hex: 0x7D4806)
-        case .forestDorian:     return isNight ? Color(hex: 0xF29476) : Color(hex: 0xA63C28)
-        case .wistfulMinor:     return isNight ? Color(hex: 0xBAA3FF) : Color(hex: 0x6246A8)
+        case .cloudLydian:      return isNight ? Color(hex: 0x82C4FA) : Color(hex: 0x285F8A)
+        case .brightMajor:      return isNight ? Color(hex: 0x7AD4C2) : Color(hex: 0x216E61)
+        case .goldenMixolydian: return isNight ? Color(hex: 0xEBC074) : Color(hex: 0x885A18)
+        case .forestDorian:     return isNight ? Color(hex: 0xE3AD7B) : Color(hex: 0x8F5338)
+        case .wistfulMinor:     return isNight ? Color(hex: 0xA6C0EA) : Color(hex: 0x3E5A82)
         }
     }
 
@@ -112,7 +112,7 @@ public enum ScaleMode: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 }
 
-/// 主旋律乐器声色（让圣桑《天鹅》拥有真实大提琴歌唱感、李斯特拥有音乐厅毛毡钢琴、钟声拥有星光钢片琴）
+/// 主旋律乐器声色
 public enum MelodyVoice: String, CaseIterable, Codable, Sendable, Identifiable {
     case singingCello  // 歌唱大提琴（带温柔揉弦与弓弦起音）
     case concertPiano  // 音乐厅毛毡钢琴（温润双弦立体声）
@@ -123,10 +123,10 @@ public enum MelodyVoice: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var label: String {
         switch self {
-        case .singingCello: return "大提琴"
-        case .concertPiano: return "钢琴"
-        case .liquidHarp: return "竖琴"
-        case .celestaGlass: return "八音盒"
+        case .singingCello: return String(localized: "voice_cello", defaultValue: "大提琴")
+        case .concertPiano: return String(localized: "voice_piano", defaultValue: "钢琴")
+        case .liquidHarp: return String(localized: "voice_harp", defaultValue: "竖琴")
+        case .celestaGlass: return String(localized: "voice_celesta", defaultValue: "八音盒")
         }
     }
 
@@ -217,7 +217,7 @@ public enum HarmonyProfile: String, CaseIterable, Codable, Sendable, Identifiabl
     }
 }
 
-/// 单颗纸上陶珠。严格保留原始自由呼吸时间轴（rawOnset/rawDuration），并支持记录分形生长角色（起·承·转·合 / 延留迟到）。
+/// 单颗纸上陶珠。保留完整自由呼吸时间轴（rawOnset/rawDuration）与跨八度声部张力（-2...2）。
 public struct NoteBead: Identifiable, Equatable, Codable, Sendable {
     public let id: UUID
     public var degree: Int
@@ -242,7 +242,7 @@ public struct NoteBead: Identifiable, Equatable, Codable, Sendable {
     ) {
         self.id = id
         self.degree = max(1, min(7, degree))
-        self.octaveOffset = max(-1, min(1, octaveOffset))
+        self.octaveOffset = max(-2, min(2, octaveOffset))
         let safeOnset = rawOnset.isFinite ? max(0.0, min(600.0, rawOnset)) : 0.0
         let safeDuration = rawDuration.isFinite ? max(0.08, min(30.0, rawDuration)) : 0.25
         self.rawOnset = safeOnset
@@ -278,6 +278,7 @@ public enum SpecimenEra: String, CaseIterable, Codable, Sendable, Identifiable {
 
 public struct MelodyDocument: Identifiable, Equatable, Codable, Sendable {
     public let id: UUID
+    public var specimenKey: String?
     public var title: String
     public var subtitle: String
     public var rootMIDI: Int
@@ -296,6 +297,7 @@ public struct MelodyDocument: Identifiable, Equatable, Codable, Sendable {
 
     public init(
         id: UUID = UUID(),
+        specimenKey: String? = nil,
         title: String,
         subtitle: String = "",
         rootMIDI: Int = 60,
@@ -313,6 +315,7 @@ public struct MelodyDocument: Identifiable, Equatable, Codable, Sendable {
         guidedMoments: [GuidedStoryMoment]? = nil
     ) {
         self.id = id
+        self.specimenKey = specimenKey
         self.title = title
         self.subtitle = subtitle
         self.rootMIDI = rootMIDI
@@ -332,7 +335,42 @@ public struct MelodyDocument: Identifiable, Equatable, Codable, Sendable {
 
     public var totalDuration: Double {
         let lastEnd = notes.map { $0.displayOnset(grooveStrength: grooveStrength) + $0.displayDuration(grooveStrength: grooveStrength) }.max() ?? 0
-        return max(2.0, lastEnd + 0.5)
+        return max(2.0, lastEnd + 0.8)
+    }
+
+    /// Formatted `M:SS` full-length duration badge (e.g. `1:18`, `1:36`).
+    public var formattedDurationLabel: String {
+        let secs = max(1, Int(totalDuration.rounded()))
+        return String(format: "%d:%02d", secs / 60, secs % 60)
+    }
+
+    /// Clean short piece title stripped of composer suffix or `(原创)` badge for compact pill buttons.
+    public var shortDisplayTitle: String {
+        if let dotRange = title.range(of: " · ") {
+            return String(title[..<dotRange.lowerBound])
+        }
+        if let parenRange = title.range(of: "（") {
+            return String(title[..<parenRange.lowerBound])
+        }
+        if let enParen = title.range(of: " (") {
+            return String(title[..<enParen.lowerBound])
+        }
+        return title
+    }
+
+    /// Composer or origin label extracted cleanly from `Title · Composer`.
+    public var composerBadgeLabel: String {
+        if let dotRange = title.range(of: " · ") {
+            return String(title[dotRange.upperBound...])
+        }
+        switch specimenEra {
+        case .original:
+            return String(localized: "era_badge_original", defaultValue: "原创室内乐")
+        case .classical:
+            return String(localized: "era_badge_classical", defaultValue: "巴洛克与古典")
+        case .romantic, .none:
+            return String(localized: "era_badge_romantic", defaultValue: "浪漫与印象")
+        }
     }
 
     public func activeGuidedMoment(at time: Double?) -> GuidedStoryMoment? {

@@ -48,7 +48,7 @@ public enum ChimmoAppearanceMode: String, CaseIterable, Codable, Sendable, Ident
     }
 }
 
-/// Top-level 3-tab IA anchored on Tidestone (石候 / 曲库 / 我的).
+/// Top-level 3-tab IA: Listen (聆听), Repertoire (曲库), and Atelier (我的).
 public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable {
     case field
     case library
@@ -73,10 +73,10 @@ public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable
     }
 }
 
-/// Unified single-source-of-truth ViewModel for Mie & Mou v3.1 · Tidestone (石候):
-/// Coordinates the 3-stone intertidal clock (Focus Ebb, Pomodoro Ebb/Flood, White Noise),
-/// Full-Screen quiet viewing with optical dimmer & OLED shift, non-modal 5s undo poka-yoke,
-/// WidgetKit & Dynamic Island Live Activity sync, Lock Screen woodcut print, and 44-voice offline DSP audio.
+/// Unified single-source-of-truth ViewModel for Mie & Mou v3.1:
+/// Coordinates the 3-stage prairie skylight clock (Focus, Pomodoro, White Noise),
+/// unified 40-piece full-length chamber music catalog shared across Home, Full-Screen & Library,
+/// 1024px full-bleed Lock Screen artwork, day/night synced Live Activity, and 44-voice offline DSP audio.
 @MainActor
 public final class ResonanceViewModel: ObservableObject {
     public let router: HalfDuplexAudioRouter
@@ -94,9 +94,14 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var waveLevel: Double = BrainwaveBand.alpha.defaultTrioBalance.wave
     @Published public var musicLevel: Double = BrainwaveBand.alpha.defaultTrioBalance.music
     @Published public var selectedMusicIndex: Int = 2
+    @Published public var selectedSpecimenKey: String = "satie_gymnopedie" {
+        didSet {
+            preferences.set(selectedSpecimenKey, forKey: Keys.selectedSpecimenKey)
+        }
+    }
     @Published public private(set) var musicNotePulse: Int = 0
 
-    // MARK: - Tidestone (石候) Core State
+    // MARK: - Skylight & Timer Core State
 
     @Published public var tidestoneMode: TidestoneMode = .focus
     @Published public private(set) var tidestonePhase: TidestonePhase = .idle
@@ -107,27 +112,21 @@ public final class ResonanceViewModel: ObservableObject {
     public let totalPomodoroCycles: Int = 4
     @Published public private(set) var completedTidesToday: Int = 0
 
-    /// Normalized water recession [0.0 = Full Tide / 1 stone, 1.0 = Low Strand / 3 stones connected].
     @Published public private(set) var tidestoneEbbProgress: Double = 0.0
     @Published public private(set) var tidestoneRemainingSeconds: Int = 25 * 60
     @Published public var isDemo24sActive: Bool = false
 
-    /// Progressive disclosure (`看余时`): exact minutes stay hidden by default to prevent clock-watching pressure.
     @Published public var isShowingRemainingTime: Bool = false
 
-    /// Primary Full-Screen Quiet Viewing (`满屏静观`) & Sheet presentations.
     @Published public var isTidestoneFullScreenPresented: Bool = false
     @Published public var isTidestoneGuidePresented: Bool = false
     @Published public var isCustomDurationSheetPresented: Bool = false
+    @Published public var isMusicPickerPresented: Bool = false
     @Published public var tidestonePostcardInscription: String = ""
 
-    /// Real-time lock-free foreground acoustic shimmer energy [0.0...1.0] driving subtle water meniscus micro-light.
     @Published public private(set) var liveAcousticEnergy: Double = 0.0
-
-    /// Non-modal 5-second Poka-Yoke undo state after tapping `复归满潮` (`Reset`).
     @Published public private(set) var canUndoTidestoneReset: Bool = false
 
-    /// Full-Screen Quiet Viewing optical dimmer (`0.15...1.0`, `1.0` = full natural luminance).
     @Published public var fullScreenLuminance: Double {
         didSet {
             let clamped = fullScreenLuminance.isFinite ? max(0.15, min(1.0, fullScreenLuminance)) : 1.0
@@ -139,7 +138,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Optional non-startling harmonic chimes when crossing Half Tide (Stone 2) and Low Strand (Stone 3).
     @Published public var tidalMilestoneChimesEnabled: Bool {
         didSet {
             preferences.set(tidalMilestoneChimesEnabled, forKey: Keys.tidalMilestoneChimesEnabled)
@@ -161,6 +159,7 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public private(set) var activeCapsule: FrissonCapsule? = nil
     @Published public private(set) var activeSpecimen: MelodyDocument? = nil
     @Published public private(set) var isSpecimenPlaying: Bool = false
+    @Published public private(set) var specimenElapsedSeconds: Double = 0.0
 
     @Published public var matchedHumHz: Double? = nil
     @Published public var humMatchMessage: String? = nil
@@ -231,6 +230,7 @@ public final class ResonanceViewModel: ObservableObject {
         static let fullScreenLuminance = "app.chimmo.fullScreenLuminance"
         static let pureAmbientWashOnly = "app.chimmo.pureAmbientWashOnly"
         static let hasCompletedOnboarding = "app.chimmo.hasCompletedOnboarding.v1"
+        static let selectedSpecimenKey = "app.chimmo.selectedSpecimenKey.v3"
     }
 
     private let preferences: UserDefaults
@@ -302,6 +302,13 @@ public final class ResonanceViewModel: ObservableObject {
 
         self.pureAmbientWashOnly = preferences.bool(forKey: Keys.pureAmbientWashOnly)
         self.hasCompletedOnboarding = preferences.bool(forKey: Keys.hasCompletedOnboarding)
+        if let savedSpecKey = preferences.string(forKey: Keys.selectedSpecimenKey),
+           SpecimenLibrary.specimen(forKey: savedSpecKey) != nil {
+            self.selectedSpecimenKey = savedSpecKey
+        } else {
+            self.selectedSpecimenKey = "satie_gymnopedie"
+        }
+
         AcousticHapticsEngine.shared.isEnabled = self.hapticsEnabled
         self.isHeadphonesConnected = r.isHeadphonesConnected
         self.resolvedDarkMode = (self.appearanceMode == .night)
@@ -336,7 +343,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Tidestone Computed Properties & Controls
+    // MARK: - Skylight Computed Properties & Controls
 
     public var currentTidestoneStage: TidestoneStage {
         TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
@@ -379,13 +386,11 @@ public final class ResonanceViewModel: ObservableObject {
         return String(format: String(localized: "ts_rem_minutes_fmt", defaultValue: "余 %lld 分"), mins)
     }
 
-    /// Smoothly sets the Full-Screen Quiet Viewing optical dimmer (`0.15...1.0`).
     public func setFullScreenLuminance(_ value: Double) {
         let clamped = value.isFinite ? max(0.15, min(1.0, value)) : 1.0
         fullScreenLuminance = clamped
     }
 
-    /// Cycles Full-Screen luminance across 4 desk/bedside presets (`100% -> 68% -> 38% -> 18% -> 100%`).
     public func cycleFullScreenLuminancePreset() {
         let presets: [Double] = [1.0, 0.68, 0.38, 0.18]
         let current = fullScreenLuminance
@@ -399,7 +404,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Toggles `看余时` on-demand remaining time readout, automatically fading back to non-numeric calm after 6 seconds.
     public func toggleRevealRemainingTime() {
         revealTimeHideTask?.cancel()
         revealTimeHideTask = nil
@@ -418,7 +422,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Scrubs the Tide Ruler (`拖动潮尺试读`) when idle or in White Noise mode.
     public func scrubTidestoneRuler(to progress: Double) {
         guard !isTidestoneRulerLocked else { return }
         clearResetUndoBanner()
@@ -437,7 +440,6 @@ public final class ResonanceViewModel: ObservableObject {
         syncTidestoneSharedSnapshot()
     }
 
-    /// Selects between Focus Ebb, Pomodoro Tidal Cycles, and Untimed White Noise.
     public func selectTidestoneMode(_ mode: TidestoneMode, autoStart: Bool = false) {
         clearResetUndoBanner()
         isDemo24sActive = false
@@ -532,7 +534,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// `试映 24 秒` — runs a complete Full-Tide -> Half-Tide -> Low-Strand recession in 24 seconds with live soundscape.
     public func startTidestoneDemo24Seconds() {
         clearResetUndoBanner()
         isDemo24sActive = true
@@ -556,7 +557,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Primary CTA on Tidestone: starts, pauses, or resumes the tidal clock + offline acoustic soundscape together.
     public func toggleTidestoneSession() {
         if tidestoneMode == .whiteNoise {
             toggleResonancePlayback()
@@ -622,7 +622,6 @@ public final class ResonanceViewModel: ObservableObject {
         syncTidestoneSharedSnapshot()
     }
 
-    /// Resets Tidestone to Full Tide (`复归满潮`) with a non-modal 5-second Poka-Yoke Undo window.
     public func resetTidestoneToFullTide() {
         let now = Date()
         let hasActiveProgress = tidestonePhase != .idle || tidestoneEbbProgress > 0.01
@@ -670,7 +669,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Restores the exact tidal state within 5 seconds of tapping `复归满潮`.
     public func undoResetTidestone() {
         guard let snap = pendingResetUndoSnapshot else { return }
         clearResetUndoBanner()
@@ -728,7 +726,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Advances Pomodoro phase (Focus Ebb <-> Rest Flood) or resets a single Focus tide.
     public func advanceTidestonePhase() {
         clearResetUndoBanner()
         let nowEpoch = Date().timeIntervalSince1970
@@ -778,7 +775,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Handles deep links from Home/Lock/StandBy Widgets and Control Center (`chimmo://fullscreen`, etc.).
     public func handleDeepLink(_ url: URL) {
         guard url.scheme?.lowercased() == "chimmo" else { return }
         let host = (url.host ?? url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))).lowercased()
@@ -1039,7 +1035,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Appearance & Audio Readiness
+    // MARK: - Appearance, Unified 40-Piece Repertoire & Audio Readiness
 
     public func resolvedIsNight(systemScheme: ColorScheme) -> Bool {
         switch appearanceMode {
@@ -1052,6 +1048,7 @@ public final class ResonanceViewModel: ObservableObject {
     public func updateSystemColorScheme(_ scheme: ColorScheme) {
         lastSystemScheme = scheme
         resolvedDarkMode = resolvedIsNight(systemScheme: scheme)
+        syncTidestoneSharedSnapshot()
         if isResonancePlaying || activeSpecimen != nil {
             syncNowPlaying()
         }
@@ -1107,24 +1104,36 @@ public final class ResonanceViewModel: ObservableObject {
         return all[idx]
     }
 
+    /// The active full-length work from the 40-piece `SpecimenLibrary` shared seamlessly across Home, Full-Screen & Library.
+    public var currentAmbientSpecimen: MelodyDocument {
+        SpecimenLibrary.specimen(forKey: selectedSpecimenKey) ?? currentMusicCapsule.specimen
+    }
+
     public var activeMasterTitle: String {
         if let specimen = activeSpecimen, isSpecimenPlaying {
             return specimen.title
         }
+        let musicShort = currentAmbientSpecimen.shortDisplayTitle
         if pureAmbientWashOnly || effectiveWaveLevel <= 0.02 {
             if musicLevel > 0.02 && noiseLevel <= 0.02 {
-                return currentMusicCapsule.shortName
+                return currentAmbientSpecimen.title
             }
             if musicLevel > 0.02 {
-                return "\(washKind.title) · \(currentMusicCapsule.shortName)"
+                return "\(washKind.title) · \(musicShort)"
             }
             return washKind.title
         }
         if let preset = activePreset {
+            if musicLevel > 0.02 {
+                return "\(preset.title) · \(musicShort)"
+            }
             return preset.title
         }
         if let capsule = activeCapsule {
             return capsule.title
+        }
+        if musicLevel > 0.02 {
+            return "\(washKind.title) · \(musicShort)"
         }
         return "\(selectedBand.shortActionLabel) · \(washKind.title)"
     }
@@ -1163,7 +1172,6 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    /// Keeps screen awake exclusively when the user has Full-Screen Tidestone Ambient Viewing open on their desk.
     public func updateScreenIdleTimerPolicy() {
         #if os(iOS)
         let keepAwake = isTidestoneFullScreenPresented && (isResonancePlaying || tidestonePhase.isRunning)
@@ -1232,7 +1240,7 @@ public final class ResonanceViewModel: ObservableObject {
         updateScreenIdleTimerPolicy()
     }
 
-    // MARK: - Playback Controls
+    // MARK: - Playback & Unified Music Selection Controls
 
     public func toggleResonancePlayback() {
         if isResonancePlaying {
@@ -1519,10 +1527,44 @@ public final class ResonanceViewModel: ObservableObject {
         syncNowPlaying()
     }
 
-    public func cycleMusicTrack() {
-        let all = FrissonCapsule.all
-        guard !all.isEmpty else { return }
-        selectedMusicIndex = (selectedMusicIndex + 1) % all.count
+    /// Selects any of the 40 complete chamber works directly into the Home/Full-Screen ambient soundscape layer.
+    public func selectAmbientMusicSpecimen(_ doc: MelodyDocument, autoStart: Bool = true) {
+        stopSpecimenPlayback()
+        if let key = doc.specimenKey, !key.isEmpty {
+            selectedSpecimenKey = key
+        }
+        if let capIdx = FrissonCapsule.all.firstIndex(where: { $0.specimen.specimenKey == doc.specimenKey }) {
+            selectedMusicIndex = capIdx
+        }
+        if musicLevel <= 0.04 {
+            musicLevel = 0.50
+        }
+        synth.setMusicMixGain(musicOutputGain(for: musicLevel))
+        if isResonancePlaying {
+            updateAmbientMusicLoopForCurrentState(restartTrack: true)
+        } else if autoStart {
+            startResonancePlayback()
+        }
+        syncNowPlaying()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    /// Cycles through the full 40-piece chamber music repertoire (with backward-compatible `selectedMusicIndex` advancement).
+    public func cycleMusicTrack(step: Int = 1) {
+        let allDocs = SpecimenLibrary.all
+        guard !allDocs.isEmpty else { return }
+        let capsules = FrissonCapsule.all
+        if !capsules.isEmpty {
+            selectedMusicIndex = ((selectedMusicIndex + step) % capsules.count + capsules.count) % capsules.count
+        }
+        let currentIdx = allDocs.firstIndex(where: { $0.specimenKey == selectedSpecimenKey }) ?? 0
+        let nextIdx = ((currentIdx + step) % allDocs.count + allDocs.count) % allDocs.count
+        let nextDoc = allDocs[nextIdx]
+        if let key = nextDoc.specimenKey {
+            selectedSpecimenKey = key
+        }
         if musicLevel <= 0.02 {
             musicLevel = 0.48
         }
@@ -1547,6 +1589,9 @@ public final class ResonanceViewModel: ObservableObject {
         let targetID = band.defaultMusicCapsuleID
         if let idx = FrissonCapsule.all.firstIndex(where: { $0.id == targetID }) {
             selectedMusicIndex = idx
+            if let key = FrissonCapsule.all[idx].specimen.specimenKey {
+                selectedSpecimenKey = key
+            }
         }
     }
 
@@ -1579,6 +1624,7 @@ public final class ResonanceViewModel: ObservableObject {
             noiseGain = 0.28
             waveLevel = 0.30
             musicLevel = 0.38
+            selectedSpecimenKey = "brahms_lullaby"
             selectTidestoneMode(.whiteNoise, autoStart: false)
             startResonancePlayback()
         case .unwind:
@@ -1589,6 +1635,7 @@ public final class ResonanceViewModel: ObservableObject {
             noiseGain = 0.26
             waveLevel = 0.32
             musicLevel = 0.50
+            selectedSpecimenKey = "orig_celadon_mist"
             selectTidestoneMode(.focus, autoStart: false)
             startTidestoneSession()
         case .focus:
@@ -1599,6 +1646,7 @@ public final class ResonanceViewModel: ObservableObject {
             noiseGain = 0.26
             waveLevel = 0.32
             musicLevel = 0.44
+            selectedSpecimenKey = "satie_gymnopedie"
             selectTidestoneMode(.pomodoro, autoStart: false)
             startTidestoneSession()
         case .pureRain:
@@ -1726,7 +1774,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Sleep Fade Timer + Tidestone Monotonic Progress Loop
+    // MARK: - Sleep Fade Timer + Monotonic Progress Loop
 
     public func setSleepTimer(minutes: Int?) {
         sleepTimerTask?.cancel()
@@ -1904,7 +1952,7 @@ public final class ResonanceViewModel: ObservableObject {
         syncNowPlaying()
     }
 
-    // MARK: - Specimen & Capsule Acoustic Audition
+    // MARK: - Full-Length Specimen & Capsule Acoustic Playback
 
     public func toggleCapsule(_ capsule: FrissonCapsule) {
         if activeCapsule?.id == capsule.id && isSpecimenPlaying {
@@ -1917,6 +1965,9 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func playFrissonCapsule(_ capsule: FrissonCapsule) {
         activeCapsule = capsule
+        if let key = capsule.specimen.specimenKey {
+            selectedSpecimenKey = key
+        }
         startSpecimenAudition(capsule.specimen)
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playSeedBloom()
@@ -1924,18 +1975,36 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func toggleSpecimenPlayback(_ specimen: MelodyDocument) {
-        if activeSpecimen?.id == specimen.id && isSpecimenPlaying {
+        let samePiece = (activeSpecimen?.id == specimen.id)
+            || (activeSpecimen?.specimenKey != nil && activeSpecimen?.specimenKey == specimen.specimenKey)
+        if samePiece && isSpecimenPlaying {
             stopSpecimenPlayback()
         } else {
             activeCapsule = nil
+            if let key = specimen.specimenKey {
+                selectedSpecimenKey = key
+            }
             startSpecimenAudition(specimen)
         }
+    }
+
+    public func cycleSpecimenAudition(step: Int) {
+        let all = SpecimenLibrary.all
+        guard !all.isEmpty else { return }
+        let currentIdx = all.firstIndex(where: { $0.id == activeSpecimen?.id || $0.specimenKey == activeSpecimen?.specimenKey }) ?? 0
+        let nextIdx = ((currentIdx + step) % all.count + all.count) % all.count
+        let nextDoc = all[nextIdx]
+        if let key = nextDoc.specimenKey {
+            selectedSpecimenKey = key
+        }
+        startSpecimenAudition(nextDoc)
     }
 
     public func startSpecimenAudition(_ document: MelodyDocument) {
         pauseResonancePlayback()
         prepareAudioEngineIfNeeded()
         activeSpecimen = document
+        specimenElapsedSeconds = 0.0
         isSpecimenPlaying = true
         synth.setMusicMixGain(1.0)
         synth.applySpaceProfile(AcousticSpaceProfile.profile(for: document.scaleMode))
@@ -1958,9 +2027,16 @@ public final class ResonanceViewModel: ObservableObject {
             let timelineStart = CACurrentMediaTime()
             var nextNoteIdx = 0
             var nextSpanIdx = 0
+            var lastElapsedWholeSec = -1
 
             while self.isSpecimenPlaying && !Task.isCancelled {
                 let elapsed = CACurrentMediaTime() - timelineStart
+                let wholeSec = Int(elapsed)
+                if wholeSec != lastElapsedWholeSec {
+                    lastElapsedWholeSec = wholeSec
+                    self.specimenElapsedSeconds = min(totalDuration, elapsed)
+                }
+
                 while nextSpanIdx < spans.count && spans[nextSpanIdx].startTime <= elapsed {
                     let span = spans[nextSpanIdx]
                     nextSpanIdx += 1
@@ -2015,7 +2091,7 @@ public final class ResonanceViewModel: ObservableObject {
                         )
                     }
                 }
-                if elapsed >= totalDuration + 1.2 {
+                if elapsed >= totalDuration + 1.4 {
                     break
                 }
                 try? await Task.sleep(nanoseconds: 28_000_000)
@@ -2023,6 +2099,7 @@ public final class ResonanceViewModel: ObservableObject {
 
             if !Task.isCancelled {
                 self.isSpecimenPlaying = false
+                self.specimenElapsedSeconds = 0.0
                 self.activeCapsule = nil
                 self.syncNowPlaying()
             }
@@ -2034,6 +2111,7 @@ public final class ResonanceViewModel: ObservableObject {
         specimenPlaybackTask = nil
         if isSpecimenPlaying {
             isSpecimenPlaying = false
+            specimenElapsedSeconds = 0.0
             liveAcousticEnergy = 0.0
             activeCapsule = nil
             synth.softStopChamberVoices()
@@ -2064,7 +2142,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Continuous Ambient Music Track Loop (Concurrent 3rd Track)
+    // MARK: - Continuous Ambient Music Track Loop (Full 40-Piece Shared Repertoire)
 
     private func updateAmbientMusicLoopForCurrentState(restartTrack: Bool) {
         guard isResonancePlaying, !isSpecimenPlaying, musicLevel > 0.02 else {
@@ -2079,7 +2157,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
         guard ambientMusicTask == nil else { return }
 
-        let document = currentMusicCapsule.specimen
+        let document = currentAmbientSpecimen
         synth.applySpaceProfile(AcousticSpaceProfile.profile(for: document.scaleMode))
 
         ambientMusicTask = Task { @MainActor [weak self] in
@@ -2254,11 +2332,19 @@ public final class ResonanceViewModel: ObservableObject {
         nowPlaying.bindCommands(
             onPlay: { [weak self] in
                 guard let self, !self.isResonancePlaying, !self.isSpecimenPlaying else { return }
-                self.startTidestoneSession()
+                if let spec = self.activeSpecimen {
+                    self.startSpecimenAudition(spec)
+                } else {
+                    self.startTidestoneSession()
+                }
             },
             onPause: { [weak self] in
                 guard let self else { return }
-                self.pauseTidestoneSession()
+                if self.isSpecimenPlaying {
+                    self.stopSpecimenPlayback()
+                } else {
+                    self.pauseTidestoneSession()
+                }
             },
             onToggle: { [weak self] in
                 guard let self else { return }
@@ -2270,11 +2356,23 @@ public final class ResonanceViewModel: ObservableObject {
             },
             onNextBand: { [weak self] in
                 guard let self else { return }
-                self.cycleWashKind()
+                if self.isSpecimenPlaying {
+                    self.cycleSpecimenAudition(step: 1)
+                } else if self.musicLevel > 0.02 {
+                    self.cycleMusicTrack(step: 1)
+                } else {
+                    self.cycleWashKind()
+                }
             },
             onPreviousBand: { [weak self] in
                 guard let self else { return }
-                self.cycleBand(step: -1)
+                if self.isSpecimenPlaying {
+                    self.cycleSpecimenAudition(step: -1)
+                } else if self.musicLevel > 0.02 {
+                    self.cycleMusicTrack(step: -1)
+                } else {
+                    self.cycleBand(step: -1)
+                }
             }
         )
     }
@@ -2285,26 +2383,39 @@ public final class ResonanceViewModel: ObservableObject {
             return
         }
         let duration: Double? = {
+            if isSpecimenPlaying, let spec = activeSpecimen {
+                return spec.totalDuration
+            }
             if tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused) {
                 return tidestonePhaseDurationSeconds
             }
             return sleepTimerMinutes.map { Double($0 * 60) }
         }()
         let elapsed: Double? = {
+            if isSpecimenPlaying {
+                return specimenElapsedSeconds
+            }
             if tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused) {
                 return max(0.0, tidestonePhaseDurationSeconds - Double(tidestoneRemainingSeconds))
             }
             return duration.map { max(0.0, $0 - Double(sleepRemainingSeconds)) }
         }()
         let isNight = resolvedDarkMode
-        let stageSubtitle = "\(tidestoneMode.title) · \(tidestoneStageHeadline)"
+        let brandShort = String(localized: "ts_brand_short", defaultValue: "咩哞")
+        let artistLine: String = {
+            if isSpecimenPlaying, let spec = activeSpecimen {
+                return "\(brandShort) · \(spec.preferredVoice?.label ?? "室内乐") · \(spec.formattedDurationLabel)"
+            }
+            return "\(brandShort) · \(tidestoneStageHeadline) · \(tidestoneMode.title)"
+        }()
         nowPlaying.updateNowPlaying(
-            title: "\(String(localized: "ts_brand_short", defaultValue: "咩哞")) · \(activeMasterTitle)",
-            bandLabel: stageSubtitle,
+            title: activeMasterTitle,
+            artist: artistLine,
+            bandLabel: tidestoneMode.title,
             isPlaying: isResonancePlaying || isSpecimenPlaying,
             durationSeconds: duration,
             elapsedSeconds: elapsed,
-            accentHex: isNight ? 0x7ECBC5 : 0x244D49,
+            accentHex: isNight ? 0x7AD4C2 : 0x216E61,
             isNight: isNight,
             ebbProgress: tidestoneEbbProgress,
             wash: TidestoneWashDescriptor(rawValue: washKind.rawValue) ?? .kilnOvertone

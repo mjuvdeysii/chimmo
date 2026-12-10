@@ -35,6 +35,23 @@
         }
       }
     },
+    "action_next_track": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Track"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一首"
+          }
+        }
+      }
+    },
     "action_pause": {
       "extractionState": "manual",
       "localizations": {
@@ -82,6 +99,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "停止试听"
+          }
+        }
+      }
+    },
+    "action_play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启"
           }
         }
       }
@@ -245,13 +279,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classical"
+            "value": "Baroque & Classical"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "古典"
+            "value": "巴洛克古典"
+          }
+        }
+      }
+    },
+    "archive_cat_favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorites"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏曲目"
           }
         }
       }
@@ -262,13 +313,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original"
+            "value": "Original Celadon"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创"
+            "value": "原创青瓷"
           }
         }
       }
@@ -279,13 +330,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Romantic"
+            "value": "Romantic & Impressionist"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫"
+            "value": "浪漫与印象"
           }
         }
       }
@@ -307,19 +358,36 @@
         }
       }
     },
+    "archive_fav_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite this work"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏该乐曲"
+          }
+        }
+      }
+    },
     "archive_nav_title": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "28 Light Music Pieces"
+            "value": "40 Complete Chamber Works"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "28 首轻音乐"
+            "value": "40 首完整室内乐"
           }
         }
       }
@@ -371,6 +439,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索曲名或作曲家"
+          }
+        }
+      }
+    },
+    "archive_unfav_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unfavorite this work"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消收藏该乐曲"
           }
         }
       }
@@ -2024,6 +2109,57 @@
         }
       }
     },
+    "era_badge_classical": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baroque & Classical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巴洛克与古典"
+          }
+        }
+      }
+    },
+    "era_badge_original": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Chamber"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原创室内乐"
+          }
+        }
+      }
+    },
+    "era_badge_romantic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象"
+          }
+        }
+      }
+    },
     "field_beat_rate_fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -2194,6 +2330,40 @@
         }
       }
     },
+    "field_music_picker_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open 40-piece chamber music picker"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 40 首完整室内乐选曲抽屉"
+          }
+        }
+      }
+    },
+    "field_music_pill_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选配轻音乐"
+          }
+        }
+      }
+    },
     "field_night_lamp_vo": {
       "extractionState": "manual",
       "localizations": {
@@ -2336,13 +2506,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All 28"
+            "value": "All 40"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 28 首"
+            "value": "全部 40 首"
           }
         }
       }
@@ -3356,13 +3526,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classical and original piano, cello, and harp offline"
+            "value": "Complete public-domain classics & original celadon chamber works on piano, cello, harp & celesta"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "古典与原创钢琴、大提琴和竖琴，随时离线播放"
+            "value": "公版古典名作整曲与原创青瓷室内乐，钢琴、大提琴、竖琴与八音盒离线演奏"
           }
         }
       }
@@ -3373,13 +3543,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All 28 Light Music Pieces"
+            "value": "All 40 Complete Chamber Works"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 28 首轻音乐"
+            "value": "全部 40 首完整室内乐"
           }
         }
       }
@@ -4591,6 +4761,125 @@
         }
       }
     },
+    "picker_browse_all_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose from All 40 Works"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 40 首完整曲库选曲"
+          }
+        }
+      }
+    },
+    "picker_current_ambient": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Ambient Piece"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前伴奏曲目"
+          }
+        }
+      }
+    },
+    "picker_fav_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the heart beside any work to keep your favorites here."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点曲目右侧心形图标，即可将常听曲目收入此处。"
+          }
+        }
+      }
+    },
+    "picker_layer_into_scene": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layer into Soundscape"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伴入天光声景"
+          }
+        }
+      }
+    },
+    "picker_layered_badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layered"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伴奏中"
+          }
+        }
+      }
+    },
+    "picker_mute_music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Natural Sound Only (Mute Music)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅听自然白噪音（关闭琴音）"
+          }
+        }
+      }
+    },
+    "picker_nav_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select Music · 40 Complete Works"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选曲 · 40 首完整室内乐"
+          }
+        }
+      }
+    },
     "pitch_detector_yin_name": {
       "extractionState": "manual",
       "localizations": {
@@ -5232,7 +5521,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫与古典公版"
+            "value": "巴洛克与古典名作"
           }
         }
       }
@@ -5243,13 +5532,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anchors time with a long serene 3 before cascading gently down 4-2-7-low-1 over shifting harmonies."
+            "value": "Spans both stately halves of Bach's Air: the iconic suspended opening note and the rich chain of Baroque suspensions."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开头用一颗极长的 3·拍咯定住时光，随后 4-2-7↓-1 像丝绸般蜿蜒落下。"
+            "value": "完整演奏第一部分长音悬停与第二部分绵密延留解决，像晴朗天光在云层边缘缓缓铺展。"
           }
         }
       }
@@ -5260,13 +5549,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "J. S. Bach BWV 1068 (~1730 PD) · Silk sustained breath"
+            "value": "Bach c.1730 Public Domain Complete · Silken Long Breath Over Walking Bass"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫 BWV 1068 约1730 公版 · 长音如丝的呼吸"
+            "value": "巴赫 BWV 1068 约1730 公版整曲 · 步进低音上的丝绸长呼吸"
           }
         }
       }
@@ -5277,7 +5566,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bach: Air on the G String"
+            "value": "Air on the G String · Bach"
           }
         },
         "zh-Hans": {
@@ -5300,7 +5589,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫与古典公版"
+            "value": "巴洛克与古典名作"
           }
         }
       }
@@ -5311,13 +5600,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alternates deep bass anchors with shimmering upper crests so one cello implies an entire ensemble."
+            "value": "Rolling cello waves build from warm open-string resonance through the dramatic ascending climb to a radiant G-major summit."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 1→5→3 的宽幅波浪里，低音当和声根基，高音连成隐藏旋律。"
+            "value": "大提琴单声部织出宽广水浪：从温暖主音起航，经中段低回蓄势攀上最高泛音拱顶，豁然归家。"
           }
         }
       }
@@ -5328,13 +5617,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "J. S. Bach BWV 1007 (~1720 PD) · Rolling solo wave"
+            "value": "Bach c.1720 Public Domain Complete · Rolling Solo Cello Waves & Bariolage"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫 BWV 1007 约1720 公版 · 一人分饰两角的波浪"
+            "value": "巴赫 BWV 1007 约1720 公版整曲 · 独奏弦浪与高点绽放"
           }
         }
       }
@@ -5345,7 +5634,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bach: Cello Suite No. 1 Prelude"
+            "value": "Cello Suite No. 1 Prelude · Bach"
           }
         },
         "zh-Hans": {
@@ -5368,7 +5657,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫与古典公版"
+            "value": "巴洛克与古典名作"
           }
         }
       }
@@ -5379,13 +5668,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Builds a crisp seven-note wooden motif at home before transposing it a fifth higher like mountain air."
+            "value": "A playful four-note motif converses across registers, turns upside-down in graceful inversion, and joins hands at the cadence."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把 1-2-3-4-2-3-1 短动机当成木积木，先在低处摆一遍，再搬到属音 5 高处原样复刻。"
+            "value": "四音动机在高低声部之间一呼一应，中段化作优雅倒影下行，尾声在澄明三度里握手言和。"
           }
         }
       }
@@ -5396,13 +5685,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "J. S. Bach BWV 772 (1723 PD) · Contrapuntal motif echo"
+            "value": "Bach 1723 Public Domain Complete · Two-Voice Imitation & Inversion"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫 BWV 772 1723 公版 · 动机攀升与回声"
+            "value": "巴赫 BWV 772 1723 公版整曲 · 双声部清澈问答与倒影"
           }
         }
       }
@@ -5413,13 +5702,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bach: Two-Part Invention No. 1"
+            "value": "Two-Part Invention No. 1 · Bach"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "二部创意曲 · 巴赫"
+            "value": "C大调二部创意曲 · 巴赫"
           }
         }
       }
@@ -5436,7 +5725,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫与古典公版"
+            "value": "巴洛克与古典名作"
           }
         }
       }
@@ -5447,13 +5736,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drops from 5 to 1 and climbs five tidy scale steps with crisp triple-time symmetry."
+            "value": "Presents the full binary courtly dance: buoyant opening steps followed by the upper-register answer and graceful cadence."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "5 跳下 1 后一口气沿楼梯走到 5，跳两下 1 点地，再迈向高音 1↑——节奏明快对称。"
+            "value": "完整呈现前后两段古典二部曲式：前半轻盈跳跃，后半向高音属调展开后再从容拾级归家。"
           }
         }
       }
@@ -5464,13 +5753,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "BWV Anh. 114 (1725 PD) · Crisp triple-meter step"
+            "value": "Notebook for Anna Magdalena 1725 Complete · Binary Courtly Minuet"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "BWV Anh.114 1725 公版 · 轻快三拍子舞步"
+            "value": "安娜·玛格达莱娜笔记本 1725 公版整曲 · 完整二部舞步"
           }
         }
       }
@@ -5481,7 +5770,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bach: Minuet in G, BWV Anh. 114"
+            "value": "Minuet in G Major · Bach"
           }
         },
         "zh-Hans": {
@@ -5504,7 +5793,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫与古典公版"
+            "value": "巴洛克与古典名作"
           }
         }
       }
@@ -5515,13 +5804,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unfolds triad pillars one pure stone at a time (1-3-5-1-up) so harmonic gravity feels visible."
+            "value": "Walks through Bach's complete harmonic cathedral: pure broken-chord waves, dominant pedal tension, and radiant C-major resolution."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把和弦里的音一颗颗拆开往上爬（1-3-5-1↑），像晶莹的水晶楼梯。"
+            "value": "完整铺展巴赫经典和声序列：从主和弦启程，经历下属与属音长踏板蓄力，最终在开阔主音拱顶落定。"
           }
         }
       }
@@ -5532,13 +5821,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "J. S. Bach (1722 PD) · Crystal broken-chord staircase"
+            "value": "Bach 1722 Public Domain Complete · Crystalline Arpeggio Architecture"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫 BWV 846 1722 公版 · 黄金和弦阶梯"
+            "value": "巴赫《平均律》1722 公版整曲 · 澄澈分解和弦建筑"
           }
         }
       }
@@ -5549,7 +5838,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bach: Prelude in C, BWV 846"
+            "value": "Prelude in C Major BWV 846 · Bach"
           }
         },
         "zh-Hans": {
@@ -5572,7 +5861,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -5583,13 +5872,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rocking half-step neighbors above resolve gently into broken minor triads rising from below."
+            "value": "Unites the famous delicate rondo motif with its warm, sunlit lyrical middle episode before returning gently home."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "高处两颗相邻音珠轻轻往复摇摆制造悬念，再由分解三和弦自下而上托起归主。"
+            "value": "完整串联经典的半音轻摇主题、明朗温暖的大调抒情中段与回旋归主尾声，速度温润不急躁。"
           }
         }
       }
@@ -5600,13 +5889,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ludwig van Beethoven (1810 PD) · Delicate minor sway"
+            "value": "Beethoven 1810 Public Domain Complete · Gentle Rondo & Warm F-Major Bridge"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "贝多芬 WoO 59 1810 公版 · 灵巧摇摆与分解托起"
+            "value": "贝多芬 WoO 59 1810 公版整曲 · 轻巧回旋与温暖大调中段"
           }
         }
       }
@@ -5617,7 +5906,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beethoven: Bagatelle WoO 59"
+            "value": "Für Elise · Beethoven"
           }
         },
         "zh-Hans": {
@@ -5640,7 +5929,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -5651,13 +5940,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Holds a quiet repeated 5 while dark minor water currents shift subtly underneath."
+            "value": "Unbroken triplet waves carry Beethoven's solemn meditation through its relative-major glimmer and hushed bass conclusion."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上方旋律几乎只在同一颗 5 上低声重复，靠底下悄悄滑动的小调水波推动情绪前进。"
+            "value": "连绵不断的三连音水波从低处托起深沉独白，走过关系大调微光与高音叹息，沉入静谧深夜。"
           }
         }
       }
@@ -5668,13 +5957,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ludwig van Beethoven (1801 PD) · Nocturnal minor stillness"
+            "value": "Beethoven 1801 Public Domain Complete · Deep Nocturnal Triplet Meditation"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "贝多芬 Op.27 No.2 1801 公版 · 深邃小调独白"
+            "value": "贝多芬 Op.27 No.2 1801 公版整曲 · 升c小调深邃夜湖独白"
           }
         }
       }
@@ -5685,13 +5974,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beethoven: Moonlight Sonata I"
+            "value": "Moonlight Sonata (Adagio) · Beethoven"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "月光奏鸣曲 · 贝多芬"
+            "value": "月光奏鸣曲（第一乐章）· 贝多芬"
+          }
+        }
+      }
+    },
+    "spec_brahms_lullaby_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象经典"
+          }
+        }
+      }
+    },
+    "spec_brahms_lullaby_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crystalline celesta over a warm felt waltz accompaniment carries both full strophes of Brahms's timeless cradle song."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晶莹星光八音盒配暖毛毡三拍子摇摆，完整走完两段主歌与高八度八度横梁舒展。"
+          }
+        }
+      }
+    },
+    "spec_brahms_lullaby_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brahms 1868 Public Domain Complete · Gentle Cradle Waltz on Celesta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "勃拉姆斯 Op.49 No.4 1868 公版整曲 · 晚风八音盒三拍轻摇"
+          }
+        }
+      }
+    },
+    "spec_brahms_lullaby_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lullaby (Wiegenlied) · Brahms"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摇篮曲 · 勃拉姆斯"
           }
         }
       }
@@ -5708,7 +6065,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -5719,13 +6076,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bright celesta leaps strike a crystal bell motif in minor mode while an inner line threads delicately beneath."
+            "value": "Revoiced for serene listening on celesta glass: preserves the distant bell leaps across three gentle variations without harsh bravura."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "小调里的钟声跳跃：高处的 5·壳咯像清脆银铃反复敲响，另一条声音在下面灵巧穿梭。"
+            "value": "专为静听重编的柔音八音盒整曲版：保留高音银铃远跳与主题三次变奏，洗去炫技燥感，只留晶莹夜露。"
           }
         }
       }
@@ -5736,13 +6093,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Franz Liszt (1851 PD) · Sparkling celesta bell motif"
+            "value": "Liszt 1851 Public Domain Complete · Crystalline Bell Variations"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "李斯特《帕格尼尼练习曲·钟》1851 公版 · 灵动铃音"
+            "value": "李斯特 1851 公版整曲改编 · 剔透银铃与远山回声"
           }
         }
       }
@@ -5753,13 +6110,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liszt: La Campanella Theme"
+            "value": "La Campanella (Chamber) · Liszt"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "钟 · 李斯特"
+            "value": "钟（柔音室内版）· 李斯特"
           }
         }
       }
@@ -5776,7 +6133,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -5787,13 +6144,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A steady bass anchor and two lilting chord steps buoy the long major-sixth singing leap overhead."
+            "value": "Captures Chopin's beloved bel canto nocturne in full: dual ornamental themes, introspective middle bridge, and starlit coda."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "圆舞呼吸左手伴奏：一拍沉稳低音，两拍轻柔上浮，托着右手 5↓→3 的大六度优雅起飞。"
+            "value": "完整铺陈肖邦最具代表性的如歌夜曲：主歌两次柔美重述、中段内省对答与晶莹高音收尾。"
           }
         }
       }
@@ -5804,13 +6161,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frederic Chopin (1832 PD) · Lyrical waltz twilight"
+            "value": "Chopin 1832 Public Domain Complete · Graceful Waltz Bass & Bel Canto"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "肖邦 Op.9 No.2 1832 公版 · 浪漫派圆舞夜色"
+            "value": "肖邦 1832 公版整曲 · 优雅六度起舞与夜露装饰音"
           }
         }
       }
@@ -5821,13 +6178,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chopin: Nocturne Op. 9 No. 2"
+            "value": "Nocturne Op. 9 No. 2 · Chopin"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "降E大调夜曲 · 肖邦"
+          }
+        }
+      }
+    },
+    "spec_chopin_raindrop_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象经典"
+          }
+        }
+      }
+    },
+    "spec_chopin_raindrop_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairs effortlessly with gentle rain: a steady raindrop pedal anchors tender lyricism, a solemn middle hush, and a clear sky return."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与细雨白噪音绝配的经典：温润的属音雨滴轻轻敲打窗檐，穿越深沉中段后重现澄澈晴光。"
+          }
+        }
+      }
+    },
+    "spec_chopin_raindrop_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chopin 1839 Public Domain Complete · Eaves Raindrop Pedal & Clearing Sky"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "肖邦 1839 公版整曲 · 屋檐雨滴持续音与雨过天晴"
+          }
+        }
+      }
+    },
+    "spec_chopin_raindrop_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raindrop Prelude Op. 28 No. 15 · Chopin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雨滴前奏曲 · 肖邦"
           }
         }
       }
@@ -5844,7 +6269,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -5855,13 +6280,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sings unhurriedly across 5-3-2-1 over luminous broken chords, giving every sustained tone quiet warmth."
+            "value": "Flowing triplet ripples sustain a long cantabile line through its pensive minor inflection and upper-octave return."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只在 5-3-2-1 之间像轻抚琴键般歌唱，底下的水波琵音让每个长音都泛着柔和微光。"
+            "value": "连绵三连音水波托起悠长气息，历经中段低回转调与高八度澄澈回响，在主和弦泛音里安然收束。"
           }
         }
       }
@@ -5872,13 +6297,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Franz Liszt (1850 PD) · Cantabile nocturne arc"
+            "value": "Liszt 1850 Public Domain Complete · Cantabile Nocturne in D-flat"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "李斯特《安慰曲》No.3 1850 公版 · 如歌夜曲"
+            "value": "李斯特 1850 公版整曲 · 降D大调如歌夜曲"
           }
         }
       }
@@ -5889,13 +6314,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liszt: Consolation No. 3"
+            "value": "Consolation No. 3 · Liszt"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "安慰曲 · 李斯特"
+            "value": "安慰曲 No.3 · 李斯特"
           }
         }
       }
@@ -5912,7 +6337,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -5923,13 +6348,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unmeasured moonlight drifts softly down from 1-up and 6 into silver ripples of 5 and 3."
+            "value": "Unfolds from hushed suspended sixths into the flowing arpeggiated middle river before dissolving into weightless moonlit mist."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "高处的 1↑ 与 6 缓步滑落到 5 与 3，像月光透过云层一层层融在水里。"
+            "value": "从静寂高音悬停滑落开始，铺开中段流动如水波的分解和弦旋律，最终化入高音透明月色。"
           }
         }
       }
@@ -5940,13 +6365,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Debussy (1890 PD) · Impressionist lunar mist"
+            "value": "Debussy 1890 Public Domain Complete · Impressionist Moonlit Mist"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "德彪西《贝加莫组曲》1890 公版 · 印象派月雾"
+            "value": "德彪西《贝加莫组曲》1890 公版整曲 · 云层月雾与流动琶音"
           }
         }
       }
@@ -5957,7 +6382,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Debussy: Clair de Lune"
+            "value": "Clair de Lune · Debussy"
           }
         },
         "zh-Hans": {
@@ -5980,7 +6405,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -5991,13 +6416,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glides along a weightless 6-3-2-1 pentatonic arc bathed in pale golden morning light."
+            "value": "Sunlit pentatonic arabesques drift upwards into weightless parallel harmonies before settling into golden stillness."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从 6→3→2→1 的五声柔和弧线起步，清澈得像阳光照在金色麦田上。"
+            "value": "清澈竖琴与毛毡和声交织，完整走过五声暖阳起句、高处云影漂浮与平行四度静谧收尾。"
           }
         }
       }
@@ -6008,13 +6433,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Debussy (1910 PD) · Pentatonic morning sun"
+            "value": "Debussy 1910 Public Domain Complete · Sunlit Pentatonic Preludes"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "德彪西《前奏曲》1910 公版 · 五声暖阳"
+            "value": "德彪西《前奏曲》1910 公版整曲 · 五声暖阳与平行和弦"
           }
         }
       }
@@ -6025,7 +6450,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Debussy: Girl with the Flaxen Hair"
+            "value": "The Girl with the Flaxen Hair · Debussy"
           }
         },
         "zh-Hans": {
@@ -6048,7 +6473,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -6059,13 +6484,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rests purely on 1-2-3-5, skipping half-step tension to bathe the melody in warm dusk nostalgia."
+            "value": "Renders the full Largo arc: the iconic pentatonic prairie hymn, the gentle pastoral middle episode, and three fading twilight sighs."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全曲只用 1-2-3-5 四颗核心音高，避开紧绷的 4 和 7，写出辽阔温暖的田野夜色。"
+            "value": "完整演绎著名英国管/大提琴广板主题、中段微风般的田野倾诉与暮色渐沉的三次余韵收束。"
           }
         }
       }
@@ -6076,13 +6501,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antonin Dvorak (1893 PD) · Warm pentatonic horizon"
+            "value": "Dvořák 1893 Public Domain Complete · Vast Twilight Prairie Largo"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "《自新大陆》第二乐章 1893 公版 · 柔和五声音阶"
+            "value": "《自新大陆》第二乐章 1893 公版整曲 · 辽阔暮野五声长歌"
           }
         }
       }
@@ -6093,13 +6518,285 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dvorak: Largo (Going Home)"
+            "value": "Going Home (Largo) · Dvořák"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "念故乡 · 德沃夏克"
+          }
+        }
+      }
+    },
+    "spec_faure_pavane_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象经典"
+          }
+        }
+      }
+    },
+    "spec_faure_pavane_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poised French modal lyricism glides over delicate harp-like ripples with cool morning-mist elegance."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清冷微亮的多利亚色彩在大提琴弓弦上缓缓铺展，既有古典宫廷的端庄，又有晨雾草甸的通透。"
+          }
+        }
+      }
+    },
+    "spec_faure_pavane_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fauré 1887 Public Domain Complete · French Modal Mist & Poised Cello"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "福雷 1887 公版整曲 · 法式清冷晨雾与优雅古典步态"
+          }
+        }
+      }
+    },
+    "spec_faure_pavane_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pavane Op. 50 · Fauré"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帕凡舞曲 · 福雷"
+          }
+        }
+      }
+    },
+    "spec_gluck_blessed_spirits_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baroque & Classical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巴洛克与古典名作"
+          }
+        }
+      }
+    },
+    "spec_gluck_blessed_spirits_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pure Elysian serenity: a weightless sunlit meadow dance balanced by a deeply expressive central sigh before returning to light."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古典主义纯净的草甸牧歌：清澈如风的前段与深情婉转的中间段落彼此映照，不染一丝尘埃。"
+          }
+        }
+      }
+    },
+    "spec_gluck_blessed_spirits_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gluck 1762 Public Domain Complete · Serene Elysian Fields & Gentle Sigh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "格鲁克 1762 公版整曲 · 澄明原野与小调轻叹交织"
+          }
+        }
+      }
+    },
+    "spec_gluck_blessed_spirits_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dance of the Blessed Spirits · Gluck"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "精灵之舞（天国草甸）· 格鲁克"
+          }
+        }
+      }
+    },
+    "spec_grieg_morning_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象经典"
+          }
+        }
+      }
+    },
+    "spec_grieg_morning_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luminous pentatonic waves swell upward as dawn breaks across the rolling celadon hills."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清亮五声波浪随着晨曦一层层推高转亮，恰好映照第一缕日光漫过草甸山脊的初晴时刻。"
+          }
+        }
+      }
+    },
+    "spec_grieg_morning_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grieg 1875 Public Domain Complete · Dawn Breaking Over Green Ridges"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "《培尔·金特》1875 公版整曲 · 破晓天光漫过青翠山脊"
+          }
+        }
+      }
+    },
+    "spec_grieg_morning_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morning Mood · Grieg"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨景 · 格里格"
+          }
+        }
+      }
+    },
+    "spec_handel_largo_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baroque & Classical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巴洛克与古典名作"
+          }
+        }
+      }
+    },
+    "spec_handel_largo_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opens on a poised sustained tonic before arching upward in Handel's warmest, most serene tribute to quiet shade."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大提琴以一拍极稳的长音开启对夏日树荫的赞咏，气息深长宽厚，让人瞬间定下心神。"
+          }
+        }
+      }
+    },
+    "spec_handel_largo_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handel 1738 Public Domain Complete · Noble Aria Under Quiet Shade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亨德尔 HWV 40 1738 公版整曲 · 宽厚树荫下的庄严咏叹"
+          }
+        }
+      }
+    },
+    "spec_handel_largo_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ombra mai fu (Largo) · Handel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绿树成荫（广板）· 亨德尔"
           }
         }
       }
@@ -6116,7 +6813,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -6127,13 +6824,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens with an ascending sixth leap from low 5 up to 3, gently lingering before exhaling gracefully back to 1."
+            "value": "Unfolds the complete three-part nocturne from whispered sixth leaps through the luminous upper-octave climax into a tender coda."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开头从低处 5↓ 一跃大跳六度到 3·拍咯，反复轻唤同一颗音后，轻轻叹息落回 1·陶诺，像在夜风里倾诉心事。"
+            "value": "完整呈现低音六度跃起主题、高八度激昂绽放段落与华彩落定后的温润尾声。"
           }
         }
       }
@@ -6144,13 +6841,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Franz Liszt (1850 PD) · Expressive sixth leap and warm sigh"
+            "value": "Liszt 1850 Public Domain Complete · Rising Sixths & Nocturnal Cadence"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "李斯特《爱之梦》No.3 1850 公版 · 六度深情仰望"
+            "value": "李斯特 1850 公版整曲 · 六度深情仰望与夜风华彩"
           }
         }
       }
@@ -6161,13 +6858,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Liszt: Liebestraum No. 3"
+            "value": "Liebestraum No. 3 · Liszt"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "爱之梦 · 李斯特"
+            "value": "爱之梦 No.3 · 李斯特"
+          }
+        }
+      }
+    },
+    "spec_massenet_meditation_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象经典"
+          }
+        }
+      }
+    },
+    "spec_massenet_meditation_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Over gentle harp-like ripples, the cello soars from a tranquil third up through luminous octaves into deep inner peace."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大提琴在竖琴般的水波衬托下从长音 3 腾空跃上高音区，情感饱满而澄净，尾声如暮云散尽。"
+          }
+        }
+      }
+    },
+    "spec_massenet_meditation_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Massenet 1894 Public Domain Complete · Soaring Fifths & Velvet Cello"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "马斯奈 1894 公版整曲 · 宽广五度腾空与丝绒弦咏"
+          }
+        }
+      }
+    },
+    "spec_massenet_meditation_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Méditation (Thaïs) · Massenet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沉思曲 · 马斯奈"
           }
         }
       }
@@ -6184,7 +6949,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫与古典公版"
+            "value": "巴洛克与古典名作"
           }
         }
       }
@@ -6195,13 +6960,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opens the horizon with a clean fifth leap (1 to 5), peeks up to 6, and walks calmly down the steps."
+            "value": "Complete A-B-A theme followed by a sparkling ornamental variation and a tender slow music-box coda."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1→5 纯五度瞬间打开视野，6 往上一探立刻回 5，再沿 4-3-2-1 一步步走回家。"
+            "value": "不再只是开头两句：完整呈现莫扎特 A-B-A 主题，并接续流畅装饰音变奏与温柔慢板尾声。"
           }
         }
       }
@@ -6212,13 +6977,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "W. A. Mozart K.265 (1781 PD) · Pure fifth leap and stepwise return"
+            "value": "Mozart 1781 Public Domain Complete · Full Theme & Two Crystalline Variations"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "莫扎特 K.265 1781 公版 · 五度大跳与级进回家"
+            "value": "莫扎特 1781 公版整曲 · 完整主题与两阙晶莹变奏"
           }
         }
       }
@@ -6229,13 +6994,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mozart: Ah! vous dirai-je Variations"
+            "value": "Ah! vous dirai-je, maman K. 265 · Mozart"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "小星星引力 · 莫扎特"
+            "value": "小星星主题与变奏 · 莫扎特"
           }
         }
       }
@@ -6246,13 +7011,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6263,13 +7028,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walks through sunny major cadences yet closes tenderly on relative minor 6 for lingering warmth."
+            "value": "Bright daylight phrases settle unexpectedly onto the tender sixth degree, leaving an unhurried poetic afterglow."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "晴朗大调结尾刻意不回 1·陶诺，轻轻停在 6·钵莫怀里留下悠长余韵。"
+            "value": "明亮晴空旋律在段落收束时偏偏停驻在温柔的六级和声里，留下一抹欲言又止的诗意留白。"
           }
         }
       }
@@ -6280,13 +7045,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · Deceptive cadence resting on 6"
+            "value": "Mosto Acoustic Studio Complete Original · Sunlit Major Lingering on the Sixth"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创大调余韵 · 结尾不回 1 而落在 6"
+            "value": "磨石声学工坊原创整曲 · 晴空大调停驻六级余韵"
           }
         }
       }
@@ -6308,19 +7073,87 @@
         }
       }
     },
+    "spec_orig_celadon_mist_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Celadon Chamber"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原创青瓷室内乐"
+          }
+        }
+      }
+    },
+    "spec_orig_celadon_mist_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Composed as the signature Mint-Celadon theme of Mosto Works: translucent harp harmonics drift like morning mist across celadon ridges."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "专为磨石工坊『沁透薄荷青瓷』谱写的标志性主题曲：清透竖琴泛音如薄雾漫过青釉远山。"
+          }
+        }
+      }
+    },
+    "spec_orig_celadon_mist_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mosto Works Mint-Celadon Signature · Translucent Glaze Harmonics & Dawn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "磨石工坊薄荷青瓷主题曲 · 沁透釉色泛音与初晴微风"
+          }
+        }
+      }
+    },
+    "spec_orig_celadon_mist_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mint-Celadon Morning Mist (Original)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青瓷晨雾（原创）"
+          }
+        }
+      }
+    },
     "spec_orig_coast_cat": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6331,13 +7164,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sweeps effortlessly through 2-5-1 progressions beneath gentle coastal nightlights."
+            "value": "Relaxed Mixolydian warmth and silky 2-5-1 voicings glide past quiet coastal lights on a late-night train."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从 2·豆叩滑向 5·壳咯再落回 1·陶诺，展现现代都市和声的丝滑转弯。"
+            "value": "松弛的混合利底亚暖调与 2-5-1 顺滑和声，像深夜沿海慢车掠过安静湾岸。"
           }
         }
       }
@@ -6348,13 +7181,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · Smooth 2-5-1 coastal turn"
+            "value": "Mosto Acoustic Studio Complete Original · Smooth Coastal 2-5-1 Nocturne"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创都市夜色 · 2-5-1 顺滑转弯"
+            "value": "磨石声学工坊原创整曲 · 2-5-1 海岸夜风与远灯"
           }
         }
       }
@@ -6376,19 +7209,87 @@
         }
       }
     },
+    "spec_orig_prairie_wind_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original Celadon Chamber"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原创青瓷室内乐"
+          }
+        }
+      }
+    },
+    "spec_orig_prairie_wind_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open fifths paint the boundless sky and bowing reed waves where Mie & Mou rest peacefully on the sunlit knoll."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以开阔纯五度勾勒『天苍苍，野茫茫，风吹草低见牛羊』的苍茫与温情，大提琴长弓如风拂芦苇。"
+          }
+        }
+      }
+    },
+    "spec_orig_prairie_wind_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mie & Mou Prairie Theme · Open Fifth Horizons & Pastoral Singing Cello"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩哞草原主题曲 · 开阔纯五度长风与大提琴牧歌"
+          }
+        }
+      }
+    },
+    "spec_orig_prairie_wind_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind Bows the Tall Grass (Original)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "风吹草低（原创）"
+          }
+        }
+      }
+    },
     "spec_orig_rain_cat": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6399,13 +7300,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pairs a lowered minor third with a glistening 5-4-3-2 descent like rain settling on evening stone."
+            "value": "Velvet minor lines step down rain-washed cobblestones before parting the clouds in a luminous middle interlude."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "降半音的小调 3·拍咯伴随 5-4-3-2 湿润下行，带来安静绵长的雨夜色彩。"
+            "value": "温润小调顺着湿润石阶缓缓下行，中段透出一缕雨歇云开的微光，绵长而安宁。"
           }
         }
       }
@@ -6416,13 +7317,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · Bittersweet minor streetglow"
+            "value": "Mosto Acoustic Studio Complete Original · Mist-Soft Minor & Wet Pavement"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创微酸小调 · 3·拍咯降半音的电影氛围"
+            "value": "磨石声学工坊原创整曲 · 微湿小调与暖灯倒影"
           }
         }
       }
@@ -6450,13 +7351,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6467,13 +7368,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arcs gracefully through 1-2-3-5-6 without semitone friction over open crystalline ninth harmonies."
+            "value": "Pure pentatonic phrases free of semitone tension arc gently from foreground grass tips out toward distant sunlit clouds."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只用温润的 1-2-3-5-6 五声音阶画弧线，配以开放九度透明钢琴，透亮清澈。"
+            "value": "全曲采用纯净无半音尖刺的五声音阶，从近坡草尖一路延伸到远山云影，透亮松弛。"
           }
         }
       }
@@ -6484,13 +7385,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · East Asian pentatonic shimmer"
+            "value": "Mosto Acoustic Studio Complete Original · Pentatonic Meadow & Open Ninths"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创东亚电影舒缓风 · 五声音阶 + 四度透明钢琴"
+            "value": "磨石声学工坊原创整曲 · 温润五声音阶与开放九度"
           }
         }
       }
@@ -6501,7 +7402,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunlit Meadow (Original)"
+            "value": "Sunlit Meadow Slope (Original)"
           }
         },
         "zh-Hans": {
@@ -6518,13 +7419,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6535,13 +7436,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Floats a still 5-3 motif above slowly descending bass steps that deepen the emotional weight."
+            "value": "While the cello hovers calmly overhead, the warm bass descends step-by-step beneath it with grounded reassurance."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上方旋律绕着 5 和 3 轻轻盘旋，底下的和弦光带一步步往下沉。"
+            "value": "上方大提琴安静盘旋，底下和声低音一级级平稳下沉托举，带来极深的踏实包裹感。"
           }
         }
       }
@@ -6552,13 +7453,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · Descending bass beneath still skies"
+            "value": "Mosto Acoustic Studio Complete Original · Descending Slash Bass & Cello"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创下行低音 · 旋律不动、和弦下沉"
+            "value": "磨石声学工坊原创整曲 · 下行斜杠低音与大提琴盘旋"
           }
         }
       }
@@ -6569,7 +7470,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slow Staircase (Original)"
+            "value": "Unhurried Staircase (Original)"
           }
         },
         "zh-Hans": {
@@ -6586,13 +7487,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6603,13 +7504,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tosses a delicate call from the upper register to an intimate midrange answer before joining home."
+            "value": "Lydian harp phrases converse gently across high and low octaves like fireflies answering distant stars above the meadow."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "高音区的问句与中音区的答句彼此接力，营造空间对谈般的轻盈立体感。"
+            "value": "带一点梦幻升四度的星光竖琴在高低八度之间轻柔接力，像夏夜草甸上缓缓升起的萤火与星河。"
           }
         }
       }
@@ -6620,13 +7521,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · Antiphonal octave call and answer"
+            "value": "Mosto Acoustic Studio Complete Original · Lydian Harp Octave Counterpoint"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创高低八度问答 · 单旋律也能听出空间感"
+            "value": "磨石声学工坊原创整曲 · 利底亚星光竖琴高低问答"
           }
         }
       }
@@ -6654,13 +7555,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6671,13 +7572,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suspends open add9 felt piano across 4-5-3-6, resting tenderly on degree 6 for airy daylight warmth."
+            "value": "Transparent add9 felt piano unfolds across three breathing sections over suspended fourths like a summer breeze over celadon hills."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用透明 add9 钢琴搭配 4-5-3-6 悬浮进行，旋律停在 6·钵莫生出柔和微光余韵。"
+            "value": "透明 add9 毛毡钢琴在四度悬浮和声上展开三段呼吸，像盛夏微风拂过薄荷青色的草坡。"
           }
         }
       }
@@ -6688,13 +7589,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · Open add9 clouds (4-5-3-6)"
+            "value": "Mosto Acoustic Studio Complete Original · Transparent add9 Suspension"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创现代舒缓风 · 4-5-3-6 透明加九悬浮进行"
+            "value": "磨石声学工坊原创整曲 · 4-5-3-6 透明加九悬浮进行"
           }
         }
       }
@@ -6722,13 +7623,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Ambient Studies"
+            "value": "Original Celadon Chamber"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学舒缓集"
+            "value": "原创青瓷室内乐"
           }
         }
       }
@@ -6739,13 +7640,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sustains degree 7 on tiptoe before releasing straight into tonic 1-up for pure harmonic relief."
+            "value": "Poised leading-tone suspensions melt repeatedly into warm tonic resolutions like spotting home lights across dusk fields."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "7·叮尖踮起脚尖拉紧半音张力，下一拍落到高音 1↑ 时瞬间舒展和声涟漪。"
+            "value": "多次营造导音 7 的轻柔悬停期待，再化入温暖开阔的主音怀抱，像黄昏归途望见灯火。"
           }
         }
       }
@@ -6756,13 +7657,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original Study · Leading-tone 7->1 resolution"
+            "value": "Mosto Acoustic Studio Complete Original · Gentle Tension & Warm Arrival"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "原创声学示范 · 导音 7→1↑ 张力与释然"
+            "value": "磨石声学工坊原创整曲 · 导音悬停与归家释然"
           }
         }
       }
@@ -6773,7 +7674,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tinki Goes Home (Original)"
+            "value": "Leading-Tone Homeward (Original)"
           }
         },
         "zh-Hans": {
@@ -6796,7 +7697,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "巴赫与古典公版"
+            "value": "巴洛克与古典名作"
           }
         }
       }
@@ -6807,13 +7708,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walks serenely down 3-2-1-7-6-5 before lifting back home — a golden chord backbone spanning centuries."
+            "value": "Unfolds four complete variations over the timeless ground bass: solemn chorale, gentle stream, soaring upper song, and tranquil return."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "3-2-1-7↓-6↓-5↓-6↓-7↓——稳步下沉再轻轻回扬的骨架，古典与现代共鸣的经典地基。"
+            "value": "完整铺开著名的八音低音循环：从庄重长音起步，逐层绽放为八分流动、高音歌唱与宁静回归四轮变奏。"
           }
         }
       }
@@ -6824,13 +7725,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Johann Pachelbel (~1680 PD) · Timeless descending bass sequence"
+            "value": "Pachelbel c.1680 Public Domain Complete · Four Progressive Variations"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "帕赫贝尔 约1680 公版 · 流传三百年的黄金骨架"
+            "value": "帕赫贝尔 约1680 公版整曲 · 四轮渐进变奏与晴空收束"
           }
         }
       }
@@ -6841,13 +7742,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pachelbel: Canon in D Ground"
+            "value": "Canon in D Major · Pachelbel"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "D大调卡农 · 帕赫贝尔"
+          }
+        }
+      }
+    },
+    "spec_satie_gnossienne1_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象经典"
+          }
+        }
+      }
+    },
+    "spec_satie_gnossienne1_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbound by barlines, Satie's antique modal phrases step unhurriedly through quiet shadows and crystalline pauses."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "萨蒂取消了传统小节线的束缚，让每句问答像山谷石阶上的慢步沉思，留白深邃而迷人。"
+          }
+        }
+      }
+    },
+    "spec_satie_gnossienne1_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satie 1890 Public Domain Complete · Barless Free-Breathing Meditation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "萨蒂 1890 公版整曲 · 无小节线的自由呼吸与异域古韵"
+          }
+        }
+      }
+    },
+    "spec_satie_gnossienne1_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gnossienne No. 1 · Satie"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "格诺辛妮 No.1 · 萨蒂"
           }
         }
       }
@@ -6864,7 +7833,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -6875,13 +7844,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Half of the music lives in negative space, letting sparse 3/4 waltz chords breathe around long chimes."
+            "value": "Complete two-strophe Gymnopédie: weightless major-seventh waltz chords breathe beneath the sparse melody and modal Dorian turn."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "好的编曲一半是留白：每颗音珠拖出绵长余影，让圆舞和弦在空隙里安静呼吸。"
+            "value": "完整呈现萨蒂全曲两遍呼应结构：大七和弦在三拍子留白里轻轻呼吸，历经微凉多利亚转折后安然落定。"
           }
         }
       }
@@ -6892,13 +7861,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erik Satie (1888 PD) · Minimalist triple stillness"
+            "value": "Satie 1888 Public Domain Complete · Slow Major-Seventh Sway & Space"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "萨蒂 1888 公版 · 三拍子留白美学"
+            "value": "萨蒂 1888 公版整曲 · 大七度慢摇摆与极简留白美学"
           }
         }
       }
@@ -6909,7 +7878,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satie: Gymnopedie No. 1"
+            "value": "Gymnopédie No. 1 · Satie"
           }
         },
         "zh-Hans": {
@@ -6932,7 +7901,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -6943,13 +7912,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A gentle 5-6-5 triplet turn lifts upward to high 1, voicing a quiet twilight greeting beneath the window."
+            "value": "Follows Schubert's complete emotional arc from wistful minor phrases to comforting sunlit echoes and a hushed farewell."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三个快音轻轻一转再向上仰起（5-6-5→1↑），像在夜色窗下欲言又止的轻声问候。"
+            "value": "完整保留舒伯特最动人的明暗转换：前半在夜色小调里轻声叩问，后半豁然照进温暖安慰的回响。"
           }
         }
       }
@@ -6960,13 +7929,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Franz Schubert (1828 PD) · Quiet window-side triple turn"
+            "value": "Schubert 1828 Public Domain Complete · Minor Sigh & Warm Major Reply"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "舒伯特《天鹅之歌》小夜曲 1828 公版 · 窗下叹息"
+            "value": "舒伯特《天鹅之歌》1828 公版整曲 · 小调轻叹与同名大调回暖"
           }
         }
       }
@@ -6977,13 +7946,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schubert: Standchen (Serenade)"
+            "value": "Serenade (Ständchen) · Schubert"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "小夜曲 · 舒伯特"
+          }
+        }
+      }
+    },
+    "spec_schumann_traumerei_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Romantic & Impressionist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浪漫与印象经典"
+          }
+        }
+      }
+    },
+    "spec_schumann_traumerei_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each phrase climbs tenderly from the dominant up to a glowing crest before drifting back down in quiet fireside reverie."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一次从属音 5↓ 缓缓拾级攀上高音峰值再温柔回落，像炉火旁一段悠长安静的回忆。"
+          }
+        }
+      }
+    },
+    "spec_schumann_traumerei_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schumann 1838 Public Domain Complete · Warm Ascending Reverie"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "舒曼《童年情景》Op.15 No.7 1838 公版整曲 · 四度上扬的温暖梦境"
+          }
+        }
+      }
+    },
+    "spec_schumann_traumerei_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Träumerei · Schumann"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "梦幻曲 · 舒曼"
           }
         }
       }
@@ -7000,7 +8037,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -7011,13 +8048,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arpeggiated ripples carry the solo cello as it glides softly from 1-up through 7 and 3 before rising cleanly toward home."
+            "value": "Rippling arpeggios cradle the full cello arch from the opening glide through the soaring middle bridge to a tranquil swan cadence."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "左手用细腻的水波琵音铺开镜面湖水，大提琴先从高处 1↑→7→3 滑入湖心，再从 4→5→6 缓缓扬起飞向高音 1↑。"
+            "value": "竖琴与钢琴水波铺开静谧湖面，大提琴走完主部高音滑落、中段宽广攀升与尾声悠长滑翔整首结构。"
           }
         }
       }
@@ -7034,7 +8071,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浪漫与印象派公版"
+            "value": "浪漫与印象经典"
           }
         }
       }
@@ -7045,13 +8082,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sweeps from sustained 5 through a rising minor scale arc, shaping a deeply lyrical evening silhouette."
+            "value": "Presents the complete moonlit lakeside scene: main oboe-cello theme, soaring winged middle arch, and hushed misty coda."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "用微酸小调 5→1-2-3-4-5 勾勒出月夜下的宿命感，大提琴线条绵长深沉。"
+            "value": "从湖面竖琴水纹引出完整主旋律、双句高音展翼与沉静夜雾尾声，叙事层次饱满。"
           }
         }
       }
@@ -7062,13 +8099,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "P. I. Tchaikovsky (1876 PD) · Poignant moonlit minor theme"
+            "value": "Tchaikovsky 1876 Public Domain Complete · Moonlit Lake & Cello Poem"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "柴可夫斯基《天鹅湖》场景主题 1876 公版 · 宿命小调"
+            "value": "柴可夫斯基 1876 公版整曲 · 湖畔月夜与绵长弦咏"
           }
         }
       }
@@ -7079,13 +8116,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tchaikovsky: Swan Lake Scene"
+            "value": "Swan Lake Scene · Tchaikovsky"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "天鹅湖 · 柴可夫斯基"
+            "value": "天鹅湖场景主题 · 柴可夫斯基"
           }
         }
       }
@@ -7096,13 +8133,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Camille Saint-Saens (1886 PD) · Flowing harp ripples and singing cello"
+            "value": "Saint-Saëns 1886 Public Domain Complete · Rippling Harp & Singing Cello"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "圣桑《动物狂欢节》1886 公版 · 流动水波与深情大跳"
+            "value": "圣桑《动物狂欢节》1886 公版整曲 · 镜湖水波与大提琴长咏"
           }
         }
       }
@@ -7113,13 +8150,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saint-Saens: The Swan"
+            "value": "The Swan · Saint-Saëns"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "天鹅 · 圣桑"
+          }
+        }
+      }
+    },
+    "spec_vivaldi_winter_largo_cat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baroque & Classical"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "巴洛克与古典名作"
+          }
+        }
+      }
+    },
+    "spec_vivaldi_winter_largo_insight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written to evoke sitting peacefully beside a warm fire while rain patters outside: plucked harp drops cradle a radiant melody."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "维瓦尔第在乐谱上亲笔写下『窗外冬雨淅沥，屋内在炉火旁安静度日』——拨弦雨滴与宽广旋律温暖相拥。"
+          }
+        }
+      }
+    },
+    "spec_vivaldi_winter_largo_sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vivaldi 1725 Public Domain Complete · Rain Outside & Warm Hearth Within"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "《四季·冬》第二乐章 1725 公版整曲 · 窗外细雨与屋内暖炉"
+          }
+        }
+      }
+    },
+    "spec_vivaldi_winter_largo_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winter (Largo) · Vivaldi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冬 · 炉火广板 · 维瓦尔第"
           }
         }
       }
@@ -9866,6 +10971,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · %@"
+          }
+        }
+      }
+    },
+    "voice_celesta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celesta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星光八音盒"
+          }
+        }
+      }
+    },
+    "voice_cello": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cello"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大提琴"
+          }
+        }
+      }
+    },
+    "voice_harp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清澈竖琴"
+          }
+        }
+      }
+    },
+    "voice_piano": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Felt Piano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毛毡钢琴"
           }
         }
       }

@@ -77,3 +77,15 @@
   - `Chimmo/Views/TidestoneGuideSheet.swift`：拆除 3 处堆叠 `chimmoAtelierCard` 外框（含四维理念盒中盒卡片），统一为无框素宣编辑排版（`30pt` 呼吸间距、水墨下划线三段天光切换栏、统一 `TidestoneBrandCrestView` 品牌徽章与极细发丝分隔）。
   - `Chimmo/Views/ResonanceFieldView.swift`：冷启动 `OnboardingIntentSheet` 同步拆除 4 处堆叠卡片框线并升级为统一草原徽章 + 开放宣纸场景行；半屏 `acousticLayerTunerSheet` 去除冗余外框；首页重置按钮与行内节奏菜单（专注/番茄/白噪音）补齐 Apple HIG `44pt` 最小触控热区与完整 VoiceOver 朗读标签，并在主画布无障碍提示补齐「左右轻拂拨动天光」。
   - `ChimmoTests/TidestoneUpgradeTests.swift`：新增第 22 项终审封版单元测试 `testFinalADABlindAuditZenPurityAndAccessibilityMetrics`，锁死三段天光映射、四维平静技术理念零遗留词、六自然声与三模式完整本地化及 `44pt` 触控底线；全仓 12 道门禁与四审员盲审全部达成 Apple Design Awards 获奖封版标准。
+
+## 3. 三期工程：磨石 2.5D 沁透薄荷青瓷融合、40 首整曲室内乐互通与锁屏满幅媒体级重塑（2026-12-10 完成）
+
+### 3.1 三大获奖应用工程验收基准
+- **视觉材质与像素级绘本播放画布 — *Alto's Odyssey*（ADA）× *Monument Valley 2*（ADA）× *Portal*（ADA）**：
+  - 应用图标收敛为抽象化磨石 2.5D 沁透薄荷青瓷天光徽章（层叠草原天际线 + 三枚晨昏天光轨光珠 + 白瓷/深靛釉陶双声学鹅卵石，零具象卡通五官，`1024x1024` 8-bit 不透明 sRGB 昼/夜/染色三态对齐）；
+  - 全应用与官网注入磨石工坊标志性「沁透薄荷青瓷」（昼 `#F1F7F4` / `#FAFDFB` / `#216E61`，夜窑青 `#0A1315` / `#101E20` / `#7AD4C2`），升级四段瑞利薄荷青瓷天空 + 径向日晕、C1 连续三次贝塞尔丝滑流云、五层山脊受光金边、书法收尖填色芦苇叶与三缕羽状苇穗，以及 2.5D 柔光釉面咩哞双子。
+- **系统锁屏播放器、实时活动与首页曲库互通交互 — *Endel*（App Store Award）× *Apple Music Classical***：
+  - 锁屏封面由旧版 `320x320` 灰白画框缩略图升级为 `1024x1024` 100% 满幅无框高清草原天光绘本，消除锁屏双行重复「咩哞」前缀，接入真实整曲时长进度与系统前后切曲键（`<<` / `>>`），修复锁屏实时横幅白昼误显弯月与刺眼橙色按钮，统一为昼夜自适应薄荷青瓷毛玻璃；
+  - 将全部古典与原创曲目扩充打磨为 **40 首多乐段完整室内乐整曲**（`52s–98s`，古典巴洛克 10 首 + 浪漫印象派 20 首 + 原创写意 10 首），新增 `ChamberMusicPickerSheet` 薄荷青瓷选曲半屏抽屉，实现首页顶栏、三轨调音台、满屏静观与第二栏轻音乐馆 **100% 同源互通**。
+- **字体排版韵律与应用成熟度 — *Things 3*（ADA）× *(Not Boring) Weather*（ADA）**：
+  - 建立 `ChimmoTypography` 衬线字距（tracking）、行距与章节呼吸留白规范，全仓 669 键 `zh-Hans`/`en` 100% 双语对齐，并通过 `ComplianceAndExportTests` 与 `TidestoneUpgradeTests` 全套工程验收断言。

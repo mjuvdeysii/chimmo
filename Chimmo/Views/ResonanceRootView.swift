@@ -50,6 +50,11 @@ public struct ResonanceRootView: View {
         }
         .tint(palette.celadonAccent)
         .preferredColorScheme(vm.appearanceMode.colorScheme)
+        .sheet(isPresented: $vm.isMusicPickerPresented) {
+            ChamberMusicPickerSheet(vm: vm, palette: palette)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
         .sheet(isPresented: $vm.isHumSheetPresented) {
             HumResonanceSheet(vm: vm, capturePipeline: vm.capturePipeline, palette: palette)
                 .presentationDetents([.medium, .large])
@@ -93,7 +98,7 @@ public struct ResonanceRootView: View {
     }
 }
 
-/// Dock wrapper that feathers scrolling content cleanly behind the floating pill mini-bar and tab bar.
+/// Dock wrapper that feathers scrolling content cleanly behind the floating Mint-Celadon pill mini-bar.
 private struct ResonanceMiniBarDock: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
@@ -119,7 +124,7 @@ private struct ResonanceMiniBarDock: View {
     }
 }
 
-/// Compact floating pill playback bar shown on Library and Atelier tabs when Tidestone or Specimen is active.
+/// Compact floating Mint-Celadon porcelain playback bar shown on Library and Atelier tabs.
 private struct ResonanceMiniBar: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
@@ -132,28 +137,29 @@ private struct ResonanceMiniBar: View {
             Button {
                 vm.selectedTab = .field
             } label: {
-                HStack(spacing: 10) {
+                HStack(spacing: 11) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
                             .fill(seaAccent.opacity(palette.isNight ? 0.22 : 0.12))
-                            .frame(width: 36, height: 36)
+                            .frame(width: 38, height: 38)
                         TidestoneThreeStonesGlyph(
                             exposedCount: vm.currentTidestoneStage.exposedStoneCount,
                             accent: seaAccent,
                             submergedColor: palette.divider
                         )
-                        .frame(width: 22, height: 18)
+                        .frame(width: 22, height: 17)
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("\(vm.tidestoneStageHeadline) · \(vm.activeMasterTitle)")
+                        Text(vm.isSpecimenPlaying ? vm.activeMasterTitle : "\(vm.tidestoneStageHeadline) · \(vm.activeMasterTitle)")
                             .font(.system(.subheadline, design: .serif).weight(.bold))
+                            .tracking(0.2)
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                             .lineLimit(1)
 
-                        if vm.isSpecimenPlaying {
-                            Text(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))
+                        if vm.isSpecimenPlaying, let spec = vm.activeSpecimen {
+                            Text("\(spec.preferredVoice?.label ?? "室内乐") · \(spec.formattedDurationLabel) · \(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))")
                                 .font(.caption2.weight(.medium))
                                 .foregroundStyle(palette.secondaryInk)
                                 .lineLimit(1)
@@ -164,7 +170,7 @@ private struct ResonanceMiniBar: View {
                                     wave: vm.effectiveWaveLevel,
                                     music: vm.musicLevel,
                                     noiseColor: palette.celadonAccent,
-                                    waveColor: palette.homeAnchor,
+                                    waveColor: palette.harmonyWash,
                                     musicColor: palette.nightLampGold,
                                     trackColor: palette.insetStageSurface,
                                     barWidth: 3,
@@ -173,7 +179,7 @@ private struct ResonanceMiniBar: View {
                                 )
 
                                 Text(vm.tidestoneMode.title)
-                                    .font(.caption2.weight(.semibold))
+                                    .font(.system(size: 11, weight: .medium, design: .serif))
                                     .foregroundStyle(palette.secondaryInk)
                                     .lineLimit(1)
                             }
@@ -186,6 +192,21 @@ private struct ResonanceMiniBar: View {
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
             .accessibilityLabel(String(localized: "minibar_jump_vo", defaultValue: "返回聆听页"))
+
+            if vm.isSpecimenPlaying {
+                Button {
+                    vm.cycleSpecimenAudition(step: 1)
+                } label: {
+                    Image(systemName: "forward.end.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(seaAccent)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(palette.insetStageSurface.opacity(0.85)))
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                .frame(minWidth: 38, minHeight: ChimmoAffordance.minHitTarget)
+                .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
+            }
 
             Button {
                 if vm.isSpecimenPlaying {
@@ -212,10 +233,10 @@ private struct ResonanceMiniBar: View {
         .background {
             Capsule()
                 .fill(palette.cardSurface)
-                .shadow(color: palette.elevationShadow(dayOpacity: 0.12, nightOpacity: 0.40), radius: 14, y: 5)
+                .shadow(color: palette.elevationShadow(dayOpacity: 0.11, nightOpacity: 0.38), radius: 14, y: 5)
                 .overlay(
                     Capsule()
-                        .strokeBorder(seaAccent.opacity(palette.isNight ? 0.30 : 0.22), lineWidth: 1)
+                        .strokeBorder(seaAccent.opacity(palette.isNight ? 0.28 : 0.20), lineWidth: 1)
                 )
         }
     }
