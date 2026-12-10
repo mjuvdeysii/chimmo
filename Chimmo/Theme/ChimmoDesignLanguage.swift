@@ -701,9 +701,6 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
         let dark = palette.isNight
         let increased = (contrast == .increased)
         let resolvedTint = tint ?? palette.celadonAccent
-        let shape = isCapsule
-            ? AnyShape(Capsule())
-            : AnyShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
 
         let baseFill: Color = isSelected ? resolvedTint : palette.cardSurface
         let strokeColor: Color = {
@@ -726,47 +723,83 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
 
         content
             .background {
-                shape
-                    .fill(baseFill)
-                    .overlay {
-                        if !reduceTransparency {
-                            if isSelected {
-                                shape.fill(
-                                    LinearGradient(
-                                        colors: [
-                                            Color.white.opacity(dark ? 0.20 : 0.18),
-                                            Color.clear,
-                                            Color.black.opacity(dark ? 0.14 : 0.08)
-                                        ],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                            } else {
-                                shape.fill(
-                                    LinearGradient(
-                                        colors: [
-                                            Color.white.opacity(dark ? 0.08 : 0.85),
-                                            resolvedTint.opacity(dark ? 0.09 : 0.045)
-                                        ],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                            }
-                        }
-                    }
-                    .shadow(
-                        color: shadowColor,
-                        radius: isSelected ? 6.0 : 3.2,
-                        x: 0,
-                        y: isSelected ? 2.8 : 1.8
+                if isCapsule {
+                    keycapSurface(
+                        Capsule(),
+                        dark: dark,
+                        resolvedTint: resolvedTint,
+                        baseFill: baseFill,
+                        strokeColor: strokeColor,
+                        lineWidth: lineWidth,
+                        shadowColor: shadowColor
                     )
-                    .overlay {
-                        shape.strokeBorder(strokeColor, lineWidth: lineWidth)
-                    }
+                } else {
+                    keycapSurface(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous),
+                        dark: dark,
+                        resolvedTint: resolvedTint,
+                        baseFill: baseFill,
+                        strokeColor: strokeColor,
+                        lineWidth: lineWidth,
+                        shadowColor: shadowColor
+                    )
+                }
             }
-            .contentShape(shape)
+            .contentShape(
+                isCapsule
+                    ? AnyShape(Capsule())
+                    : AnyShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            )
+    }
+
+    private func keycapSurface<S: InsettableShape>(
+        _ shape: S,
+        dark: Bool,
+        resolvedTint: Color,
+        baseFill: Color,
+        strokeColor: Color,
+        lineWidth: CGFloat,
+        shadowColor: Color
+    ) -> some View {
+        shape
+            .fill(baseFill)
+            .overlay {
+                if !reduceTransparency {
+                    if isSelected {
+                        shape.fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(dark ? 0.20 : 0.18),
+                                    Color.clear,
+                                    Color.black.opacity(dark ? 0.14 : 0.08)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                    } else {
+                        shape.fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(dark ? 0.08 : 0.85),
+                                    resolvedTint.opacity(dark ? 0.09 : 0.045)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                    }
+                }
+            }
+            .shadow(
+                color: shadowColor,
+                radius: isSelected ? 6.0 : 3.2,
+                x: 0,
+                y: isSelected ? 2.8 : 1.8
+            )
+            .overlay {
+                shape.strokeBorder(strokeColor, lineWidth: lineWidth)
+            }
     }
 }
 

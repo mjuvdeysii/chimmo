@@ -122,10 +122,10 @@ public struct CharacterSoundTestView: View {
             (.taono, 320_000_000),
             (.plokko, 320_000_000),
             (.corllo, 520_000_000),
-            (.vielle, 340_000_000),
+            (.bomo, 340_000_000),
             (.corllo, 340_000_000),
             (.plokko, 340_000_000),
-            (.chimmo, 360_000_000),
+            (.doko, 360_000_000),
             (.taono, 860_000_000)
         ]
         chordTask = Task { @MainActor in
