@@ -160,6 +160,7 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public private(set) var activeSpecimen: MelodyDocument? = nil
     @Published public private(set) var isSpecimenPlaying: Bool = false
     @Published public private(set) var specimenElapsedSeconds: Double = 0.0
+    @Published public private(set) var ambientMusicElapsedSeconds: Double = 0.0
 
     @Published public var matchedHumHz: Double? = nil
     @Published public var humMatchMessage: String? = nil
@@ -1880,9 +1881,7 @@ public final class ResonanceViewModel: ObservableObject {
                     secondCounter += 1
                     if self.isResonancePlaying && secondCounter % 3 == 0 {
                         self.refreshHeadphonesState()
-                        if secondCounter % 15 == 0 {
-                            self.syncNowPlaying()
-                        }
+                        self.syncNowPlaying()
                         if self.hapticsEnabled && self.isNightLampPresented {
                             AcousticHapticsEngine.shared.playBrainwavePulse(intensity: 0.24)
                         }
@@ -2000,11 +1999,31 @@ public final class ResonanceViewModel: ObservableObject {
         startSpecimenAudition(nextDoc)
     }
 
-    public func startSpecimenAudition(_ document: MelodyDocument) {
-        pauseResonancePlayback()
+    public func seekSpecimenAudition(to targetSeconds: Double) {
+        guard let doc = activeSpecimen else { return }
+        let clamped = targetSeconds.isFinite ? max(0.0, min(max(0.0, doc.totalDuration - 0.5), targetSeconds)) : 0.0
+        startSpecimenAudition(doc, startOffsetSeconds: clamped)
+    }
+
+    public func seekAmbientMusic(to targetSeconds: Double) {
+        guard isResonancePlaying, !isSpecimenPlaying, musicLevel > 0.02 else { return }
+        let doc = currentAmbientSpecimen
+        let clamped = targetSeconds.isFinite ? max(0.0, min(max(0.0, doc.totalDuration - 0.5), targetSeconds)) : 0.0
+        updateAmbientMusicLoopForCurrentState(restartTrack: true, startOffsetSeconds: clamped)
+        syncNowPlaying()
+    }
+
+    public func startSpecimenAudition(_ document: MelodyDocument, startOffsetSeconds: Double = 0.0) {
+        if isResonancePlaying {
+            pauseResonancePlayback()
+        } else {
+            synth.softStopChamberVoices()
+        }
         prepareAudioEngineIfNeeded()
+        let totalDuration = max(2.0, document.totalDuration)
+        let startOffset = startOffsetSeconds.isFinite ? max(0.0, min(totalDuration - 0.25, startOffsetSeconds)) : 0.0
         activeSpecimen = document
-        specimenElapsedSeconds = 0.0
+        specimenElapsedSeconds = startOffset
         isSpecimenPlaying = true
         synth.setMusicMixGain(1.0)
         synth.applySpaceProfile(AcousticSpaceProfile.profile(for: document.scaleMode))
@@ -2022,12 +2041,22 @@ public final class ResonanceViewModel: ObservableObject {
             let notes = document.notes.sorted {
                 $0.displayOnset(grooveStrength: groove) < $1.displayOnset(grooveStrength: groove)
             }
-            let totalDuration = max(2.0, document.totalDuration)
 
-            let timelineStart = CACurrentMediaTime()
-            var nextNoteIdx = 0
-            var nextSpanIdx = 0
-            var lastElapsedWholeSec = -1
+            var nextNoteIdx = notes.firstIndex(where: { $0.displayOnset(grooveStrength: groove) >= startOffset - 0.01 }) ?? notes.count
+            var nextSpanIdx = spans.firstIndex(where: { $0.startTime >= startOffset - 0.01 }) ?? spans.count
+            if startOffset > 0.05, let activeSpan = spans.last(where: { $0.startTime < startOffset && $0.endTime > startOffset + 0.35 }) {
+                self.synth.playDiatonicChord(
+                    rootMIDI: document.rootMIDI,
+                    mode: document.scaleMode,
+                    chord: activeSpan.chord,
+                    texture: preferredTexture,
+                    spanDuration: max(0.75, activeSpan.endTime - startOffset),
+                    intensity: 0.64
+                )
+            }
+
+            let timelineStart = CACurrentMediaTime() - startOffset
+            var lastElapsedWholeSec = Int(startOffset) - 1
 
             while self.isSpecimenPlaying && !Task.isCancelled {
                 let elapsed = CACurrentMediaTime() - timelineStart
@@ -2035,6 +2064,9 @@ public final class ResonanceViewModel: ObservableObject {
                 if wholeSec != lastElapsedWholeSec {
                     lastElapsedWholeSec = wholeSec
                     self.specimenElapsedSeconds = min(totalDuration, elapsed)
+                    if wholeSec > 0 && wholeSec % 4 == 0 {
+                        self.syncNowPlaying()
+                    }
                 }
 
                 while nextSpanIdx < spans.count && spans[nextSpanIdx].startTime <= elapsed {
@@ -2144,7 +2176,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     // MARK: - Continuous Ambient Music Track Loop (Full 40-Piece Shared Repertoire)
 
-    private func updateAmbientMusicLoopForCurrentState(restartTrack: Bool) {
+    private func updateAmbientMusicLoopForCurrentState(restartTrack: Bool, startOffsetSeconds: Double = 0.0) {
         guard isResonancePlaying, !isSpecimenPlaying, musicLevel > 0.02 else {
             stopAmbientMusicLoop()
             return
@@ -2158,6 +2190,9 @@ public final class ResonanceViewModel: ObservableObject {
         guard ambientMusicTask == nil else { return }
 
         let document = currentAmbientSpecimen
+        let totalDuration = max(4.0, document.totalDuration)
+        var initialOffset = startOffsetSeconds.isFinite ? max(0.0, min(totalDuration - 0.4, startOffsetSeconds)) : 0.0
+        ambientMusicElapsedSeconds = initialOffset
         synth.applySpaceProfile(AcousticSpaceProfile.profile(for: document.scaleMode))
 
         ambientMusicTask = Task { @MainActor [weak self] in
@@ -2170,15 +2205,22 @@ public final class ResonanceViewModel: ObservableObject {
             let notes = document.notes.sorted {
                 $0.displayOnset(grooveStrength: groove) < $1.displayOnset(grooveStrength: groove)
             }
-            let totalDuration = max(4.0, document.totalDuration)
 
             while self.isResonancePlaying && !self.isSpecimenPlaying && self.musicLevel > 0.02 && !Task.isCancelled {
-                let cycleStart = CACurrentMediaTime()
-                var nextNoteIdx = 0
-                var nextSpanIdx = 0
+                let cycleOffset = initialOffset
+                initialOffset = 0.0
+                let cycleStart = CACurrentMediaTime() - cycleOffset
+                var nextNoteIdx = notes.firstIndex(where: { $0.displayOnset(grooveStrength: groove) >= cycleOffset - 0.01 }) ?? notes.count
+                var nextSpanIdx = spans.firstIndex(where: { $0.startTime >= cycleOffset - 0.01 }) ?? spans.count
+                var lastWhole = Int(cycleOffset) - 1
 
                 while self.isResonancePlaying && !self.isSpecimenPlaying && self.musicLevel > 0.02 && !Task.isCancelled {
                     let elapsed = CACurrentMediaTime() - cycleStart
+                    let whole = Int(elapsed)
+                    if whole != lastWhole {
+                        lastWhole = whole
+                        self.ambientMusicElapsedSeconds = min(totalDuration, max(0.0, elapsed))
+                    }
                     while nextSpanIdx < spans.count && spans[nextSpanIdx].startTime <= elapsed {
                         let span = spans[nextSpanIdx]
                         nextSpanIdx += 1
@@ -2239,6 +2281,7 @@ public final class ResonanceViewModel: ObservableObject {
         let hadTask = (ambientMusicTask != nil)
         ambientMusicTask?.cancel()
         ambientMusicTask = nil
+        ambientMusicElapsedSeconds = 0.0
         if hadTask {
             synth.softStopChamberVoices()
         }
@@ -2333,7 +2376,7 @@ public final class ResonanceViewModel: ObservableObject {
             onPlay: { [weak self] in
                 guard let self, !self.isResonancePlaying, !self.isSpecimenPlaying else { return }
                 if let spec = self.activeSpecimen {
-                    self.startSpecimenAudition(spec)
+                    self.startSpecimenAudition(spec, startOffsetSeconds: self.specimenElapsedSeconds)
                 } else {
                     self.startTidestoneSession()
                 }
@@ -2373,6 +2416,14 @@ public final class ResonanceViewModel: ObservableObject {
                 } else {
                     self.cycleBand(step: -1)
                 }
+            },
+            onSeek: { [weak self] targetTime in
+                guard let self else { return }
+                if self.isSpecimenPlaying {
+                    self.seekSpecimenAudition(to: targetTime)
+                } else if self.tidestoneMode == .whiteNoise && self.sleepTimerMinutes == nil && self.musicLevel > 0.02 {
+                    self.seekAmbientMusic(to: targetTime)
+                }
             }
         )
     }
@@ -2382,6 +2433,9 @@ public final class ResonanceViewModel: ObservableObject {
             nowPlaying.clearNowPlayingInfo()
             return
         }
+
+        let isUntimedAmbientMusic = (!isSpecimenPlaying && tidestoneMode == .whiteNoise && sleepTimerMinutes == nil && musicLevel > 0.02)
+
         let duration: Double? = {
             if isSpecimenPlaying, let spec = activeSpecimen {
                 return spec.totalDuration
@@ -2389,8 +2443,15 @@ public final class ResonanceViewModel: ObservableObject {
             if tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused) {
                 return tidestonePhaseDurationSeconds
             }
-            return sleepTimerMinutes.map { Double($0 * 60) }
+            if let mins = sleepTimerMinutes {
+                return Double(mins * 60)
+            }
+            if isUntimedAmbientMusic {
+                return currentAmbientSpecimen.totalDuration
+            }
+            return nil
         }()
+
         let elapsed: Double? = {
             if isSpecimenPlaying {
                 return specimenElapsedSeconds
@@ -2398,27 +2459,69 @@ public final class ResonanceViewModel: ObservableObject {
             if tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused) {
                 return max(0.0, tidestonePhaseDurationSeconds - Double(tidestoneRemainingSeconds))
             }
-            return duration.map { max(0.0, $0 - Double(sleepRemainingSeconds)) }
+            if let mins = sleepTimerMinutes {
+                return max(0.0, Double(mins * 60) - Double(sleepRemainingSeconds))
+            }
+            if isUntimedAmbientMusic {
+                return ambientMusicElapsedSeconds
+            }
+            return nil
         }()
+
         let isNight = resolvedDarkMode
         let brandShort = String(localized: "ts_brand_short", defaultValue: "咩哞")
+
+        // Non-redundant editorial metadata hierarchy benchmarked to Apple Music Classical x Endel
+        let lockTitle: String = {
+            if isSpecimenPlaying, let spec = activeSpecimen {
+                return spec.title
+            }
+            if musicLevel > 0.02 {
+                if noiseLevel > 0.02 {
+                    return "\(currentAmbientSpecimen.shortDisplayTitle) · \(washKind.title)"
+                }
+                return currentAmbientSpecimen.title
+            }
+            if let preset = activePreset {
+                return preset.title
+            }
+            if !pureAmbientWashOnly && effectiveWaveLevel > 0.02 {
+                return "\(washKind.title) · \(selectedBand.shortActionLabel)"
+            }
+            return "\(washKind.title) · \(currentTidestoneStage.title)"
+        }()
+
         let artistLine: String = {
             if isSpecimenPlaying, let spec = activeSpecimen {
-                return "\(brandShort) · \(spec.preferredVoice?.label ?? "室内乐") · \(spec.formattedDurationLabel)"
+                let voiceName = spec.preferredVoice?.label ?? String(localized: "voice_piano", defaultValue: "毛毡钢琴")
+                return "\(voiceName) · \(spec.composerBadgeLabel) · \(brandShort)"
             }
-            return "\(brandShort) · \(tidestoneStageHeadline) · \(tidestoneMode.title)"
+            if tidestoneMode == .whiteNoise {
+                if musicLevel > 0.02 {
+                    let voiceName = currentAmbientSpecimen.preferredVoice?.label ?? String(localized: "voice_piano", defaultValue: "毛毡钢琴")
+                    return "\(brandShort) · \(voiceName) · \(currentAmbientSpecimen.composerBadgeLabel)"
+                }
+                return "\(brandShort) · \(String(localized: "np_offline_nature", defaultValue: "纯离线自然声景"))"
+            }
+            return "\(brandShort) · \(currentTidestoneStage.title) · \(tidestoneMode.title)"
         }()
+
+        let albumLine: String = isSpecimenPlaying
+            ? String(localized: "archive_nav_title", defaultValue: "40 首完整室内乐")
+            : tidestoneMode.title
+
         nowPlaying.updateNowPlaying(
-            title: activeMasterTitle,
+            title: lockTitle,
             artist: artistLine,
-            bandLabel: tidestoneMode.title,
+            bandLabel: albumLine,
             isPlaying: isResonancePlaying || isSpecimenPlaying,
             durationSeconds: duration,
             elapsedSeconds: elapsed,
             accentHex: isNight ? 0x7AD4C2 : 0x216E61,
             isNight: isNight,
             ebbProgress: tidestoneEbbProgress,
-            wash: TidestoneWashDescriptor(rawValue: washKind.rawValue) ?? .kilnOvertone
+            wash: TidestoneWashDescriptor(rawValue: washKind.rawValue) ?? .kilnOvertone,
+            canScrubPosition: isSpecimenPlaying || isUntimedAmbientMusic
         )
     }
 }

@@ -189,7 +189,7 @@ public struct ChordSpan: Identifiable, Equatable, Sendable {
 
 public enum TheoryLensEngine {
 
-    /// 为当前旋律自动划分 4 个视觉清晰的和弦光带区间（支持用户手动覆写任意一拍的和弦）
+    /// 为整首室内乐按乐句小节自适应划分连续和弦伴奏区间（让 54–92 秒完整曲目全程拥有温润复调低音与琶音托底）
     public static func buildChordSpans(
         document: MelodyDocument,
         preset: ChordProgressionPreset,
@@ -198,9 +198,13 @@ public enum TheoryLensEngine {
         guard preset != .off else { return [] }
 
         let total = max(3.2, document.totalDuration)
-        let spanCount = 4
+        let safeBPM = document.bpm.isFinite ? max(44.0, min(144.0, document.bpm)) : 72.0
+        let barSeconds = max(2.4, min(4.2, (60.0 / safeBPM) * 4.0))
+        let spanCount = total <= 14.0 ? 4 : max(6, min(44, Int((total / barSeconds).rounded())))
         let step = total / Double(spanCount)
         var spans: [ChordSpan] = []
+        spans.reserveCapacity(spanCount)
+        var previousChord: DiatonicChord? = nil
 
         for i in 0..<spanCount {
             let s = Double(i) * step
@@ -209,23 +213,32 @@ public enum TheoryLensEngine {
             if let custom = overrides[i] {
                 chord = custom
             } else if preset == .autoMatch {
-                chord = inferBestChord(in: document, from: s, to: e, spanIndex: i, totalSpans: spanCount)
+                chord = inferBestChord(
+                    in: document,
+                    from: s,
+                    to: e,
+                    spanIndex: i,
+                    totalSpans: spanCount,
+                    previousChord: previousChord
+                )
             } else {
                 let seq = preset.sequence
                 chord = seq[i % max(1, seq.count)]
             }
+            previousChord = chord
             spans.append(ChordSpan(id: i, startTime: s, endTime: e, chord: chord))
         }
         return spans
     }
 
-    /// 根据区间内的旋律音级自动挑选包含最多旋律音的调内三和弦
+    /// 根据每个小节内的旋律音级、乐句呼吸与终止式（Cadence）挑选最贴合的调内三和弦
     private static func inferBestChord(
         in document: MelodyDocument,
         from start: Double,
         to end: Double,
         spanIndex: Int,
-        totalSpans: Int
+        totalSpans: Int,
+        previousChord: DiatonicChord?
     ) -> DiatonicChord {
         let notesInSpan = document.notes.filter { bead in
             let t = bead.displayOnset(grooveStrength: document.grooveStrength)
@@ -233,27 +246,40 @@ public enum TheoryLensEngine {
         }
 
         if notesInSpan.isEmpty {
-            let fallback: [DiatonicChord] = [.I, .IV, .V, .I]
+            let fallback: [DiatonicChord] = [.I, .vi, .IV, .V]
             return fallback[spanIndex % fallback.count]
         }
 
         let candidates: [DiatonicChord] = [.I, .IV, .V, .vi, .ii, .iii]
         var bestChord: DiatonicChord = .I
-        var bestScore = -1.0
+        var bestScore = -1_000.0
+        let isOpening = (spanIndex == 0)
+        let isFinalCadence = (spanIndex == totalSpans - 1)
+        let isSectionCadence = (totalSpans >= 8 && (spanIndex + 1) % 8 == 0)
+        let isPenultimate = (spanIndex == totalSpans - 2)
 
         for cand in candidates {
             var score = 0.0
-            for note in notesInSpan {
+            for (nIdx, note) in notesInSpan.enumerated() {
+                let weight = (nIdx == 0 ? 1.35 : 1.0) * max(0.45, min(1.8, note.durationBeats))
                 if cand.chordToneDegrees.contains(note.degree) {
-                    score += 2.0
+                    score += 2.0 * weight
                     if note.degree == cand.rootDegree {
-                        score += 0.6
+                        score += 0.65 * weight
                     }
                 }
             }
-            // 结尾小节自然偏爱 I 或 vi 落点
-            if spanIndex == totalSpans - 1 && (cand == .I || cand == .vi) {
-                score += 0.5
+            if isOpening && (cand == .I || cand == .vi) {
+                score += 0.9
+            }
+            if isPenultimate && (cand == .V || cand == .IV || cand == .ii) {
+                score += 0.85
+            }
+            if (isFinalCadence || isSectionCadence) && (cand == .I || cand == .vi) {
+                score += 1.25
+            }
+            if let prev = previousChord, prev == cand && notesInSpan.count >= 2 && !isFinalCadence {
+                score -= 0.72
             }
             if score > bestScore {
                 bestScore = score

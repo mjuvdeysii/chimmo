@@ -930,4 +930,106 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(hiResLock.size.height * hiResLock.scale, 1024.0, accuracy: 0.5)
         #endif
     }
+
+    func testPhaseIVAdaptivePolyphonySpecimenSeekingLiveActivitySyncAndCeladonKeepsakes() throws {
+        // 1. Short phrases (<= 14s) preserve classic 4-span harmonization while full-length 40 works get continuous measure-aligned chord phrasing
+        let shortPhrase = MelodyDocument(
+            title: "Short Phrase",
+            subtitle: "4-Bar Test",
+            bpm: 72.0,
+            rootMIDI: 60,
+            scaleMode: .major,
+            notes: [
+                MelodyNote(degree: 1, octaveOffset: 0, startTime: 0.0, duration: 2.0),
+                MelodyNote(degree: 3, octaveOffset: 0, startTime: 3.0, duration: 2.0),
+                MelodyNote(degree: 5, octaveOffset: 0, startTime: 6.0, duration: 2.0),
+                MelodyNote(degree: 1, octaveOffset: 0, startTime: 9.0, duration: 2.5)
+            ]
+        )
+        XCTAssertEqual(TheoryLensEngine.buildChordSpans(document: shortPhrase, preset: .autoMatch).count, 4)
+
+        for doc in SpecimenLibrary.all {
+            let spans = TheoryLensEngine.buildChordSpans(document: doc, preset: .autoMatch)
+            XCTAssertGreaterThanOrEqual(spans.count, 12, "Full-length piece \(doc.title) must have continuous measure-level chord phrasing")
+            XCTAssertLessThanOrEqual(spans.count, 44)
+            let firstSpan = try XCTUnwrap(spans.first)
+            let lastSpan = try XCTUnwrap(spans.last)
+            XCTAssertEqual(firstSpan.startTime, 0.0, accuracy: 0.001)
+            XCTAssertEqual(lastSpan.endTime, doc.totalDuration, accuracy: 0.01)
+            for idx in 0..<spans.count {
+                let dur = spans[idx].endTime - spans[idx].startTime
+                XCTAssertGreaterThan(dur, 1.2)
+                XCTAssertLessThanOrEqual(dur, 6.0, "Chord span in \(doc.title) must never leave 15s dead harmonic gaps")
+                if idx > 0 {
+                    XCTAssertEqual(spans[idx].startTime, spans[idx - 1].endTime, accuracy: 0.001)
+                }
+            }
+        }
+
+        // 2. Interactive specimen audition seeking & clamping (supports Lock Screen scrubbing & picker slider)
+        let suiteName = "app.chimmo.tests.phase4.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
+        let claire = try XCTUnwrap(SpecimenLibrary.all.first(where: { $0.specimenKey == "debussy_clair" }))
+        vm.startSpecimenAudition(claire, startOffsetSeconds: 24.5)
+        XCTAssertTrue(vm.isSpecimenPlaying)
+        XCTAssertEqual(vm.specimenElapsedSeconds, 24.5, accuracy: 0.5)
+
+        vm.seekSpecimenAudition(to: 42.0)
+        XCTAssertTrue(vm.isSpecimenPlaying)
+        XCTAssertEqual(vm.specimenElapsedSeconds, 42.0, accuracy: 0.5)
+
+        vm.seekSpecimenAudition(to: .nan)
+        XCTAssertEqual(vm.specimenElapsedSeconds, 0.0, accuracy: 0.5)
+
+        vm.seekSpecimenAudition(to: 9999.0)
+        XCTAssertLessThanOrEqual(vm.specimenElapsedSeconds, claire.totalDuration)
+        vm.stopSpecimenPlayback()
+        XCTAssertFalse(vm.isSpecimenPlaying)
+
+        // 3. Live Activity ContentState round-trips manualScrubProgress & isNightAppearance (zero Day/Night sun-vs-moon mismatch)
+        let contentDay = TidestoneActivityAttributes.ContentState(
+            modeRawValue: TidestoneMode.focus.rawValue,
+            phaseRawValue: TidestoneSessionPhase.pausedEbb.rawValue,
+            focusMinutes: 25,
+            restMinutes: 5,
+            pomodoroCycleIndex: 1,
+            phaseStartEpoch: 1_800_000_000,
+            phaseDurationSeconds: 1500,
+            pausedRemainingSeconds: 690,
+            manualScrubProgress: 0.54,
+            washRawValue: AcousticWashKind.kilnOvertone.rawValue,
+            isPlayingAudio: false,
+            completedTidesToday: 2,
+            isNightAppearance: false
+        )
+        let sharedDay = contentDay.asSharedState
+        XCTAssertFalse(sharedDay.isNightAppearance)
+        XCTAssertEqual(sharedDay.manualScrubProgress, 0.54, accuracy: 0.001)
+        XCTAssertEqual(sharedDay.ebbProgress(at: Date(timeIntervalSince1970: 1_800_000_810)), 0.54, accuracy: 0.01)
+
+        // 4. Canvas v3.0 distant prairie sky birds & close-foreground parallax reeds invariants + Mint-Celadon exporters
+        XCTAssertEqual(MeadowSkylightScene.deterministicSkyBirds.count, 3)
+        XCTAssertEqual(MeadowSkylightScene.deterministicForeFramingReeds.count, 6)
+
+        #if canImport(UIKit)
+        for night in [false, true] {
+            let card = ResonanceCardExporter.buildCardImage(
+                spec: .init(
+                    band: .alpha,
+                    beatHz: 10.0,
+                    carrierHz: 174.0,
+                    washKind: .breezePink,
+                    presetTitle: "山风 · 月光",
+                    totalMinutes: 25,
+                    isNight: night
+                )
+            )
+            XCTAssertEqual(card.size.width * card.scale, 1080.0, accuracy: 0.5)
+            XCTAssertEqual(card.size.height * card.scale, 1350.0, accuracy: 0.5)
+        }
+        #endif
+    }
 }

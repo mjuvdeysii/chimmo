@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Kiln Atelier Tab (Tab 3):
 /// Listening insights, unified appearance & haptics controls, Tidestone guide & keepsake tools,
-/// 7-member chamber room, and non-medical legal disclosures.
+/// and non-medical legal disclosures — dressed in editorial serif rhythm and Mosto Works Mint-Celadon.
 public struct AtelierSettingsView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -44,7 +44,7 @@ public struct AtelierSettingsView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
-                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning) ? 48 : 34)
+                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning) ? 54 : 36)
                 }
             }
             .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
@@ -97,13 +97,13 @@ public struct AtelierSettingsView: View {
             Text(snap.totalMinutes > 0
                  ? reflection
                  : String(localized: "atelier_footprint_empty", defaultValue: "开始聆听后，这里会自动记录你每天的陪伴时长。"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .serif))
+                .lineSpacing(3.6)
                 .foregroundStyle(palette.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
 
             VStack(spacing: 10) {
                 ZStack(alignment: .bottom) {
-                    // Subtle mokuhanga horizontal intertidal water gouges behind the 7-day stone columns
                     Canvas { ctx, size in
                         let waterlineY = size.height - 25
                         var horizon = Path()
@@ -151,7 +151,6 @@ public struct AtelierSettingsView: View {
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.75)
 
-                                // Hand-carved intertidal tide-stone monolith with subtle waterline foam crest
                                 ZStack(alignment: .bottom) {
                                     UnevenRoundedRectangle(
                                         topLeadingRadius: 12,
@@ -200,7 +199,7 @@ public struct AtelierSettingsView: View {
                                 .fill(band.accentColor(isNight: palette.isNight))
                                 .frame(width: 6, height: 6)
                             Text(band.shortActionLabel)
-                                .font(.caption2.weight(.medium))
+                                .font(.system(size: 11, weight: .medium, design: .serif))
                                 .foregroundStyle(palette.secondaryInk)
                                 .lineLimit(1)
                         }
@@ -216,13 +215,13 @@ public struct AtelierSettingsView: View {
             if type >= .xxLarge {
                 VStack(spacing: 8) {
                     statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
-                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "完成专注"), accent: palette.homeAnchor)
+                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "完成专注"), accent: palette.harmonyWash)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             } else {
                 HStack(spacing: 10) {
                     statTile(value: "\(snap.totalMinutes)", label: String(localized: "stat_minutes", defaultValue: "累计分钟"), accent: accent)
-                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "完成专注"), accent: palette.homeAnchor)
+                    statTile(value: "\(snap.sessionsCompleted)", label: String(localized: "ts_stat_tides", defaultValue: "完成专注"), accent: palette.harmonyWash)
                     statTile(value: "\(snap.frissonReleasesCount)", label: String(localized: "stat_frisson", defaultValue: "即兴琴声"), accent: palette.nightLampGold)
                 }
             }
@@ -232,7 +231,7 @@ public struct AtelierSettingsView: View {
                     showResetConfirmation = true
                 } label: {
                     Text(String(localized: "atelier_reset_stats", defaultValue: "重置本机聆听统计"))
-                        .font(.caption.weight(.semibold))
+                        .font(.system(.caption, design: .serif).weight(.semibold))
                         .foregroundStyle(palette.secondaryInk)
                         .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
                 }
@@ -258,7 +257,8 @@ public struct AtelierSettingsView: View {
                 .font(.system(.title3, design: .serif).weight(.bold).monospacedDigit())
                 .foregroundStyle(accent)
             Text(label)
-                .font(.caption2.weight(.medium))
+                .font(.system(size: 11, weight: .medium, design: .serif))
+                .tracking(0.2)
                 .foregroundStyle(palette.secondaryInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.78)
@@ -269,7 +269,7 @@ public struct AtelierSettingsView: View {
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(palette.insetStageSurface))
     }
 
-    // MARK: - Offline Tide Postcard Herbarium Collection (`潮笺收藏册`)
+    // MARK: - Offline Meadow Keepsake Gallery (`草甸留影 · 一段时光`)
 
     private func postcardHerbariumSection(accent: Color) -> some View {
         let records = vm.stats.snapshot.savedPostcards
@@ -278,7 +278,7 @@ public struct AtelierSettingsView: View {
                 title: String(localized: "ts_postcard_sheet_title", defaultValue: "草甸留影 · 一段时光"),
                 detail: "\(records.count)",
                 isNight: palette.isNight,
-                tint: palette.homeAnchor
+                tint: accent
             )
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -305,6 +305,7 @@ public struct AtelierSettingsView: View {
 
                                 Text(record.stage.title)
                                     .font(.system(.caption, design: .serif).weight(.bold))
+                                    .tracking(0.3)
                                     .foregroundStyle(palette.primaryInk)
                                     .lineLimit(1)
 
@@ -314,12 +315,12 @@ public struct AtelierSettingsView: View {
                                     .lineLimit(1)
 
                                 Text(record.createdAt, style: .date)
-                                    .font(.system(size: 10, design: .rounded).monospacedDigit())
+                                    .font(.system(size: 10, design: .serif).monospacedDigit())
                                     .foregroundStyle(palette.secondaryInk.opacity(0.75))
                                     .lineLimit(1)
                             }
                             .padding(9)
-                            .frame(width: 148)
+                            .frame(width: 150)
                             .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner)
                         }
                         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
@@ -345,6 +346,7 @@ public struct AtelierSettingsView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(String(localized: "atelier_theme_label", defaultValue: "昼夜外观主题"))
                     .font(.system(.subheadline, design: .serif).weight(.bold))
+                    .tracking(0.25)
                     .foregroundStyle(palette.primaryInk)
 
                 let modeCards = ForEach(ChimmoAppearanceMode.allCases) { mode in
@@ -358,6 +360,7 @@ public struct AtelierSettingsView: View {
                                 .font(.caption.weight(.semibold))
                             Text(mode.badgeText)
                                 .font(.system(.caption, design: .serif).weight(.bold))
+                                .tracking(0.2)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.78)
                         }
@@ -387,13 +390,15 @@ public struct AtelierSettingsView: View {
                 Divider().overlay(palette.divider)
 
                 Toggle(isOn: $vm.hapticsEnabled) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(String(localized: "atelier_haptics_title", defaultValue: "触觉反馈"))
                             .font(.system(.subheadline, design: .serif).weight(.bold))
+                            .tracking(0.2)
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                         Text(String(localized: "atelier_haptics_sub", defaultValue: "切换心情、拨动天光或进入新阶段时轻柔振动"))
-                            .font(.caption)
+                            .font(.system(.caption, design: .serif))
+                            .lineSpacing(3.0)
                             .foregroundStyle(palette.secondaryInk)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -404,13 +409,15 @@ public struct AtelierSettingsView: View {
                 Divider().overlay(palette.divider)
 
                 Toggle(isOn: $vm.tidalMilestoneChimesEnabled) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(String(localized: "atelier_chimes_title", defaultValue: "天光阶段泛音"))
                             .font(.system(.subheadline, design: .serif).weight(.bold))
+                            .tracking(0.2)
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                         Text(String(localized: "atelier_chimes_sub", defaultValue: "天光过半与暮合收尾时轻响一缕不惊扰的毛毡泛音"))
-                            .font(.caption)
+                            .font(.system(.caption, design: .serif))
+                            .lineSpacing(3.0)
                             .foregroundStyle(palette.secondaryInk)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -513,15 +520,17 @@ public struct AtelierSettingsView: View {
                     .frame(width: 18, height: 18)
             }
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.system(.subheadline, design: .serif).weight(.semibold))
+                    .tracking(0.2)
                     .foregroundStyle(palette.primaryInk)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
-                    .font(.caption)
+                    .font(.system(.caption, design: .serif))
+                    .lineSpacing(2.8)
                     .foregroundStyle(palette.secondaryInk)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -551,29 +560,31 @@ public struct AtelierSettingsView: View {
                         .accessibilityLabel("磨石工坊 · Mosto Works")
                     Spacer(minLength: 0)
                     Text(String(localized: "atelier_studio_badge", defaultValue: "出品厂牌"))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(palette.secondaryInk)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
+                        .font(.system(.caption2, design: .serif).weight(.semibold))
+                        .tracking(0.3)
+                        .foregroundStyle(palette.celadonAccent)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3.5)
                         .background(
                             Capsule().fill(palette.insetStageSurface)
                         )
                 }
 
                 Text(String(localized: "atelier_studio_desc", defaultValue: "这里是 Otto 学会用声音哄人入睡的声波山谷，由磨石工坊出品；同门作品包括《摸索台灯》与《Mosto 键盘》。"))
-                    .font(.caption)
+                    .font(.system(.caption, design: .serif))
+                    .lineSpacing(3.6)
                     .foregroundStyle(palette.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: 14) {
+                HStack(spacing: 16) {
                     if let studioURL = URL(string: "https://mostoworks.com/") {
                         Link(destination: studioURL) {
                             HStack(spacing: 4) {
                                 Text(String(localized: "atelier_studio_site", defaultValue: "官方网站"))
                                 Image(systemName: "arrow.up.right").imageScale(.small)
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.system(.caption, design: .serif).weight(.semibold))
                             .foregroundStyle(palette.celadonAccent)
                             .padding(.vertical, 6)
                         }
@@ -584,7 +595,7 @@ public struct AtelierSettingsView: View {
                                 Text(String(localized: "atelier_studio_support", defaultValue: "用户支持"))
                                 Image(systemName: "envelope").imageScale(.small)
                             }
-                            .font(.caption.weight(.semibold))
+                            .font(.system(.caption, design: .serif).weight(.semibold))
                             .foregroundStyle(palette.celadonAccent)
                             .padding(.vertical, 6)
                         }
@@ -592,16 +603,18 @@ public struct AtelierSettingsView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .padding(14)
+            .padding(16)
             .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
 
             VStack(spacing: 6) {
                 TidestoneBrandCrestView(isNight: palette.isNight, size: 28)
                 Text(appVersionLabel)
-                    .font(.caption2.weight(.medium))
+                    .font(.system(.caption2, design: .serif).weight(.medium))
+                    .tracking(0.25)
                     .foregroundStyle(palette.secondaryInk)
                 Text("© 2026 磨石工坊 · Mosto Works")
-                    .font(.caption2)
+                    .font(.system(.caption2, design: .serif))
+                    .tracking(0.25)
                     .foregroundStyle(palette.secondaryInk.opacity(0.7))
             }
             .frame(maxWidth: .infinity)
@@ -700,12 +713,12 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 8) {
                                 Text(record.createdAt, style: .date)
-                                    .font(.system(.caption2, design: .rounded).monospacedDigit().weight(.semibold))
+                                    .font(.system(.caption2, design: .serif).monospacedDigit().weight(.semibold))
                                     .foregroundStyle(palette.secondaryInk)
                                 Text("·")
                                     .foregroundStyle(palette.secondaryInk.opacity(0.5))
                                 Text(record.soundTitle)
-                                    .font(.caption2.weight(.medium))
+                                    .font(.system(.caption2, design: .serif).weight(.medium))
                                     .foregroundStyle(palette.secondaryInk)
                                     .lineLimit(1)
                                 Spacer(minLength: 4)
@@ -718,7 +731,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                     Text(isEditingNote
                                          ? String(localized: "action_cancel", defaultValue: "取消")
                                          : String(localized: "ts_postcard_edit_note_btn", defaultValue: "编辑手记"))
-                                        .font(.caption.weight(.semibold))
+                                        .font(.system(.caption, design: .serif).weight(.semibold))
                                         .foregroundStyle(accent)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
@@ -746,7 +759,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
 
                                     HStack {
                                         Text("\(draftInscription.count)/80")
-                                            .font(.caption2.monospacedDigit())
+                                            .font(.system(.caption2, design: .serif).monospacedDigit())
                                             .foregroundStyle(palette.secondaryInk.opacity(0.75))
                                         Spacer()
                                         Button {
@@ -757,7 +770,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                             feedbackMessage = String(localized: "ts_postcard_note_updated", defaultValue: "手记已更新，并已重新渲染 1200×1540 高清留影")
                                         } label: {
                                             Text(String(localized: "ts_postcard_save_note_btn", defaultValue: "保存手记"))
-                                                .font(.caption.weight(.bold))
+                                                .font(.system(.caption, design: .serif).weight(.bold))
                                                 .foregroundStyle(palette.contrastInkOnAccent)
                                                 .padding(.horizontal, 14)
                                                 .padding(.vertical, 7)
@@ -769,6 +782,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                             } else if !record.inscription.isEmpty {
                                 Text(record.inscription)
                                     .font(.system(.subheadline, design: .serif))
+                                    .lineSpacing(3.6)
                                     .foregroundStyle(palette.primaryInk)
                                     .fixedSize(horizontal: false, vertical: true)
                             } else {
@@ -782,7 +796,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
 
                         if let feedbackMessage {
                             Text(feedbackMessage)
-                                .font(.caption.weight(.semibold))
+                                .font(.system(.caption, design: .serif).weight(.semibold))
                                 .foregroundStyle(accent)
                                 .multilineTextAlignment(.center)
                         }
@@ -827,7 +841,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                             showDeleteConfirmation = true
                         } label: {
                             Text(String(localized: "ts_postcard_delete_btn", defaultValue: "删除此留影"))
-                                .font(.caption.weight(.semibold))
+                                .font(.system(.caption, design: .serif).weight(.semibold))
                                 .foregroundStyle(Color.red.opacity(0.85))
                                 .frame(maxWidth: .infinity, minHeight: ChimmoAffordance.minHitTarget)
                         }
@@ -852,6 +866,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                     Button(String(localized: "action_done", defaultValue: "完成")) {
                         dismiss()
                     }
+                    .font(.system(.subheadline, design: .serif).weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)
                 }
             }
@@ -887,7 +902,7 @@ private struct KeepsakeGalleryLightboxView: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            Color(hex: 0x0B0E13).ignoresSafeArea()
+            Color(hex: 0x091113).ignoresSafeArea()
 
             Image(uiImage: image)
                 .resizable()

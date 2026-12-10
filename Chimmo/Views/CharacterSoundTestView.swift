@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Interactive 7-member note friends room (Otto's Acoustic Valley):
-/// Plain-language welcome, one-tap triad harmony audition, and clean 2-column sculptural tiles.
+/// Editorial serif typography, Mosto Works Mint-Celadon accents, one-tap triad harmony audition,
+/// and clean 2-column sculptural porcelain tiles.
 public struct CharacterSoundTestView: View {
     public let palette: ChimmoPalette
     public var onAuditionMember: (ChimmoMember) -> Void
@@ -23,20 +24,24 @@ public struct CharacterSoundTestView: View {
     }
 
     public var body: some View {
+        let seaAccent = palette.celadonAccent
+
         ZStack {
-            AmbientPaperBackdrop(palette: palette)
+            AmbientPaperBackdrop(palette: palette, tint: seaAccent)
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: 16) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 10) {
+                VStack(spacing: 18) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 11) {
                             KilnDuoBrandCrestView(palette: palette, size: 30)
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(String(localized: "guild_header_title", defaultValue: "Otto 来时的声波山谷 · 七位音符朋友"))
-                                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                                    .font(.system(.subheadline, design: .serif).weight(.bold))
+                                    .tracking(0.3)
                                     .foregroundStyle(palette.primaryInk)
                                 Text(String(localized: "guild_header_sub", defaultValue: "轻点任意一位听它的毛毡琴声，连点几位就能自己弹出一段舒缓旋律。"))
-                                    .font(.caption)
+                                    .font(.system(.caption, design: .serif))
+                                    .lineSpacing(3.5)
                                     .foregroundStyle(palette.secondaryInk)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -46,21 +51,29 @@ public struct CharacterSoundTestView: View {
                         Button {
                             auditionWelcomeTriad()
                         } label: {
-                            HStack(spacing: 6) {
+                            HStack(spacing: 7) {
                                 Image(systemName: "play.fill")
                                     .font(.caption.weight(.bold))
                                 Text(String(localized: "guild_play_triad", defaultValue: "合奏一段温柔和弦（Do · Mi · Sol）"))
-                                    .font(.system(.caption, design: .rounded).weight(.bold))
+                                    .font(.system(.caption, design: .serif).weight(.bold))
+                                    .tracking(0.35)
                             }
                             .foregroundStyle(palette.contrastInkOnAccent)
                             .frame(maxWidth: .infinity)
                             .frame(minHeight: ChimmoAffordance.minHitTarget)
-                            .background(Capsule().fill(palette.homeAnchor))
+                            .background(
+                                Capsule()
+                                    .fill(seaAccent)
+                                    .overlay(
+                                        Capsule()
+                                            .strokeBorder(Color.white.opacity(palette.isNight ? 0.16 : 0.32), lineWidth: 0.8)
+                                    )
+                            )
                         }
                         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
                     }
-                    .padding(16)
-                    .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: palette.homeAnchor)
+                    .padding(18)
+                    .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: seaAccent)
 
                     let columns = type >= .xxLarge
                         ? [GridItem(.flexible())]
@@ -75,9 +88,9 @@ public struct CharacterSoundTestView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 12)
-                .padding(.bottom, 28)
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
+                .padding(.bottom, 30)
             }
         }
         .navigationTitle(String(localized: "guild_nav_title", defaultValue: "音符朋友的室内乐房"))
@@ -116,7 +129,7 @@ public struct CharacterSoundTestView: View {
         return Button {
             triggerMember(member)
         } label: {
-            VStack(spacing: 8) {
+            VStack(spacing: 9) {
                 ZStack {
                     if let age = rippleAge {
                         Canvas { ctx, size in
@@ -147,24 +160,26 @@ public struct CharacterSoundTestView: View {
                 }
                 .frame(height: 70)
 
-                VStack(spacing: 2) {
-                    HStack(spacing: 4) {
+                VStack(spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
                         Text("\(member.degree)")
-                            .font(.system(.caption, design: .rounded).weight(.heavy).monospacedDigit())
+                            .font(.system(.caption, design: .serif).weight(.bold).monospacedDigit())
                             .foregroundStyle(accent)
                         Text(member.solfege)
-                            .font(.system(.subheadline, design: .rounded).weight(.bold))
+                            .font(.system(.subheadline, design: .serif).weight(.bold))
+                            .tracking(0.3)
                             .foregroundStyle(palette.primaryInk)
                     }
                     Text("\(member.localizedName) · \(member.roleLabel)")
-                        .font(.caption2.weight(.medium))
+                        .font(.system(size: 11.5, weight: .regular, design: .serif))
+                        .tracking(0.2)
                         .foregroundStyle(palette.secondaryInk)
                         .lineLimit(type.isAccessibilitySize ? 2 : 1)
                         .minimumScaleFactor(0.8)
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .padding(.vertical, 15)
             .padding(.horizontal, 10)
             .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.inner, tint: (isSinging || rippleAge != nil) ? accent : nil)
         }
@@ -208,7 +223,7 @@ public struct KilnDuoBrandCrestView: View {
     public var body: some View {
         ChimmoDuoBadgeView(
             isNight: palette.isNight,
-            accentColor: palette.isNight ? palette.nightLampGold : palette.homeAnchor,
+            accentColor: palette.isNight ? palette.nightLampGold : palette.celadonAccent,
             melodyActive: false,
             cowAwake: true
         )

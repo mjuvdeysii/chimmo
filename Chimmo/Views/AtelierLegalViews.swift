@@ -67,7 +67,7 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
                 ),
                 (
                     String(localized: "legal_l_h2", defaultValue: "二、公版古典乐谱与原创示范集"),
-                    String(localized: "legal_l_b2", defaultValue: "声库中的古典战栗胶囊全部取材于已进入国际公版领域（Public Domain）的传世作品，并在其之上加入自研多声部室内乐伴奏织体；现代夏日及星尘示范曲目为本作品 100% 原创。全部许可与公版参考清单已完整内置本机离线展示。")
+                    String(localized: "legal_l_b2", defaultValue: "声库中的 40 首完整室内乐曲目涵盖已进入国际公版领域（Public Domain）的古典与浪漫主义传世名作及自研多声部伴奏织体，以及本作品 100% 原创天光小品。全部许可与公版参考清单已完整内置本机离线展示。")
                 )
             ]
         }
@@ -84,44 +84,49 @@ public struct ChimmoLegalDocumentView: View {
     }
 
     public var body: some View {
-        ZStack {
-            AmbientPaperBackdrop(palette: palette)
+        let seaAccent = palette.celadonAccent
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 6) {
+        ZStack {
+            AmbientPaperBackdrop(palette: palette, tint: seaAccent)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 7) {
                         HStack(spacing: 10) {
-                            ChimmoCraftMark(.cardSeal, color: palette.homeAnchor)
-                                .frame(width: 24, height: 24)
+                            ChimmoCraftMark(.cardSeal, color: seaAccent)
+                                .frame(width: 22, height: 22)
                             Text(kind.title)
                                 .font(.system(.title3, design: .serif).weight(.bold))
+                                .tracking(0.35)
                                 .foregroundStyle(palette.primaryInk)
                         }
                         Text(kind.subtitle)
-                            .font(.subheadline)
+                            .font(.system(.subheadline, design: .serif))
+                            .tracking(0.2)
                             .foregroundStyle(palette.secondaryInk)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: palette.homeAnchor)
+                    .padding(18)
+                    .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: seaAccent)
 
                     ForEach(Array(kind.sections.enumerated()), id: \.offset) { _, section in
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 9) {
                             Text(section.heading)
                                 .font(.system(.headline, design: .serif).weight(.bold))
+                                .tracking(0.25)
                                 .foregroundStyle(palette.primaryInk)
                             Text(section.body)
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .serif))
                                 .foregroundStyle(palette.secondaryInk)
-                                .lineSpacing(4)
+                                .lineSpacing(ChimmoTypography.bodyLineSpacing)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(16)
+                        .padding(18)
                         .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 18)
                 .padding(.vertical, 16)
             }
         }
@@ -139,20 +144,22 @@ public struct ChimmoAcousticSafetyView: View {
     }
 
     public var body: some View {
-        ZStack {
-            AmbientPaperBackdrop(palette: palette)
+        let seaAccent = palette.celadonAccent
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
+        ZStack {
+            AmbientPaperBackdrop(palette: palette, tint: seaAccent)
+
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 16) {
                     safetyCard(
                         title: String(localized: "safety_title_boundary", defaultValue: "声学艺术边界（非医疗软件）"),
                         detail: String(localized: "safety_body_boundary", defaultValue: "咩哞提供的 Delta / Theta / Alpha / Gamma 声场、轻哼定频共振与睡眠渐弱定时均属于纯粹离线感官艺术与放松陪伴体验，不构成医疗诊断、康复介入或疾病治疗手段。"),
-                        tint: palette.homeAnchor
+                        tint: seaAccent
                     )
                     safetyCard(
                         title: String(localized: "safety_title_headphones", defaultValue: "耳机双耳差频与外放模式"),
                         detail: String(localized: "safety_body_headphones", defaultValue: "佩戴立体声有线/蓝牙耳机时，左右耳分别呈现差频双声波；使用手机扬声器外放时，系统自动切换为低失真柔和等时包络脉冲，确保随时保持清晰听感与舒适温和音量。"),
-                        tint: palette.celadonAccent
+                        tint: palette.harmonyWash
                     )
                     safetyCard(
                         title: String(localized: "safety_title_caution", defaultValue: "特殊人群与 40 Hz Gamma 收听留意"),
@@ -160,7 +167,7 @@ public struct ChimmoAcousticSafetyView: View {
                         tint: palette.nightLampGold
                     )
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 18)
                 .padding(.vertical, 16)
             }
         }
@@ -169,21 +176,22 @@ public struct ChimmoAcousticSafetyView: View {
     }
 
     private func safetyCard(title: String, detail: String, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 8) {
                 ChimmoResonanceBead(size: 10, isNight: palette.isNight, tint: tint)
                 Text(title)
                     .font(.system(.headline, design: .serif).weight(.bold))
+                    .tracking(0.25)
                     .foregroundStyle(palette.primaryInk)
             }
             Text(detail)
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .serif))
                 .foregroundStyle(palette.secondaryInk)
-                .lineSpacing(4)
+                .lineSpacing(ChimmoTypography.bodyLineSpacing)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(16)
+        .padding(18)
         .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: tint)
     }
 }

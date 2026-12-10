@@ -137,6 +137,23 @@
         }
       }
     },
+    "action_prev_track": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一首"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous piece"
+          }
+        }
+      }
+    },
     "action_start": {
       "extractionState": "manual",
       "localizations": {
@@ -4557,6 +4574,40 @@
         }
       }
     },
+    "np_offline_nature": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纯离线自然声景"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100% Offline Natural Soundscape"
+          }
+        }
+      }
+    },
+    "np_scrub_progress_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乐曲播放进度"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piece playback position"
+          }
+        }
+      }
+    },
     "onboard_eyebrow": {
       "extractionState": "manual",
       "localizations": {
@@ -4876,6 +4927,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "选曲 · 40 首完整室内乐"
+          }
+        }
+      }
+    },
+    "picker_solo_audition_badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在独奏试听"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo Auditioning"
+          }
+        }
+      }
+    },
+    "picker_solo_audition_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "独奏试听整曲"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo audition full piece"
           }
         }
       }

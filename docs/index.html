@@ -98,8 +98,9 @@
     .brand img { width: 30px; height: 30px; border-radius: 8px; display: block; object-fit: cover; }
     .chop-tag {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 1px 6px; border-radius: 4px; border: 1.2px solid var(--rust);
-      color: var(--rust); font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      padding: 1px 7px; border-radius: 5px; border: 1.2px solid var(--accent);
+      color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      background: color-mix(in srgb, var(--accent) 7%, transparent);
     }
 
     .nav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -206,8 +207,8 @@
     .plate-stage-desc { color: var(--muted); font-size: 0.83rem; }
     .rem-badge {
       font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.8rem;
-      color: var(--rust); padding: 2px 9px; border-radius: 999px;
-      background: color-mix(in srgb, var(--rust) 10%, transparent);
+      color: var(--accent); padding: 2px 10px; border-radius: 999px;
+      background: color-mix(in srgb, var(--accent) 11%, transparent);
     }
 
     /* 50-Tick Tide Ruler */
@@ -1104,6 +1105,21 @@ const DRIFT_SEEDS = [
   [0.20, 0.72, 1.6, 0.044, 3.1], [0.42, 0.74, 1.8, 0.039, 4.7], [0.77, 0.71, 1.7, 0.046, 0.7]
 ];
 
+const SKY_BIRDS = [
+  [0.28, 0.205, 0.014, 0.011, 0.4],
+  [0.325, 0.182, 0.011, 0.010, 1.6],
+  [0.358, 0.214, 0.009, 0.009, 2.8]
+];
+
+const FORE_FRAMING_REEDS = [
+  [0.032, 0.21, 0.22, 0.5],
+  [0.068, 0.16, 0.28, 1.4],
+  [0.112, 0.13, 0.20, 2.3],
+  [0.895, 0.14, 0.18, 0.9],
+  [0.938, 0.19, 0.24, 1.9],
+  [0.972, 0.15, 0.16, 3.1]
+];
+
 function windDepression(u, timeSec, liveActive, sound) {
   if (!liveActive) return 0.34 + 0.14 * Math.sin(u * 3.8 + 0.6);
   const gustSpeed = (sound === "wind") ? 1.55 : 0.95;
@@ -1143,6 +1159,15 @@ function drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, sound, fore
     ctx.quadraticCurveTo(ctrlX + px * 0.42, ctrlY + py * 0.42, bx + px, by + py);
     ctx.closePath();
     ctx.fill();
+
+    if (foreOnly) {
+      ctx.strokeStyle = rgbCss(lerpRgb(atm.midRim, atm.celCore, 0.48), 0.34);
+      ctx.lineWidth = Math.max(0.65, w * 0.0009);
+      ctx.beginPath();
+      ctx.moveTo(bx - px * 0.7, by - py * 0.7);
+      ctx.quadraticCurveTo(ctrlX - px * 0.35, ctrlY - py * 0.35, tipX, tipY);
+      ctx.stroke();
+    }
 
     if (b.plume) {
       ctx.fillStyle = plumeCss;
@@ -1379,6 +1404,25 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
   drawSilkyCloud(ctx, c1u * w, 0.235 * h, w * 0.25, rgbCss(atm.cloudRim, 0.84), rgbCss(atm.cloud, 0.68));
   drawSilkyCloud(ctx, c2u * w, 0.325 * h, w * 0.19, rgbCss(atm.cloudRim, 0.68), rgbCss(atm.cloud, 0.52));
 
+  /* 4b. Distant wind-gliding prairie birds (Alto's Odyssey horizon scale cue) */
+  if (!atm.amber) {
+    ctx.strokeStyle = rgbCss(lerpRgb(atm.far, atm.celCore, isNight ? 0.55 : 0.18), isNight ? 0.38 : 0.44);
+    ctx.lineWidth = Math.max(0.95, w * 0.0014);
+    ctx.lineCap = "round";
+    SKY_BIRDS.forEach(([bu, bv, spanNorm, spd, ph]) => {
+      const u = liveActive ? (((bu + timeSec * spd) % 1.14) - 0.07) : bu;
+      const flap = liveActive ? Math.sin(timeSec * 3.1 + ph) * 0.34 : 0.18;
+      const bx = u * w;
+      const by = (bv + (liveActive ? Math.sin(timeSec * 0.6 + ph) * 0.008 : 0)) * h;
+      const sp = spanNorm * w;
+      ctx.beginPath();
+      ctx.moveTo(bx - sp, by - sp * 0.24 * flap);
+      ctx.quadraticCurveTo(bx - sp * 0.45, by - sp * (0.36 + 0.18 * flap), bx, by);
+      ctx.quadraticCurveTo(bx + sp * 0.45, by - sp * (0.36 + 0.18 * flap), bx + sp, by - sp * 0.24 * flap);
+      ctx.stroke();
+    });
+  }
+
   /* 5. Five-Plane Prairie Atmospheric Depth: Far Mountain + Sunlit Rim + Foothill + Dual Valley Mist */
   const farGrad = ctx.createLinearGradient(0, h * 0.42, 0, h * 0.68);
   farGrad.addColorStop(0, rgbCss(atm.far));
@@ -1511,8 +1555,18 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
   ctx.quadraticCurveTo(cowX - unit * 0.05, cowY - unit * 0.27, cowX + unit * 0.08, cowY - unit * 0.23);
   ctx.stroke();
 
-  /* Mie (2.5D 沁透白瓷云朵小羊「咩」) */
+  /* Mie (2.5D 德化白瓷云朵小羊「咩」 + 侧耳玫瑰素胎 + 鎏金角高光) */
   const sheepY = sheepBaseY - unit * 0.38 + bobS;
+  [-1, 1].forEach((sd) => {
+    ctx.save();
+    ctx.translate(sheepX + sd * unit * 0.25, sheepY - unit * 0.08);
+    ctx.rotate(sd * 0.38);
+    ctx.fillStyle = atm.amber ? "#D8AE6A" : (isNight ? "#DCEAE6" : "#EFF5F2");
+    ctx.beginPath(); ctx.ellipse(0, 0, unit * 0.085, unit * 0.048, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = atm.amber ? "rgba(182,126,64,0.45)" : "rgba(232,184,174,0.52)";
+    ctx.beginPath(); ctx.ellipse(sd * unit * 0.01, 0, unit * 0.048, unit * 0.024, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
   const mieGrad = ctx.createRadialGradient(sheepX - unit * 0.10, sheepY - unit * 0.14, unit * 0.05, sheepX, sheepY + unit * 0.08, unit * 0.44);
   if (atm.amber) {
     mieGrad.addColorStop(0, "#F2CC8B"); mieGrad.addColorStop(1, "#C79B56");
@@ -1525,51 +1579,92 @@ function renderWoodcutPlate(canvas, ebbVal, timeSec, opts) {
   [[-0.13, 0.04, 0.20, 0.20], [0.13, 0.04, 0.20, 0.20], [0.0, -0.11, 0.26, 0.22], [0.0, 0.14, 0.30, 0.22]].forEach(([dx, dy, rx, ry]) => {
     ctx.beginPath(); ctx.ellipse(sheepX + unit * dx, sheepY + unit * dy, unit * rx, unit * ry, 0, 0, Math.PI * 2); ctx.fill();
   });
-  ctx.fillStyle = atm.amber ? "#C99E5C" : "#E5EAF1";
+  ctx.fillStyle = atm.amber ? "#C99E5C" : "#EDF3F1";
   ctx.beginPath(); ctx.ellipse(sheepX, sheepY + unit * 0.01, unit * 0.19, unit * 0.15, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = "#E6A12E";
-  ctx.lineWidth = Math.max(1.5, unit * 0.075);
+  if (!atm.amber) {
+    ctx.fillStyle = isNight ? "rgba(235,176,166,0.22)" : "rgba(238,176,164,0.34)";
+    [-1, 1].forEach((sd) => {
+      ctx.beginPath();
+      ctx.ellipse(sheepX + sd * unit * 0.125, sheepY + unit * 0.042, unit * 0.036, unit * 0.022, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
   ctx.lineCap = "round";
   [-1, 1].forEach((sd) => {
+    ctx.strokeStyle = "#DFA032";
+    ctx.lineWidth = Math.max(1.5, unit * 0.074);
     ctx.beginPath();
     ctx.moveTo(sheepX + sd * unit * 0.10, sheepY - unit * 0.26);
     ctx.quadraticCurveTo(sheepX + sd * unit * 0.26, sheepY - unit * 0.44, sheepX + sd * unit * 0.29, sheepY - unit * 0.22);
     ctx.stroke();
+
+    ctx.strokeStyle = "rgba(255,244,208,0.68)";
+    ctx.lineWidth = Math.max(0.8, unit * 0.026);
+    ctx.beginPath();
+    ctx.moveTo(sheepX + sd * unit * 0.11, sheepY - unit * 0.27);
+    ctx.quadraticCurveTo(sheepX + sd * unit * 0.23, sheepY - unit * 0.40, sheepX + sd * unit * 0.26, sheepY - unit * 0.25);
+    ctx.stroke();
   });
 
-  /* Natural asynchronous blinking & gentle expression on Mie & Mou */
-  const er = Math.max(1.3, unit * 0.042);
+  /* Natural asynchronous blinking, 1.2px porcelain eye catchlights & gentle expression on Mie & Mou */
+  const er = Math.max(1.35, unit * 0.043);
   const mieBlink = liveActive ? blinkFactor(timeSec, 4.8, 0.0) : 1.0;
   const mouBlink = liveActive ? blinkFactor(timeSec, 5.7, 2.3) : 1.0;
   [-1, 1].forEach((sd) => {
     const ex = sheepX + sd * unit * 0.095;
-    if (liveActive || mieBlink < 0.35) {
-      ctx.strokeStyle = "#1A2224";
-      ctx.lineWidth = Math.max(1.1, unit * 0.04);
-      ctx.beginPath();
-      ctx.moveTo(ex - er * 1.1, sheepY - unit * 0.01);
-      ctx.quadraticCurveTo(ex, sheepY - unit * 0.07, ex + er * 1.1, sheepY - unit * 0.01);
-      ctx.stroke();
-    } else {
-      ctx.fillStyle = "#1A2224";
-      ctx.beginPath(); ctx.arc(ex, sheepY - unit * 0.02, er, 0, Math.PI * 2); ctx.fill();
-    }
-    const cex = cowX + sd * unit * 0.11;
-    if (liveActive && mouBlink >= 0.35) {
-      ctx.fillStyle = isNight ? "#F5CE84" : "#1A2224";
-      ctx.beginPath(); ctx.arc(cex, cowY - unit * 0.08, er, 0, Math.PI * 2); ctx.fill();
-    } else {
-      ctx.strokeStyle = "#EEF2F6";
+    if (mieBlink < 0.35) {
+      ctx.strokeStyle = "#1A2422";
       ctx.lineWidth = Math.max(1.1, unit * 0.038);
       ctx.beginPath();
-      ctx.moveTo(cex - er * 1.1, cowY - unit * 0.09);
-      ctx.quadraticCurveTo(cex, cowY - unit * 0.04, cex + er * 1.1, cowY - unit * 0.09);
+      ctx.moveTo(ex - er * 1.1, sheepY - unit * 0.01);
+      ctx.quadraticCurveTo(ex, sheepY - unit * 0.065, ex + er * 1.1, sheepY - unit * 0.01);
       ctx.stroke();
+    } else {
+      ctx.fillStyle = "#172421";
+      ctx.beginPath(); ctx.arc(ex, sheepY - unit * 0.018, er, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.beginPath(); ctx.arc(ex - er * 0.28, sheepY - unit * 0.018 - er * 0.28, Math.max(0.65, er * 0.34), 0, Math.PI * 2); ctx.fill();
+    }
+    const cex = cowX + sd * unit * 0.11;
+    if (mouBlink < 0.35) {
+      ctx.strokeStyle = "#EEF4F2";
+      ctx.lineWidth = Math.max(1.1, unit * 0.038);
+      ctx.beginPath();
+      ctx.moveTo(cex - er * 1.1, cowY - unit * 0.085);
+      ctx.quadraticCurveTo(cex, cowY - unit * 0.035, cex + er * 1.1, cowY - unit * 0.085);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = isNight ? "#F5D28C" : "#152220";
+      ctx.beginPath(); ctx.arc(cex, cowY - unit * 0.08, er, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.beginPath(); ctx.arc(cex - er * 0.28, cowY - unit * 0.08 - er * 0.28, Math.max(0.65, er * 0.34), 0, Math.PI * 2); ctx.fill();
     }
   });
 
   /* Foreground 2-layer tall prairie grass & feathery reeds (in front of Mie & Mou, bowing to reveal them) */
   drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, state.sound, true);
+
+  /* Close-foreground parallax depth framing reeds along bottom corners */
+  const frameReedCss = rgbCss(lerpRgb(atm.grass, [8, 20, 18], isNight ? 0.50 : 0.34), isNight ? 0.68 : 0.62);
+  FORE_FRAMING_REEDS.forEach(([fu, fhNorm, fLean, fPh]) => {
+    const dep = windDepression(fu, timeSec, liveActive, state.sound);
+    const sway = liveActive ? Math.sin(timeSec * 1.85 + fPh) * 0.045 : 0;
+    const bx = fu * w, by = h + 3;
+    const len = fhNorm * h;
+    const bend = fLean + dep * 0.56 + sway;
+    const tipX = bx + (fu < 0.5 ? 1 : -0.65) * len * bend;
+    const tipY = by - len;
+    const ctrlX = bx + (tipX - bx) * 0.38;
+    const ctrlY = by - len * 0.56;
+    const hb = Math.max(1.8, w * 0.0032);
+    ctx.fillStyle = frameReedCss;
+    ctx.beginPath();
+    ctx.moveTo(bx - hb, by);
+    ctx.quadraticCurveTo(ctrlX - hb * 0.4, ctrlY, tipX, tipY);
+    ctx.quadraticCurveTo(ctrlX + hb * 0.4, ctrlY, bx + hb, by);
+    ctx.closePath();
+    ctx.fill();
+  });
 
   /* 12 Drifting dandelion / reed seed wisps */
   ctx.fillStyle = rgbCss(atm.celCore, isNight ? 0.34 : 0.48);
@@ -1673,14 +1768,14 @@ function renderRuler() {
   const markerX = 8 + state.ebb * 484;
   const halo = document.createElementNS(NS, "circle");
   halo.setAttribute("cx", markerX.toFixed(1)); halo.setAttribute("cy", "12.5");
-  halo.setAttribute("r", "8.5"); halo.setAttribute("fill", "var(--rust)");
-  halo.setAttribute("fill-opacity", "0.20");
+  halo.setAttribute("r", "8.5"); halo.setAttribute("fill", "var(--accent)");
+  halo.setAttribute("fill-opacity", "0.18");
   svg.appendChild(halo);
 
   const dot = document.createElementNS(NS, "circle");
   dot.setAttribute("cx", markerX.toFixed(1)); dot.setAttribute("cy", "12.5");
   dot.setAttribute("r", "5.2"); dot.setAttribute("fill", "var(--mount)");
-  dot.setAttribute("stroke", "var(--rust)"); dot.setAttribute("stroke-width", "2.4");
+  dot.setAttribute("stroke", "var(--accent)"); dot.setAttribute("stroke-width", "2.3");
   svg.appendChild(dot);
   $("tideRuler").setAttribute("aria-valuenow", String(Math.round(state.ebb * 100)));
 }

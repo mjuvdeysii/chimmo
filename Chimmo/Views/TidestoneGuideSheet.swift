@@ -23,7 +23,7 @@ public struct TidestoneGuideSheet: View {
                 AmbientPaperBackdrop(palette: palette, tint: seaAccent)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 30) {
+                    VStack(alignment: .leading, spacing: 32) {
                         introEditorialHeader(seaAccent: seaAccent)
 
                         interactiveSkylightSpecimen(seaAccent: seaAccent)
@@ -33,8 +33,8 @@ public struct TidestoneGuideSheet: View {
                         calmPhilosophyFourPillarsSection(seaAccent: seaAccent)
                     }
                     .padding(.horizontal, 22)
-                    .padding(.top, 14)
-                    .padding(.bottom, 36)
+                    .padding(.top, 16)
+                    .padding(.bottom, 38)
                 }
             }
             .navigationTitle(String(localized: "ts_guide_nav_title", defaultValue: "咩哞手记 · 天光与静听"))
@@ -44,6 +44,7 @@ public struct TidestoneGuideSheet: View {
                     Button(String(localized: "action_done", defaultValue: "完成")) {
                         dismiss()
                     }
+                    .font(.system(.subheadline, design: .serif).weight(.semibold))
                     .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                 }
             }
@@ -51,22 +52,25 @@ public struct TidestoneGuideSheet: View {
     }
 
     private func introEditorialHeader(seaAccent: Color) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 9) {
                 TidestoneBrandCrestView(isNight: palette.isNight, size: 26)
                 Text("CALM TECHNOLOGY · MIE & MOU")
                     .font(.system(size: 11, weight: .bold, design: .serif))
-                    .tracking(1.5)
-                    .foregroundStyle(palette.homeAnchor)
+                    .tracking(1.6)
+                    .foregroundStyle(seaAccent)
             }
 
             Text(String(localized: "ts_guide_headline", defaultValue: "把这片山坡放在视野一角。天光与流云，足够读出一段时间。"))
                 .font(.system(.title3, design: .serif).weight(.bold))
+                .tracking(0.35)
+                .lineSpacing(3.5)
                 .foregroundStyle(palette.primaryInk)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(String(localized: "ts_guide_calm_lead", defaultValue: "平静技术（Calm Technology）主张技术应退居注意力的外周边缘：不弹窗、不催促、不用跳动的倒计时秒数制造紧迫感，让你把全部心神留给手边真正重要的事。"))
-                .font(.subheadline)
+                .font(.system(.subheadline, design: .serif))
+                .lineSpacing(ChimmoTypography.bodyLineSpacing)
                 .foregroundStyle(palette.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -106,9 +110,10 @@ public struct TidestoneGuideSheet: View {
                         VStack(spacing: 4) {
                             Text(stage.title)
                                 .font(.system(.subheadline, design: .serif).weight(selected ? .bold : .regular))
+                                .tracking(0.35)
                                 .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk)
                             Text(stage.compactReading)
-                                .font(.caption2)
+                                .font(.system(size: 11.5, design: .serif))
                                 .foregroundStyle(selected ? seaAccent : palette.secondaryInk.opacity(0.75))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -131,6 +136,7 @@ public struct TidestoneGuideSheet: View {
 
             Text(previewStage.readingCaption)
                 .font(.system(.subheadline, design: .serif))
+                .lineSpacing(ChimmoTypography.bodyLineSpacing)
                 .foregroundStyle(palette.primaryInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -143,10 +149,10 @@ public struct TidestoneGuideSheet: View {
                 title: String(localized: "ts_guide_surfaces_title", defaultValue: "小组件与满屏桌边陪伴"),
                 detail: nil,
                 isNight: palette.isNight,
-                tint: palette.homeAnchor
+                tint: seaAccent
             )
 
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 18) {
                 usageRow(
                     symbol: .fullScreenFrame,
                     title: String(localized: "ts_guide_surf_full_t", defaultValue: "桌边满屏静观（横竖屏常亮）"),
@@ -160,7 +166,7 @@ public struct TidestoneGuideSheet: View {
                     symbol: .soundLibrary,
                     title: String(localized: "ts_guide_surf_widget_t", defaultValue: "桌面与待机交互小组件（Widget）"),
                     body: String(localized: "ts_guide_surf_widget_b", defaultValue: "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号桌面组件。无需打开应用，直接在桌面点按即可开启专注、切换番茄或换细雨/溪流白噪音。"),
-                    tint: palette.homeAnchor
+                    tint: palette.harmonyWash
                 )
 
                 Divider().overlay(palette.divider.opacity(0.65))
@@ -186,22 +192,24 @@ public struct TidestoneGuideSheet: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(CalmAestheticPillar.all.enumerated()), id: \.element.id) { idx, pillar in
-                    VStack(alignment: .leading, spacing: 5) {
+                    VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(pillar.chineseTitle)
                                 .font(.system(.subheadline, design: .serif).weight(.bold))
+                                .tracking(0.3)
                                 .foregroundStyle(palette.primaryInk)
                             Text(pillar.englishTitle)
                                 .font(.system(.caption, design: .serif).italic())
-                                .foregroundStyle(palette.homeAnchor)
+                                .foregroundStyle(seaAccent)
                         }
                         Text(pillar.essence)
-                            .font(.caption)
+                            .font(.system(.caption, design: .serif))
+                            .lineSpacing(3.8)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 13)
 
                     if idx < CalmAestheticPillar.all.count - 1 {
                         Divider().overlay(palette.divider.opacity(0.55))
@@ -212,19 +220,21 @@ public struct TidestoneGuideSheet: View {
     }
 
     private func usageRow(symbol: ChimmoCraftSymbol, title: String, body: String, tint: Color) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: 13) {
             ChimmoCraftMark(symbol, color: tint)
                 .frame(width: 18, height: 18)
-                .frame(width: 34, height: 34)
+                .frame(width: 35, height: 35)
                 .background(
                     Circle().fill(tint.opacity(palette.isNight ? 0.16 : 0.10))
                 )
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(title)
                     .font(.system(.subheadline, design: .serif).weight(.bold))
+                    .tracking(0.25)
                     .foregroundStyle(palette.primaryInk)
                 Text(body)
-                    .font(.caption)
+                    .font(.system(.caption, design: .serif))
+                    .lineSpacing(3.8)
                     .foregroundStyle(palette.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)
             }

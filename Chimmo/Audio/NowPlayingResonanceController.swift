@@ -6,7 +6,8 @@ import UIKit
 
 /// Offline Lock-Screen & Control Center media transport controller:
 /// Benchmarked to Endel x Apple Music Classical — renders razor-sharp 1024x1024 full-bleed
-/// Mint-Celadon prairie skylight artwork (zero mat frame, zero red square chop) and clean single-brand metadata.
+/// Mint-Celadon prairie skylight artwork (zero mat frame, zero red square chop), interactive Lock Screen
+/// scrubber seeking (`changePlaybackPositionCommand`), and non-redundant single-brand editorial metadata.
 @MainActor
 public final class NowPlayingResonanceController {
     private let enabled: Bool
@@ -16,6 +17,7 @@ public final class NowPlayingResonanceController {
     private var stopTargetToken: Any?
     private var nextTargetToken: Any?
     private var prevTargetToken: Any?
+    private var seekTargetToken: Any?
 
     private var cachedArtworkKey: String = ""
     #if os(iOS)
@@ -35,6 +37,7 @@ public final class NowPlayingResonanceController {
             let capturedStop = stopTargetToken
             let capturedNext = nextTargetToken
             let capturedPrev = prevTargetToken
+            let capturedSeek = seekTargetToken
             DispatchQueue.main.async {
                 let center = MPRemoteCommandCenter.shared()
                 if let t = capturedPlay { center.playCommand.removeTarget(t) }
@@ -43,6 +46,7 @@ public final class NowPlayingResonanceController {
                 if let t = capturedStop { center.stopCommand.removeTarget(t) }
                 if let t = capturedNext { center.nextTrackCommand.removeTarget(t) }
                 if let t = capturedPrev { center.previousTrackCommand.removeTarget(t) }
+                if let t = capturedSeek { center.changePlaybackPositionCommand.removeTarget(t) }
             }
         }
         #endif
@@ -53,7 +57,8 @@ public final class NowPlayingResonanceController {
         onPause: @escaping @MainActor () -> Void,
         onToggle: @escaping @MainActor () -> Void,
         onNextBand: (@MainActor () -> Void)? = nil,
-        onPreviousBand: (@MainActor () -> Void)? = nil
+        onPreviousBand: (@MainActor () -> Void)? = nil,
+        onSeek: (@MainActor (Double) -> Void)? = nil
     ) {
         guard enabled else { return }
         #if os(iOS)
@@ -65,6 +70,7 @@ public final class NowPlayingResonanceController {
         center.stopCommand.isEnabled = true
         center.nextTrackCommand.isEnabled = (onNextBand != nil)
         center.previousTrackCommand.isEnabled = (onPreviousBand != nil)
+        center.changePlaybackPositionCommand.isEnabled = (onSeek != nil)
 
         playTargetToken = center.playCommand.addTarget { _ in
             Task { @MainActor in onPlay() }
@@ -94,6 +100,17 @@ public final class NowPlayingResonanceController {
                 return .success
             }
         }
+        if let onSeek {
+            seekTargetToken = center.changePlaybackPositionCommand.addTarget { event in
+                guard let posEvent = event as? MPChangePlaybackPositionCommandEvent else {
+                    return .commandFailed
+                }
+                let targetTime = posEvent.positionTime
+                guard targetTime.isFinite, targetTime >= 0 else { return .commandFailed }
+                Task { @MainActor in onSeek(targetTime) }
+                return .success
+            }
+        }
         #endif
     }
 
@@ -107,16 +124,23 @@ public final class NowPlayingResonanceController {
         accentHex: UInt32,
         isNight: Bool,
         ebbProgress: Double = 0.0,
-        wash: TidestoneWashDescriptor = .kilnOvertone
+        wash: TidestoneWashDescriptor = .kilnOvertone,
+        canScrubPosition: Bool = false
     ) {
         guard enabled else { return }
         #if os(iOS)
+        let centerCmd = MPRemoteCommandCenter.shared()
+        if seekTargetToken != nil {
+            centerCmd.changePlaybackPositionCommand.isEnabled = canScrubPosition && (durationSeconds ?? 0) > 1.0
+        }
+
         let resolvedArtist = artist ?? String(localized: "brand_full_title", defaultValue: "咩哞 · Mie & Mou")
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
             MPMediaItemPropertyArtist: resolvedArtist,
             MPMediaItemPropertyAlbumTitle: bandLabel,
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
             MPNowPlayingInfoPropertyIsLiveStream: durationSeconds == nil
         ]
         if let durationSeconds, durationSeconds.isFinite, durationSeconds > 0 {
@@ -129,7 +153,7 @@ public final class NowPlayingResonanceController {
         let clampedEbb = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
         let stage = TidestoneStage.from(ebbProgress: clampedEbb)
         let bucket = Int((clampedEbb * 12.0).rounded())
-        let key = "v32-\(accentHex)-\(isNight)-\(stage.rawValue)-\(bucket)-\(wash.rawValue)"
+        let key = "v40-\(accentHex)-\(isNight)-\(stage.rawValue)-\(bucket)-\(wash.rawValue)"
         if key != cachedArtworkKey || cachedArtwork == nil {
             cachedArtworkKey = key
             cachedArtwork = MPMediaItemArtwork(boundsSize: CGSize(width: 1024, height: 1024)) { size in
@@ -172,18 +196,21 @@ public final class NowPlayingResonanceController {
         if let t = stopTargetToken { center.stopCommand.removeTarget(t) }
         if let t = nextTargetToken { center.nextTrackCommand.removeTarget(t) }
         if let t = prevTargetToken { center.previousTrackCommand.removeTarget(t) }
+        if let t = seekTargetToken { center.changePlaybackPositionCommand.removeTarget(t) }
         center.playCommand.isEnabled = false
         center.pauseCommand.isEnabled = false
         center.togglePlayPauseCommand.isEnabled = false
         center.stopCommand.isEnabled = false
         center.nextTrackCommand.isEnabled = false
         center.previousTrackCommand.isEnabled = false
+        center.changePlaybackPositionCommand.isEnabled = false
         playTargetToken = nil
         pauseTargetToken = nil
         toggleTargetToken = nil
         stopTargetToken = nil
         nextTargetToken = nil
         prevTargetToken = nil
+        seekTargetToken = nil
         #endif
     }
 
@@ -200,6 +227,7 @@ public final class NowPlayingResonanceController {
         format.scale = 1.0
         format.opaque = true
         let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let clampedEbb = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.48
         return renderer.image { ctx in
             let cg = ctx.cgContext
             let rect = CGRect(origin: .zero, size: size)
@@ -207,18 +235,18 @@ public final class NowPlayingResonanceController {
             TidestoneCoreGraphicsRenderer.drawPlate(
                 in: cg,
                 rect: rect,
-                ebbProgress: ebbProgress,
+                ebbProgress: clampedEbb,
                 isNight: isNight,
-                phaseTime: 1.4,
+                phaseTime: 1.35 + clampedEbb * 2.1,
                 wash: wash,
                 isPlaying: true,
                 compactDetail: sideIsCompact(size),
                 fullBleedSquare: true
             )
 
-            // Whisper-subtle porcelain inner glaze sheen border so Lock Screen rounding feels tactile
+            // Whisper-subtle porcelain inner glaze sheen border so iOS Lock Screen rounding feels like glazed celadon
             let inset = rect.insetBy(dx: 0.75, dy: 0.75)
-            TidestoneCoreGraphicsRenderer.setStroke(cg, hex: isNight ? 0x7AD4C2 : 0xFAFDFB, alpha: isNight ? 0.12 : 0.28)
+            TidestoneCoreGraphicsRenderer.setStroke(cg, hex: isNight ? 0x7AD4C2 : 0xFAFDFB, alpha: isNight ? 0.14 : 0.30)
             cg.setLineWidth(max(1.0, min(size.width, size.height) * 0.0022))
             cg.stroke(inset)
         }

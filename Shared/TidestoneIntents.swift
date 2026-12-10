@@ -22,7 +22,24 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
         public var phaseStartEpoch: Double?
         public var phaseDurationSeconds: Double
         public var pausedProgress: Double
+        public var manualScrubProgress: Double
         public var isPlayingAudio: Bool
+        public var isNightAppearance: Bool
+
+        private enum CodingKeys: String, CodingKey {
+            case modeRaw
+            case phaseRaw
+            case washRaw
+            case focusMinutes
+            case restMinutes
+            case cycleIndex
+            case phaseStartEpoch
+            case phaseDurationSeconds
+            case pausedProgress
+            case manualScrubProgress
+            case isPlayingAudio
+            case isNightAppearance
+        }
 
         public init(from shared: TidestoneSharedState) {
             self.modeRaw = shared.mode.rawValue
@@ -34,7 +51,25 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
             self.phaseStartEpoch = shared.phaseStartEpoch
             self.phaseDurationSeconds = shared.phaseDurationSeconds
             self.pausedProgress = shared.pausedProgress
+            self.manualScrubProgress = shared.manualScrubProgress
             self.isPlayingAudio = shared.isPlayingAudio
+            self.isNightAppearance = shared.isNightAppearance
+        }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            self.modeRaw = try c.decode(String.self, forKey: .modeRaw)
+            self.phaseRaw = try c.decode(String.self, forKey: .phaseRaw)
+            self.washRaw = try c.decode(String.self, forKey: .washRaw)
+            self.focusMinutes = try c.decode(Int.self, forKey: .focusMinutes)
+            self.restMinutes = try c.decode(Int.self, forKey: .restMinutes)
+            self.cycleIndex = try c.decode(Int.self, forKey: .cycleIndex)
+            self.phaseStartEpoch = try c.decodeIfPresent(Double.self, forKey: .phaseStartEpoch)
+            self.phaseDurationSeconds = try c.decode(Double.self, forKey: .phaseDurationSeconds)
+            self.pausedProgress = try c.decode(Double.self, forKey: .pausedProgress)
+            self.manualScrubProgress = try c.decodeIfPresent(Double.self, forKey: .manualScrubProgress) ?? 0.48
+            self.isPlayingAudio = try c.decode(Bool.self, forKey: .isPlayingAudio)
+            self.isNightAppearance = try c.decodeIfPresent(Bool.self, forKey: .isNightAppearance) ?? false
         }
 
         public var asSharedState: TidestoneSharedState {
@@ -47,8 +82,10 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
                 phaseStartEpoch: phaseStartEpoch,
                 phaseDurationSeconds: phaseDurationSeconds,
                 pausedProgress: pausedProgress,
+                manualScrubProgress: manualScrubProgress,
                 washRawValue: washRaw,
-                isPlayingAudio: isPlayingAudio
+                isPlayingAudio: isPlayingAudio,
+                isNightAppearance: isNightAppearance
             )
         }
     }
@@ -62,6 +99,9 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
 #endif
 
 /// Serialized coordinator keeping at most one active Tidestone Live Activity synchronized with Widget & Control Center.
+/// Benchmarked to Endel x Things 3: suppresses duplicate Live Activity cards during untimed `.whiteNoise` playback
+/// (where `MPNowPlayingInfoCenter` already serves as the Lock Screen media player), reserving Live Activity strictly
+/// for timed `.focus` and `.pomodoro` skylight spans on Dynamic Island and Lock Screen.
 public actor TidestoneLiveActivityCoordinator {
     public static let shared = TidestoneLiveActivityCoordinator()
     private var isSyncing = false
@@ -91,8 +131,8 @@ public actor TidestoneLiveActivityCoordinator {
 
         #if canImport(ActivityKit) && os(iOS)
         let shouldKeepLive: Bool = {
-            if state.mode == .whiteNoise {
-                return state.isPlayingAudio
+            guard state.mode != .whiteNoise else {
+                return false
             }
             return state.phase.isRunning || state.phase.isPaused
         }()

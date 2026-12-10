@@ -89,3 +89,20 @@
   - 将全部古典与原创曲目扩充打磨为 **40 首多乐段完整室内乐整曲**（`52s–98s`，古典巴洛克 10 首 + 浪漫印象派 20 首 + 原创写意 10 首），新增 `ChamberMusicPickerSheet` 薄荷青瓷选曲半屏抽屉，实现首页顶栏、三轨调音台、满屏静观与第二栏轻音乐馆 **100% 同源互通**。
 - **字体排版韵律与应用成熟度 — *Things 3*（ADA）× *(Not Boring) Weather*（ADA）**：
   - 建立 `ChimmoTypography` 衬线字距（tracking）、行距与章节呼吸留白规范，全仓 669 键 `zh-Hans`/`en` 100% 双语对齐，并通过 `ComplianceAndExportTests` 与 `TidestoneUpgradeTests` 全套工程验收断言。
+
+## 4. 四期工程：真机截图逐像素审计（IMG_0023 / IMG_0022）与 ADA 终极质感封版（2026-12-10 完成）
+
+### 4.1 针对真机暴露痛点的根因清除与获奖级重塑
+1. **磨石设计 v3.2 抽象 2.5D 沁透薄荷青瓷图标（Light / Dark / Tinted 三态真像素重绘）**：
+   - 保持应用内抽象徽章基因（层叠三层青瓷山脊 + 底部生根迎风芦苇 + 德化白瓷/深靛釉陶双圆润鹅卵石 + 微缩对称鎏金/银白角冠），彻底消除旧版交叉斜纹噪点与色带断层（引入三角形概率密度抗色带抖动）；
+   - Dark 暗色图标实装独立雕刻 2.5D 青金弯月与 6 枚星点，Tinted 染色图标输出严格零色偏中性灰度浮雕（`R == G == B`），同步覆盖 `AppIcon-{Light,Dark,Tinted}.png`、`docs/assets/miemou-{day,dark}.png` 与 `mosto-works-icons-2.5d/miemou-1024.png`。
+2. **锁屏媒体播放器与实时活动（Live Activity）双卡冲突根治（对标 *Endel* × *Apple Music Classical* × *Flighty*）**：
+   - 修复 `Shared/TidestoneIntents.swift` `ContentState.asSharedState` 丢失 `manualScrubProgress` 与 `isNightAppearance` 导致白昼深色壁纸下锁屏现太阳、下方实时横幅却误现弯月的昼夜错位缺陷；
+   - 在不设倒计时的「常伴白噪音」模式下自动抑制冗余锁屏实时活动横幅，彻底消除真机锁屏上下两张播放器叠床架屋；在专注/番茄定时模式下将锁屏横幅重塑为不抢戏的「薄荷青瓷三段天光进度条（初晴 — 云漫 — 暮合）」；
+   - 绑定 `MPRemoteCommandCenter.changePlaybackPositionCommand`（`onSeek`），并将锁屏同步节流从 15 秒缩短至 3 秒，支持锁屏进度条实时顺滑拖动跳转与无重复前缀的古典曲目双行信息层级。
+3. **40 首整曲自适应小节级多声部伴奏与全表面互通试听（对标 *Apple Music Classical*）**：
+   - 重构 `TheoryLensEngine.buildChordSpans`，将固定 4 段和弦（导致 75 秒整曲出现 15 秒伴奏断档空洞）升级为按 `bpm` 与曲长自适应的 `6...44` 小节级连续和声织体、终止式权重与防单调声部连接；
+   - 在 `SpecimenArchiveSheet`、`ChamberMusicPickerSheet`、首页独奏横幅与底部迷你播放条全面补齐可拖动进度滑轨、`MM:SS / MM:SS` 衬线等宽读数、前后切曲与一键「伴入天光声景」。
+4. **播放画布 v3.0 像素级工艺、全应用衬线字阶韵律与薄荷青瓷留影卡片（对标 *Alto's Odyssey* × *Monument Valley 2* × *Things 3*）**：
+   - 修复 iOS 与 Web 播放态下小羊「咩」因 `isPlaying || mieBlink < 0.35` 永久闭眼的缺陷，同步补齐德化白瓷侧耳玫瑰素胎、鎏金角高光、暖瓷腮红、`1.2px` 瞳孔高光点、远空三羽风鸟、受光芦苇金边与前景近景视差框景芦苇；
+   - 将 `ResonanceCardExporter`（`1200x1540` 草甸留影与 `1080x1350` 声景卡）彻底从旧燕麦色/砖红与硬黑体迁移至磨石 BG5 沁透薄荷青瓷与夜窑深青衬线版式；全仓 `Localizable.xcstrings` 扩展至 676 键 100% 双语对齐，新增 `testPhaseIVAdaptivePolyphonySpecimenSeekingLiveActivitySyncAndCeladonKeepsakes` 验收断言。

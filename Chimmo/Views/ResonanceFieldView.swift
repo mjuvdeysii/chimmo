@@ -138,12 +138,13 @@ public struct ResonanceFieldView: View {
 
                 HStack(alignment: .firstTextBaseline, spacing: 7) {
                     Text(String(localized: "ts_brand_short", defaultValue: "咩哞"))
-                        .font(.system(size: 21, weight: .bold, design: .serif))
-                        .tracking(0.6)
+                        .font(.system(size: 22, weight: .bold, design: .serif))
+                        .tracking(1.1)
                         .foregroundStyle(palette.primaryInk)
                     Text("Mie & Mou")
-                        .font(.system(size: 12, weight: .regular, design: .serif).italic())
-                        .foregroundStyle(seaAccent.opacity(0.90))
+                        .font(.system(size: 12.5, weight: .regular, design: .serif).italic())
+                        .tracking(0.35)
+                        .foregroundStyle(seaAccent.opacity(0.92))
                 }
             }
             .accessibilityElement(children: .combine)
@@ -155,31 +156,36 @@ public struct ResonanceFieldView: View {
             Button {
                 vm.isMusicPickerPresented = true
             } label: {
-                HStack(spacing: 5) {
+                HStack(spacing: 5.5) {
                     Image(systemName: musicActive ? (vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note") : "music.note")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(musicActive ? seaAccent : palette.secondaryInk)
                     Text(musicActive
                          ? vm.currentAmbientSpecimen.shortDisplayTitle
                          : String(localized: "field_music_pill_off", defaultValue: "选配轻音乐"))
-                        .font(.system(size: 12, weight: musicActive ? .semibold : .regular, design: .serif))
-                        .tracking(0.2)
+                        .font(.system(size: 12.5, weight: musicActive ? .semibold : .regular, design: .serif))
+                        .tracking(0.25)
                         .foregroundStyle(musicActive ? palette.primaryInk : palette.secondaryInk)
                         .lineLimit(1)
+                    if musicActive {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundStyle(seaAccent.opacity(0.80))
+                    }
                 }
-                .padding(.horizontal, 11)
+                .padding(.horizontal, 12)
                 .frame(height: 36)
                 .background(
                     Capsule()
                         .fill(musicActive
-                              ? palette.mintMist.opacity(palette.isNight ? 0.52 : 0.65)
-                              : palette.cardSurface.opacity(palette.isNight ? 0.80 : 0.72))
+                              ? palette.mintMist.opacity(palette.isNight ? 0.56 : 0.72)
+                              : palette.cardSurface.opacity(palette.isNight ? 0.80 : 0.75))
                         .overlay(
                             Capsule().strokeBorder(
                                 increased
                                     ? seaAccent
-                                    : (musicActive ? seaAccent.opacity(0.30) : palette.divider.opacity(0.65)),
-                                lineWidth: increased ? 1.4 : 0.8
+                                    : (musicActive ? seaAccent.opacity(0.34) : palette.divider.opacity(0.65)),
+                                lineWidth: increased ? 1.4 : 0.85
                             )
                         )
                 )
@@ -212,52 +218,108 @@ public struct ResonanceFieldView: View {
         }
     }
 
+    private func formatMMSS(_ seconds: Double) -> String {
+        let s = max(0, Int(seconds.rounded()))
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
+
     private var activeSpecimenBanner: some View {
-        HStack(spacing: 10) {
-            Image(systemName: vm.activeSpecimen?.preferredVoice?.iconName ?? "music.note")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(seaAccent)
+        let total = max(1.0, vm.activeSpecimen?.totalDuration ?? 60.0)
+        let ratio = max(0.0, min(1.0, vm.specimenElapsedSeconds / total))
 
-            Text(String(format: String(localized: "field_specimen_banner_fmt", defaultValue: "正在试听：%@"), vm.activeMasterTitle))
-                .font(.system(.caption, design: .serif).weight(.semibold))
-                .tracking(0.2)
-                .foregroundStyle(palette.primaryInk)
-                .lineLimit(1)
-
-            Spacer(minLength: 4)
-
-            if let spec = vm.activeSpecimen {
-                Button {
-                    vm.selectAmbientMusicSpecimen(spec, autoStart: true)
-                } label: {
-                    Text(String(localized: "picker_layer_into_scene", defaultValue: "伴入天光声景"))
-                        .font(.system(size: 11, weight: .bold, design: .serif))
-                        .foregroundStyle(seaAccent)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(palette.insetStageSurface))
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
-            }
-
-            Button {
-                vm.stopSpecimenPlayback()
-            } label: {
-                Image(systemName: "pause.circle.fill")
-                    .font(.title3)
+        return VStack(spacing: 6) {
+            HStack(spacing: 8) {
+                Image(systemName: vm.activeSpecimen?.preferredVoice?.iconName ?? "music.note")
+                    .font(.caption.weight(.bold))
                     .foregroundStyle(seaAccent)
-                    .frame(width: 40, height: 40)
+
+                VStack(alignment: .leading, spacing: 1.5) {
+                    Text(String(format: String(localized: "field_specimen_banner_fmt", defaultValue: "正在试听：%@"), vm.activeMasterTitle))
+                        .font(.system(.caption, design: .serif).weight(.bold))
+                        .tracking(0.25)
+                        .foregroundStyle(palette.primaryInk)
+                        .lineLimit(1)
+
+                    Text("\(formatMMSS(vm.specimenElapsedSeconds)) / \(formatMMSS(total))")
+                        .font(.system(size: 10.5, weight: .medium, design: .serif).monospacedDigit())
+                        .foregroundStyle(palette.secondaryInk)
+                }
+
+                Spacer(minLength: 4)
+
+                if let spec = vm.activeSpecimen {
+                    Button {
+                        vm.selectAmbientMusicSpecimen(spec, autoStart: true)
+                    } label: {
+                        Text(String(localized: "picker_layer_into_scene", defaultValue: "伴入天光声景"))
+                            .font(.system(size: 11, weight: .bold, design: .serif))
+                            .tracking(0.2)
+                            .foregroundStyle(seaAccent)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(palette.insetStageSurface))
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
+                }
+
+                HStack(spacing: 2) {
+                    Button {
+                        vm.cycleSpecimenAudition(step: -1)
+                    } label: {
+                        Image(systemName: "backward.end.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(palette.secondaryInk)
+                            .frame(width: 30, height: 34)
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                    .accessibilityLabel(String(localized: "action_prev_track", defaultValue: "上一首"))
+
+                    Button {
+                        vm.stopSpecimenPlayback()
+                    } label: {
+                        Image(systemName: "pause.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(seaAccent)
+                            .frame(width: 36, height: 36)
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                    .accessibilityLabel(String(localized: "action_pause_specimen", defaultValue: "停止试听"))
+
+                    Button {
+                        vm.cycleSpecimenAudition(step: 1)
+                    } label: {
+                        Image(systemName: "forward.end.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(palette.secondaryInk)
+                            .frame(width: 30, height: 34)
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                    .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
+                }
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .accessibilityLabel(String(localized: "action_pause_specimen", defaultValue: "停止试听"))
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(palette.insetStageSurface)
+                        .frame(height: 2.5)
+                    Capsule()
+                        .fill(seaAccent)
+                        .frame(width: max(4, geo.size.width * CGFloat(ratio)), height: 2.5)
+                }
+            }
+            .frame(height: 2.5)
         }
         .padding(.leading, 14)
-        .padding(.trailing, 4)
-        .frame(minHeight: 42)
+        .padding(.trailing, 8)
+        .padding(.vertical, 7)
         .background(
-            Capsule()
-                .fill(palette.cardSurface.opacity(0.92))
-                .overlay(Capsule().strokeBorder(seaAccent.opacity(0.24), lineWidth: 1))
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(palette.cardSurface.opacity(0.94))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(seaAccent.opacity(0.26), lineWidth: 1)
+                )
         )
     }
 
@@ -284,16 +346,16 @@ public struct ResonanceFieldView: View {
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .strokeBorder(Color.white.opacity(palette.isNight ? 0.12 : 0.56), lineWidth: 1)
+                                .strokeBorder(Color.white.opacity(palette.isNight ? 0.14 : 0.62), lineWidth: 1)
                         )
                         .shadow(
-                            color: palette.elevationShadow(dayOpacity: 0.10, nightOpacity: 0.38),
+                            color: palette.elevationShadow(dayOpacity: 0.11, nightOpacity: 0.40),
                             radius: 18,
                             x: 0,
                             y: 8
                         )
 
-                        ChimmoCraftMark(.fullScreenFrame, color: Color.white.opacity(palette.isNight ? 0.54 : 0.72))
+                        ChimmoCraftMark(.fullScreenFrame, color: Color.white.opacity(palette.isNight ? 0.56 : 0.74))
                             .frame(width: 13, height: 13)
                             .padding(14)
                             .allowsHitTesting(false)
@@ -439,7 +501,7 @@ public struct ResonanceFieldView: View {
                         .foregroundStyle(selected ? seaAccent : palette.secondaryInk.opacity(0.80))
                     Text(kind.title)
                         .font(.system(size: 11.5, weight: selected ? .bold : .regular, design: .serif))
-                        .tracking(0.35)
+                        .tracking(0.40)
                         .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk)
                         .lineLimit(stackedAX ? 2 : 1)
                         .minimumScaleFactor(0.8)
@@ -454,7 +516,7 @@ public struct ResonanceFieldView: View {
                             .matchedGeometryEffect(id: "ActiveMoodPill", in: moodNamespace)
                             .overlay(
                                 Capsule()
-                                    .strokeBorder(increased ? seaAccent : seaAccent.opacity(0.30), lineWidth: increased ? 1.8 : 0.9)
+                                    .strokeBorder(increased ? seaAccent : seaAccent.opacity(0.32), lineWidth: increased ? 1.8 : 0.9)
                             )
                     }
                 }
@@ -512,7 +574,7 @@ public struct ResonanceFieldView: View {
                         } label: {
                             Text(mode.shortTitle)
                                 .font(.system(size: 12.5, weight: selected ? .bold : .regular, design: .serif))
-                                .tracking(0.3)
+                                .tracking(0.35)
                                 .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk)
                                 .padding(.horizontal, 13)
                                 .frame(minHeight: 34)
@@ -677,7 +739,7 @@ public struct ResonanceFieldView: View {
             .background(
                 Circle()
                     .fill(palette.cardSurface)
-                    .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : seaAccent.opacity(0.20), lineWidth: increased ? 1.6 : 0.9))
+                    .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : seaAccent.opacity(0.22), lineWidth: increased ? 1.6 : 0.9))
             )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
@@ -697,7 +759,7 @@ public struct ResonanceFieldView: View {
                     .font(.subheadline.weight(.bold))
                 Text(label)
                     .font(.system(size: 16.5, weight: .bold, design: .serif))
-                    .tracking(0.45)
+                    .tracking(0.55)
                     .lineLimit(stackedAX ? 2 : 1)
             }
             .padding(.horizontal, 20)
@@ -708,8 +770,16 @@ public struct ResonanceFieldView: View {
             .background(
                 Capsule()
                     .fill(activeFill)
-                    .shadow(color: seaAccent.opacity(palette.isNight ? 0.28 : 0.20), radius: 10, y: 4)
-                    .overlay(Capsule().strokeBorder(increased ? palette.primaryInk : Color.clear, lineWidth: increased ? 2.0 : 0))
+                    .shadow(color: seaAccent.opacity(palette.isNight ? 0.30 : 0.22), radius: 11, y: 4)
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(
+                                increased
+                                    ? palette.primaryInk
+                                    : Color.white.opacity(palette.isNight ? 0.18 : 0.32),
+                                lineWidth: increased ? 2.0 : 0.85
+                            )
+                    )
             )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.3))
@@ -725,7 +795,7 @@ public struct ResonanceFieldView: View {
                 .background(
                     Circle()
                         .fill(palette.cardSurface)
-                        .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : seaAccent.opacity(0.20), lineWidth: increased ? 1.6 : 0.9))
+                        .overlay(Circle().strokeBorder(increased ? palette.primaryInk.opacity(0.6) : seaAccent.opacity(0.22), lineWidth: increased ? 1.6 : 0.9))
                 )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
@@ -773,7 +843,7 @@ public struct ResonanceFieldView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     Text(vm.activeMasterTitle)
                         .font(.system(.subheadline, design: .serif).weight(.medium))
-                        .tracking(0.25)
+                        .tracking(0.3)
                         .foregroundStyle(palette.secondaryInk)
                         .padding(.horizontal, 8)
 
@@ -864,7 +934,7 @@ public struct ResonanceFieldView: View {
                                 .foregroundStyle(palette.primaryInk)
                             Spacer()
                             Text("\(vm.currentAmbientSpecimen.preferredVoice?.label ?? "钢琴") · \(vm.currentAmbientSpecimen.formattedDurationLabel)")
-                                .font(.system(size: 11.5, weight: .medium, design: .rounded).monospacedDigit())
+                                .font(.system(size: 11.5, weight: .medium, design: .serif).monospacedDigit())
                                 .foregroundStyle(seaAccent)
                             Image(systemName: "chevron.right")
                                 .font(.caption2.weight(.bold))
@@ -888,6 +958,7 @@ public struct ResonanceFieldView: View {
                     Button(String(localized: "action_done", defaultValue: "完成")) {
                         isTunerSheetPresented = false
                     }
+                    .font(.system(.subheadline, design: .serif).weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)
                 }
             }
@@ -909,7 +980,7 @@ public struct ResonanceFieldView: View {
                                 .font(.system(size: 36, weight: .bold, design: .serif).monospacedDigit())
                                 .foregroundStyle(palette.primaryInk)
                             Text(String(localized: "stat_minutes", defaultValue: "累计分钟").replacingOccurrences(of: "累计", with: ""))
-                                .font(.subheadline)
+                                .font(.system(.subheadline, design: .serif))
                                 .foregroundStyle(palette.secondaryInk)
                         }
                     }
@@ -936,6 +1007,7 @@ public struct ResonanceFieldView: View {
                     Button(String(localized: "action_cancel", defaultValue: "取消")) {
                         vm.isCustomDurationSheetPresented = false
                     }
+                    .font(.system(.subheadline, design: .serif))
                 }
             }
         }
@@ -972,7 +1044,7 @@ public struct TidestoneRulerControl: View {
         HStack(spacing: 10) {
             Text(String(localized: "ts_stage_flood", defaultValue: "初晴"))
                 .font(.system(size: 11.5, weight: .semibold, design: .serif))
-                .tracking(0.4)
+                .tracking(0.45)
                 .foregroundStyle(increased ? palette.primaryInk : palette.secondaryInk)
 
             GeometryReader { geo in
@@ -1052,7 +1124,7 @@ public struct TidestoneRulerControl: View {
 
             Text(String(localized: "ts_stage_strand", defaultValue: "暮合"))
                 .font(.system(size: 11.5, weight: .semibold, design: .serif))
-                .tracking(0.4)
+                .tracking(0.45)
                 .foregroundStyle(increased ? palette.primaryInk : palette.secondaryInk)
         }
     }
@@ -1342,12 +1414,12 @@ struct HumResonanceSheet: View {
 
                             if !capturePipeline.statusMessage.isEmpty {
                                 Text(capturePipeline.statusMessage)
-                                    .font(.caption.weight(.medium))
+                                    .font(.system(.caption, design: .serif).weight(.medium))
                                     .foregroundStyle(palette.homeAnchor)
                                     .fixedSize(horizontal: false, vertical: true)
                             } else if let msg = vm.humMatchMessage {
                                 Text(msg)
-                                    .font(.caption.weight(.semibold))
+                                    .font(.system(.caption, design: .serif).weight(.semibold))
                                     .foregroundStyle(accent)
                             }
 
@@ -1424,6 +1496,7 @@ struct HumResonanceSheet: View {
                     Button(String(localized: "action_done", defaultValue: "完成")) {
                         dismiss()
                     }
+                    .font(.system(.subheadline, design: .serif).weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)
                 }
             }
@@ -1497,7 +1570,7 @@ struct ResonanceCardShareSheet: View {
                                     .foregroundStyle(palette.primaryInk)
                                 Spacer()
                                 Text("\(vm.tidestonePostcardInscription.count)/80")
-                                    .font(.caption2.monospacedDigit())
+                                    .font(.system(.caption2, design: .serif).monospacedDigit())
                                     .foregroundStyle(palette.secondaryInk)
                             }
 
@@ -1518,7 +1591,7 @@ struct ResonanceCardShareSheet: View {
 
                         if let feedbackMessage {
                             Text(feedbackMessage)
-                                .font(.caption.weight(.semibold))
+                                .font(.system(.caption, design: .serif).weight(.semibold))
                                 .foregroundStyle(accent)
                                 .multilineTextAlignment(.center)
                         }
@@ -1535,6 +1608,7 @@ struct ResonanceCardShareSheet: View {
                     Button(String(localized: "action_done", defaultValue: "完成")) {
                         dismiss()
                     }
+                    .font(.system(.subheadline, design: .serif).weight(.semibold))
                     .frame(minWidth: 44, minHeight: 44)
                 }
             }
@@ -1653,7 +1727,7 @@ struct OnboardingIntentSheet: View {
                             TidestoneBrandCrestView(isNight: palette.isNight, size: 32)
                             Text(String(localized: "onboard_eyebrow", defaultValue: "咩哞 · 100% 本地离线"))
                                 .font(.system(.caption, design: .serif).weight(.bold))
-                                .tracking(0.35)
+                                .tracking(0.4)
                                 .foregroundStyle(accent)
                         }
 
@@ -1754,7 +1828,7 @@ struct OnboardingIntentSheet: View {
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(subtitle)
-                        .font(.caption)
+                        .font(.system(.caption, design: .serif))
                         .foregroundStyle(palette.secondaryInk)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)

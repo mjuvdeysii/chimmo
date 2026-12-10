@@ -129,11 +129,25 @@ private struct ResonanceMiniBar: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
 
+    private func formatMMSS(_ seconds: Double) -> String {
+        let s = max(0, Int(seconds.rounded()))
+        return String(format: "%d:%02d", s / 60, s % 60)
+    }
+
     var body: some View {
         let seaAccent = palette.celadonAccent
         let isPlaying = vm.isResonancePlaying || vm.isSpecimenPlaying
+        let progressFraction: Double? = {
+            if vm.isSpecimenPlaying, let spec = vm.activeSpecimen {
+                return max(0.0, min(1.0, vm.specimenElapsedSeconds / max(1.0, spec.totalDuration)))
+            }
+            if vm.tidestoneMode != .whiteNoise && (vm.tidestonePhase.isRunning || vm.tidestonePhase.isPaused) {
+                return max(0.0, min(1.0, vm.tidestoneEbbProgress))
+            }
+            return nil
+        }()
 
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             Button {
                 vm.selectedTab = .field
             } label: {
@@ -150,18 +164,18 @@ private struct ResonanceMiniBar: View {
                         .frame(width: 22, height: 17)
                     }
 
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 2.5) {
                         Text(vm.isSpecimenPlaying ? vm.activeMasterTitle : "\(vm.tidestoneStageHeadline) · \(vm.activeMasterTitle)")
                             .font(.system(.subheadline, design: .serif).weight(.bold))
-                            .tracking(0.2)
+                            .tracking(0.25)
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                             .lineLimit(1)
 
                         if vm.isSpecimenPlaying, let spec = vm.activeSpecimen {
-                            Text("\(spec.preferredVoice?.label ?? "室内乐") · \(spec.formattedDurationLabel) · \(String(localized: "minibar_specimen_playing", defaultValue: "正在试听 · 轻点返回聆听页"))")
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(palette.secondaryInk)
+                            Text("\(spec.preferredVoice?.label ?? "室内乐") · \(formatMMSS(vm.specimenElapsedSeconds))/\(spec.formattedDurationLabel)")
+                                .font(.system(size: 11, weight: .medium, design: .serif).monospacedDigit())
+                                .foregroundStyle(seaAccent)
                                 .lineLimit(1)
                         } else {
                             HStack(alignment: .center, spacing: 6) {
@@ -178,14 +192,16 @@ private struct ResonanceMiniBar: View {
                                     barSpacing: 2.5
                                 )
 
-                                Text(vm.tidestoneMode.title)
+                                Text(vm.musicLevel > 0.02
+                                     ? "\(vm.tidestoneMode.shortTitle) · \(vm.currentAmbientSpecimen.shortDisplayTitle)"
+                                     : vm.tidestoneMode.title)
                                     .font(.system(size: 11, weight: .medium, design: .serif))
                                     .foregroundStyle(palette.secondaryInk)
                                     .lineLimit(1)
                             }
                         }
                     }
-                    Spacer(minLength: 4)
+                    Spacer(minLength: 2)
                 }
                 .frame(minHeight: ChimmoAffordance.minHitTarget)
                 .contentShape(Rectangle())
@@ -195,16 +211,29 @@ private struct ResonanceMiniBar: View {
 
             if vm.isSpecimenPlaying {
                 Button {
-                    vm.cycleSpecimenAudition(step: 1)
+                    vm.cycleSpecimenAudition(step: -1)
                 } label: {
-                    Image(systemName: "forward.end.fill")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(seaAccent)
-                        .frame(width: 36, height: 36)
+                    Image(systemName: "backward.end.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(palette.secondaryInk)
+                        .frame(width: 32, height: 36)
                         .background(Circle().fill(palette.insetStageSurface.opacity(0.85)))
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                .frame(minWidth: 38, minHeight: ChimmoAffordance.minHitTarget)
+                .frame(minWidth: 34, minHeight: ChimmoAffordance.minHitTarget)
+                .accessibilityLabel(String(localized: "action_prev_track", defaultValue: "上一首"))
+
+                Button {
+                    vm.cycleSpecimenAudition(step: 1)
+                } label: {
+                    Image(systemName: "forward.end.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(seaAccent)
+                        .frame(width: 32, height: 36)
+                        .background(Circle().fill(palette.insetStageSurface.opacity(0.85)))
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                .frame(minWidth: 34, minHeight: ChimmoAffordance.minHitTarget)
                 .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
             }
 
@@ -231,13 +260,26 @@ private struct ResonanceMiniBar: View {
         .padding(.trailing, 8)
         .padding(.vertical, 6)
         .background {
-            Capsule()
-                .fill(palette.cardSurface)
-                .shadow(color: palette.elevationShadow(dayOpacity: 0.11, nightOpacity: 0.38), radius: 14, y: 5)
-                .overlay(
-                    Capsule()
-                        .strokeBorder(seaAccent.opacity(palette.isNight ? 0.28 : 0.20), lineWidth: 1)
-                )
+            ZStack(alignment: .bottom) {
+                Capsule()
+                    .fill(palette.cardSurface)
+                    .shadow(color: palette.elevationShadow(dayOpacity: 0.11, nightOpacity: 0.38), radius: 14, y: 5)
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(seaAccent.opacity(palette.isNight ? 0.28 : 0.20), lineWidth: 1)
+                    )
+
+                if let frac = progressFraction {
+                    GeometryReader { geo in
+                        let innerW = max(12, geo.size.width - 48)
+                        Capsule()
+                            .fill(seaAccent.opacity(0.75))
+                            .frame(width: max(8, innerW * CGFloat(frac)), height: 2.2)
+                            .offset(x: 24, y: geo.size.height - 3.2)
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
         }
     }
 }
