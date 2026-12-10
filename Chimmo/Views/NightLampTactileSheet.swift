@@ -4,7 +4,6 @@ import SwiftUI
 /// Pure deterministic kinematics for the OLED bedside night lamp:
 /// 4-minute Lissajous burn-in drift, 6.2s slow amber ember breath, and 0.5 Hz blind-sweep haptic detents.
 public enum NightLampKinematics {
-    /// Gentle 4-minute Lissajous micro-drift (<= 2.2 pt X, <= 1.6 pt Y) preventing static OLED pixel retention.
     public static func oledBurnInOffset(at phaseTime: Double) -> CGSize {
         guard phaseTime.isFinite else { return .zero }
         let dx = sin(phaseTime * 2.0 * .pi / 240.0) * 2.2
@@ -12,13 +11,11 @@ public enum NightLampKinematics {
         return CGSize(width: dx, height: dy)
     }
 
-    /// Slow 6.2-second ember breath scale (0.88...1.12) while playing; calm 1.0 baseline when paused.
     public static func emberBreathScale(at phaseTime: Double, isPlaying: Bool) -> Double {
         guard isPlaying, phaseTime.isFinite else { return 1.0 }
         return 1.0 + 0.12 * sin(phaseTime * 1.02)
     }
 
-    /// Discrete 0.5 Hz detent index for eyes-closed tactile sweep ticks.
     public static func scrubDetentIndex(forBeatHz hz: Double) -> Int {
         guard hz.isFinite else { return 0 }
         let clamped = ResonanceKinematics.clampedBeatHz(hz)
@@ -28,7 +25,7 @@ public enum NightLampKinematics {
 
 /// Pure OLED Night Lamp Acoustic Sanctuary:
 /// Pure `#000000` frameless OLED backdrop + dim warm amber standing-wave beacon + relative blind sweep (1.5–42 Hz)
-/// + eyes-closed bedside weather & 40-piece chamber music quick tactile pills.
+/// + tactile amber bedside keycaps with universal symmetric On/Off toggles.
 public struct NightLampTactileSheet: View {
     @ObservedObject public var vm: ResonanceViewModel
 
@@ -111,20 +108,17 @@ public struct NightLampTactileSheet: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(String(localized: "night_lamp_title", defaultValue: "夜间暗屏"))
-                    .font(.system(.subheadline, design: .serif).weight(.bold))
-                    .tracking(0.45)
+                    .font(ChimmoTypography.title(.subheadline, weight: .bold))
                     .foregroundStyle(Color(hex: 0xE6DAC8))
                 if vm.sleepTimerMinutes != nil, vm.sleepRemainingSeconds > 0 {
                     let m = Int64(vm.sleepRemainingSeconds / 60)
                     let s = Int64(vm.sleepRemainingSeconds % 60)
                     Text(String(format: String(localized: "night_lamp_timer_fmt", defaultValue: "倒计时 %02lld:%02lld"), m, s))
-                        .font(.system(.caption2, design: .serif).monospacedDigit())
-                        .tracking(0.3)
-                        .foregroundStyle(amberGlow.opacity(0.88))
+                        .font(ChimmoTypography.metric(.caption2, weight: .semibold))
+                        .foregroundStyle(amberGlow.opacity(0.90))
                 } else {
                     Text(String(localized: "night_lamp_blind_hint", defaultValue: "上下滑动调缓急 · 轻点暂停 · 长按弹琴声"))
-                        .font(.system(.caption2, design: .serif))
-                        .tracking(0.25)
+                        .font(ChimmoTypography.caption(.caption2))
                         .foregroundStyle(Color(hex: 0x8E8477))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -139,7 +133,11 @@ public struct NightLampTactileSheet: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(Color(hex: 0xE6DAC8))
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(Color.white.opacity(0.08)))
+                    .background(
+                        Circle()
+                            .fill(Color.white.opacity(0.10))
+                            .overlay(Circle().strokeBorder(amberGlow.opacity(0.32), lineWidth: 1.1))
+                    )
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
             .accessibilityLabel(String(localized: "night_lamp_close", defaultValue: "关闭琥珀夜灯"))
@@ -172,7 +170,6 @@ public struct NightLampTactileSheet: View {
                         let indicatorY = ch * (1.0 - (0.18 + norm * 0.64))
                         let beaconCenter = CGPoint(x: cw * 0.5 + drift.width, y: indicatorY + drift.height)
 
-                        // Soft warm amber ember radial core (zero harsh blue light, pure OLED black outer falloff)
                         let baseR: CGFloat = (!reduceMotion && isPressingPad) ? 94 : 84
                         let ringR: CGFloat = baseR * CGFloat(breathScale)
                         let emberR = ringR * 1.65
@@ -191,7 +188,6 @@ public struct NightLampTactileSheet: View {
                             )
                         )
 
-                        // Minimalist precision amber concentric rings on pure OLED black
                         for (idx, mult) in [CGFloat(1.0), 1.32, 1.66].enumerated() {
                             let r = ringR * mult
                             let rect = CGRect(x: beaconCenter.x - r, y: beaconCenter.y - r, width: r * 2, height: r * 2)
@@ -203,7 +199,6 @@ public struct NightLampTactileSheet: View {
                             )
                         }
 
-                        // Right-edge dim analog cadence scale ticks for eyes-closed vertical sweep orientation
                         if !vm.pureAmbientWashOnly {
                             let tickCount = 11
                             let trackTop = ch * 0.18
@@ -226,7 +221,6 @@ public struct NightLampTactileSheet: View {
                             }
                         }
 
-                        // Whisper-dim sleeping meadow horizon + Mie & Mou amber-outline silhouettes at bottom edge
                         let hillY = ch * 0.89 + drift.height * 0.4
                         var hill = Path()
                         hill.move(to: CGPoint(x: 0, y: hillY + 12))
@@ -235,7 +229,6 @@ public struct NightLampTactileSheet: View {
 
                         let mieCenter = CGPoint(x: cw * 0.44 + drift.width * 0.5, y: hillY - 2)
                         let mouCenter = CGPoint(x: cw * 0.57 + drift.width * 0.5, y: hillY - 3)
-                        // Sleeping Mie (rounded ceramic sheep contour)
                         ctx.stroke(
                             Path(ellipseIn: CGRect(x: mieCenter.x - 11, y: mieCenter.y - 7, width: 22, height: 14)),
                             with: .color(amberGlow.opacity(0.22)),
@@ -246,7 +239,6 @@ public struct NightLampTactileSheet: View {
                             with: .color(amberGlow.opacity(0.20)),
                             lineWidth: 1.0
                         )
-                        // Sleeping Mou (calm indigo-glaze cow contour with tiny horns)
                         ctx.stroke(
                             Path(ellipseIn: CGRect(x: mouCenter.x - 13, y: mouCenter.y - 8, width: 26, height: 16)),
                             with: .color(amberGlow.opacity(0.20)),
@@ -287,8 +279,8 @@ public struct NightLampTactileSheet: View {
                     Text(vm.effectiveWaveLevel <= 0.02
                          ? vm.washKind.title
                          : activeBand.shortActionLabel)
-                        .font(.system(type.isAccessibilitySize ? .title2 : .largeTitle, design: .serif).weight(.bold))
-                        .tracking(1.2)
+                        .font(ChimmoTypography.poetic(type.isAccessibilitySize ? .title2 : .largeTitle, weight: .bold))
+                        .tracking(1.1)
                         .foregroundStyle(amberGlow)
                         .minimumScaleFactor(0.75)
                         .lineLimit(1)
@@ -296,9 +288,8 @@ public struct NightLampTactileSheet: View {
                     Text(vm.isResonancePlaying
                          ? String(localized: "night_lamp_playing_state", defaultValue: "聆听中 · 轻点暂停")
                          : String(localized: "night_lamp_paused_state", defaultValue: "已暂停 · 轻点播放"))
-                        .font(.system(.caption, design: .serif).weight(.medium))
-                        .tracking(0.35)
-                        .foregroundStyle(Color(hex: 0x8E8477))
+                        .font(ChimmoTypography.control(.caption, weight: .medium))
+                        .foregroundStyle(Color(hex: 0x9C9082))
                         .padding(.top, 2)
                 }
                 .padding(20)
@@ -416,6 +407,7 @@ public struct NightLampTactileSheet: View {
 
     private var footerQuickControls: some View {
         let musicOn = vm.musicLevel > 0.02
+        let weatherOn = vm.noiseLevel > 0.02 && vm.isResonancePlaying
 
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
@@ -423,59 +415,83 @@ public struct NightLampTactileSheet: View {
                     title: String(localized: "night_lamp_quick_sleep", defaultValue: "深睡"),
                     active: vm.effectiveWaveLevel > 0.02 && vm.selectedBand == .delta && vm.isResonancePlaying
                 ) {
-                    vm.selectBand(.delta)
+                    vm.toggleBandPreset(.delta)
                 }
                 amberActionButton(
                     title: String(localized: "night_lamp_quick_unwind", defaultValue: "放空"),
                     active: vm.effectiveWaveLevel > 0.02 && vm.selectedBand == .theta && vm.isResonancePlaying
                 ) {
-                    vm.selectBand(.theta, startPlayingIfIdle: true)
-                    vm.updateInteractiveDial(beatHz: 5.5)
+                    vm.toggleBandPreset(.theta, customBeatHz: 5.5)
                 }
-                amberActionButton(
-                    title: vm.washKind.title,
-                    icon: vm.washKind.iconName,
-                    active: vm.noiseLevel > 0.02 && vm.isResonancePlaying
-                ) {
-                    vm.cycleWashKind()
-                }
-                amberActionButton(
-                    title: musicOn ? vm.currentAmbientSpecimen.shortDisplayTitle : String(localized: "ts_music_off", defaultValue: "琴音关"),
-                    icon: musicOn ? (vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note") : "speaker.slash",
-                    active: musicOn
-                ) {
-                    if musicOn {
-                        vm.setMusicLevel(0.0, autoStart: false)
-                    } else {
-                        vm.setMusicLevel(0.42, autoStart: true)
+
+                // Weather Symmetric On/Off Pill + Tactile Next-Weather Button
+                HStack(spacing: 4) {
+                    amberActionButton(
+                        title: weatherOn ? vm.washKind.title : "\(vm.washKind.title)·关",
+                        icon: weatherOn ? vm.washKind.iconName : "speaker.slash",
+                        active: weatherOn
+                    ) {
+                        vm.toggleNoiseTrack()
                     }
-                }
-                if musicOn {
                     Button {
-                        vm.cycleMusicTrack(step: 1)
+                        vm.cycleWashKind()
                     } label: {
-                        Image(systemName: "forward.end.fill")
+                        Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(amberGlow)
                             .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
-                            .background(Circle().fill(Color.white.opacity(0.08)))
+                            .background(
+                                Circle()
+                                    .fill(Color.white.opacity(0.09))
+                                    .overlay(Circle().strokeBorder(amberGlow.opacity(0.32), lineWidth: 1.0))
+                            )
                     }
                     .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                    .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
+                    .accessibilityLabel(String(localized: "ts_vo_action_next_wash", defaultValue: "切换下一自然白噪音"))
                 }
+
+                // Chamber Music Symmetric On/Off Pill + Tactile Next-Piece Button
+                HStack(spacing: 4) {
+                    amberActionButton(
+                        title: musicOn ? vm.currentAmbientSpecimen.shortDisplayTitle : String(localized: "ts_music_off", defaultValue: "琴音关"),
+                        icon: musicOn ? (vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note") : "speaker.slash",
+                        active: musicOn
+                    ) {
+                        vm.toggleMusicTrack()
+                    }
+                    if musicOn {
+                        Button {
+                            vm.cycleMusicTrack(step: 1)
+                        } label: {
+                            Image(systemName: "forward.end.fill")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(amberGlow)
+                                .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                                .background(
+                                    Circle()
+                                        .fill(Color.white.opacity(0.09))
+                                        .overlay(Circle().strokeBorder(amberGlow.opacity(0.32), lineWidth: 1.0))
+                                )
+                        }
+                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                        .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
+                    }
+                }
+
                 amberActionButton(
                     title: vm.sleepTimerMinutes == 15 ? String(localized: "timer_15_active", defaultValue: "15分定时中") : String(localized: "timer_15", defaultValue: "15 分关机"),
                     active: vm.sleepTimerMinutes == 15
                 ) {
-                    vm.setSleepTimer(minutes: vm.sleepTimerMinutes == 15 ? nil : 15)
+                    vm.toggleSleepTimer(minutes: 15)
                 }
                 amberActionButton(
                     title: vm.sleepTimerMinutes == 30 ? String(localized: "timer_30_active", defaultValue: "30分定时中") : String(localized: "timer_30", defaultValue: "30 分关机"),
                     active: vm.sleepTimerMinutes == 30
                 ) {
-                    vm.setSleepTimer(minutes: vm.sleepTimerMinutes == 30 ? nil : 30)
+                    vm.toggleSleepTimer(minutes: 30)
                 }
             }
+            .padding(.vertical, 2)
         }
     }
 
@@ -487,16 +503,23 @@ public struct NightLampTactileSheet: View {
                         .font(.caption2.weight(.semibold))
                 }
                 Text(title)
-                    .font(.system(.caption, design: .serif).weight(.semibold))
-                    .tracking(0.25)
+                    .font(ChimmoTypography.control(.caption, weight: .semibold))
                     .lineLimit(1)
             }
-            .foregroundStyle(active ? Color(hex: 0x0A0C12) : Color(hex: 0xD8CCB8))
+            .foregroundStyle(active ? Color(hex: 0x0A0C12) : Color(hex: 0xE2D5C2))
             .padding(.horizontal, 14)
             .frame(minHeight: ChimmoAffordance.minHitTarget)
             .background(
                 Capsule()
-                    .fill(active ? amberGlow : Color.white.opacity(0.08))
+                    .fill(active ? amberGlow : Color.white.opacity(0.09))
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(
+                                active ? Color.white.opacity(0.32) : amberGlow.opacity(0.30),
+                                lineWidth: 1.1
+                            )
+                    )
+                    .shadow(color: active ? amberGlow.opacity(0.28) : .clear, radius: 5, y: 2)
             )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))

@@ -20,11 +20,8 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertGreaterThan(wFlood, wHalf)
         XCTAssertGreaterThan(wHalf, wStrand)
 
-        // Stone 1 (Lone Reef) stays above water even at Full Tide (0.0)
         let stone1Peak = IntertidalTerrainField.elevation(u: 0.27, v: 0.35)
-        // Stone 2 (Middle Spine) is submerged at Full Tide, exposed at Half Tide (0.50)
         let stone2Peak = IntertidalTerrainField.elevation(u: 0.50, v: 0.55)
-        // Stone 3 (Nearshore Stepping Stone) is submerged at Half Tide, exposed at Low Strand (1.0)
         let stone3Peak = IntertidalTerrainField.elevation(u: 0.69, v: 0.73)
 
         XCTAssertGreaterThan(stone1Peak, wFlood)
@@ -33,7 +30,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertLessThan(stone3Peak, wHalf)
         XCTAssertGreaterThan(stone3Peak, wStrand)
 
-        // Verify 320x224 bilinear IntertidalTopographyLUT matches analytical terrain within sub-pixel accuracy
         let lut = IntertidalTopographyLUT.shared
         XCTAssertEqual(lut.washiFibers.count, 84)
         for samplePoint in [(0.14, 0.22), (0.27, 0.35), (0.50, 0.55), (0.69, 0.73), (0.85, 0.88)] {
@@ -75,7 +71,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(runningFocus.ebbProgress(at: tNearEnd), 0.90, accuracy: 0.001)
         XCTAssertEqual(runningFocus.stage(at: tNearEnd), .lowStrand)
 
-        // Pomodoro Flood Rest reverses water back from 1.0 (low strand) -> 0.0 (full tide)
         let restFlood = TidestoneSharedState(
             mode: .pomodoro,
             phase: .runningFloodRest,
@@ -89,7 +84,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(restFlood.ebbProgress(at: t0.addingTimeInterval(150.0)), 0.5, accuracy: 0.001)
         XCTAssertEqual(restFlood.ebbProgress(at: t0.addingTimeInterval(300.0)), 0.0, accuracy: 0.001)
 
-        // Widget timeline generates stone milestone dates cleanly bounded by end date
         let dates = runningFocus.widgetTimelineDates(from: t0)
         XCTAssertGreaterThanOrEqual(dates.count, 8)
         XCTAssertEqual(dates.first?.timeIntervalSince1970 ?? 0, t0.timeIntervalSince1970, accuracy: 1.0)
@@ -103,7 +97,6 @@ final class TidestoneUpgradeTests: XCTestCase {
 
         let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
 
-        // 1. Optical dimmer clamping & preset cycling (0.15...1.0)
         XCTAssertEqual(vm.fullScreenLuminance, 1.0, accuracy: 0.001)
         vm.setFullScreenLuminance(0.02)
         XCTAssertEqual(vm.fullScreenLuminance, 0.15, accuracy: 0.001)
@@ -112,7 +105,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         vm.cycleFullScreenLuminancePreset()
         XCTAssertEqual(vm.fullScreenLuminance, 0.68, accuracy: 0.001)
 
-        // 2. Idle Tide Ruler scrubbing + 5-second non-modal Undo recovery + tidal horizon DSP sync
         vm.scrubTidestoneRuler(to: 0.62)
         XCTAssertEqual(vm.tidestoneEbbProgress, 0.62, accuracy: 0.001)
         XCTAssertEqual(vm.synth.currentTidalHorizonProgress(), 0.62, accuracy: 0.001)
@@ -127,14 +119,12 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(vm.tidestoneEbbProgress, 0.62, accuracy: 0.001)
         XCTAssertEqual(vm.synth.currentTidalHorizonProgress(), 0.62, accuracy: 0.001)
 
-        // 3. Progressive disclosure (`看余时`) defaults to false and toggles cleanly
         XCTAssertFalse(vm.isShowingRemainingTime)
         vm.toggleRevealRemainingTime()
         XCTAssertTrue(vm.isShowingRemainingTime)
         vm.toggleRevealRemainingTime()
         XCTAssertFalse(vm.isShowingRemainingTime)
 
-        // 4. Pomodoro selection & phase advance (Ebb Focus -> Flood Rest -> Next Cycle Ebb)
         vm.selectPomodoroPreset(TidestonePomodoroPreset.all[0])
         XCTAssertEqual(vm.tidestoneMode, .pomodoro)
         XCTAssertEqual(vm.tidestoneFocusMinutes, 25)
@@ -154,7 +144,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         vm.pauseTidestoneSession()
         XCTAssertEqual(vm.tidestonePhase, .pausedEbb)
 
-        // 5. Offline DSP verification for all 4 intertidal milestone harmonic signatures
         for kind in TidestoneMilestoneChimeKind.allCases {
             let res = try vm.synth.verifyTidalMilestoneChimeOffline(kind: kind, rootHz: 196.0)
             XCTAssertGreaterThan(res.peak, 0.02, "Milestone chime \(kind.rawValue) must render audible bounded wave")
@@ -162,17 +151,14 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertEqual(res.afterStopEnvelope, .silent)
         }
 
-        // 6. Widget deep link routing (`chimmo://whitenoise`)
         vm.handleDeepLink(TidestoneLinks.whiteNoise)
         XCTAssertEqual(vm.tidestoneMode, .whiteNoise)
         XCTAssertTrue(vm.isTidestoneFullScreenPresented)
         vm.pauseTidestoneSession()
 
-        // 7. Calm aesthetic pillars completeness
         XCTAssertEqual(CalmAestheticPillar.all.count, 4)
 
         #if canImport(UIKit)
-        // 8. Lock Screen live woodcut artwork & 1200x1540 Tide Postcard export
         let lockArt = NowPlayingResonanceController.renderLockscreenArtwork(
             size: CGSize(width: 320, height: 320),
             accentHex: 0x244D49,
@@ -240,7 +226,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(lut.barenMarks.count, 18)
         XCTAssertTrue(lut.barenMarks.allSatisfy { $0.radius > 0.04 && $0.endRad > $0.startRad })
 
-        // Verify all 8 mokuhanga layers (0..7) including Layer 4 wet intertidal rock rim are deterministically reachable
         XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: -0.14, slope: 0.0), 0)
         XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: -0.05, slope: 0.0), 1)
         XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: -0.01, slope: 0.0), 2)
@@ -250,7 +235,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: 0.120, slope: 0.0), 6)
         XCTAssertEqual(IntertidalTopographyLUT.classifyWoodcutLayer(delta: 0.240, slope: 0.12), 7)
 
-        // Verify Day Paper, Basalt Night, and Pure OLED Amber mineral pigment palettes
         XCTAssertEqual(TidestonePaletteStyle.allCases.count, 3)
         let day = TidestonePrintColors(style: .dayPaper)
         let night = TidestonePrintColors(style: .nightBasalt)
@@ -266,7 +250,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     func testWidgetTimelineMilestonesAndBatteryRefreshBudget() {
         let t0 = Date(timeIntervalSince1970: 1_800_000_000)
 
-        // 1. 25-minute Focus Ebb hits Stone 2 (38%) and Stone 3 (82%) exact milestones within <= 36 entries
         let focus25 = TidestoneSharedState(
             mode: .focus,
             phase: .runningEbb,
@@ -282,7 +265,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertTrue(d25.contains(where: { abs($0.timeIntervalSince1970 - stone2Epoch) < 1.0 }))
         XCTAssertTrue(d25.contains(where: { abs($0.timeIntervalSince1970 - stone3Epoch) < 1.0 }))
 
-        // 2. 60-minute Long Ebb stays strictly capped under WidgetKit battery budget
         let focus60 = TidestoneSharedState(
             mode: .focus,
             phase: .runningEbb,
@@ -295,13 +277,11 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertLessThanOrEqual(d60.count, 36)
         XCTAssertGreaterThanOrEqual(d60.count, 10)
 
-        // 3. Untimed White Noise uses minimal 2-entry reload budget
         let wn = TidestoneSharedState(mode: .whiteNoise, phase: .idle, isPlayingAudio: true)
         XCTAssertEqual(wn.widgetTimelineDates(from: t0).count, 2)
     }
 
     func testFullScreenDeskLayoutGoldenRatioAndOLEDAmberThreshold() {
-        // 1. iPhone SE Portrait (375x667) — compact width guard + golden-ratio optical center (top < bottom)
         let sePortrait = TidestoneDeskLayoutMetrics.compute(
             viewportSize: CGSize(width: 375, height: 667),
             isNight: false,
@@ -315,7 +295,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(sePortrait.resolvedPaletteStyle, .dayPaper)
         XCTAssertFalse(sePortrait.isOLEDAmberActive)
 
-        // 2. iPhone 16 Pro Max Landscape (932x430) — landscape fit + OLED Amber engages when Night && luminance <= 0.42
         let pmLandscapeAmber = TidestoneDeskLayoutMetrics.compute(
             viewportSize: CGSize(width: 932, height: 430),
             isNight: true,
@@ -327,7 +306,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertGreaterThan(pmLandscapeAmber.plateMaxWidth, 360)
         XCTAssertLessThanOrEqual(pmLandscapeAmber.plateMaxWidth, 820)
 
-        // 3. Night at normal brightness (> 0.42) stays Basalt Night, not OLED Amber
         let nightNormal = TidestoneDeskLayoutMetrics.compute(
             viewportSize: CGSize(width: 430, height: 932),
             isNight: true,
@@ -336,7 +314,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertFalse(nightNormal.isOLEDAmberActive)
         XCTAssertEqual(nightNormal.resolvedPaletteStyle, .nightBasalt)
 
-        // 4. iPad Pro 13" Landscape (1366x1024) — regular Pad generous gallery margins & wider dock
         let ipadLand = TidestoneDeskLayoutMetrics.compute(
             viewportSize: CGSize(width: 1366, height: 1024),
             isNight: false,
@@ -348,7 +325,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(ipadLand.dockMaxWidth, 720)
         XCTAssertGreaterThan(ipadLand.plateMaxWidth, 800)
 
-        // 5. Tactile dimmer detent quantization (15% -> 2, 100% -> 10, NaN safe -> 10)
         XCTAssertEqual(TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: 0.15), 2)
         XCTAssertEqual(TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: 0.40), 4)
         XCTAssertEqual(TidestoneDeskLayoutMetrics.dimmerDetentIndex(for: 1.00), 10)
@@ -360,7 +336,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         let sr = PitchContour.sampleRate
         let count = Int(sr * 1.0)
 
-        // 1. Soft late-night closed-mouth hum at 174 Hz (~ -45 dBFS) must lock accurately
         var softHum = [Float](repeating: 0, count: count)
         for i in 0..<count {
             let t = Double(i) / sr
@@ -377,7 +352,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         let f0 = try XCTUnwrap(YINvDSPPitchDetector.extractRobustHumFundamental(from: contour, frameRMS: rmsFrames))
         XCTAssertEqual(f0, 174.0, accuracy: 3.0)
 
-        // 2. Quiet-room background air floor (< silencePeakThreshold) must produce nil (zero false lock)
         let quietAir = (0..<count).map { i -> Float in
             Float(sin(Double(i) * 0.19) * 0.0007)
         }
@@ -389,7 +363,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         )
         XCTAssertNil(YINvDSPPitchDetector.extractRobustHumFundamental(from: airContour, frameRMS: airRMS))
 
-        // 3. Interquartile trimmed estimator rejects onset/release octave glitches cleanly
         let glitchContour = PitchContour(
             timestamps: (0..<12).map { Double($0) * PitchContour.framePeriod },
             pitchHz: [348.0, 174.2, 173.8, 174.0, 174.5, 173.9, 174.1, 174.0, 173.7, 174.3, 87.0, 349.0],
@@ -422,7 +395,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         store.recordPostcardImprint(rec1)
         XCTAssertEqual(store.snapshot.savedPostcards.count, 1)
 
-        // Same-minute duplicate imprint must be deduplicated cleanly
         let dup = ResonanceStatsStore.TidestonePostcardRecord(
             createdAt: t0.addingTimeInterval(15),
             modeRawValue: TidestoneMode.pomodoro.rawValue,
@@ -436,7 +408,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         store.recordPostcardImprint(dup)
         XCTAssertEqual(store.snapshot.savedPostcards.count, 1)
 
-        // Distinct imprint 2 minutes later is archived at index 0
         let rec2 = ResonanceStatsStore.TidestonePostcardRecord(
             createdAt: t0.addingTimeInterval(180),
             modeRawValue: TidestoneMode.focus.rawValue,
@@ -451,13 +422,11 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(store.snapshot.savedPostcards.count, 2)
         XCTAssertEqual(store.snapshot.savedPostcards.first?.inscription, "山坡微雨")
 
-        // Resetting listening stats preserves both favorites and saved Tide Postcards
         store.recordResonanceSeconds(120, band: .alpha)
         store.resetAllStats()
         XCTAssertEqual(store.snapshot.totalMinutes, 0)
         XCTAssertEqual(store.snapshot.savedPostcards.count, 2)
 
-        // Persisted reload from UserDefaults retains all postcards
         let reloaded = ResonanceStatsStore(preferences: defs)
         XCTAssertEqual(reloaded.snapshot.savedPostcards.count, 2)
         reloaded.deletePostcardRecord(id: rec2.id)
@@ -465,7 +434,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testAccessibilitySpatialTideDescriptorMilestonesAndAX5LayoutMetrics() {
-        // 1. Spatial VoiceOver readout respects calm remaining-time disclosure & NaN clamping
         let hiddenRemaining = TidestoneAccessibilityDescriptor.spatialTideAnnouncement(
             ebbProgress: 0.52,
             exposedStoneCount: 2,
@@ -496,14 +464,12 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertTrue(revealedFullScreen.contains("25 分钟"))
         XCTAssertTrue(revealedFullScreen.contains("15%"))
 
-        // 2. Spatial stone milestone stepping (0.0 -> 0.50 -> 0.90 and reverse)
         XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.0, forward: true), 0.50, accuracy: 0.001)
         XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.50, forward: true), 0.90, accuracy: 0.001)
         XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.90, forward: true), 0.90, accuracy: 0.001)
         XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.90, forward: false), 0.50, accuracy: 0.001)
         XCTAssertEqual(TidestoneAccessibilityDescriptor.nextMilestoneProgress(from: 0.50, forward: false), 0.0, accuracy: 0.001)
 
-        // 3. Dynamic Type AX1-AX5 zero-truncation breakpoints & natural pebble column adaptation
         XCTAssertFalse(TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: .large))
         XCTAssertFalse(TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: .xxxLarge))
         XCTAssertTrue(TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: .accessibility1))
@@ -515,7 +481,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(TidestoneAccessibilityDescriptor.naturalPebbleColumnCount(for: .accessibility3), 2)
         XCTAssertEqual(TidestoneAccessibilityDescriptor.naturalPebbleColumnCount(for: .accessibility5), 2)
 
-        // 4. Increased Contrast & Reduce Transparency clarity policy
         XCTAssertGreaterThan(
             StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: false, increasedContrast: true),
             StorybookSurfaceClarityPolicy.borderLineWidth(isActive: false, reduceTransparency: false, increasedContrast: false)
@@ -528,7 +493,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(sm.state, .idle)
         XCTAssertFalse(sm.isAudioBlocked)
 
-        // 1. Start playback -> system interruption (phone call) preserves bed -> ends with shouldResume
         XCTAssertEqual(sm.transition(on: .userStart), [.startEngine])
         XCTAssertEqual(sm.state, .playing)
 
@@ -537,7 +501,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(sm.state, .interrupted(resumeEligible: true))
         XCTAssertTrue(sm.isAudioBlocked)
 
-        // Idempotent duplicate interruption began (e.g. AVAudioSession interruption + didBecomeInactive)
         XCTAssertTrue(sm.transition(on: .systemInterruptionBegan).isEmpty)
 
         let resumeActions = sm.transition(on: .systemInterruptionEnded(shouldResume: true))
@@ -545,35 +508,29 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(sm.state, .playing)
         XCTAssertFalse(sm.isAudioBlocked)
 
-        // 2. Interruption ending with shouldResume: false silences and stops cleanly
         _ = sm.transition(on: .systemInterruptionBegan)
         let stopActions = sm.transition(on: .systemInterruptionEnded(shouldResume: false))
         XCTAssertEqual(stopActions, [.silenceAndStop])
         XCTAssertEqual(sm.state, .idle)
 
-        // 3. Headphone unplug immediately silences & stops without auto-resuming onto speaker
         _ = sm.transition(on: .userStart)
         let unplugActions = sm.transition(on: .routeOldDeviceUnavailable)
         XCTAssertEqual(unplugActions, [.silenceAndStop, .notifyUIInterrupted])
         XCTAssertEqual(sm.state, .pausedByRouteRemoval)
 
-        // Plugging headphones back in while paused does NOT unexpectedly auto-start playback
         XCTAssertTrue(sm.transition(on: .routeNewDeviceAvailable).isEmpty)
         XCTAssertEqual(sm.state, .pausedByRouteRemoval)
 
-        // Plugging headphones in while actively playing seamlessly rebuilds graph
         _ = sm.transition(on: .userStart)
         XCTAssertEqual(sm.transition(on: .routeNewDeviceAvailable), [.rebuildGraphIfRunning])
         XCTAssertEqual(sm.state, .playing)
 
-        // 4. Half-duplex hum recording handoff suspends playback then fades back in
         XCTAssertEqual(sm.transition(on: .recordingBegan), [.silenceAndStop])
         XCTAssertTrue(sm.isSuspendedForRecording)
         XCTAssertEqual(sm.transition(on: .recordingEnded(resumePlayback: true)), [.resumeWithFadeIn])
         XCTAssertEqual(sm.state, .playing)
         XCTAssertFalse(sm.isSuspendedForRecording)
 
-        // 5. Background low-power policy: playing stays alive in background; idle deactivates session
         XCTAssertTrue(sm.transition(on: .sceneDidEnterBackground).isEmpty)
         XCTAssertEqual(sm.state, .playing)
 
@@ -583,7 +540,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertTrue(sm.transition(on: .sceneDidBecomeActive).isEmpty)
         XCTAssertEqual(sm.state, .idle)
 
-        // 6. Media services reset while playing tears down cleanly and notifies UI
         _ = sm.transition(on: .userStart)
         XCTAssertEqual(sm.transition(on: .mediaServicesReset), [.silenceAndStop, .notifyUIInterrupted])
         XCTAssertEqual(sm.state, .idle)
@@ -604,7 +560,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testColdStartPrewarmAndFullReleaseInvariants() {
-        // 1. Background LUT prewarm is idempotent and yields full 320x224 finite table
         IntertidalTopographyLUT.prewarmIfNeeded()
         let lut = IntertidalTopographyLUT.shared
         XCTAssertEqual(lut.width, 320)
@@ -614,7 +569,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertTrue(lut.elevations.allSatisfy { $0.isFinite && $0 >= 0.0 && $0 <= 1.0 })
         XCTAssertTrue(lut.reliefSlopes.allSatisfy { $0.isFinite })
 
-        // 2. Boundary & NaN resilience for intertidal water elevation and stage classification
         for probe in [-0.5, 0.0, 0.38, 0.50, 0.82, 1.0, 1.5, Double.nan] {
             let w = IntertidalTerrainField.waterElevation(forEbbProgress: probe)
             XCTAssertTrue(w.isFinite && w >= 0.16 && w <= 0.80)
@@ -624,7 +578,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testMeadowSkylightVectorSceneAndOriginalBrandIdentity() {
-        // 1. Parabolic sun/moon arc travels left -> midday apex -> right cleanly
         let morningSun = MeadowSkylightScene.celestialCenter(forProgress: 0.0)
         let middaySun = MeadowSkylightScene.celestialCenter(forProgress: 0.5)
         let duskSun = MeadowSkylightScene.celestialCenter(forProgress: 1.0)
@@ -633,7 +586,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertLessThan(middaySun.y, morningSun.y)
         XCTAssertLessThan(middaySun.y, duskSun.y)
 
-        // 2. Smooth 3-layer hillside depth ordering across full viewport width
         for step in 0...20 {
             let u = Double(step) / 20.0
             let farV = MeadowSkylightScene.farMountainV(u: u)
@@ -643,7 +595,6 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertLessThan(midV, foreV)
         }
 
-        // 3. Atmosphere color progression: morning clear -> amber dusk first stars -> starry crescent night & OLED black
         let atmMorning = MeadowSkylightScene.atmosphere(forProgress: 0.05, style: .dayPaper)
         let atmDusk = MeadowSkylightScene.atmosphere(forProgress: 0.95, style: .dayPaper)
         let atmNight = MeadowSkylightScene.atmosphere(forProgress: 0.50, style: .nightBasalt)
@@ -655,7 +606,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertTrue(atmAmber.isCrescentMoon)
         XCTAssertEqual(atmAmber.skyZenith, MeadowSkylightScene.RGB(hex: 0x000000))
 
-        // 4. Zero legacy Tidestone / 石候 brand leakage in user-facing Stage and Mode titles
         for stage in TidestoneStage.allCases {
             XCTAssertFalse(stage.title.contains("石候"))
             XCTAssertFalse(stage.title.contains("Tidestone"))
@@ -668,21 +618,18 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testMeadowGouacheMicroLifeAndFireflyDeterminism() {
-        // 1. Asynchronous blinking openness stays bounded [0, 1], dips cleanly during blink window, and handles NaN
         XCTAssertEqual(MeadowSkylightScene.blinkFactor(at: 1.2, period: 4.6, phaseOffset: 0.0), 1.0, accuracy: 0.0001)
         let midBlink = MeadowSkylightScene.blinkFactor(at: 4.49, period: 4.6, phaseOffset: 0.0)
         XCTAssertLessThan(midBlink, 0.25)
         XCTAssertGreaterThanOrEqual(midBlink, 0.0)
         XCTAssertEqual(MeadowSkylightScene.blinkFactor(at: .nan, period: 4.6, phaseOffset: 0.0), 1.0, accuracy: 0.0001)
 
-        // 2. Meadow fireflies stay off in morning/midday, bloom smoothly at amber dusk, and glow gently at night/OLED
         XCTAssertEqual(MeadowSkylightScene.fireflyIntensity(forProgress: 0.15, style: .dayPaper), 0.0, accuracy: 0.0001)
         XCTAssertGreaterThan(MeadowSkylightScene.fireflyIntensity(forProgress: 0.95, style: .dayPaper), 0.65)
         XCTAssertGreaterThan(MeadowSkylightScene.fireflyIntensity(forProgress: 0.50, style: .nightBasalt), 0.75)
         XCTAssertGreaterThan(MeadowSkylightScene.fireflyIntensity(forProgress: 0.50, style: .oledAmber), 0.40)
         XCTAssertEqual(MeadowSkylightScene.deterministicFireflies.count, 9)
 
-        // 3. Gouache cloud sunlit rim is always brighter than cloud belly across all 3 optical palettes
         for style in TidestonePaletteStyle.allCases {
             let atm = MeadowSkylightScene.atmosphere(forProgress: 0.50, style: style)
             XCTAssertGreaterThanOrEqual(atm.cloudRim.luminance, atm.cloudBody.luminance)
@@ -690,7 +637,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testNightLampOLEDKinematicsAndScrubDetents() {
-        // 1. 4-minute OLED burn-in Lissajous drift stays strictly within sub-pixel bounds and handles NaN
         for t in [0.0, 45.0, 120.0, 187.0, 240.0] {
             let drift = NightLampKinematics.oledBurnInOffset(at: t)
             XCTAssertLessThanOrEqual(abs(drift.width), 2.25)
@@ -698,13 +644,11 @@ final class TidestoneUpgradeTests: XCTestCase {
         }
         XCTAssertEqual(NightLampKinematics.oledBurnInOffset(at: .nan), .zero)
 
-        // 2. Ember core breathing scale stays calm (0.88...1.12) when playing and neutral (1.0) when paused
         XCTAssertEqual(NightLampKinematics.emberBreathScale(at: 1.5, isPlaying: false), 1.0, accuracy: 0.0001)
         let playingScale = NightLampKinematics.emberBreathScale(at: 1.5, isPlaying: true)
         XCTAssertGreaterThanOrEqual(playingScale, 0.88)
         XCTAssertLessThanOrEqual(playingScale, 1.12)
 
-        // 3. Discrete 0.5 Hz blind-sweep detent quantization
         XCTAssertEqual(NightLampKinematics.scrubDetentIndex(forBeatHz: 5.5), 11)
         XCTAssertEqual(NightLampKinematics.scrubDetentIndex(forBeatHz: 6.0), 12)
         XCTAssertEqual(NightLampKinematics.scrubDetentIndex(forBeatHz: .nan), 0)
@@ -729,7 +673,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         )
         store.recordPostcardImprint(original)
 
-        // 1. Editing note trims whitespace, clamps to 80 chars, and preserves immutable metadata
         let longNote = "  " + String(repeating: "风", count: 95) + "\n"
         let updated = try XCTUnwrap(store.updatePostcardInscription(id: original.id, inscription: longNote))
         XCTAssertEqual(updated.id, original.id)
@@ -738,12 +681,10 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(updated.washRawValue, AcousticWashKind.breezePink.rawValue)
         XCTAssertEqual(updated.createdAt.timeIntervalSince1970, t0.timeIntervalSince1970, accuracy: 0.1)
 
-        // 2. Persists across fresh ResonanceStatsStore reload & returns nil on unknown ID
         let reloaded = ResonanceStatsStore(preferences: defs)
         XCTAssertEqual(reloaded.snapshot.savedPostcards.first?.inscription.count, 80)
         XCTAssertNil(reloaded.updatePostcardInscription(id: "nonexistent-id", inscription: "测试"))
 
-        // 3. Re-exporting edited keepsake produces exact 1200x1540 image
         #if canImport(UIKit)
         let spec = ResonanceCardExporter.TidestonePostcardSpec(
             mode: updated.mode,
@@ -763,21 +704,18 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testWidgetSkylightPaletteAndZeroLegacyWidgetLeaks() {
-        // 1. All 3 Skylight stages expose clean calm readings without legacy reef/maritime terms
         for stage in TidestoneStage.allCases {
             XCTAssertFalse(stage.compactReading.isEmpty)
             XCTAssertFalse(stage.compactReading.contains("礁"))
             XCTAssertFalse(stage.compactReading.contains("潮"))
         }
 
-        // 2. Day, Night, and OLED Amber palettes preserve distinct mount/sky luminance separation
         let day = TidestonePrintColors(style: .dayPaper)
         let night = TidestonePrintColors(style: .nightBasalt)
         let oled = TidestonePrintColors(style: .oledAmber)
         XCTAssertNotEqual(day.mountPaperHex, night.mountPaperHex)
         XCTAssertEqual(oled.plateSkyHex, 0x000000)
 
-        // 3. Shared state status badges stay clean across all 3 modes
         let t0 = Date(timeIntervalSince1970: 1_800_100_000)
         for mode in TidestoneMode.allCases {
             let st = TidestoneSharedState(mode: mode, phase: .idle, isPlayingAudio: false)
@@ -789,7 +727,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testZenPrairieWindDepressionFoothillsAndBotanicalLayers() {
-        // 1. 5-plane prairie topography preserves strict front-to-back vertical ordering across full viewport width
         for step in 0...25 {
             let u = Double(step) / 25.0
             let farV = MeadowSkylightScene.farMountainV(u: u)
@@ -801,7 +738,6 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertLessThan(midV, foreV, "Mid pasture hill must sit above foreground meadow knoll at u=\(u)")
         }
 
-        // 2. Travelling prairie wind depression ("风吹草低见牛羊") stays bounded [0.08, 1.0], propagates across u/time, and handles NaN
         let calmIdle = MeadowSkylightScene.windDepression(u: 0.68, phaseTime: 0.0, isPlaying: false, wash: .breezePink)
         XCTAssertGreaterThanOrEqual(calmIdle, 0.08)
         XCTAssertLessThanOrEqual(calmIdle, 1.0)
@@ -825,7 +761,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertGreaterThan(breezePeak - breezeMin, 0.35, "Travelling prairie gust must visibly depress tall grass over time")
         XCTAssertGreaterThan(breezePeak, mistPeak, "Mountain breeze wash must bow prairie grass deeper than calm mist")
 
-        // 3. 76 deterministic 2-layer prairie stalks & feathery reed plumes + 12 drifting seed-down wisps
         let blades = MeadowSkylightScene.deterministicPrairieBlades
         XCTAssertEqual(blades.count, 76)
         let foreCount = blades.filter(\.isForeground).count
@@ -842,10 +777,8 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testFullScreenZenAutoHideIntervalAndLibraryConsistency() {
-        // 1. Full-screen Zen mode auto-dissolves HUD cleanly after 4.0 seconds of inactivity
         XCTAssertEqual(TidestoneDeskLayoutMetrics.autoHideIntervalSeconds, 4.0, accuracy: 0.001)
 
-        // 2. Sound Library open-vellum catalog invariants (6 filters, 28 works, presets & capsules populated)
         XCTAssertEqual(AcousticLibraryView.LibraryFilter.allCases.count, 6)
         for filter in AcousticLibraryView.LibraryFilter.allCases {
             XCTAssertFalse(filter.label.isEmpty, "Library filter \(filter.rawValue) must expose localized label")
@@ -856,7 +789,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testFinalADABlindAuditZenPurityAndAccessibilityMetrics() {
-        // 1. All 3 skylight stages round-trip deterministically from representative progress
         for stage in TidestoneStage.allCases {
             XCTAssertEqual(TidestoneStage.from(ebbProgress: stage.representativeProgress), stage)
             XCTAssertFalse(stage.readingCaption.isEmpty)
@@ -864,7 +796,6 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertFalse(stage.readingCaption.contains("Tidestone"))
         }
 
-        // 2. Calm Technology four pillars remain complete and brand-pure
         XCTAssertEqual(CalmAestheticPillar.all.count, 4)
         for pillar in CalmAestheticPillar.all {
             XCTAssertFalse(pillar.chineseTitle.isEmpty)
@@ -873,13 +804,11 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertFalse(pillar.essence.contains("孤礁"))
         }
 
-        // 3. All 6 natural washes and 3 core modes expose non-empty localized titles
         XCTAssertEqual(AcousticWashKind.allCases.count, 6)
         XCTAssertTrue(AcousticWashKind.allCases.allSatisfy { !$0.title.isEmpty && !$0.iconName.isEmpty })
         XCTAssertEqual(TidestoneMode.allCases.count, 3)
         XCTAssertTrue(TidestoneMode.allCases.allSatisfy { !$0.title.isEmpty && !$0.shortTitle.isEmpty })
 
-        // 4. Minimum HIG hit target constant meets Apple 44pt accessibility floor
         XCTAssertGreaterThanOrEqual(ChimmoAffordance.minHitTarget, 44.0)
     }
 
@@ -890,7 +819,6 @@ final class TidestoneUpgradeTests: XCTestCase {
 
         let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
 
-        // 1. All 40 works are complete multi-section chamber arrangements (>= 50s) with formatted duration & short titles
         XCTAssertEqual(SpecimenLibrary.all.count, 40)
         for doc in SpecimenLibrary.all {
             XCTAssertGreaterThanOrEqual(doc.totalDuration, 50.0)
@@ -900,7 +828,6 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertTrue(doc.notes.allSatisfy { (-2...2).contains($0.octaveOffset) })
         }
 
-        // 2. Unified Home / Full-Screen / Library music selection & track cycling across all 40 works
         vm.setMusicLevel(0.0, autoStart: false)
         let targetDoc = try XCTUnwrap(SpecimenLibrary.all.first(where: { $0.specimenKey == "chopin_raindrop" }))
         vm.selectAmbientMusicSpecimen(targetDoc, autoStart: false)
@@ -914,13 +841,11 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertNotEqual(vm.selectedMusicIndex, prevIndex)
         vm.pauseResonancePlayback()
 
-        // 3. Favorite specimen persistence across store reloads
         vm.stats.toggleFavoriteSpecimen("debussy_clair")
         XCTAssertTrue(vm.stats.isFavoriteSpecimen("debussy_clair"))
         let reloadedStore = ResonanceStatsStore(preferences: defs)
         XCTAssertTrue(reloadedStore.isFavoriteSpecimen("debussy_clair"))
 
-        // 4. 1024x1024 full-bleed Lock Screen meadow artwork (zero mat border)
         #if canImport(UIKit)
         let hiResLock = NowPlayingResonanceController.renderLockscreenArtwork(
             size: CGSize(width: 1024, height: 1024),
@@ -935,7 +860,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testPhaseIVAdaptivePolyphonySpecimenSeekingLiveActivitySyncAndCeladonKeepsakes() throws {
-        // 1. Short phrases (<= 14s) preserve classic 4-span harmonization while full-length 40 works get continuous measure-aligned chord phrasing
         let shortPhrase = MelodyDocument(
             title: "Short Phrase",
             subtitle: "4-Bar Test",
@@ -969,7 +893,6 @@ final class TidestoneUpgradeTests: XCTestCase {
             }
         }
 
-        // 2. Interactive specimen audition seeking & clamping (supports Lock Screen scrubbing & picker slider)
         let suiteName = "app.chimmo.tests.phase4.\(UUID().uuidString)"
         let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
         defer { defs.removePersistentDomain(forName: suiteName) }
@@ -992,7 +915,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         vm.stopSpecimenPlayback()
         XCTAssertFalse(vm.isSpecimenPlaying)
 
-        // 3. Live Activity ContentState round-trips manualScrubProgress & isNightAppearance (zero Day/Night sun-vs-moon mismatch)
         let sourceShared = TidestoneSharedState(
             mode: .focus,
             phase: .idle,
@@ -1018,7 +940,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(sharedDay.ebbProgress(at: Date(timeIntervalSince1970: 1_800_000_810)), 0.54, accuracy: 0.001)
         #endif
 
-        // 4. Canvas v3.0 distant prairie sky birds & close-foreground parallax reeds invariants + Mint-Celadon exporters
         XCTAssertEqual(MeadowSkylightScene.deterministicSkyBirds.count, 3)
         XCTAssertEqual(MeadowSkylightScene.deterministicForeFramingReeds.count, 6)
 
@@ -1042,7 +963,6 @@ final class TidestoneUpgradeTests: XCTestCase {
     }
 
     func testPhaseVWidgetExplicitAppearanceResolutionAndBackwardCompatibleDecoding() throws {
-        // 1. Explicit Day override wins even on dark wallpaper / dark host scheme; Explicit Night wins on light scheme; Auto follows host
         let explicitDay = TidestoneSharedState(isNightAppearance: false, appearanceModeRaw: "day")
         XCTAssertFalse(explicitDay.resolvedWidgetIsNight(systemIsDark: false))
         XCTAssertFalse(explicitDay.resolvedWidgetIsNight(systemIsDark: true))
@@ -1058,7 +978,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         let sanitizedInvalid = TidestoneSharedState(isNightAppearance: false, appearanceModeRaw: "unexpected_raw")
         XCTAssertEqual(sanitizedInvalid.appearanceModeRaw, "auto")
 
-        // 2. Legacy v3.0 JSON payloads without `appearanceModeRaw` decode seamlessly without data loss
         let legacyDayJSON = Data("""
         {"mode":"focus","phase":"idle","focusMinutes":25,"restMinutes":5,"pomodoroCycleIndex":1,"totalPomodoroCycles":4,"completedTidesToday":1,"phaseDurationSeconds":1500,"pausedProgress":0,"manualScrubProgress":0.35,"washRawValue":"breezePink","bandRawValue":"alpha","isPlayingAudio":false,"isNightAppearance":false,"updatedAtEpoch":1800000000}
         """.utf8)
@@ -1073,7 +992,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertEqual(decodedLegacyNight.appearanceModeRaw, "night")
         XCTAssertTrue(decodedLegacyNight.resolvedWidgetIsNight(systemIsDark: false))
 
-        // 3. ActivityKit ContentState preserves `appearanceModeRaw` across round-trip conversion
         #if canImport(ActivityKit)
         let contentDay = TidestoneActivityAttributes.ContentState(from: explicitDay)
         XCTAssertEqual(contentDay.appearanceModeRaw, "day")
@@ -1081,7 +999,6 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertFalse(contentDay.asSharedState.resolvedWidgetIsNight(systemIsDark: true))
         #endif
 
-        // 4. All 12 circadian soundscape presets expose bounded finite 3-track acoustic balance signatures
         XCTAssertEqual(ResonancePreset.all.count, 12)
         for preset in ResonancePreset.all {
             let sig = preset.trioSignature
@@ -1089,5 +1006,141 @@ final class TidestoneUpgradeTests: XCTestCase {
             XCTAssertTrue(sig.wave.isFinite && sig.wave >= 0.15 && sig.wave <= 0.98)
             XCTAssertTrue(sig.music.isFinite && sig.music >= 0.15 && sig.music <= 0.98)
         }
+    }
+
+    func testPhaseVIWeatherAtmosphereDifferentiationAndSymmetricOnOffToggles() throws {
+        // 1. All 6 natural soundscapes produce distinct micro-climate atmospheres in both Day and Night while preserving OLED black & cloud rim invariants
+        let allWashes = TidestoneWashDescriptor.allCases
+        XCTAssertEqual(allWashes.count, 6)
+        let moodTags = Set(allWashes.map(\.poeticMoodTag))
+        XCTAssertEqual(moodTags.count, 6, "Each of the 6 natural soundscapes must expose a distinct poetic mood tag")
+
+        for style in [TidestonePaletteStyle.dayPaper, .nightBasalt] {
+            var seenZeniths: [MeadowSkylightScene.RGB] = []
+            for wash in allWashes {
+                let atmEarly = MeadowSkylightScene.atmosphere(forProgress: 0.05, style: style, wash: wash)
+                let atmMid = MeadowSkylightScene.atmosphere(forProgress: 0.35, style: style, wash: wash)
+                let atmDusk = MeadowSkylightScene.atmosphere(forProgress: 0.95, style: style, wash: wash)
+                XCTAssertGreaterThanOrEqual(atmMid.cloudRim.luminance, atmMid.cloudBody.luminance)
+                if style == .dayPaper {
+                    XCTAssertEqual(atmEarly.starOpacity, 0.0, accuracy: 0.001)
+                    XCTAssertGreaterThan(atmDusk.starOpacity, 0.40)
+                }
+                for prior in seenZeniths {
+                    let diff = abs(prior.r - atmMid.skyZenith.r) + abs(prior.g - atmMid.skyZenith.g) + abs(prior.b - atmMid.skyZenith.b)
+                    XCTAssertGreaterThan(diff, 0.02, "Weather atmospheres must be visually distinct in \(style.rawValue)")
+                }
+                seenZeniths.append(atmMid.skyZenith)
+            }
+        }
+
+        for wash in allWashes {
+            let oledAtm = MeadowSkylightScene.atmosphere(forProgress: 0.50, style: .oledAmber, wash: wash)
+            XCTAssertEqual(oledAtm.skyZenith, MeadowSkylightScene.RGB(hex: 0x000000))
+        }
+
+        XCTAssertEqual(MeadowSkylightScene.deterministicRainRipples.count, 10)
+
+        // 2. Universal Symmetric On/Off Toggles across Weather, 3-Track Mixer, Chamber Repertoire, Night Lamp Bands, Vocal Pitch & Sleep Timer
+        let suiteName = "app.chimmo.tests.phase6.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
+
+        // 2a. Idle state must NEVER report any weather keycap as actively playing
+        XCTAssertFalse(vm.isResonancePlaying)
+        for kind in AcousticWashKind.allCases {
+            XCTAssertFalse(vm.isWeatherWashActivelyPlaying(kind))
+        }
+
+        // 2b. Tapping a weather keycap from idle turns it ON; tapping the same active weather keycap again turns it OFF cleanly!
+        vm.toggleWashKind(.rainBrown)
+        XCTAssertTrue(vm.isResonancePlaying)
+        XCTAssertTrue(vm.isWeatherWashActivelyPlaying(.rainBrown))
+
+        vm.toggleWashKind(.streamWater)
+        XCTAssertTrue(vm.isResonancePlaying)
+        XCTAssertFalse(vm.isWeatherWashActivelyPlaying(.rainBrown))
+        XCTAssertTrue(vm.isWeatherWashActivelyPlaying(.streamWater))
+
+        vm.toggleWashKind(.streamWater)
+        XCTAssertFalse(vm.isResonancePlaying)
+        XCTAssertFalse(vm.isWeatherWashActivelyPlaying(.streamWater))
+
+        // 2c. During an active timed Focus session, toggling the active weather mutes weather OFF while keeping the Focus timer running, and re-tapping restores weather ON
+        vm.selectTidestoneMode(.focus, autoStart: false)
+        vm.startTidestoneSession()
+        XCTAssertTrue(vm.tidestonePhase.isRunning)
+        let runningWash = vm.washKind
+        XCTAssertTrue(vm.isWeatherWashActivelyPlaying(runningWash))
+
+        vm.toggleWashKind(runningWash)
+        XCTAssertTrue(vm.tidestonePhase.isRunning)
+        XCTAssertEqual(vm.noiseLevel, 0.0, accuracy: 0.001)
+        XCTAssertFalse(vm.isWeatherWashActivelyPlaying(runningWash))
+
+        vm.toggleWashKind(runningWash)
+        XCTAssertGreaterThan(vm.noiseLevel, 0.20)
+        XCTAssertTrue(vm.isWeatherWashActivelyPlaying(runningWash))
+        vm.pauseTidestoneSession()
+
+        // 2d. Chamber piece symmetric layer / unlayer (`+ 伴景` <-> `已伴入`)
+        let swan = try XCTUnwrap(SpecimenLibrary.all.first(where: { $0.specimenKey == "saint_saens_swan" }))
+        vm.setMusicLevel(0.0, autoStart: false)
+        vm.toggleAmbientMusicSpecimen(swan, autoStart: true)
+        XCTAssertEqual(vm.selectedSpecimenKey, "saint_saens_swan")
+        XCTAssertGreaterThan(vm.musicLevel, 0.20)
+        XCTAssertTrue(vm.isResonancePlaying)
+
+        vm.toggleAmbientMusicSpecimen(swan, autoStart: true)
+        XCTAssertEqual(vm.musicLevel, 0.0, accuracy: 0.001)
+        vm.pauseResonancePlayback()
+
+        // 2e. Symmetric 3-track toggles + auto-pause when all 3 tracks are toggled OFF outside timed countdowns
+        vm.selectTidestoneMode(.whiteNoise, autoStart: false)
+        vm.setNoiseLevel(0.50, autoStart: true)
+        vm.setWaveLevel(0.35, autoStart: false)
+        vm.setMusicLevel(0.45, autoStart: false)
+        XCTAssertTrue(vm.isResonancePlaying)
+
+        vm.toggleNoiseTrack()
+        XCTAssertEqual(vm.noiseLevel, 0.0, accuracy: 0.001)
+        XCTAssertTrue(vm.isResonancePlaying)
+
+        vm.toggleWaveTrack()
+        XCTAssertEqual(vm.effectiveWaveLevel, 0.0, accuracy: 0.001)
+        XCTAssertTrue(vm.isResonancePlaying)
+
+        vm.toggleMusicTrack()
+        XCTAssertEqual(vm.musicLevel, 0.0, accuracy: 0.001)
+        XCTAssertFalse(vm.isResonancePlaying, "Playback must auto-pause cleanly when all 3 tracks are toggled OFF in untimed mode")
+
+        // 2f. Night Lamp band preset symmetric On/Off
+        vm.toggleBandPreset(.delta)
+        XCTAssertTrue(vm.isResonancePlaying)
+        XCTAssertEqual(vm.selectedBand, .delta)
+        XCTAssertGreaterThan(vm.effectiveWaveLevel, 0.15)
+        vm.toggleBandPreset(.delta)
+        XCTAssertEqual(vm.effectiveWaveLevel, 0.0, accuracy: 0.001)
+        vm.pauseResonancePlayback()
+
+        // 2g. Quick vocal hum pitch preset symmetric On/Off
+        XCTAssertFalse(vm.isQuickHumPresetActive(174.0))
+        vm.toggleQuickHumPresetHz(174.0)
+        XCTAssertTrue(vm.isQuickHumPresetActive(174.0))
+        XCTAssertNotNil(vm.matchedHumHz)
+        vm.toggleQuickHumPresetHz(174.0)
+        XCTAssertFalse(vm.isQuickHumPresetActive(174.0))
+        XCTAssertNil(vm.matchedHumHz)
+        vm.pauseResonancePlayback()
+
+        // 2h. Sleep timer symmetric On/Off
+        XCTAssertNil(vm.sleepTimerMinutes)
+        vm.toggleSleepTimer(minutes: 30)
+        XCTAssertEqual(vm.sleepTimerMinutes, 30)
+        vm.toggleSleepTimer(minutes: 30)
+        XCTAssertNil(vm.sleepTimerMinutes)
+        vm.pauseResonancePlayback()
     }
 }

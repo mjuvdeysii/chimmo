@@ -96,13 +96,11 @@ public struct ChimmoLegalDocumentView: View {
                             ChimmoCraftMark(.cardSeal, color: seaAccent)
                                 .frame(width: 22, height: 22)
                             Text(kind.title)
-                                .font(.system(.title3, design: .serif).weight(.bold))
-                                .tracking(0.35)
+                                .font(ChimmoTypography.title(.title3, weight: .bold))
                                 .foregroundStyle(palette.primaryInk)
                         }
                         Text(kind.subtitle)
-                            .font(.system(.subheadline, design: .serif))
-                            .tracking(0.2)
+                            .font(ChimmoTypography.caption(.subheadline, weight: .medium))
                             .foregroundStyle(palette.secondaryInk)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -112,11 +110,10 @@ public struct ChimmoLegalDocumentView: View {
                     ForEach(Array(kind.sections.enumerated()), id: \.offset) { _, section in
                         VStack(alignment: .leading, spacing: 9) {
                             Text(section.heading)
-                                .font(.system(.headline, design: .serif).weight(.bold))
-                                .tracking(0.25)
+                                .font(ChimmoTypography.title(.headline, weight: .bold))
                                 .foregroundStyle(palette.primaryInk)
                             Text(section.body)
-                                .font(.system(.subheadline, design: .serif))
+                                .font(ChimmoTypography.body(.subheadline))
                                 .foregroundStyle(palette.secondaryInk)
                                 .lineSpacing(ChimmoTypography.bodyLineSpacing)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -180,12 +177,11 @@ public struct ChimmoAcousticSafetyView: View {
             HStack(spacing: 8) {
                 ChimmoResonanceBead(size: 10, isNight: palette.isNight, tint: tint)
                 Text(title)
-                    .font(.system(.headline, design: .serif).weight(.bold))
-                    .tracking(0.25)
+                    .font(ChimmoTypography.title(.headline, weight: .bold))
                     .foregroundStyle(palette.primaryInk)
             }
             Text(detail)
-                .font(.system(.subheadline, design: .serif))
+                .font(ChimmoTypography.body(.subheadline))
                 .foregroundStyle(palette.secondaryInk)
                 .lineSpacing(ChimmoTypography.bodyLineSpacing)
                 .fixedSize(horizontal: false, vertical: true)

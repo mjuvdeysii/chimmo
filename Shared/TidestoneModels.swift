@@ -207,6 +207,18 @@ public enum TidestoneWashDescriptor: String, CaseIterable, Codable, Sendable, Id
         }
     }
 
+    /// Four-character emotional micro-climate tag displayed on the prairie skylight stage when switching white noise modes.
+    public var poeticMoodTag: String {
+        switch self {
+        case .rainBrown: return String(localized: "wash_mood_rain", defaultValue: "雨幕润坡")
+        case .streamWater: return String(localized: "wash_mood_stream", defaultValue: "清涧绕坡")
+        case .breezePink: return String(localized: "wash_mood_breeze", defaultValue: "长风拂苇")
+        case .distantThunder: return String(localized: "wash_mood_thunder", defaultValue: "云低雷远")
+        case .kilnOvertone: return String(localized: "wash_mood_waves", defaultValue: "潮声漫湾")
+        case .mistWhite: return String(localized: "wash_mood_mist", defaultValue: "云雾漫坡")
+        }
+    }
+
     public func next() -> TidestoneWashDescriptor {
         let all = Self.allCases
         guard let idx = all.firstIndex(of: self) else { return .kilnOvertone }

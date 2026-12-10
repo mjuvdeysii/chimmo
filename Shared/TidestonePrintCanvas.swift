@@ -5,7 +5,7 @@ import SwiftUI
 // MARK: - Continuous Meadow Skylight & Analytical Topography Math (Zero Pixel Grid)
 
 /// Continuous normalized skylight & hillside geometry engine shared across SwiftUI Canvas, Widgets, Lock Screen, and 1200x1540 Meadow Keepsake PNG.
-/// Benchmarked to Alto's Odyssey x Monument Valley 2 x Mosto Works BG5 "沁透薄荷青瓷" (Mint-Celadon) 2.5D craft.
+/// Benchmarked to Alto's Odyssey x Portal x Monument Valley 2 x Mosto Works BG5 "沁透薄荷青瓷" (Mint-Celadon) 2.5D craft.
 public enum MeadowSkylightScene {
     public struct RGB: Sendable, Equatable {
         public var r: Double
@@ -91,8 +91,20 @@ public enum MeadowSkylightScene {
         return 0.775 + 0.052 * cos(x * .pi * 1.08 + 0.35) - 0.036 * exp(-pow((x - 0.71) / 0.22, 2.0))
     }
 
-    /// Continuous atmospheric color temperature interpolation infused with Mosto Works "沁透薄荷青瓷" (Mint-Celadon).
-    public static func atmosphere(forProgress progress: Double, style: TidestonePaletteStyle) -> Atmosphere {
+    /// Continuous atmospheric color temperature + 6-weather micro-climate transformation infused with Mosto Works "沁透薄荷青瓷" (Mint-Celadon).
+    public static func atmosphere(
+        forProgress progress: Double,
+        style: TidestonePaletteStyle,
+        wash: TidestoneWashDescriptor? = nil
+    ) -> Atmosphere {
+        let base = baseAtmosphere(forProgress: progress, style: style)
+        guard let wash, style != .oledAmber else {
+            return base
+        }
+        return applyWeatherMicroClimate(to: base, wash: wash, isNight: style == .nightBasalt)
+    }
+
+    private static func baseAtmosphere(forProgress progress: Double, style: TidestonePaletteStyle) -> Atmosphere {
         let p = progress.isFinite ? max(0.0, min(1.0, progress)) : 0.0
         let s = p * p * (3.0 - 2.0 * p)
 
@@ -145,7 +157,6 @@ public enum MeadowSkylightScene {
             )
 
         case .dayPaper:
-            // Mosto Works BG5 "沁透薄荷青瓷" infused daylight progression
             let morning = Atmosphere(
                 skyZenith: RGB(hex: 0xA8D8CD),
                 skyMid: RGB(hex: 0xD5EFE7),
@@ -210,6 +221,287 @@ public enum MeadowSkylightScene {
                 return blendAtmosphere(midday, dusk, t: t, starOpacity: stars, crescent: false)
             }
         }
+    }
+
+    /// Applies distinct, emotionally evocative micro-climate color grading for each of the 6 natural soundscapes while preserving time-of-day arc and cloud rim luminance invariants.
+    private static func applyWeatherMicroClimate(
+        to base: Atmosphere,
+        wash: TidestoneWashDescriptor,
+        isNight: Bool
+    ) -> Atmosphere {
+        let target: Atmosphere
+        let weight: Double
+
+        switch wash {
+        case .rainBrown:
+            // 细雨 · 雨幕润坡: Misty slate-celadon rain sky & wet deep-emerald moss slopes
+            weight = 0.58
+            target = isNight
+                ? Atmosphere(
+                    skyZenith: RGB(hex: 0x09161D),
+                    skyMid: RGB(hex: 0x142A35),
+                    skyHorizon: RGB(hex: 0x24424E),
+                    celestialCore: RGB(hex: 0xE4F0F4),
+                    celestialHalo: RGB(hex: 0x7BA9BA),
+                    cloudBody: RGB(hex: 0x1A313D),
+                    cloudRim: RGB(hex: 0x8AB2C2),
+                    farMountain: RGB(hex: 0x18303B),
+                    valleyMist: RGB(hex: 0x2D505C),
+                    distantBay: RGB(hex: 0x1E3D48),
+                    midHill: RGB(hex: 0x122E32),
+                    midHillRim: RGB(hex: 0x7FB6BA),
+                    foreMeadow: RGB(hex: 0x0A2123),
+                    foreGrass: RGB(hex: 0x1D4849),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+                : Atmosphere(
+                    skyZenith: RGB(hex: 0x729BA2),
+                    skyMid: RGB(hex: 0xAECACD),
+                    skyHorizon: RGB(hex: 0xD8E7E4),
+                    celestialCore: RGB(hex: 0xF7FBFA),
+                    celestialHalo: RGB(hex: 0xB8D4D8),
+                    cloudBody: RGB(hex: 0xC9DDDD),
+                    cloudRim: RGB(hex: 0xF3F9F8),
+                    farMountain: RGB(hex: 0x5B858B),
+                    valleyMist: RGB(hex: 0xD5E6E4),
+                    distantBay: RGB(hex: 0x547F86),
+                    midHill: RGB(hex: 0x36726A),
+                    midHillRim: RGB(hex: 0xC4E3DD),
+                    foreMeadow: RGB(hex: 0x1E564E),
+                    foreGrass: RGB(hex: 0x113B35),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+
+        case .streamWater:
+            // 溪流 · 清涧绕坡: Dew-fresh spring aqua sky & sunlit emerald-jade valley
+            weight = 0.56
+            target = isNight
+                ? Atmosphere(
+                    skyZenith: RGB(hex: 0x06191B),
+                    skyMid: RGB(hex: 0x0D3235),
+                    skyHorizon: RGB(hex: 0x194D50),
+                    celestialCore: RGB(hex: 0xEEFCF9),
+                    celestialHalo: RGB(hex: 0x67D8CA),
+                    cloudBody: RGB(hex: 0x14383B),
+                    cloudRim: RGB(hex: 0x78D2C6),
+                    farMountain: RGB(hex: 0x143A3C),
+                    valleyMist: RGB(hex: 0x265C5E),
+                    distantBay: RGB(hex: 0x1C4D52),
+                    midHill: RGB(hex: 0x113534),
+                    midHillRim: RGB(hex: 0x80DFCE),
+                    foreMeadow: RGB(hex: 0x0A2524),
+                    foreGrass: RGB(hex: 0x1F5B54),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+                : Atmosphere(
+                    skyZenith: RGB(hex: 0x80D2C8),
+                    skyMid: RGB(hex: 0xC2EFE7),
+                    skyHorizon: RGB(hex: 0xECFAF2),
+                    celestialCore: RGB(hex: 0xFFFEF7),
+                    celestialHalo: RGB(hex: 0xBCECE2),
+                    cloudBody: RGB(hex: 0xE7F9F5),
+                    cloudRim: RGB(hex: 0xFFFFFF),
+                    farMountain: RGB(hex: 0x63AC9F),
+                    valleyMist: RGB(hex: 0xE2F7F1),
+                    distantBay: RGB(hex: 0x52A8A4),
+                    midHill: RGB(hex: 0x3D8F7B),
+                    midHillRim: RGB(hex: 0xD6F8EC),
+                    foreMeadow: RGB(hex: 0x226E5B),
+                    foreGrass: RGB(hex: 0x134B3D),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+
+        case .breezePink:
+            // 山风 · 长风拂苇: High-clarity highland azure sky & warm sunlit wind-swept reed hills
+            weight = 0.54
+            target = isNight
+                ? Atmosphere(
+                    skyZenith: RGB(hex: 0x071620),
+                    skyMid: RGB(hex: 0x102B3A),
+                    skyHorizon: RGB(hex: 0x1E4554),
+                    celestialCore: RGB(hex: 0xF6FBF9),
+                    celestialHalo: RGB(hex: 0x87D5DE),
+                    cloudBody: RGB(hex: 0x173342),
+                    cloudRim: RGB(hex: 0x8CCBD6),
+                    farMountain: RGB(hex: 0x183745),
+                    valleyMist: RGB(hex: 0x295260),
+                    distantBay: RGB(hex: 0x1D4350),
+                    midHill: RGB(hex: 0x143236),
+                    midHillRim: RGB(hex: 0x92DACB),
+                    foreMeadow: RGB(hex: 0x0D2426),
+                    foreGrass: RGB(hex: 0x285B56),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+                : Atmosphere(
+                    skyZenith: RGB(hex: 0x7BC3D1),
+                    skyMid: RGB(hex: 0xC2EAEF),
+                    skyHorizon: RGB(hex: 0xF7F5E2),
+                    celestialCore: RGB(hex: 0xFFFDF5),
+                    celestialHalo: RGB(hex: 0xF7DF9C),
+                    cloudBody: RGB(hex: 0xEEF9FA),
+                    cloudRim: RGB(hex: 0xFFFFFF),
+                    farMountain: RGB(hex: 0x6BA6B0),
+                    valleyMist: RGB(hex: 0xEAF6F2),
+                    distantBay: RGB(hex: 0x62A0AA),
+                    midHill: RGB(hex: 0x4E947D),
+                    midHillRim: RGB(hex: 0xE8F7DC),
+                    foreMeadow: RGB(hex: 0x2F745F),
+                    foreGrass: RGB(hex: 0x1C5040),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+
+        case .distantThunder:
+            // 远雷 · 云低雷远: Deep twilight storm-indigo sky with warm amber horizon glow beneath heavy clouds
+            weight = 0.64
+            target = isNight
+                ? Atmosphere(
+                    skyZenith: RGB(hex: 0x070B16),
+                    skyMid: RGB(hex: 0x141C30),
+                    skyHorizon: RGB(hex: 0x2F2B42),
+                    celestialCore: RGB(hex: 0xF5D9A6),
+                    celestialHalo: RGB(hex: 0xC89258),
+                    cloudBody: RGB(hex: 0x1B2238),
+                    cloudRim: RGB(hex: 0x9A8FA8),
+                    farMountain: RGB(hex: 0x171E30),
+                    valleyMist: RGB(hex: 0x35334A),
+                    distantBay: RGB(hex: 0x21273C),
+                    midHill: RGB(hex: 0x14212C),
+                    midHillRim: RGB(hex: 0x9C8F96),
+                    foreMeadow: RGB(hex: 0x0C161F),
+                    foreGrass: RGB(hex: 0x243844),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+                : Atmosphere(
+                    skyZenith: RGB(hex: 0x52627E),
+                    skyMid: RGB(hex: 0x8590A6),
+                    skyHorizon: RGB(hex: 0xDFBE96),
+                    celestialCore: RGB(hex: 0xFFF0D2),
+                    celestialHalo: RGB(hex: 0xE5A86B),
+                    cloudBody: RGB(hex: 0x969FB2),
+                    cloudRim: RGB(hex: 0xF3DEC4),
+                    farMountain: RGB(hex: 0x4D5E74),
+                    valleyMist: RGB(hex: 0xD2C3B8),
+                    distantBay: RGB(hex: 0x52647A),
+                    midHill: RGB(hex: 0x35585C),
+                    midHillRim: RGB(hex: 0xDFC7A7),
+                    foreMeadow: RGB(hex: 0x1F4244),
+                    foreGrass: RGB(hex: 0x132C2E),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+
+        case .kilnOvertone:
+            // 海浪 · 潮声漫湾: Coastal sea-breeze turquoise sky & warm sand-lit headland above a wide ocean bay
+            weight = 0.50
+            target = isNight
+                ? Atmosphere(
+                    skyZenith: RGB(hex: 0x06151C),
+                    skyMid: RGB(hex: 0x0E2B36),
+                    skyHorizon: RGB(hex: 0x1B4550),
+                    celestialCore: RGB(hex: 0xF7FAF4),
+                    celestialHalo: RGB(hex: 0x78CFC8),
+                    cloudBody: RGB(hex: 0x15313C),
+                    cloudRim: RGB(hex: 0x7EC5C4),
+                    farMountain: RGB(hex: 0x16353E),
+                    valleyMist: RGB(hex: 0x26515A),
+                    distantBay: RGB(hex: 0x184854),
+                    midHill: RGB(hex: 0x112D31),
+                    midHillRim: RGB(hex: 0x80CEBE),
+                    foreMeadow: RGB(hex: 0x0B2023),
+                    foreGrass: RGB(hex: 0x22514E),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+                : Atmosphere(
+                    skyZenith: RGB(hex: 0x82C2CA),
+                    skyMid: RGB(hex: 0xC4E8E7),
+                    skyHorizon: RGB(hex: 0xF8ECDA),
+                    celestialCore: RGB(hex: 0xFFFDF6),
+                    celestialHalo: RGB(hex: 0xF5D18E),
+                    cloudBody: RGB(hex: 0xECF7F6),
+                    cloudRim: RGB(hex: 0xFFFFFF),
+                    farMountain: RGB(hex: 0x6AA4AB),
+                    valleyMist: RGB(hex: 0xE6F4F1),
+                    distantBay: RGB(hex: 0x4E96A0),
+                    midHill: RGB(hex: 0x46887B),
+                    midHillRim: RGB(hex: 0xE6F4E7),
+                    foreMeadow: RGB(hex: 0x29695E),
+                    foreGrass: RGB(hex: 0x17463E),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+
+        case .mistWhite:
+            // 白噪 · 云雾漫坡: Enveloping milk-porcelain fog sky & hushed soft-contrast celadon ridges
+            weight = 0.62
+            target = isNight
+                ? Atmosphere(
+                    skyZenith: RGB(hex: 0x0E1B1D),
+                    skyMid: RGB(hex: 0x1A2F32),
+                    skyHorizon: RGB(hex: 0x2B474A),
+                    celestialCore: RGB(hex: 0xF3F8F6),
+                    celestialHalo: RGB(hex: 0x9BC7BF),
+                    cloudBody: RGB(hex: 0x223B3E),
+                    cloudRim: RGB(hex: 0x9CC2BC),
+                    farMountain: RGB(hex: 0x213A3C),
+                    valleyMist: RGB(hex: 0x395B5D),
+                    distantBay: RGB(hex: 0x284749),
+                    midHill: RGB(hex: 0x193133),
+                    midHillRim: RGB(hex: 0x9AC6BE),
+                    foreMeadow: RGB(hex: 0x112426),
+                    foreGrass: RGB(hex: 0x2B4F4D),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+                : Atmosphere(
+                    skyZenith: RGB(hex: 0xBFDCD6),
+                    skyMid: RGB(hex: 0xE1F0EC),
+                    skyHorizon: RGB(hex: 0xF7FAF7),
+                    celestialCore: RGB(hex: 0xFFFFFF),
+                    celestialHalo: RGB(hex: 0xE6EFEA),
+                    cloudBody: RGB(hex: 0xEDF5F2),
+                    cloudRim: RGB(hex: 0xFFFFFF),
+                    farMountain: RGB(hex: 0x94B8B1),
+                    valleyMist: RGB(hex: 0xF2F8F5),
+                    distantBay: RGB(hex: 0x89B1AC),
+                    midHill: RGB(hex: 0x699B90),
+                    midHillRim: RGB(hex: 0xEFF8F4),
+                    foreMeadow: RGB(hex: 0x41776C),
+                    foreGrass: RGB(hex: 0x2A5950),
+                    starOpacity: base.starOpacity,
+                    isCrescentMoon: base.isCrescentMoon
+                )
+        }
+
+        var blended = blendAtmosphere(base, target, t: weight, starOpacity: base.starOpacity, crescent: base.isCrescentMoon)
+        if blended.cloudRim.luminance < blended.cloudBody.luminance {
+            blended = Atmosphere(
+                skyZenith: blended.skyZenith,
+                skyMid: blended.skyMid,
+                skyHorizon: blended.skyHorizon,
+                celestialCore: blended.celestialCore,
+                celestialHalo: blended.celestialHalo,
+                cloudBody: blended.cloudBody,
+                cloudRim: .lerp(blended.cloudBody, RGB(hex: 0xFFFFFF), t: 0.35),
+                farMountain: blended.farMountain,
+                valleyMist: blended.valleyMist,
+                distantBay: blended.distantBay,
+                midHill: blended.midHill,
+                midHillRim: blended.midHillRim,
+                foreMeadow: blended.foreMeadow,
+                foreGrass: blended.foreGrass,
+                starOpacity: blended.starOpacity,
+                isCrescentMoon: blended.isCrescentMoon
+            )
+        }
+        return blended
     }
 
     private static func blendAtmosphere(_ a: Atmosphere, _ b: Atmosphere, t: Double, starOpacity: Double, crescent: Bool) -> Atmosphere {
@@ -281,10 +573,11 @@ public enum MeadowSkylightScene {
     ) -> Double {
         let cu = u.isFinite ? max(0.0, min(1.0, u)) : 0.5
         guard isPlaying, phaseTime.isFinite else {
-            return 0.34 + 0.14 * sin(cu * 3.8 + 0.6)
+            let staticLean = (wash == .breezePink) ? 0.54 : 0.34
+            return staticLean + 0.14 * sin(cu * 3.8 + 0.6)
         }
-        let gustSpeed: Double = (wash == .breezePink) ? 1.55 : 0.95
-        let ampBoost: Double = (wash == .breezePink) ? 1.0 : 0.76
+        let gustSpeed: Double = (wash == .breezePink) ? 1.65 : ((wash == .distantThunder) ? 1.25 : 0.95)
+        let ampBoost: Double = (wash == .breezePink) ? 1.0 : ((wash == .distantThunder) ? 0.88 : 0.74)
         let primaryWave = 0.5 + 0.5 * sin(cu * 4.4 - phaseTime * gustSpeed)
         let secondaryWave = 0.5 + 0.5 * sin(cu * 7.6 - phaseTime * (gustSpeed * 1.32) + 1.1)
         let raw = (primaryWave * 0.68 + secondaryWave * 0.32) * ampBoost + (1.0 - ampBoost) * 0.32
@@ -357,6 +650,14 @@ public enum MeadowSkylightScene {
         (0.884, 0.118, 0.24, 0.9),
         (0.926, 0.148, 0.30, 2.1),
         (0.964, 0.172, 0.22, 3.4)
+    ]
+
+    /// Deterministic wet-meadow raindrop ripple spots for `.rainBrown` & `.distantThunder`.
+    public static let deterministicRainRipples: [(u: Double, v: Double, scale: CGFloat, phase: Double)] = [
+        (0.14, 0.83, 1.0, 0.1), (0.24, 0.89, 0.82, 1.4), (0.33, 0.81, 0.92, 2.2),
+        (0.45, 0.87, 1.08, 0.8), (0.54, 0.92, 0.86, 3.1), (0.61, 0.84, 0.78, 1.9),
+        (0.83, 0.86, 0.96, 2.7), (0.90, 0.91, 0.84, 0.5), (0.39, 0.94, 0.90, 3.8),
+        (0.71, 0.93, 1.04, 1.2)
     ]
 }
 
@@ -600,7 +901,7 @@ public struct TidestoneDeckledShape: Shape {
     }
 }
 
-// MARK: - Shared High-Precision Vector Path Builders (Silky Alto-Stratus Clouds & Tapered Calligraphic Reeds)
+// MARK: - Shared High-Precision Vector Path Builders (Silky Alto-Stratus Clouds, Tapered Reeds, Brook, Surf & Fog Ribbons)
 
 private enum MeadowVectorPaths {
     static func hillFillPath(in rect: CGRect, steps: Int = 72, vAt: (Double) -> Double) -> Path {
@@ -652,31 +953,26 @@ private enum MeadowVectorPaths {
         let saddle = CGPoint(x: cx + flip * w * 0.10, y: cy - h * 0.22)
 
         p.move(to: leftTip)
-        // Left feathered wing rising into soft main dome
         p.addCurve(
             to: crestMain,
             control1: CGPoint(x: cx - flip * w * 0.34, y: cy + h * 0.16),
             control2: CGPoint(x: cx - flip * w * 0.24, y: cy - h * 0.54)
         )
-        // Main dome gliding down to gentle saddle
         p.addCurve(
             to: saddle,
             control1: CGPoint(x: cx + flip * w * 0.04, y: cy - h * 0.56),
             control2: CGPoint(x: cx + flip * w * 0.06, y: cy - h * 0.24)
         )
-        // Secondary sunlit pillow
         p.addCurve(
             to: crestSub,
             control1: CGPoint(x: cx + flip * w * 0.14, y: cy - h * 0.20),
             control2: CGPoint(x: cx + flip * w * 0.17, y: cy - h * 0.28)
         )
-        // Tapered trailing wind-tail
         p.addCurve(
             to: rightTip,
             control1: CGPoint(x: cx + flip * w * 0.31, y: cy - h * 0.22),
             control2: CGPoint(x: cx + flip * w * 0.38, y: cy + h * 0.20)
         )
-        // Softly buoyed flat atmospheric cloud base
         p.addCurve(
             to: leftTip,
             control1: CGPoint(x: cx + flip * w * 0.20, y: cy + h * 0.30),
@@ -684,6 +980,66 @@ private enum MeadowVectorPaths {
         )
         p.closeSubpath()
         return p
+    }
+
+    /// Smooth undulating valley fog ribbon for `.mistWhite`.
+    static func fogRibbonPath(in rect: CGRect, baseV: Double, thicknessNorm: Double, phase: Double) -> Path {
+        var p = Path()
+        let steps = 36
+        for i in 0...steps {
+            let u = Double(i) / Double(steps)
+            let topV = baseV - thicknessNorm * 0.5 + 0.018 * sin(u * .pi * 2.2 + phase) + 0.008 * cos(u * .pi * 4.1 - phase * 0.7)
+            let pt = CGPoint(x: rect.minX + CGFloat(u) * rect.width, y: rect.minY + CGFloat(topV) * rect.height)
+            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        }
+        for i in stride(from: steps, through: 0, by: -1) {
+            let u = Double(i) / Double(steps)
+            let botV = baseV + thicknessNorm * 0.5 + 0.014 * sin(u * .pi * 1.9 + phase + 0.9)
+            let pt = CGPoint(x: rect.minX + CGFloat(u) * rect.width, y: rect.minY + CGFloat(botV) * rect.height)
+            p.addLine(to: pt)
+        }
+        p.closeSubpath()
+        return p
+    }
+
+    /// Broad double-banked S-curved mountain brook across midground and foreground for `.streamWater`.
+    static func streamRibbonPaths(in rect: CGRect) -> (water: Path, leftBank: Path, rightBank: Path, startY: CGFloat, endY: CGFloat) {
+        let startY = rect.minY + CGFloat(MeadowSkylightScene.midHillV(u: 0.34)) * rect.height + 1
+        let endY = rect.maxY + 4
+        let spanY = endY - startY
+
+        var water = Path()
+        water.move(to: CGPoint(x: rect.minX + rect.width * 0.365, y: startY))
+        water.addCurve(
+            to: CGPoint(x: rect.minX + rect.width * 0.515, y: endY),
+            control1: CGPoint(x: rect.minX + rect.width * 0.245, y: startY + spanY * 0.36),
+            control2: CGPoint(x: rect.minX + rect.width * 0.575, y: startY + spanY * 0.68)
+        )
+        water.addLine(to: CGPoint(x: rect.minX + rect.width * 0.285, y: endY))
+        water.addCurve(
+            to: CGPoint(x: rect.minX + rect.width * 0.325, y: startY),
+            control1: CGPoint(x: rect.minX + rect.width * 0.435, y: startY + spanY * 0.68),
+            control2: CGPoint(x: rect.minX + rect.width * 0.185, y: startY + spanY * 0.36)
+        )
+        water.closeSubpath()
+
+        var leftBank = Path()
+        leftBank.move(to: CGPoint(x: rect.minX + rect.width * 0.325, y: startY))
+        leftBank.addCurve(
+            to: CGPoint(x: rect.minX + rect.width * 0.285, y: endY),
+            control1: CGPoint(x: rect.minX + rect.width * 0.185, y: startY + spanY * 0.36),
+            control2: CGPoint(x: rect.minX + rect.width * 0.435, y: startY + spanY * 0.68)
+        )
+
+        var rightBank = Path()
+        rightBank.move(to: CGPoint(x: rect.minX + rect.width * 0.365, y: startY))
+        rightBank.addCurve(
+            to: CGPoint(x: rect.minX + rect.width * 0.515, y: endY),
+            control1: CGPoint(x: rect.minX + rect.width * 0.245, y: startY + spanY * 0.36),
+            control2: CGPoint(x: rect.minX + rect.width * 0.575, y: startY + spanY * 0.68)
+        )
+
+        return (water, leftBank, rightBank, startY, endY)
     }
 
     /// Filled calligraphic tapered prairie leaf blade (wide rooted base -> razor-fine needle tip).
@@ -726,7 +1082,6 @@ private enum MeadowVectorPaths {
         let nx = -ty
         let ny = tx
 
-        // Central spine wisp + two delicate flanking feather awns
         for (spread, scale, startBack) in [(CGFloat(0.0), CGFloat(1.0), CGFloat(0.18)),
                                            (CGFloat(-0.26), CGFloat(0.82), CGFloat(0.32)),
                                            (CGFloat(0.24), CGFloat(0.76), CGFloat(0.38))] {
@@ -775,7 +1130,7 @@ public enum TidestoneCoreGraphicsRenderer {
         fullBleedSquare: Bool = false
     ) {
         let style: TidestonePaletteStyle = isNight ? .nightBasalt : .dayPaper
-        let atm = MeadowSkylightScene.atmosphere(forProgress: ebbProgress, style: style)
+        let atm = MeadowSkylightScene.atmosphere(forProgress: ebbProgress, style: style, wash: wash)
         let clampedAudio = audioEnergy.isFinite ? max(0.0, min(1.0, audioEnergy)) : 0.0
         let breath = isPlaying ? sin(phaseTime * 0.72) * (0.008 + clampedAudio * 0.006) : 0.0
 
@@ -791,18 +1146,31 @@ public enum TidestoneCoreGraphicsRenderer {
             cg.clip()
         }
 
-        // 1. Multi-stop Mint-Celadon Rayleigh sky gradient + mulberry washi texture
+        // 1. Multi-stop weather-infused Rayleigh sky gradient + mulberry washi texture
         drawThreeStopSky(in: cg, rect: rect, top: atm.skyZenith, mid: atm.skyMid, bottom: atm.skyHorizon)
         if !compactDetail {
             drawWashiPaperTextureCG(in: cg, rect: rect, atm: atm, isNight: isNight)
         }
 
+        // 1b. Distant thunder warm horizon sheet-lightning glow behind far clouds
+        if wash == .distantThunder {
+            let pulse = isPlaying ? (0.16 + pow(max(0.0, sin(phaseTime * 0.62)), 4.0) * 0.28) : 0.20
+            drawRadialGlow(
+                in: cg,
+                center: CGPoint(x: rect.minX + rect.width * 0.62, y: rect.minY + rect.height * 0.40),
+                radius: max(rect.width, rect.height) * 0.50,
+                rgb: atm.celestialHalo,
+                centerAlpha: pulse
+            )
+        }
+
         // 2. Evening / nocturnal stars
         if atm.starOpacity > 0.01 {
+            let starVeil: Double = (wash == .distantThunder || wash == .mistWhite) ? 0.58 : 1.0
             for (idx, star) in MeadowSkylightScene.deterministicStars.enumerated() {
                 if compactDetail && idx.isMultiple(of: 2) { continue }
                 let twinkle = isPlaying ? (0.72 + 0.28 * sin(phaseTime * 1.1 + star.phase)) : 0.88
-                setFillRGB(cg, atm.celestialCore, alpha: atm.starOpacity * twinkle)
+                setFillRGB(cg, atm.celestialCore, alpha: atm.starOpacity * twinkle * starVeil)
                 let r = max(1.0, star.size * (rect.width / 360.0))
                 let sx = rect.minX + star.u * rect.width
                 let sy = rect.minY + star.v * rect.height
@@ -814,21 +1182,20 @@ public enum TidestoneCoreGraphicsRenderer {
         let celNorm = MeadowSkylightScene.celestialCenter(forProgress: ebbProgress, breathOffset: breath)
         let celPt = CGPoint(x: rect.minX + celNorm.x * rect.width, y: rect.minY + celNorm.y * rect.height)
         let celR = max(10.0, min(rect.width, rect.height) * (compactDetail ? 0.082 : 0.068))
+        let celestialVeil: Double = (wash == .rainBrown || wash == .distantThunder) ? 0.78 : ((wash == .mistWhite) ? 0.86 : 1.0)
 
-        // Horizon atmospheric bloom behind the distant mountain ridge (Alto's Odyssey light scatter)
         drawRadialGlow(
             in: cg,
             center: CGPoint(x: celPt.x, y: rect.minY + rect.height * 0.48),
-            radius: max(rect.width, rect.height) * 0.46,
+            radius: max(rect.width, rect.height) * (wash == .mistWhite ? 0.56 : 0.46),
             rgb: atm.celestialHalo,
-            centerAlpha: isNight ? 0.18 : 0.30
+            centerAlpha: isNight ? 0.20 : 0.32
         )
 
-        // Smooth radial celestial halo + delicate acoustic orbit rings
         drawRadialGlow(
             in: cg,
             center: celPt,
-            radius: celR * CGFloat(3.8 + clampedAudio * 0.35),
+            radius: celR * CGFloat((wash == .mistWhite ? 4.8 : 3.8) + clampedAudio * 0.35),
             rgb: atm.celestialHalo,
             centerAlpha: isNight ? 0.32 : 0.44
         )
@@ -837,13 +1204,13 @@ public enum TidestoneCoreGraphicsRenderer {
             center: celPt,
             radius: celR * 1.85,
             rgb: atm.celestialCore,
-            centerAlpha: isNight ? 0.24 : 0.36
+            centerAlpha: (isNight ? 0.24 : 0.36) * celestialVeil
         )
 
         if !compactDetail {
             for (ringScale, ringAlpha) in [(1.72, isNight ? 0.14 : 0.22), (2.48, isNight ? 0.08 : 0.13)] {
                 let rr = celR * CGFloat(ringScale)
-                setStrokeRGB(cg, atm.celestialCore, alpha: ringAlpha)
+                setStrokeRGB(cg, atm.celestialCore, alpha: ringAlpha * celestialVeil)
                 cg.setLineWidth(max(0.8, rect.width * 0.0014))
                 cg.strokeEllipse(in: CGRect(x: celPt.x - rr, y: celPt.y - rr, width: rr * 2, height: rr * 2))
             }
@@ -855,7 +1222,7 @@ public enum TidestoneCoreGraphicsRenderer {
             let cut = CGRect(x: celPt.x - celR * 0.42, y: celPt.y - celR * 1.18, width: celR * 1.92, height: celR * 1.92)
             cg.addEllipse(in: outer)
             cg.addEllipse(in: cut)
-            setFillRGB(cg, atm.celestialCore, alpha: 0.96)
+            setFillRGB(cg, atm.celestialCore, alpha: 0.96 * celestialVeil)
             cg.drawPath(using: .eoFill)
             cg.restoreGState()
         } else {
@@ -866,15 +1233,15 @@ public enum TidestoneCoreGraphicsRenderer {
                 path: sunPath,
                 topRGB: atm.celestialCore,
                 bottomRGB: .lerp(atm.celestialCore, atm.celestialHalo, t: 0.38),
-                topAlpha: 0.98,
-                bottomAlpha: 0.96,
+                topAlpha: 0.98 * celestialVeil,
+                bottomAlpha: 0.95 * celestialVeil,
                 startY: sunRect.minY,
                 endY: sunRect.maxY
             )
         }
 
         // 3b. Soft crepuscular sunbeam / moonlight veil
-        if !compactDetail {
+        if !compactDetail && wash != .rainBrown && wash != .distantThunder {
             let beamTopW = celR * 1.15
             let beamBotW = rect.width * 0.40
             let beamPath = CGMutablePath()
@@ -895,15 +1262,18 @@ public enum TidestoneCoreGraphicsRenderer {
             )
         }
 
-        // 4. Silky Alto-Stratus Cloud Veils (zero 3-bubble clipart!)
+        // 4. Silky Alto-Stratus Cloud Veils (heavier storm canopy on `.distantThunder` / `.rainBrown`)
         let p = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
-        let drift = isPlaying ? (phaseTime * 0.008).truncatingRemainder(dividingBy: 1.0) : 0.0
+        let driftSpeed = (wash == .breezePink) ? 0.016 : 0.008
+        let drift = isPlaying ? (phaseTime * driftSpeed).truncatingRemainder(dividingBy: 1.0) : 0.0
+        let cloudScale: CGFloat = (wash == .distantThunder || wash == .rainBrown) ? 1.24 : 1.0
+        let cloudAlphaBoost: Double = (wash == .distantThunder) ? 1.18 : ((wash == .rainBrown) ? 1.10 : 1.0)
         let cloudSpecs: [(u: Double, v: Double, w: CGFloat, alpha: Double, variant: Int)] = compactDetail
-            ? [((0.28 + p * 0.24 + drift).truncatingRemainder(dividingBy: 1.15) - 0.07, 0.25, rect.width * 0.28, 0.68, 0)]
+            ? [((0.28 + p * 0.24 + drift).truncatingRemainder(dividingBy: 1.15) - 0.07, 0.25, rect.width * 0.28 * cloudScale, min(0.92, 0.68 * cloudAlphaBoost), 0)]
             : [
-                ((0.23 + p * 0.26 + drift).truncatingRemainder(dividingBy: 1.20) - 0.10, 0.23, rect.width * 0.29, 0.76, 0),
-                ((0.70 + p * 0.18 + drift * 0.7).truncatingRemainder(dividingBy: 1.24) - 0.12, 0.32, rect.width * 0.23, 0.62, 1),
-                ((0.46 + p * 0.14 + drift * 0.45).truncatingRemainder(dividingBy: 1.28) - 0.14, 0.17, rect.width * 0.18, 0.38, 0)
+                ((0.23 + p * 0.26 + drift).truncatingRemainder(dividingBy: 1.20) - 0.10, 0.23, rect.width * 0.29 * cloudScale, min(0.94, 0.76 * cloudAlphaBoost), 0),
+                ((0.70 + p * 0.18 + drift * 0.7).truncatingRemainder(dividingBy: 1.24) - 0.12, 0.31, rect.width * 0.24 * cloudScale, min(0.90, 0.64 * cloudAlphaBoost), 1),
+                ((0.46 + p * 0.14 + drift * 0.45).truncatingRemainder(dividingBy: 1.28) - 0.14, 0.17, rect.width * 0.20 * cloudScale, min(0.82, 0.42 * cloudAlphaBoost), 0)
             ]
         for cs in cloudSpecs {
             let cpt = CGPoint(x: rect.minX + CGFloat(cs.u) * rect.width, y: rect.minY + CGFloat(cs.v) * rect.height)
@@ -915,21 +1285,21 @@ public enum TidestoneCoreGraphicsRenderer {
                 topRGB: atm.cloudRim,
                 bottomRGB: atm.cloudBody,
                 topAlpha: cs.alpha,
-                bottomAlpha: cs.alpha * 0.65,
+                bottomAlpha: cs.alpha * 0.74,
                 startY: cpt.y - ch * 0.60,
                 endY: cpt.y + ch * 0.32
             )
         }
 
-        // 4b. Distant calligraphic wind-gliding sky birds above the far mountain saddle
-        if !compactDetail {
+        // 4b. Distant calligraphic wind-gliding sky birds
+        if !compactDetail && wash != .distantThunder {
             let birdRGB = MeadowSkylightScene.RGB.lerp(atm.farMountain, atm.skyZenith, t: 0.35)
             setStrokeRGB(cg, isNight ? atm.celestialCore : birdRGB, alpha: isNight ? 0.32 : 0.48)
             cg.setLineWidth(max(0.85, rect.width * 0.0014))
             cg.setLineCap(.round)
             cg.setLineJoin(.round)
             for bird in MeadowSkylightScene.deterministicSkyBirds {
-                let travel = isPlaying ? (phaseTime * 0.0045) : 0.0
+                let travel = isPlaying ? (phaseTime * (wash == .breezePink ? 0.008 : 0.0045)) : 0.0
                 let bu = (bird.u + travel).truncatingRemainder(dividingBy: 0.92) + 0.04
                 let bv = bird.v + (isPlaying ? sin(phaseTime * 0.7 + bird.phase) * 0.005 : 0.0)
                 let bSpan = rect.width * bird.span
@@ -944,7 +1314,7 @@ public enum TidestoneCoreGraphicsRenderer {
             cg.strokePath()
         }
 
-        // 5. Five-Plane Atmospheric Prairie Ridges + Dual Valley Mist + Sunlit Rim Highlights
+        // 5. Five-Plane Atmospheric Prairie Ridges + Coastal Surf Bay / Valley Mist
         let steps = compactDetail ? 36 : 84
         let farPath = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.farMountainV)
         drawPathVerticalGradient(
@@ -963,42 +1333,69 @@ public enum TidestoneCoreGraphicsRenderer {
         cg.setLineWidth(max(0.8, rect.height * 0.0016))
         cg.strokePath()
 
-        let footPath = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
-        drawPathVerticalGradient(
-            in: cg,
-            path: footPath.cgPath,
-            topRGB: .lerp(atm.farMountain, atm.midHill, t: 0.46),
-            bottomRGB: .lerp(atm.midHill, atm.valleyMist, t: isNight ? 0.26 : 0.42),
-            topAlpha: 0.95,
-            bottomAlpha: 0.95,
-            startY: rect.minY + rect.height * 0.50,
-            endY: rect.minY + rect.height * 0.72
-        )
-        let footCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
-        cg.addPath(footCrest.cgPath)
-        setStrokeRGB(cg, atm.midHillRim, alpha: isNight ? 0.20 : 0.34)
-        cg.setLineWidth(max(0.9, rect.height * 0.0018))
-        cg.strokePath()
-
         if wash == .kilnOvertone {
-            let bayRect = CGRect(x: rect.minX, y: rect.minY + rect.height * 0.54, width: rect.width, height: rect.height * 0.12)
-            setFillRGB(cg, atm.distantBay, alpha: 0.78)
-            cg.fill(bayRect)
-            setStrokeRGB(cg, atm.celestialCore, alpha: 0.30)
-            cg.setLineWidth(max(1.0, rect.height * 0.0020))
+            // Wide coastal sea bay with sun/moon water-shimmer column and 3 tiers of curved foaming whitecap surf
+            let bayRect = CGRect(x: rect.minX, y: rect.minY + rect.height * 0.505, width: rect.width, height: rect.height * 0.185)
+            drawPathVerticalGradient(
+                in: cg,
+                path: CGPath(rect: bayRect, transform: nil),
+                topRGB: atm.distantBay,
+                bottomRGB: .lerp(atm.distantBay, atm.midHillRim, t: isNight ? 0.24 : 0.38),
+                topAlpha: 0.94,
+                bottomAlpha: 0.96,
+                startY: bayRect.minY,
+                endY: bayRect.maxY
+            )
+
+            // Celestial shimmer column on the sea
+            setStrokeRGB(cg, atm.celestialCore, alpha: isNight ? 0.36 : 0.48)
+            cg.setLineWidth(max(1.1, rect.height * 0.0022))
             cg.setLineCap(.round)
-            for row in 0..<(compactDetail ? 2 : 4) {
-                let wy = bayRect.minY + bayRect.height * CGFloat(0.24 + Double(row) * 0.18)
-                let span = rect.width * CGFloat(0.22 - Double(row) * 0.03)
-                let wx = celPt.x - span * 0.5 + CGFloat(sin(phaseTime * 0.9 + Double(row))) * 6.0
+            for row in 0..<(compactDetail ? 3 : 5) {
+                let wy = bayRect.minY + bayRect.height * CGFloat(0.14 + Double(row) * 0.15)
+                let span = rect.width * CGFloat(0.24 - Double(row) * 0.032)
+                let wx = celPt.x - span * 0.5 + CGFloat(sin(phaseTime * 1.1 + Double(row))) * 6.0
                 cg.move(to: CGPoint(x: wx, y: wy))
                 cg.addLine(to: CGPoint(x: wx + span, y: wy))
             }
             cg.strokePath()
+
+            // Curved foaming whitecap surf lines rolling toward the headland
+            let surfCount = compactDetail ? 2 : 3
+            for tier in 0..<surfCount {
+                let surfPhase = isPlaying ? ((phaseTime * 0.22 + Double(tier) * 0.33).truncatingRemainder(dividingBy: 1.0)) : (0.22 + Double(tier) * 0.28)
+                let baseV = 0.535 + surfPhase * 0.082
+                let alpha = sin(surfPhase * .pi) * (isNight ? 0.54 : 0.76)
+                let surfPath = MeadowVectorPaths.hillCrestPath(in: rect, steps: 40) { u in
+                    baseV + 0.008 * sin(u * .pi * 3.2 + Double(tier) * 1.4)
+                }
+                cg.addPath(surfPath.cgPath)
+                setStrokeRGB(cg, atm.celestialCore, alpha: max(0.18, alpha))
+                cg.setLineWidth(max(1.1, rect.height * 0.0026))
+                cg.strokePath()
+            }
         } else {
+            let footPath = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
+            drawPathVerticalGradient(
+                in: cg,
+                path: footPath.cgPath,
+                topRGB: .lerp(atm.farMountain, atm.midHill, t: 0.46),
+                bottomRGB: .lerp(atm.midHill, atm.valleyMist, t: isNight ? 0.26 : 0.42),
+                topAlpha: 0.95,
+                bottomAlpha: 0.95,
+                startY: rect.minY + rect.height * 0.50,
+                endY: rect.minY + rect.height * 0.72
+            )
+            let footCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
+            cg.addPath(footCrest.cgPath)
+            setStrokeRGB(cg, atm.midHillRim, alpha: isNight ? 0.20 : 0.34)
+            cg.setLineWidth(max(0.9, rect.height * 0.0018))
+            cg.strokePath()
+
             let mistTop = rect.minY + rect.height * 0.47
             let mistRect = CGRect(x: rect.minX, y: mistTop, width: rect.width, height: rect.height * 0.22)
-            drawVerticalFade(in: cg, rect: mistRect, rgb: atm.valleyMist, topAlpha: 0.0, bottomAlpha: isNight ? 0.30 : 0.52)
+            let mistAlpha = (wash == .mistWhite) ? (isNight ? 0.52 : 0.74) : (isNight ? 0.30 : 0.52)
+            drawVerticalFade(in: cg, rect: mistRect, rgb: atm.valleyMist, topAlpha: 0.0, bottomAlpha: mistAlpha)
         }
 
         // 6. Midground sunlit pasture slope + calligraphic celadon contour ribbons
@@ -1033,17 +1430,14 @@ public enum TidestoneCoreGraphicsRenderer {
             }
         }
 
-        if wash == .streamWater {
-            drawWindingStreamCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying)
-        }
-
         // Soft fore-valley mist cushion right behind foreground knoll
         if !compactDetail {
             let lowMist = CGRect(x: rect.minX, y: rect.minY + rect.height * 0.66, width: rect.width, height: rect.height * 0.16)
-            drawVerticalFade(in: cg, rect: lowMist, rgb: atm.valleyMist, topAlpha: 0.0, bottomAlpha: isNight ? 0.18 : 0.30)
+            let lowMistAlpha = (wash == .mistWhite) ? (isNight ? 0.38 : 0.58) : (isNight ? 0.18 : 0.30)
+            drawVerticalFade(in: cg, rect: lowMist, rgb: atm.valleyMist, topAlpha: 0.0, bottomAlpha: lowMistAlpha)
         }
 
-        // 7. Foreground Deep Celadon Glaze Prairie Knoll + Tapered Calligraphic Reeds Cradling 2.5D Ceramic Mie & Mou
+        // 7. Foreground Deep Celadon Glaze Prairie Knoll + Brook + Reeds Cradling 2.5D Ceramic Mie & Mou
         let foreFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foreMeadowV)
         drawPathVerticalGradient(
             in: cg,
@@ -1061,6 +1455,10 @@ public enum TidestoneCoreGraphicsRenderer {
         setStrokeRGB(cg, atm.midHillRim, alpha: isNight ? 0.32 : 0.48)
         cg.setLineWidth(max(1.0, rect.height * 0.0024))
         cg.strokePath()
+
+        if wash == .streamWater {
+            drawWindingStreamCG(in: cg, rect: rect, atm: atm, isNight: isNight, phaseTime: phaseTime, isPlaying: isPlaying)
+        }
 
         if !compactDetail {
             for band in 1...2 {
@@ -1090,61 +1488,60 @@ public enum TidestoneCoreGraphicsRenderer {
         if !compactDetail {
             drawPrairieGrassLayerCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash, foreground: true)
             drawForeFramingReedsCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash)
-            drawDriftSeedsCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying)
+            drawDriftSeedsCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, wash: wash)
             let fireflyPower = MeadowSkylightScene.fireflyIntensity(forProgress: ebbProgress, style: style)
             if fireflyPower > 0.02 {
                 drawFirefliesCG(in: cg, rect: rect, atm: atm, phaseTime: phaseTime, isPlaying: isPlaying, intensity: fireflyPower)
             }
         }
 
-        drawWeatherLightCG(in: cg, rect: rect, atm: atm, wash: wash, phaseTime: phaseTime, isPlaying: isPlaying, compact: compactDetail)
+        drawWeatherLightCG(in: cg, rect: rect, atm: atm, isNight: isNight, wash: wash, phaseTime: phaseTime, isPlaying: isPlaying, compact: compactDetail)
     }
 
     private static func drawWindingStreamCG(
         in cg: CGContext,
         rect: CGRect,
         atm: MeadowSkylightScene.Atmosphere,
+        isNight: Bool,
         phaseTime: Double,
         isPlaying: Bool
     ) {
-        let p = CGMutablePath()
-        let startY = rect.minY + CGFloat(MeadowSkylightScene.midHillV(u: 0.36)) * rect.height + 2
-        let endY = rect.maxY + 4
-        p.move(to: CGPoint(x: rect.minX + rect.width * 0.35, y: startY))
-        p.addCurve(
-            to: CGPoint(x: rect.minX + rect.width * 0.44, y: endY),
-            control1: CGPoint(x: rect.minX + rect.width * 0.26, y: startY + (endY - startY) * 0.38),
-            control2: CGPoint(x: rect.minX + rect.width * 0.52, y: startY + (endY - startY) * 0.68)
-        )
-        p.addLine(to: CGPoint(x: rect.minX + rect.width * 0.32, y: endY))
-        p.addCurve(
-            to: CGPoint(x: rect.minX + rect.width * 0.33, y: startY),
-            control1: CGPoint(x: rect.minX + rect.width * 0.44, y: startY + (endY - startY) * 0.68),
-            control2: CGPoint(x: rect.minX + rect.width * 0.22, y: startY + (endY - startY) * 0.38)
-        )
-        p.closeSubpath()
+        let brook = MeadowVectorPaths.streamRibbonPaths(in: rect)
+        let topCol = MeadowSkylightScene.RGB.lerp(atm.skyZenith, atm.celestialCore, t: isNight ? 0.25 : 0.35)
+        let botCol = MeadowSkylightScene.RGB.lerp(atm.skyMid, atm.celestialCore, t: isNight ? 0.38 : 0.55)
         drawPathVerticalGradient(
             in: cg,
-            path: p,
-            topRGB: atm.skyMid,
-            bottomRGB: atm.celestialCore,
-            topAlpha: 0.70,
-            bottomAlpha: 0.45,
-            startY: startY,
-            endY: endY
+            path: brook.water.cgPath,
+            topRGB: topCol,
+            bottomRGB: botCol,
+            topAlpha: isNight ? 0.78 : 0.88,
+            bottomAlpha: isNight ? 0.64 : 0.78,
+            startY: brook.startY,
+            endY: brook.endY
         )
 
-        if isPlaying {
-            setStrokeRGB(cg, atm.celestialCore, alpha: 0.46)
-            cg.setLineWidth(max(1.0, rect.width * 0.0018))
-            let glintY = startY + CGFloat((phaseTime * 0.25).truncatingRemainder(dividingBy: 0.85)) * (endY - startY)
-            cg.move(to: CGPoint(x: rect.minX + rect.width * 0.34, y: glintY))
-            cg.addLine(to: CGPoint(x: rect.minX + rect.width * 0.39, y: glintY))
-            cg.strokePath()
+        cg.addPath(brook.leftBank.cgPath)
+        cg.addPath(brook.rightBank.cgPath)
+        setStrokeRGB(cg, atm.celestialCore, alpha: isNight ? 0.38 : 0.62)
+        cg.setLineWidth(max(1.0, rect.width * 0.0020))
+        cg.setLineCap(.round)
+        cg.strokePath()
+
+        setStrokeRGB(cg, atm.celestialCore, alpha: isNight ? 0.50 : 0.72)
+        cg.setLineWidth(max(0.95, rect.width * 0.0018))
+        for idx in 0..<6 {
+            let flow = isPlaying ? ((phaseTime * 0.22 + Double(idx) * 0.165).truncatingRemainder(dividingBy: 1.0)) : (0.12 + Double(idx) * 0.15)
+            let ry = brook.startY + CGFloat(flow) * (brook.endY - brook.startY)
+            let centerU = 0.345 + 0.055 * sin(flow * .pi * 1.35 - 0.5)
+            let halfSpan = rect.width * CGFloat(0.018 + flow * 0.038)
+            let cx = rect.minX + CGFloat(centerU) * rect.width
+            cg.move(to: CGPoint(x: cx - halfSpan, y: ry))
+            cg.addQuadCurve(to: CGPoint(x: cx + halfSpan, y: ry), control: CGPoint(x: cx, y: ry + rect.height * 0.008))
         }
+        cg.strokePath()
     }
 
-    /// Sculpted 2.5D Glazed Kiln-Porcelain Mie ("咩") & Slate-Indigo Ceramic Mou ("哞") — zero wireframe circle clutter!
+    /// Sculpted 2.5D Glazed Kiln-Porcelain Mie ("咩") & Slate-Indigo Ceramic Mou ("哞").
     private static func drawMeadowDuoCG(
         in cg: CGContext,
         rect: CGRect,
@@ -1166,7 +1563,6 @@ public enum TidestoneCoreGraphicsRenderer {
         let bobSheep = isPlaying ? CGFloat(sin(phaseTime * 2.1)) * unit * 0.030 : 0
         let bobCow = isPlaying ? CGFloat(sin(phaseTime * 1.6 + 1.1)) * unit * 0.022 : 0
 
-        // Soft diffused radial acoustic aura + delicate upper-sky sound arcs (never slicing across faces!)
         if isPlaying {
             let midDuo = CGPoint(x: (sheepX + cowX) * 0.5, y: min(sheepBaseY, cowBaseY) - unit * 0.45)
             drawRadialGlow(
@@ -1196,7 +1592,6 @@ public enum TidestoneCoreGraphicsRenderer {
             }
         }
 
-        // Ground ambient occlusion shadows
         setFillRGB(cg, MeadowSkylightScene.RGB(hex: 0x071714), alpha: isNight ? 0.46 : 0.24)
         cg.fillEllipse(in: CGRect(x: sheepX - unit * 0.34, y: sheepBaseY - unit * 0.065, width: unit * 0.68, height: unit * 0.13))
         cg.fillEllipse(in: CGRect(x: cowX - unit * 0.40, y: cowBaseY - unit * 0.068, width: unit * 0.80, height: unit * 0.14))
@@ -1208,7 +1603,6 @@ public enum TidestoneCoreGraphicsRenderer {
         let cowRect = CGRect(x: cowX - unit * 0.36, y: cy - unit * 0.28, width: unit * 0.72, height: unit * 0.59)
         let cowPath = CGPath(roundedRect: cowRect, cornerWidth: unit * 0.29, cornerHeight: unit * 0.29, transform: nil)
 
-        // Subtle ceramic ears behind horns
         let earCol = MeadowSkylightScene.RGB.lerp(cowTop, cowBot, t: 0.55)
         setFillRGB(cg, earCol)
         for side in [-1.0, 1.0] {
@@ -1220,7 +1614,6 @@ public enum TidestoneCoreGraphicsRenderer {
             cg.restoreGState()
         }
 
-        // Sculpted silver-celadon crescent horns
         let hornTop = MeadowSkylightScene.RGB(hex: 0xF4F9F7)
         let hornBot = MeadowSkylightScene.RGB(hex: 0xBDCEC9)
         for side in [-1.0, 1.0] {
@@ -1233,7 +1626,6 @@ public enum TidestoneCoreGraphicsRenderer {
             drawPathVerticalGradient(in: cg, path: hp, topRGB: hornTop, bottomRGB: hornBot, topAlpha: 1.0, bottomAlpha: 1.0, startY: cy - unit * 0.43, endY: cy - unit * 0.22)
         }
 
-        // 2.5D shaded ceramic body
         drawPathVerticalGradient(
             in: cg,
             path: cowPath,
@@ -1245,7 +1637,6 @@ public enum TidestoneCoreGraphicsRenderer {
             endY: cowRect.maxY
         )
 
-        // Celadon-porcelain glazed muzzle
         let muzzleRect = CGRect(x: cowX - unit * 0.20, y: cy + unit * 0.02, width: unit * 0.40, height: unit * 0.21)
         let muzzlePath = CGPath(ellipseIn: muzzleRect, transform: nil)
         drawPathVerticalGradient(
@@ -1264,7 +1655,6 @@ public enum TidestoneCoreGraphicsRenderer {
         let woolTop = isNight ? MeadowSkylightScene.RGB(hex: 0xF4FAF8) : MeadowSkylightScene.RGB(hex: 0xFFFFFF)
         let woolBot = isNight ? MeadowSkylightScene.RGB(hex: 0xB8D2CB) : MeadowSkylightScene.RGB(hex: 0xD2E6DF)
 
-        // Warm kiln-gold sculpted spiral horns
         setStrokeRGB(cg, MeadowSkylightScene.RGB(hex: 0xDE9C42))
         cg.setLineWidth(max(1.3, unit * 0.072))
         cg.setLineCap(.round)
@@ -1278,7 +1668,6 @@ public enum TidestoneCoreGraphicsRenderer {
         }
         cg.strokePath()
 
-        // Unified cloud-porcelain fleece silhouette shaded smoothly top-to-bottom (eliminates flat overlapping circles)
         let woolPath = CGMutablePath()
         woolPath.addEllipse(in: CGRect(x: sheepX - unit * 0.32, y: sy - unit * 0.16, width: unit * 0.38, height: unit * 0.38))
         woolPath.addEllipse(in: CGRect(x: sheepX - unit * 0.06, y: sy - unit * 0.16, width: unit * 0.38, height: unit * 0.38))
@@ -1295,7 +1684,6 @@ public enum TidestoneCoreGraphicsRenderer {
             endY: sy + unit * 0.34
         )
 
-        // Mie bisque-celadon face inset
         let faceRect = CGRect(x: sheepX - unit * 0.175, y: sy - unit * 0.12, width: unit * 0.35, height: unit * 0.27)
         drawPathVerticalGradient(
             in: cg,
@@ -1308,7 +1696,6 @@ public enum TidestoneCoreGraphicsRenderer {
             endY: faceRect.maxY
         )
 
-        // Mie sculpted porcelain side-ears + rose-bisque inner glaze + gold-leaf horn highlight
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
             cg.saveGState()
@@ -1321,9 +1708,7 @@ public enum TidestoneCoreGraphicsRenderer {
             cg.restoreGState()
         }
 
-        // Kiln ceramic specular highlights, porcelain blush & luminous eyes with 1.2px catchlights
         if !compact {
-            // Gold-leaf upper sheen on Mie's spiral horns
             setStrokeRGB(cg, MeadowSkylightScene.RGB(hex: 0xFFF3D1), alpha: 0.65)
             cg.setLineWidth(max(0.8, unit * 0.024))
             cg.setLineCap(.round)
@@ -1337,7 +1722,6 @@ public enum TidestoneCoreGraphicsRenderer {
             }
             cg.strokePath()
 
-            // Glaze specular crescents on upper-left crowns
             setStrokeRGB(cg, MeadowSkylightScene.RGB(hex: 0xFFFFFF), alpha: isNight ? 0.42 : 0.66)
             cg.setLineWidth(max(1.0, unit * 0.038))
             cg.move(to: CGPoint(x: cowX - unit * 0.22, y: cy - unit * 0.18))
@@ -1349,7 +1733,6 @@ public enum TidestoneCoreGraphicsRenderer {
             cg.addQuadCurve(to: CGPoint(x: sheepX + unit * 0.01, y: sy - unit * 0.27), control: CGPoint(x: sheepX - unit * 0.08, y: sy - unit * 0.28))
             cg.strokePath()
 
-            // Warm rose-bisque porcelain cheek blush on Mie & Mou
             let blushRGB = MeadowSkylightScene.RGB(hex: isNight ? 0xC98D82 : 0xEAA99B)
             let br = max(1.4, unit * 0.044)
             for side in [-1.0, 1.0] {
@@ -1359,7 +1742,6 @@ public enum TidestoneCoreGraphicsRenderer {
                 cg.fillEllipse(in: CGRect(x: cowX + sx * unit * 0.155 - br, y: cy - unit * 0.02 - br * 0.65, width: br * 2, height: br * 1.3))
             }
 
-            // Luminous glazed ceramic eyes + crisp upper-left porcelain specular catchlights + async natural blink
             let eyeInk = MeadowSkylightScene.RGB(hex: 0x132522)
             let er = max(1.15, unit * 0.039)
             let catchR = max(0.55, er * 0.36)
@@ -1401,13 +1783,11 @@ public enum TidestoneCoreGraphicsRenderer {
                     cg.fillEllipse(in: CGRect(x: cex - er * 0.32 - catchR, y: cey - er * 0.34 - catchR, width: catchR * 2, height: catchR * 2))
                 }
 
-                // Tiny porcelain nostrils on Mou
                 setFillRGB(cg, MeadowSkylightScene.RGB(hex: 0x6E8985), alpha: 0.58)
                 let nr = max(0.75, er * 0.52)
                 cg.fillEllipse(in: CGRect(x: cowX + sx * unit * 0.065 - nr, y: cy + unit * 0.108 - nr, width: nr * 2, height: nr * 2))
             }
 
-            // Tiny tranquil ceramic nose/smile curve on Mie
             setStrokeRGB(cg, MeadowSkylightScene.RGB(hex: 0x5C7771), alpha: 0.62)
             cg.setLineWidth(max(0.8, unit * 0.024))
             cg.move(to: CGPoint(x: sheepX - unit * 0.026, y: sy + unit * 0.046))
@@ -1584,19 +1964,21 @@ public enum TidestoneCoreGraphicsRenderer {
         rect: CGRect,
         atm: MeadowSkylightScene.Atmosphere,
         phaseTime: Double,
-        isPlaying: Bool
+        isPlaying: Bool,
+        wash: TidestoneWashDescriptor
     ) {
+        let speedBoost: Double = (wash == .breezePink) ? 1.85 : 1.0
         for seed in MeadowSkylightScene.deterministicDriftSeeds {
-            let travel = isPlaying ? (phaseTime * seed.speed) : 0.0
+            let travel = isPlaying ? (phaseTime * seed.speed * speedBoost) : 0.0
             let u = (seed.u + travel).truncatingRemainder(dividingBy: 1.08) - 0.04
             let v = seed.v + (isPlaying ? sin(phaseTime * 0.85 + seed.phase) * 0.022 : 0.0)
             let pt = CGPoint(x: rect.minX + CGFloat(u) * rect.width, y: rect.minY + CGFloat(v) * rect.height)
             let r = max(1.0, seed.size * (rect.width / 440.0))
-            setFillRGB(cg, atm.celestialCore, alpha: 0.50)
+            setFillRGB(cg, atm.celestialCore, alpha: wash == .breezePink ? 0.68 : 0.48)
             cg.fillEllipse(in: CGRect(x: pt.x - r, y: pt.y - r, width: r * 2, height: r * 2))
-            setStrokeRGB(cg, atm.celestialCore, alpha: 0.30)
+            setStrokeRGB(cg, atm.celestialCore, alpha: wash == .breezePink ? 0.44 : 0.28)
             cg.setLineWidth(max(0.65, r * 0.50))
-            cg.move(to: CGPoint(x: pt.x - r * 2.1, y: pt.y + r * 0.9))
+            cg.move(to: CGPoint(x: pt.x - r * (wash == .breezePink ? 3.2 : 2.1), y: pt.y + r * 0.9))
             cg.addLine(to: pt)
             cg.strokePath()
         }
@@ -1606,6 +1988,7 @@ public enum TidestoneCoreGraphicsRenderer {
         in cg: CGContext,
         rect: CGRect,
         atm: MeadowSkylightScene.Atmosphere,
+        isNight: Bool,
         wash: TidestoneWashDescriptor,
         phaseTime: Double,
         isPlaying: Bool,
@@ -1613,54 +1996,103 @@ public enum TidestoneCoreGraphicsRenderer {
     ) {
         switch wash {
         case .rainBrown, .distantThunder:
-            if wash == .distantThunder && isPlaying {
-                let flash = pow(max(0.0, sin(phaseTime * 0.55)), 6.0) * 0.20
+            let isStorm = (wash == .distantThunder)
+            if isStorm {
+                let flash = isPlaying ? (0.08 + pow(max(0.0, sin(phaseTime * 0.62)), 5.0) * 0.24) : 0.10
                 setFillRGB(cg, atm.celestialHalo, alpha: flash)
-                cg.fill(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height * 0.45))
+                cg.fill(CGRect(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height * 0.48))
             }
-            let count = compact ? 12 : 26
-            setStrokeRGB(cg, atm.celestialCore, alpha: 0.34)
-            cg.setLineWidth(max(0.85, rect.width * 0.0013))
+            // Dual-depth diagonal silver rain curtain
+            let count = compact ? 18 : 44
+            let slant: CGFloat = isStorm ? -0.34 : -0.20
             cg.setLineCap(.round)
             for i in 0..<count {
+                let isFore = (i % 3 == 0)
                 let seed = Double(i) * 1.6180339
-                let ux = (seed * 0.73).truncatingRemainder(dividingBy: 0.92) + 0.04
-                let speed = isPlaying ? (phaseTime * (0.28 + Double(i % 4) * 0.05)) : 0.0
-                let vy = (seed * 1.9 + speed).truncatingRemainder(dividingBy: 0.86)
+                let ux = (seed * 0.73).truncatingRemainder(dividingBy: 0.94) + 0.03
+                let speed = isPlaying ? (phaseTime * (0.34 + Double(i % 5) * 0.06)) : 0.0
+                let vy = (seed * 1.9 + speed).truncatingRemainder(dividingBy: 0.88)
                 let x = rect.minX + CGFloat(ux) * rect.width
                 let y = rect.minY + CGFloat(vy) * rect.height
-                let len = rect.height * 0.040
+                let len = rect.height * (isFore ? 0.062 : 0.042)
+                setStrokeRGB(cg, atm.celestialCore, alpha: isFore ? (isNight ? 0.46 : 0.56) : (isNight ? 0.26 : 0.34))
+                cg.setLineWidth(max(0.8, rect.width * (isFore ? 0.0016 : 0.0011)))
                 cg.move(to: CGPoint(x: x, y: y))
-                cg.addLine(to: CGPoint(x: x - len * 0.22, y: y + len))
+                cg.addLine(to: CGPoint(x: x + len * slant, y: y + len))
+                cg.strokePath()
             }
-            cg.strokePath()
+
+            // Concentric wet-meadow raindrop ripples
+            if !compact {
+                for rip in MeadowSkylightScene.deterministicRainRipples {
+                    let cyc = isPlaying ? ((phaseTime * 0.45 + rip.phase).truncatingRemainder(dividingBy: 1.0)) : ((rip.phase * 0.27).truncatingRemainder(dividingBy: 0.75) + 0.2)
+                    let rx = rect.width * 0.018 * rip.scale * CGFloat(0.45 + cyc * 0.85)
+                    let ry = rx * 0.34
+                    let cx = rect.minX + CGFloat(rip.u) * rect.width
+                    let cy = rect.minY + CGFloat(rip.v) * rect.height
+                    let alpha = (1.0 - cyc * 0.82) * (isNight ? 0.36 : 0.48)
+                    setStrokeRGB(cg, atm.celestialCore, alpha: alpha)
+                    cg.setLineWidth(max(0.75, rect.width * 0.0012))
+                    cg.strokeEllipse(in: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2))
+                }
+            }
 
         case .breezePink:
-            setStrokeRGB(cg, atm.celestialCore, alpha: 0.24)
-            cg.setLineWidth(max(0.9, rect.width * 0.0014))
+            // 5 sweeping multi-altitude calligraphic wind ribbons curling across sky and hills
             cg.setLineCap(.round)
-            for band in 0..<(compact ? 2 : 3) {
-                let baseY = rect.minY + rect.height * CGFloat(0.28 + Double(band) * 0.15)
-                let shift = isPlaying ? (phaseTime * 0.11 + Double(band) * 0.31).truncatingRemainder(dividingBy: 1.0) : Double(band) * 0.22
-                let startU = shift * 0.46 + 0.04
-                for s in 0...20 {
-                    let u = startU + Double(s) / 20.0 * 0.42
+            let bandCount = compact ? 3 : 5
+            for band in 0..<bandCount {
+                let baseY = rect.minY + rect.height * CGFloat(0.20 + Double(band) * 0.13)
+                let shift = isPlaying ? (phaseTime * (0.14 + Double(band) * 0.02) + Double(band) * 0.27).truncatingRemainder(dividingBy: 1.0) : (Double(band) * 0.19)
+                let startU = shift * 0.42 + 0.03
+                setStrokeRGB(cg, atm.celestialCore, alpha: isNight ? 0.34 : 0.48)
+                cg.setLineWidth(max(1.0, rect.width * (band % 2 == 0 ? 0.0018 : 0.0013)))
+                for s in 0...24 {
+                    let frac = Double(s) / 24.0
+                    let u = startU + frac * 0.48
                     let x = rect.minX + CGFloat(u) * rect.width
-                    let y = baseY + CGFloat(sin(u * 9.5 + phaseTime * 1.2)) * rect.height * 0.013
+                    let curl = sin(u * 8.5 + phaseTime * 1.4 + Double(band)) * 0.016
+                    let y = baseY + CGFloat(curl) * rect.height
                     if s == 0 { cg.move(to: CGPoint(x: x, y: y)) } else { cg.addLine(to: CGPoint(x: x, y: y)) }
                 }
                 cg.strokePath()
             }
 
-        case .streamWater, .kilnOvertone, .mistWhite:
-            let count = compact ? 6 : 12
+        case .mistWhite:
+            // 4 multi-plane undulating silk valley fog ribbons draping across mountains, valley, and reeds
+            let planes: [(v: Double, thick: Double, alphaDay: Double, alphaNight: Double, ph: Double)] = compact
+                ? [(0.54, 0.075, 0.44, 0.30, 0.4), (0.76, 0.085, 0.38, 0.26, 2.1)]
+                : [
+                    (0.45, 0.065, 0.38, 0.24, 0.2),
+                    (0.56, 0.085, 0.50, 0.34, 1.5),
+                    (0.69, 0.080, 0.44, 0.30, 2.8),
+                    (0.83, 0.075, 0.34, 0.22, 4.1)
+                ]
+            for pl in planes {
+                let ph = pl.ph + (isPlaying ? phaseTime * 0.32 : 0.0)
+                let fog = MeadowVectorPaths.fogRibbonPath(in: rect, baseV: pl.v, thicknessNorm: pl.thick, phase: ph)
+                let alpha = isNight ? pl.alphaNight : pl.alphaDay
+                drawPathVerticalGradient(
+                    in: cg,
+                    path: fog.cgPath,
+                    topRGB: atm.celestialCore,
+                    bottomRGB: atm.valleyMist,
+                    topAlpha: alpha,
+                    bottomAlpha: alpha * 0.35,
+                    startY: rect.minY + CGFloat(pl.v - pl.thick) * rect.height,
+                    endY: rect.minY + CGFloat(pl.v + pl.thick) * rect.height
+                )
+            }
+
+        case .streamWater, .kilnOvertone:
+            let count = compact ? 6 : 14
             for i in 0..<count {
                 let seed = Double(i) * 2.39996
-                let driftX = isPlaying ? sin(phaseTime * 0.35 + seed) * 0.025 : 0.0
+                let driftX = isPlaying ? sin(phaseTime * 0.42 + seed) * 0.028 : 0.0
                 let ux = abs((seed * 0.61 + driftX).truncatingRemainder(dividingBy: 0.88)) + 0.06
-                let vy = 0.34 + abs((seed * 0.37).truncatingRemainder(dividingBy: 0.38))
-                let r = max(1.0, rect.width * 0.0026)
-                setFillRGB(cg, atm.celestialCore, alpha: 0.22)
+                let vy = 0.42 + abs((seed * 0.37).truncatingRemainder(dividingBy: 0.36))
+                let r = max(1.1, rect.width * 0.0028)
+                setFillRGB(cg, atm.celestialCore, alpha: isNight ? 0.26 : 0.34)
                 cg.fillEllipse(in: CGRect(x: rect.minX + CGFloat(ux) * rect.width - r, y: rect.minY + CGFloat(vy) * rect.height - r, width: r * 2, height: r * 2))
             }
         }
@@ -1828,12 +2260,12 @@ public struct TidestonePlateCanvasView: View {
         Canvas { ctx, size in
             let rect = CGRect(origin: .zero, size: size)
             let resolvedStyle = paletteStyle ?? (isNight ? .nightBasalt : .dayPaper)
-            let atm = MeadowSkylightScene.atmosphere(forProgress: ebbProgress, style: resolvedStyle)
+            let atm = MeadowSkylightScene.atmosphere(forProgress: ebbProgress, style: resolvedStyle, wash: wash)
             let clampedAudio = audioEnergy.isFinite ? max(0.0, min(1.0, audioEnergy)) : 0.0
             let breath = isPlaying ? sin(phaseTime * 0.72) * (0.008 + clampedAudio * 0.006) : 0.0
             let midLow = MeadowSkylightScene.RGB.lerp(atm.skyMid, atm.skyHorizon, t: 0.52)
 
-            // 1. 4-stop silky Mint-Celadon Rayleigh sky gradient
+            // 1. 4-stop weather-infused Rayleigh sky gradient
             ctx.fill(
                 Path(rect),
                 with: .linearGradient(
@@ -1852,8 +2284,25 @@ public struct TidestonePlateCanvasView: View {
                 drawWashiPaperTextureSwiftUI(in: &ctx, rect: rect, atm: atm, style: resolvedStyle)
             }
 
+            // 1b. Distant thunder warm under-cloud sheet-lightning glow
+            if wash == .distantThunder {
+                let pulse = isPlaying ? (0.18 + pow(max(0.0, sin(phaseTime * 0.62)), 4.0) * 0.28) : 0.22
+                let glowC = CGPoint(x: rect.width * 0.62, y: rect.height * 0.40)
+                let glowR = max(rect.width, rect.height) * 0.50
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: glowC.x - glowR, y: glowC.y - glowR, width: glowR * 2, height: glowR * 2)),
+                    with: .radialGradient(
+                        Gradient(colors: [atm.celestialHalo.color(opacity: pulse), atm.celestialHalo.color(opacity: 0.0)]),
+                        center: glowC,
+                        startRadius: 0,
+                        endRadius: glowR
+                    )
+                )
+            }
+
             // 2. Evening / nocturnal twinkling stars
             if atm.starOpacity > 0.01 {
+                let starVeil: Double = (wash == .distantThunder || wash == .mistWhite) ? 0.58 : 1.0
                 for (idx, star) in MeadowSkylightScene.deterministicStars.enumerated() {
                     if compactDetail && idx.isMultiple(of: 2) { continue }
                     let twinkle = isPlaying ? (0.72 + 0.28 * sin(phaseTime * 1.1 + star.phase)) : 0.88
@@ -1861,7 +2310,7 @@ public struct TidestonePlateCanvasView: View {
                     let pt = CGPoint(x: star.u * rect.width, y: star.v * rect.height)
                     ctx.fill(
                         Path(ellipseIn: CGRect(x: pt.x - r, y: pt.y - r, width: r * 2, height: r * 2)),
-                        with: .color(atm.celestialCore.color(opacity: atm.starOpacity * twinkle))
+                        with: .color(atm.celestialCore.color(opacity: atm.starOpacity * twinkle * starVeil))
                     )
                 }
             }
@@ -1870,15 +2319,15 @@ public struct TidestonePlateCanvasView: View {
             let celNorm = MeadowSkylightScene.celestialCenter(forProgress: ebbProgress, breathOffset: breath)
             let celPt = CGPoint(x: celNorm.x * rect.width, y: celNorm.y * rect.height)
             let celR = max(9.0, min(rect.width, rect.height) * (compactDetail ? 0.082 : 0.068))
+            let celestialVeil: Double = (wash == .rainBrown || wash == .distantThunder) ? 0.78 : ((wash == .mistWhite) ? 0.86 : 1.0)
 
-            // Horizon light scatter behind distant mountains
             let bloomCenter = CGPoint(x: celPt.x, y: rect.height * 0.48)
-            let bloomR = max(rect.width, rect.height) * 0.46
+            let bloomR = max(rect.width, rect.height) * (wash == .mistWhite ? 0.56 : 0.46)
             ctx.fill(
                 Path(ellipseIn: CGRect(x: bloomCenter.x - bloomR, y: bloomCenter.y - bloomR, width: bloomR * 2, height: bloomR * 2)),
                 with: .radialGradient(
                     Gradient(colors: [
-                        atm.celestialHalo.color(opacity: resolvedStyle == .dayPaper ? 0.30 : 0.18),
+                        atm.celestialHalo.color(opacity: resolvedStyle == .dayPaper ? 0.32 : 0.20),
                         atm.celestialHalo.color(opacity: 0.0)
                     ]),
                     center: bloomCenter,
@@ -1887,13 +2336,12 @@ public struct TidestonePlateCanvasView: View {
                 )
             )
 
-            // Smooth radial celestial aura
-            let auraR = celR * CGFloat(3.8 + clampedAudio * 0.35)
+            let auraR = celR * CGFloat((wash == .mistWhite ? 4.8 : 3.8) + clampedAudio * 0.35)
             ctx.fill(
                 Path(ellipseIn: CGRect(x: celPt.x - auraR, y: celPt.y - auraR, width: auraR * 2, height: auraR * 2)),
                 with: .radialGradient(
                     Gradient(stops: [
-                        .init(color: atm.celestialCore.color(opacity: resolvedStyle == .dayPaper ? 0.42 : 0.28), location: 0.0),
+                        .init(color: atm.celestialCore.color(opacity: (resolvedStyle == .dayPaper ? 0.42 : 0.28) * celestialVeil), location: 0.0),
                         .init(color: atm.celestialHalo.color(opacity: resolvedStyle == .dayPaper ? 0.22 : 0.16), location: 0.42),
                         .init(color: atm.celestialHalo.color(opacity: 0.0), location: 1.0)
                     ]),
@@ -1909,7 +2357,7 @@ public struct TidestonePlateCanvasView: View {
                     let rr = celR * CGFloat(ringScale)
                     ctx.stroke(
                         Path(ellipseIn: CGRect(x: celPt.x - rr, y: celPt.y - rr, width: rr * 2, height: rr * 2)),
-                        with: .color(atm.celestialCore.color(opacity: ringAlpha)),
+                        with: .color(atm.celestialCore.color(opacity: ringAlpha * celestialVeil)),
                         lineWidth: max(0.8, rect.width * 0.0014)
                     )
                 }
@@ -1919,15 +2367,15 @@ public struct TidestonePlateCanvasView: View {
                 var moon = Path()
                 moon.addEllipse(in: CGRect(x: celPt.x - celR, y: celPt.y - celR, width: celR * 2, height: celR * 2))
                 moon.addEllipse(in: CGRect(x: celPt.x - celR * 0.42, y: celPt.y - celR * 1.18, width: celR * 1.92, height: celR * 1.92))
-                ctx.fill(moon, with: .color(atm.celestialCore.color(opacity: 0.96)), style: FillStyle(eoFill: true))
+                ctx.fill(moon, with: .color(atm.celestialCore.color(opacity: 0.96 * celestialVeil)), style: FillStyle(eoFill: true))
             } else {
                 let sunRect = CGRect(x: celPt.x - celR, y: celPt.y - celR, width: celR * 2, height: celR * 2)
                 ctx.fill(
                     Path(ellipseIn: sunRect),
                     with: .linearGradient(
                         Gradient(colors: [
-                            atm.celestialCore.color(opacity: 0.99),
-                            MeadowSkylightScene.RGB.lerp(atm.celestialCore, atm.celestialHalo, t: 0.36).color(opacity: 0.96)
+                            atm.celestialCore.color(opacity: 0.99 * celestialVeil),
+                            MeadowSkylightScene.RGB.lerp(atm.celestialCore, atm.celestialHalo, t: 0.36).color(opacity: 0.95 * celestialVeil)
                         ]),
                         startPoint: CGPoint(x: celPt.x - celR * 0.4, y: celPt.y - celR),
                         endPoint: CGPoint(x: celPt.x + celR * 0.4, y: celPt.y + celR)
@@ -1935,8 +2383,8 @@ public struct TidestonePlateCanvasView: View {
                 )
             }
 
-            // 3b. Soft crepuscular sunbeam / moonlight veil draping onto the meadow ridge
-            if !compactDetail {
+            // 3b. Soft crepuscular sunbeam / moonlight veil
+            if !compactDetail && wash != .rainBrown && wash != .distantThunder {
                 let beamTopW = celR * 1.15
                 let beamBotW = rect.width * 0.40
                 var beam = Path()
@@ -1956,15 +2404,18 @@ public struct TidestonePlateCanvasView: View {
                 )
             }
 
-            // 4. Silky Alto-Stratus Cloud Veils (C1 cubic Beziers, zero 3-bubble clipart!)
+            // 4. Silky Alto-Stratus Cloud Veils
             let p = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
-            let drift = isPlaying ? (phaseTime * 0.008).truncatingRemainder(dividingBy: 1.0) : 0.0
+            let driftSpeed = (wash == .breezePink) ? 0.016 : 0.008
+            let drift = isPlaying ? (phaseTime * driftSpeed).truncatingRemainder(dividingBy: 1.0) : 0.0
+            let cloudScale: CGFloat = (wash == .distantThunder || wash == .rainBrown) ? 1.24 : 1.0
+            let cloudAlphaBoost: Double = (wash == .distantThunder) ? 1.18 : ((wash == .rainBrown) ? 1.10 : 1.0)
             let cloudSpecs: [(u: Double, v: Double, w: CGFloat, alpha: Double, variant: Int)] = compactDetail
-                ? [((0.28 + p * 0.24 + drift).truncatingRemainder(dividingBy: 1.15) - 0.07, 0.25, rect.width * 0.28, 0.68, 0)]
+                ? [((0.28 + p * 0.24 + drift).truncatingRemainder(dividingBy: 1.15) - 0.07, 0.25, rect.width * 0.28 * cloudScale, min(0.92, 0.68 * cloudAlphaBoost), 0)]
                 : [
-                    ((0.23 + p * 0.26 + drift).truncatingRemainder(dividingBy: 1.20) - 0.10, 0.23, rect.width * 0.29, 0.76, 0),
-                    ((0.70 + p * 0.18 + drift * 0.7).truncatingRemainder(dividingBy: 1.24) - 0.12, 0.32, rect.width * 0.23, 0.62, 1),
-                    ((0.46 + p * 0.14 + drift * 0.45).truncatingRemainder(dividingBy: 1.28) - 0.14, 0.17, rect.width * 0.18, 0.38, 0)
+                    ((0.23 + p * 0.26 + drift).truncatingRemainder(dividingBy: 1.20) - 0.10, 0.23, rect.width * 0.29 * cloudScale, min(0.94, 0.76 * cloudAlphaBoost), 0),
+                    ((0.70 + p * 0.18 + drift * 0.7).truncatingRemainder(dividingBy: 1.24) - 0.12, 0.31, rect.width * 0.24 * cloudScale, min(0.90, 0.64 * cloudAlphaBoost), 1),
+                    ((0.46 + p * 0.14 + drift * 0.45).truncatingRemainder(dividingBy: 1.28) - 0.14, 0.17, rect.width * 0.20 * cloudScale, min(0.82, 0.42 * cloudAlphaBoost), 0)
                 ]
             for cs in cloudSpecs {
                 let cpt = CGPoint(x: CGFloat(cs.u) * rect.width, y: CGFloat(cs.v) * rect.height)
@@ -1973,21 +2424,21 @@ public struct TidestonePlateCanvasView: View {
                 ctx.fill(
                     cloud,
                     with: .linearGradient(
-                        Gradient(colors: [atm.cloudRim.color(opacity: cs.alpha), atm.cloudBody.color(opacity: cs.alpha * 0.65)]),
+                        Gradient(colors: [atm.cloudRim.color(opacity: cs.alpha), atm.cloudBody.color(opacity: cs.alpha * 0.74)]),
                         startPoint: CGPoint(x: cpt.x, y: cpt.y - ch * 0.60),
                         endPoint: CGPoint(x: cpt.x, y: cpt.y + ch * 0.32)
                     )
                 )
             }
 
-            // 4b. Distant calligraphic wind-gliding sky birds above the far mountain saddle
-            if !compactDetail {
+            // 4b. Distant calligraphic wind-gliding sky birds
+            if !compactDetail && wash != .distantThunder {
                 let birdCol = resolvedStyle == .dayPaper
                     ? MeadowSkylightScene.RGB.lerp(atm.farMountain, atm.skyZenith, t: 0.35).color(opacity: 0.48)
                     : atm.celestialCore.color(opacity: 0.30)
                 var birdsPath = Path()
                 for bird in MeadowSkylightScene.deterministicSkyBirds {
-                    let travel = isPlaying ? (phaseTime * 0.0045) : 0.0
+                    let travel = isPlaying ? (phaseTime * (wash == .breezePink ? 0.008 : 0.0045)) : 0.0
                     let bu = (bird.u + travel).truncatingRemainder(dividingBy: 0.92) + 0.04
                     let bv = bird.v + (isPlaying ? sin(phaseTime * 0.7 + bird.phase) * 0.005 : 0.0)
                     let bSpan = rect.width * bird.span
@@ -2007,7 +2458,7 @@ public struct TidestonePlateCanvasView: View {
                 )
             }
 
-            // 5. Distant Mountain Ridge + Secondary Foothills (5-plane atmospheric depth) + Rim Light + Valley Mist
+            // 5. Distant Mountain Ridge + Coastal Surf Bay / Foothills & Valley Mist
             let steps = compactDetail ? 36 : 84
             let farFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.farMountainV)
             ctx.fill(
@@ -2028,49 +2479,76 @@ public struct TidestonePlateCanvasView: View {
                 style: StrokeStyle(lineWidth: max(0.8, rect.height * 0.0016), lineCap: .round)
             )
 
-            let footFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
-            ctx.fill(
-                footFill,
-                with: .linearGradient(
-                    Gradient(colors: [
-                        MeadowSkylightScene.RGB.lerp(atm.farMountain, atm.midHill, t: 0.46).color(opacity: 0.95),
-                        MeadowSkylightScene.RGB.lerp(atm.midHill, atm.valleyMist, t: resolvedStyle == .dayPaper ? 0.42 : 0.26).color(opacity: 0.95)
-                    ]),
-                    startPoint: CGPoint(x: rect.midX, y: rect.height * 0.50),
-                    endPoint: CGPoint(x: rect.midX, y: rect.height * 0.72)
-                )
-            )
-            let footCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
-            ctx.stroke(
-                footCrest,
-                with: .color(atm.midHillRim.color(opacity: resolvedStyle == .dayPaper ? 0.34 : 0.20)),
-                style: StrokeStyle(lineWidth: max(0.9, rect.height * 0.0018), lineCap: .round)
-            )
-
             if wash == .kilnOvertone {
-                let bayRect = CGRect(x: 0, y: rect.height * 0.54, width: rect.width, height: rect.height * 0.12)
-                ctx.fill(Path(bayRect), with: .color(atm.distantBay.color(opacity: 0.78)))
+                let bayRect = CGRect(x: 0, y: rect.height * 0.505, width: rect.width, height: rect.height * 0.185)
+                ctx.fill(
+                    Path(bayRect),
+                    with: .linearGradient(
+                        Gradient(colors: [
+                            atm.distantBay.color(opacity: 0.94),
+                            MeadowSkylightScene.RGB.lerp(atm.distantBay, atm.midHillRim, t: resolvedStyle == .dayPaper ? 0.38 : 0.24).color(opacity: 0.96)
+                        ]),
+                        startPoint: CGPoint(x: rect.midX, y: bayRect.minY),
+                        endPoint: CGPoint(x: rect.midX, y: bayRect.maxY)
+                    )
+                )
+
                 var glints = Path()
-                for row in 0..<(compactDetail ? 2 : 4) {
-                    let wy = bayRect.minY + bayRect.height * CGFloat(0.24 + Double(row) * 0.18)
-                    let span = rect.width * CGFloat(0.22 - Double(row) * 0.03)
-                    let wx = celPt.x - span * 0.5 + CGFloat(sin(phaseTime * 0.9 + Double(row))) * 6.0
+                for row in 0..<(compactDetail ? 3 : 5) {
+                    let wy = bayRect.minY + bayRect.height * CGFloat(0.14 + Double(row) * 0.15)
+                    let span = rect.width * CGFloat(0.24 - Double(row) * 0.032)
+                    let wx = celPt.x - span * 0.5 + CGFloat(sin(phaseTime * 1.1 + Double(row))) * 6.0
                     glints.move(to: CGPoint(x: wx, y: wy))
                     glints.addLine(to: CGPoint(x: wx + span, y: wy))
                 }
                 ctx.stroke(
                     glints,
-                    with: .color(atm.celestialCore.color(opacity: 0.30)),
-                    style: StrokeStyle(lineWidth: max(1.0, rect.height * 0.0020), lineCap: .round)
+                    with: .color(atm.celestialCore.color(opacity: resolvedStyle == .dayPaper ? 0.48 : 0.36)),
+                    style: StrokeStyle(lineWidth: max(1.1, rect.height * 0.0022), lineCap: .round)
                 )
+
+                let surfCount = compactDetail ? 2 : 3
+                for tier in 0..<surfCount {
+                    let surfPhase = isPlaying ? ((phaseTime * 0.22 + Double(tier) * 0.33).truncatingRemainder(dividingBy: 1.0)) : (0.22 + Double(tier) * 0.28)
+                    let baseV = 0.535 + surfPhase * 0.082
+                    let alpha = max(0.18, sin(surfPhase * .pi) * (resolvedStyle == .dayPaper ? 0.76 : 0.54))
+                    let surfPath = MeadowVectorPaths.hillCrestPath(in: rect, steps: 40) { u in
+                        baseV + 0.008 * sin(u * .pi * 3.2 + Double(tier) * 1.4)
+                    }
+                    ctx.stroke(
+                        surfPath,
+                        with: .color(atm.celestialCore.color(opacity: alpha)),
+                        style: StrokeStyle(lineWidth: max(1.1, rect.height * 0.0026), lineCap: .round)
+                    )
+                }
             } else {
+                let footFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
+                ctx.fill(
+                    footFill,
+                    with: .linearGradient(
+                        Gradient(colors: [
+                            MeadowSkylightScene.RGB.lerp(atm.farMountain, atm.midHill, t: 0.46).color(opacity: 0.95),
+                            MeadowSkylightScene.RGB.lerp(atm.midHill, atm.valleyMist, t: resolvedStyle == .dayPaper ? 0.42 : 0.26).color(opacity: 0.95)
+                        ]),
+                        startPoint: CGPoint(x: rect.midX, y: rect.height * 0.50),
+                        endPoint: CGPoint(x: rect.midX, y: rect.height * 0.72)
+                    )
+                )
+                let footCrest = MeadowVectorPaths.hillCrestPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foothillV)
+                ctx.stroke(
+                    footCrest,
+                    with: .color(atm.midHillRim.color(opacity: resolvedStyle == .dayPaper ? 0.34 : 0.20)),
+                    style: StrokeStyle(lineWidth: max(0.9, rect.height * 0.0018), lineCap: .round)
+                )
+
                 let mistRect = CGRect(x: 0, y: rect.height * 0.47, width: rect.width, height: rect.height * 0.22)
+                let mistAlpha = (wash == .mistWhite) ? (resolvedStyle == .dayPaper ? 0.74 : 0.52) : (resolvedStyle == .dayPaper ? 0.52 : 0.30)
                 ctx.fill(
                     Path(mistRect),
                     with: .linearGradient(
                         Gradient(colors: [
                             atm.valleyMist.color(opacity: 0.0),
-                            atm.valleyMist.color(opacity: resolvedStyle == .dayPaper ? 0.52 : 0.30),
+                            atm.valleyMist.color(opacity: mistAlpha),
                             atm.valleyMist.color(opacity: 0.0)
                         ]),
                         startPoint: CGPoint(x: rect.midX, y: mistRect.minY),
@@ -2079,7 +2557,7 @@ public struct TidestonePlateCanvasView: View {
                 )
             }
 
-            // 6. Midground Sunlit Celadon Pasture Slope + Wind Contours + Winding Brook
+            // 6. Midground Sunlit Celadon Pasture Slope + Wind Contours
             let midFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.midHillV)
             ctx.fill(
                 midFill,
@@ -2114,18 +2592,15 @@ public struct TidestonePlateCanvasView: View {
                 }
             }
 
-            if wash == .streamWater {
-                drawWindingStreamSwiftUI(in: &ctx, rect: rect, atm: atm)
-            }
-
             if !compactDetail {
                 let lowMist = CGRect(x: 0, y: rect.height * 0.66, width: rect.width, height: rect.height * 0.16)
+                let lowMistAlpha = (wash == .mistWhite) ? (resolvedStyle == .dayPaper ? 0.58 : 0.38) : (resolvedStyle == .dayPaper ? 0.30 : 0.18)
                 ctx.fill(
                     Path(lowMist),
                     with: .linearGradient(
                         Gradient(colors: [
                             atm.valleyMist.color(opacity: 0.0),
-                            atm.valleyMist.color(opacity: resolvedStyle == .dayPaper ? 0.30 : 0.18),
+                            atm.valleyMist.color(opacity: lowMistAlpha),
                             atm.valleyMist.color(opacity: 0.0)
                         ]),
                         startPoint: CGPoint(x: rect.midX, y: lowMist.minY),
@@ -2134,7 +2609,7 @@ public struct TidestonePlateCanvasView: View {
                 )
             }
 
-            // 7. Foreground Deep Celadon Prairie Knoll + Tapered Calligraphic Reeds Cradling 2.5D Ceramic Mie & Mou
+            // 7. Foreground Deep Celadon Prairie Knoll + Brook + Reeds Cradling 2.5D Ceramic Mie & Mou
             let foreFill = MeadowVectorPaths.hillFillPath(in: rect, steps: steps, vAt: MeadowSkylightScene.foreMeadowV)
             ctx.fill(
                 foreFill,
@@ -2151,6 +2626,10 @@ public struct TidestonePlateCanvasView: View {
                 with: .color(atm.midHillRim.color(opacity: resolvedStyle == .dayPaper ? 0.48 : 0.32)),
                 style: StrokeStyle(lineWidth: max(1.0, rect.height * 0.0024), lineCap: .round)
             )
+
+            if wash == .streamWater {
+                drawWindingStreamSwiftUI(in: &ctx, rect: rect, atm: atm, style: resolvedStyle)
+            }
 
             if !compactDetail {
                 for band in 1...2 {
@@ -2185,7 +2664,7 @@ public struct TidestonePlateCanvasView: View {
                 }
             }
 
-            drawWeatherLightSwiftUI(in: &ctx, rect: rect, atm: atm)
+            drawWeatherLightSwiftUI(in: &ctx, rect: rect, atm: atm, style: resolvedStyle)
         }
         .clipShape(
             deckledClip
@@ -2194,43 +2673,51 @@ public struct TidestonePlateCanvasView: View {
         )
     }
 
-    private func drawWindingStreamSwiftUI(in ctx: inout GraphicsContext, rect: CGRect, atm: MeadowSkylightScene.Atmosphere) {
-        var stream = Path()
-        let startY = CGFloat(MeadowSkylightScene.midHillV(u: 0.36)) * rect.height + 2
-        let endY = rect.height + 4
-        stream.move(to: CGPoint(x: rect.width * 0.35, y: startY))
-        stream.addCurve(
-            to: CGPoint(x: rect.width * 0.44, y: endY),
-            control1: CGPoint(x: rect.width * 0.26, y: startY + (endY - startY) * 0.38),
-            control2: CGPoint(x: rect.width * 0.52, y: startY + (endY - startY) * 0.68)
-        )
-        stream.addLine(to: CGPoint(x: rect.width * 0.32, y: endY))
-        stream.addCurve(
-            to: CGPoint(x: rect.width * 0.33, y: startY),
-            control1: CGPoint(x: rect.width * 0.44, y: startY + (endY - startY) * 0.68),
-            control2: CGPoint(x: rect.width * 0.22, y: startY + (endY - startY) * 0.38)
-        )
-        stream.closeSubpath()
+    private func drawWindingStreamSwiftUI(
+        in ctx: inout GraphicsContext,
+        rect: CGRect,
+        atm: MeadowSkylightScene.Atmosphere,
+        style: TidestonePaletteStyle
+    ) {
+        let brook = MeadowVectorPaths.streamRibbonPaths(in: rect)
+        let topCol = MeadowSkylightScene.RGB.lerp(atm.skyZenith, atm.celestialCore, t: style == .dayPaper ? 0.35 : 0.25)
+        let botCol = MeadowSkylightScene.RGB.lerp(atm.skyMid, atm.celestialCore, t: style == .dayPaper ? 0.55 : 0.38)
         ctx.fill(
-            stream,
+            brook.water,
             with: .linearGradient(
-                Gradient(colors: [atm.skyMid.color(opacity: 0.72), atm.celestialCore.color(opacity: 0.46)]),
-                startPoint: CGPoint(x: rect.width * 0.36, y: startY),
-                endPoint: CGPoint(x: rect.width * 0.38, y: endY)
+                Gradient(colors: [
+                    topCol.color(opacity: style == .dayPaper ? 0.88 : 0.78),
+                    botCol.color(opacity: style == .dayPaper ? 0.78 : 0.64)
+                ]),
+                startPoint: CGPoint(x: rect.width * 0.36, y: brook.startY),
+                endPoint: CGPoint(x: rect.width * 0.40, y: brook.endY)
             )
         )
 
-        if isPlaying {
-            let glintY = startY + CGFloat((phaseTime * 0.25).truncatingRemainder(dividingBy: 0.85)) * (endY - startY)
-            var glint = Path()
-            glint.move(to: CGPoint(x: rect.width * 0.34, y: glintY))
-            glint.addLine(to: CGPoint(x: rect.width * 0.39, y: glintY))
-            ctx.stroke(
-                glint,
-                with: .color(atm.celestialCore.color(opacity: 0.46)),
-                style: StrokeStyle(lineWidth: max(1.0, rect.width * 0.0018), lineCap: .round)
-            )
+        var banks = Path()
+        banks.addPath(brook.leftBank)
+        banks.addPath(brook.rightBank)
+        ctx.stroke(
+            banks,
+            with: .color(atm.celestialCore.color(opacity: style == .dayPaper ? 0.62 : 0.38)),
+            style: StrokeStyle(lineWidth: max(1.0, rect.width * 0.0020), lineCap: .round)
+        )
+
+        var ripples = Path()
+        for idx in 0..<6 {
+            let flow = isPlaying ? ((phaseTime * 0.22 + Double(idx) * 0.165).truncatingRemainder(dividingBy: 1.0)) : (0.12 + Double(idx) * 0.15)
+            let ry = brook.startY + CGFloat(flow) * (brook.endY - brook.startY)
+            let centerU = 0.345 + 0.055 * sin(flow * .pi * 1.35 - 0.5)
+            let halfSpan = rect.width * CGFloat(0.018 + flow * 0.038)
+            let cx = CGFloat(centerU) * rect.width
+            ripples.move(to: CGPoint(x: cx - halfSpan, y: ry))
+            ripples.addQuadCurve(to: CGPoint(x: cx + halfSpan, y: ry), control: CGPoint(x: cx, y: ry + rect.height * 0.008))
         }
+        ctx.stroke(
+            ripples,
+            with: .color(atm.celestialCore.color(opacity: style == .dayPaper ? 0.72 : 0.50)),
+            style: StrokeStyle(lineWidth: max(0.95, rect.width * 0.0018), lineCap: .round)
+        )
     }
 
     private func drawMeadowDuoSwiftUI(
@@ -2251,7 +2738,6 @@ public struct TidestonePlateCanvasView: View {
         let bobSheep = isPlaying ? CGFloat(sin(phaseTime * 2.1)) * unit * 0.030 : 0
         let bobCow = isPlaying ? CGFloat(sin(phaseTime * 1.6 + 1.1)) * unit * 0.022 : 0
 
-        // Soft radial acoustic aura + upper-sky crescent resonance arcs (zero wireframe ellipses cutting faces!)
         if isPlaying {
             let midDuo = CGPoint(x: (sheepX + cowX) * 0.5, y: min(sheepBaseY, cowBaseY) - unit * 0.45)
             let glowR = unit * CGFloat(1.35 + clampedAudio * 0.35)
@@ -2289,12 +2775,11 @@ public struct TidestonePlateCanvasView: View {
             }
         }
 
-        // Ground contact shadows
         let shadowColor = Color(.sRGB, red: 0.03, green: 0.09, blue: 0.08, opacity: style == .dayPaper ? 0.24 : 0.46)
         ctx.fill(Path(ellipseIn: CGRect(x: sheepX - unit * 0.34, y: sheepBaseY - unit * 0.065, width: unit * 0.68, height: unit * 0.13)), with: .color(shadowColor))
         ctx.fill(Path(ellipseIn: CGRect(x: cowX - unit * 0.40, y: cowBaseY - unit * 0.068, width: unit * 0.80, height: unit * 0.14)), with: .color(shadowColor))
 
-        // 1. Mou (2.5D Slate-Indigo Glazed Kiln Ceramic "哞")
+        // 1. Mou
         let cy = cowBaseY - unit * 0.39 + bobCow
         let cowTop: Color = {
             switch style {
@@ -2311,7 +2796,6 @@ public struct TidestonePlateCanvasView: View {
             }
         }()
 
-        // Subtle ceramic ears
         let earCol = style == .oledAmber
             ? MeadowSkylightScene.RGB(hex: 0x4A341B).color()
             : MeadowSkylightScene.RGB(hex: 0x466380).color()
@@ -2322,7 +2806,6 @@ public struct TidestonePlateCanvasView: View {
             ctx.fill(ear, with: .color(earCol))
         }
 
-        // Sculpted crescent horns
         let cowHornTop = style == .oledAmber
             ? MeadowSkylightScene.RGB(hex: 0xECC682).color()
             : MeadowSkylightScene.RGB(hex: 0xF4F9F7).color()
@@ -2372,7 +2855,7 @@ public struct TidestonePlateCanvasView: View {
             )
         )
 
-        // 2. Mie (2.5D Dehua White-Celadon Porcelain "咩")
+        // 2. Mie
         let sy = sheepBaseY - unit * 0.37 + bobSheep
         let woolTop: Color = {
             switch style {
@@ -2434,7 +2917,6 @@ public struct TidestonePlateCanvasView: View {
             )
         )
 
-        // Mie sculpted porcelain side-ears + rose-bisque inner ear glaze
         let innerEarCol = style == .oledAmber
             ? MeadowSkylightScene.RGB(hex: 0x9C6E3A).color(opacity: 0.55)
             : MeadowSkylightScene.RGB(hex: style == .dayPaper ? 0xE7C2B6 : 0x9C7A73).color(opacity: 0.62)
@@ -2448,7 +2930,6 @@ public struct TidestonePlateCanvasView: View {
         }
 
         if !compactDetail {
-            // Gold-leaf upper sheen on Mie's spiral horns
             var hornSheen = Path()
             for side in [-1.0, 1.0] {
                 let sx = CGFloat(side)
@@ -2464,7 +2945,6 @@ public struct TidestonePlateCanvasView: View {
                 style: StrokeStyle(lineWidth: max(0.8, unit * 0.024), lineCap: .round)
             )
 
-            // Glazed porcelain specular highlights on crowns
             var mouSpec = Path()
             mouSpec.move(to: CGPoint(x: cowX - unit * 0.22, y: cy - unit * 0.18))
             mouSpec.addQuadCurve(to: CGPoint(x: cowX - unit * 0.02, y: cy - unit * 0.23), control: CGPoint(x: cowX - unit * 0.14, y: cy - unit * 0.25))
@@ -2483,7 +2963,6 @@ public struct TidestonePlateCanvasView: View {
                 style: StrokeStyle(lineWidth: max(1.0, unit * 0.038), lineCap: .round)
             )
 
-            // Warm rose-bisque porcelain cheek blush
             let blushCol = (style == .oledAmber
                 ? MeadowSkylightScene.RGB(hex: 0xC88A45)
                 : MeadowSkylightScene.RGB(hex: style == .dayPaper ? 0xEAA99B : 0xC98D82)
@@ -2495,7 +2974,6 @@ public struct TidestonePlateCanvasView: View {
                 ctx.fill(Path(ellipseIn: CGRect(x: cowX + sx * unit * 0.155 - br, y: cy - unit * 0.02 - br * 0.65, width: br * 2, height: br * 1.3)), with: .color(blushCol))
             }
 
-            // Luminous glazed ceramic eyes + 1.2px porcelain specular catchlights + fixed async natural blinking
             let eyeInk = MeadowSkylightScene.RGB(hex: 0x132522).color()
             let er = max(1.15, unit * 0.039)
             let catchR = max(0.55, er * 0.36)
@@ -2714,79 +3192,145 @@ public struct TidestonePlateCanvasView: View {
 
     private func drawDriftSeedsSwiftUI(in ctx: inout GraphicsContext, rect: CGRect, atm: MeadowSkylightScene.Atmosphere) {
         var tails = Path()
+        let speedBoost: Double = (wash == .breezePink) ? 1.85 : 1.0
         for seed in MeadowSkylightScene.deterministicDriftSeeds {
-            let travel = isPlaying ? (phaseTime * seed.speed) : 0.0
+            let travel = isPlaying ? (phaseTime * seed.speed * speedBoost) : 0.0
             let u = (seed.u + travel).truncatingRemainder(dividingBy: 1.08) - 0.04
             let v = seed.v + (isPlaying ? sin(phaseTime * 0.85 + seed.phase) * 0.022 : 0.0)
             let pt = CGPoint(x: CGFloat(u) * rect.width, y: CGFloat(v) * rect.height)
             let r = max(1.0, seed.size * (rect.width / 440.0))
-            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - r, y: pt.y - r, width: r * 2, height: r * 2)), with: .color(atm.celestialCore.color(opacity: 0.50)))
-            tails.move(to: CGPoint(x: pt.x - r * 2.1, y: pt.y + r * 0.9))
+            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - r, y: pt.y - r, width: r * 2, height: r * 2)), with: .color(atm.celestialCore.color(opacity: wash == .breezePink ? 0.68 : 0.48)))
+            tails.move(to: CGPoint(x: pt.x - r * (wash == .breezePink ? 3.2 : 2.1), y: pt.y + r * 0.9))
             tails.addLine(to: pt)
         }
-        ctx.stroke(tails, with: .color(atm.celestialCore.color(opacity: 0.30)), style: StrokeStyle(lineWidth: max(0.65, rect.width * 0.0013), lineCap: .round))
+        ctx.stroke(tails, with: .color(atm.celestialCore.color(opacity: wash == .breezePink ? 0.44 : 0.28)), style: StrokeStyle(lineWidth: max(0.65, rect.width * 0.0013), lineCap: .round))
     }
 
-    private func drawWeatherLightSwiftUI(in ctx: inout GraphicsContext, rect: CGRect, atm: MeadowSkylightScene.Atmosphere) {
+    private func drawWeatherLightSwiftUI(
+        in ctx: inout GraphicsContext,
+        rect: CGRect,
+        atm: MeadowSkylightScene.Atmosphere,
+        style: TidestonePaletteStyle
+    ) {
+        let isDay = (style == .dayPaper)
         switch wash {
         case .rainBrown, .distantThunder:
-            if wash == .distantThunder && isPlaying {
-                let flash = pow(max(0.0, sin(phaseTime * 0.55)), 6.0) * 0.20
+            let isStorm = (wash == .distantThunder)
+            if isStorm {
+                let flash = isPlaying ? (0.08 + pow(max(0.0, sin(phaseTime * 0.62)), 5.0) * 0.24) : 0.10
                 ctx.fill(
-                    Path(CGRect(x: 0, y: 0, width: rect.width, height: rect.height * 0.45)),
+                    Path(CGRect(x: 0, y: 0, width: rect.width, height: rect.height * 0.48)),
                     with: .color(atm.celestialHalo.color(opacity: flash))
                 )
             }
-            var rain = Path()
-            let count = compactDetail ? 12 : 26
+            var backRain = Path()
+            var foreRain = Path()
+            let count = compactDetail ? 18 : 44
+            let slant: CGFloat = isStorm ? -0.34 : -0.20
             for i in 0..<count {
+                let isFore = (i % 3 == 0)
                 let seed = Double(i) * 1.6180339
-                let ux = (seed * 0.73).truncatingRemainder(dividingBy: 0.92) + 0.04
-                let speed = isPlaying ? (phaseTime * (0.28 + Double(i % 4) * 0.05)) : 0.0
-                let vy = (seed * 1.9 + speed).truncatingRemainder(dividingBy: 0.86)
+                let ux = (seed * 0.73).truncatingRemainder(dividingBy: 0.94) + 0.03
+                let speed = isPlaying ? (phaseTime * (0.34 + Double(i % 5) * 0.06)) : 0.0
+                let vy = (seed * 1.9 + speed).truncatingRemainder(dividingBy: 0.88)
                 let x = CGFloat(ux) * rect.width
                 let y = CGFloat(vy) * rect.height
-                let l = rect.height * 0.040
-                rain.move(to: CGPoint(x: x, y: y))
-                rain.addLine(to: CGPoint(x: x - l * 0.22, y: y + l))
-            }
-            ctx.stroke(
-                rain,
-                with: .color(atm.celestialCore.color(opacity: 0.34)),
-                style: StrokeStyle(lineWidth: max(0.85, rect.width * 0.0013), lineCap: .round)
-            )
-
-        case .breezePink:
-            var wind = Path()
-            for band in 0..<(compactDetail ? 2 : 3) {
-                let baseY = rect.height * CGFloat(0.28 + Double(band) * 0.15)
-                let shift = isPlaying ? (phaseTime * 0.11 + Double(band) * 0.31).truncatingRemainder(dividingBy: 1.0) : Double(band) * 0.22
-                let startU = shift * 0.46 + 0.04
-                for s in 0...20 {
-                    let u = startU + Double(s) / 20.0 * 0.42
-                    let x = CGFloat(u) * rect.width
-                    let y = baseY + CGFloat(sin(u * 9.5 + phaseTime * 1.2)) * rect.height * 0.013
-                    if s == 0 { wind.move(to: CGPoint(x: x, y: y)) } else { wind.addLine(to: CGPoint(x: x, y: y)) }
+                let l = rect.height * (isFore ? 0.062 : 0.042)
+                if isFore {
+                    foreRain.move(to: CGPoint(x: x, y: y))
+                    foreRain.addLine(to: CGPoint(x: x + l * slant, y: y + l))
+                } else {
+                    backRain.move(to: CGPoint(x: x, y: y))
+                    backRain.addLine(to: CGPoint(x: x + l * slant, y: y + l))
                 }
             }
             ctx.stroke(
-                wind,
-                with: .color(atm.celestialCore.color(opacity: 0.24)),
-                style: StrokeStyle(lineWidth: max(0.9, rect.width * 0.0014), lineCap: .round)
+                backRain,
+                with: .color(atm.celestialCore.color(opacity: isDay ? 0.34 : 0.26)),
+                style: StrokeStyle(lineWidth: max(0.8, rect.width * 0.0011), lineCap: .round)
+            )
+            ctx.stroke(
+                foreRain,
+                with: .color(atm.celestialCore.color(opacity: isDay ? 0.56 : 0.46)),
+                style: StrokeStyle(lineWidth: max(1.0, rect.width * 0.0016), lineCap: .round)
             )
 
-        case .streamWater, .kilnOvertone, .mistWhite:
+            if !compactDetail {
+                for rip in MeadowSkylightScene.deterministicRainRipples {
+                    let cyc = isPlaying ? ((phaseTime * 0.45 + rip.phase).truncatingRemainder(dividingBy: 1.0)) : ((rip.phase * 0.27).truncatingRemainder(dividingBy: 0.75) + 0.2)
+                    let rx = rect.width * 0.018 * rip.scale * CGFloat(0.45 + cyc * 0.85)
+                    let ry = rx * 0.34
+                    let cx = CGFloat(rip.u) * rect.width
+                    let cy = CGFloat(rip.v) * rect.height
+                    let alpha = (1.0 - cyc * 0.82) * (isDay ? 0.48 : 0.36)
+                    ctx.stroke(
+                        Path(ellipseIn: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2)),
+                        with: .color(atm.celestialCore.color(opacity: alpha)),
+                        lineWidth: max(0.75, rect.width * 0.0012)
+                    )
+                }
+            }
+
+        case .breezePink:
+            let bandCount = compactDetail ? 3 : 5
+            for band in 0..<bandCount {
+                var wind = Path()
+                let baseY = rect.height * CGFloat(0.20 + Double(band) * 0.13)
+                let shift = isPlaying ? (phaseTime * (0.14 + Double(band) * 0.02) + Double(band) * 0.27).truncatingRemainder(dividingBy: 1.0) : (Double(band) * 0.19)
+                let startU = shift * 0.42 + 0.03
+                for s in 0...24 {
+                    let frac = Double(s) / 24.0
+                    let u = startU + frac * 0.48
+                    let x = CGFloat(u) * rect.width
+                    let curl = sin(u * 8.5 + phaseTime * 1.4 + Double(band)) * 0.016
+                    let y = baseY + CGFloat(curl) * rect.height
+                    if s == 0 { wind.move(to: CGPoint(x: x, y: y)) } else { wind.addLine(to: CGPoint(x: x, y: y)) }
+                }
+                ctx.stroke(
+                    wind,
+                    with: .color(atm.celestialCore.color(opacity: isDay ? 0.48 : 0.34)),
+                    style: StrokeStyle(lineWidth: max(1.0, rect.width * (band % 2 == 0 ? 0.0018 : 0.0013)), lineCap: .round)
+                )
+            }
+
+        case .mistWhite:
+            let planes: [(v: Double, thick: Double, alphaDay: Double, alphaNight: Double, ph: Double)] = compactDetail
+                ? [(0.54, 0.075, 0.44, 0.30, 0.4), (0.76, 0.085, 0.38, 0.26, 2.1)]
+                : [
+                    (0.45, 0.065, 0.38, 0.24, 0.2),
+                    (0.56, 0.085, 0.50, 0.34, 1.5),
+                    (0.69, 0.080, 0.44, 0.30, 2.8),
+                    (0.83, 0.075, 0.34, 0.22, 4.1)
+                ]
+            for pl in planes {
+                let ph = pl.ph + (isPlaying ? phaseTime * 0.32 : 0.0)
+                let fog = MeadowVectorPaths.fogRibbonPath(in: rect, baseV: pl.v, thicknessNorm: pl.thick, phase: ph)
+                let alpha = isDay ? pl.alphaDay : pl.alphaNight
+                ctx.fill(
+                    fog,
+                    with: .linearGradient(
+                        Gradient(colors: [
+                            atm.celestialCore.color(opacity: alpha),
+                            atm.valleyMist.color(opacity: alpha * 0.35)
+                        ]),
+                        startPoint: CGPoint(x: rect.midX, y: CGFloat(pl.v - pl.thick) * rect.height),
+                        endPoint: CGPoint(x: rect.midX, y: CGFloat(pl.v + pl.thick) * rect.height)
+                    )
+                )
+            }
+
+        case .streamWater, .kilnOvertone:
             var motes = Path()
-            let count = compactDetail ? 6 : 12
+            let count = compactDetail ? 6 : 14
             for i in 0..<count {
                 let seed = Double(i) * 2.39996
-                let driftX = isPlaying ? sin(phaseTime * 0.35 + seed) * 0.025 : 0.0
+                let driftX = isPlaying ? sin(phaseTime * 0.42 + seed) * 0.028 : 0.0
                 let ux = abs((seed * 0.61 + driftX).truncatingRemainder(dividingBy: 0.88)) + 0.06
-                let vy = 0.34 + abs((seed * 0.37).truncatingRemainder(dividingBy: 0.38))
-                let r = max(1.0, rect.width * 0.0026)
+                let vy = 0.42 + abs((seed * 0.37).truncatingRemainder(dividingBy: 0.36))
+                let r = max(1.1, rect.width * 0.0028)
                 motes.addEllipse(in: CGRect(x: CGFloat(ux) * rect.width - r, y: CGFloat(vy) * rect.height - r, width: r * 2, height: r * 2))
             }
-            ctx.fill(motes, with: .color(atm.celestialCore.color(opacity: 0.22)))
+            ctx.fill(motes, with: .color(atm.celestialCore.color(opacity: isDay ? 0.34 : 0.26)))
         }
     }
 }
@@ -2825,8 +3369,7 @@ public struct TidestoneArtistChopView: View {
     }
 }
 
-/// Abstract Mosshi 2.5D Mint-Celadon Brand Crest (1:1 unified with the App Icon:
-/// BG5 Mint-Celadon porcelain tile, circular aperture collar, 3 skylight orbit pearls, 2 celadon waves, and 2 abstract ceramic pebbles).
+/// Abstract Mosshi 2.5D Mint-Celadon Brand Crest (1:1 unified with the App Icon).
 public struct TidestoneBrandCrestView: View {
     public let isNight: Bool
     public var size: CGFloat = 28
@@ -2859,7 +3402,6 @@ public struct TidestoneBrandCrestView: View {
             let tile = RoundedRectangle(cornerRadius: s * 0.235, style: .continuous).path(in: rect)
             ctx.clip(to: tile)
 
-            // 1. BG5 Mint-Celadon porcelain base
             ctx.fill(
                 Path(rect),
                 with: .linearGradient(
@@ -2869,7 +3411,6 @@ public struct TidestoneBrandCrestView: View {
                 )
             )
 
-            // 2. Sculpted circular porcelain collar
             let outerR = s * 0.40
             let innerR = s * 0.355
             let center = CGPoint(x: s * 0.5, y: s * 0.5)
@@ -2882,7 +3423,6 @@ public struct TidestoneBrandCrestView: View {
                 )
             )
 
-            // 3. Inner landscape aperture
             let aperture = Path(ellipseIn: CGRect(x: center.x - innerR, y: center.y - innerR, width: innerR * 2, height: innerR * 2))
             var innerCtx = ctx
             innerCtx.clip(to: aperture)
@@ -2896,7 +3436,6 @@ public struct TidestoneBrandCrestView: View {
                 )
             )
 
-            // Central sun-gem (Day) or sculpted crescent moon + stars (Night) + 2 flanking skylight pearls
             let sunC = CGPoint(x: s * 0.488, y: s * 0.338)
             let sunR = s * 0.080
             let haloR = sunR * 1.72
@@ -2933,7 +3472,6 @@ public struct TidestoneBrandCrestView: View {
                 innerCtx.fill(Path(ellipseIn: CGRect(x: px - pr, y: py - pr, width: pr * 2, height: pr * 2)), with: .color(pearlCol.opacity(0.92)))
             }
 
-            // Back celadon hill wave
             var back = Path()
             back.move(to: CGPoint(x: 0, y: s * 0.56))
             back.addQuadCurve(to: CGPoint(x: s, y: s * 0.54), control: CGPoint(x: s * 0.46, y: s * 0.46))
@@ -2942,7 +3480,6 @@ public struct TidestoneBrandCrestView: View {
             back.closeSubpath()
             innerCtx.fill(back, with: .color(backHill))
 
-            // Symmetrical miniature horn-crowns + abstract porcelain & slate-indigo companion pebbles
             var mouHorns = Path()
             mouHorns.move(to: CGPoint(x: s * 0.535, y: s * 0.555))
             mouHorns.addQuadCurve(to: CGPoint(x: s * 0.505, y: s * 0.515), control: CGPoint(x: s * 0.512, y: s * 0.545))
@@ -2960,7 +3497,6 @@ public struct TidestoneBrandCrestView: View {
             innerCtx.fill(Path(ellipseIn: CGRect(x: s * 0.505, y: s * 0.542, width: s * 0.142, height: s * 0.112)), with: .color(mouCol))
             innerCtx.fill(Path(ellipseIn: CGRect(x: s * 0.386, y: s * 0.566, width: s * 0.118, height: s * 0.098)), with: .color(mieCol))
 
-            // Foreground deep celadon prairie wave + subtle wind-bowed reed wisps cradling the pebbles
             var fore = Path()
             fore.move(to: CGPoint(x: 0, y: s * 0.70))
             fore.addQuadCurve(to: CGPoint(x: s, y: s * 0.62), control: CGPoint(x: s * 0.52, y: s * 0.60))
@@ -3061,7 +3597,7 @@ public struct TidestoneMountedPlateView: View {
 
             if showSignature {
                 HStack(alignment: .center, spacing: 8) {
-                    Text(String(localized: "ts_plate_title", defaultValue: "山坡与天光"))
+                    Text("\(String(localized: "ts_plate_title", defaultValue: "山坡与天光")) · \(wash.poeticMoodTag)")
                         .font(.system(size: 12, weight: .medium, design: .serif))
                         .tracking(0.4)
                         .foregroundStyle(inkCol)

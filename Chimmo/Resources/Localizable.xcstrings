@@ -35,6 +35,23 @@
         }
       }
     },
+    "action_listen_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聆听"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen"
+          }
+        }
+      }
+    },
     "action_next_track": {
       "extractionState": "manual",
       "localizations": {
@@ -857,13 +874,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这里是 Otto 学会用声音哄人入睡的声波山谷，由磨石工坊出品；同门作品包括《摸索台灯》与《Mosto 键盘》。"
+            "value": "独立手作慢节奏草原声景与室内乐器物工坊，薄荷青瓷釉色本机离线打磨。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The acoustic valley where Otto learned to soothe with sound. Crafted by Mosto Works alongside Mossling and Mosto Keyboard."
+            "value": "Independent slow-crafted prairie soundscape and chamber music studio, polished offline in Mint-Celadon glaze."
           }
         }
       }
@@ -2347,6 +2364,23 @@
         }
       }
     },
+    "field_music_mute_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭室内乐声轨"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off chamber music track"
+          }
+        }
+      }
+    },
     "field_music_picker_vo": {
       "extractionState": "manual",
       "localizations": {
@@ -2778,13 +2812,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点任意一位听它的毛毡琴声，连点几位就能自己弹出一段舒缓旋律。"
+            "value": "轻点任意一位听它的毛毡琴声；下方合奏按钮随时可开启或停止。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap any friend to hear its felt-piano voice, or tap several to play a gentle melody."
+            "value": "Tap any companion to hear its felt-piano tone; use the ensemble button below to start or stop anytime."
           }
         }
       }
@@ -2853,6 +2887,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Play a Gentle Triad (Do · Mi · Sol)"
+          }
+        }
+      }
+    },
+    "guild_stop_triad": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止合奏"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Ensemble"
           }
         }
       }
@@ -3067,13 +3118,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Or pick a comfortable tone without a mic"
+            "value": "Vocal Pitch Presets (Tap again to reset)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "直接选一种舒服的音高（无需麦克风）"
+            "value": "人声基频直选（再点可收回默认）"
+          }
+        }
+      }
+    },
+    "hum_reset_default_btn": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认基频"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Default Pitch"
           }
         }
       }
@@ -3798,13 +3866,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the 7 note friends to hear piano tones or play a chord"
+            "value": "Meet seven note companions across registers — tap to audition or play together, tap again to hush"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "听 7 位音符朋友的琴声，还能一起合奏"
+            "value": "认识七位住在不同音区的小伙伴，轻点试听与合奏，再点即可收声"
           }
         }
       }
@@ -4880,6 +4948,23 @@
         }
       }
     },
+    "picker_layer_add_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ 伴景"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Layer"
+          }
+        }
+      }
+    },
     "picker_layer_into_scene": {
       "extractionState": "manual",
       "localizations": {
@@ -4910,6 +4995,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "伴奏中"
+          }
+        }
+      }
+    },
+    "picker_layered_on_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已伴入"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layered"
           }
         }
       }
@@ -4978,6 +5080,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solo audition full piece"
+          }
+        }
+      }
+    },
+    "picker_unlayer_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消伴入声景"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove from soundscape"
           }
         }
       }
@@ -8382,6 +8501,40 @@
         }
       }
     },
+    "state_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "state_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        }
+      }
+    },
     "state_paused": {
       "extractionState": "manual",
       "localizations": {
@@ -8790,6 +8943,23 @@
         }
       }
     },
+    "trio_music_toggle_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开关室内乐声轨"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle chamber music track"
+          }
+        }
+      }
+    },
     "trio_noise_label": {
       "extractionState": "manual",
       "localizations": {
@@ -8820,6 +8990,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "切换自然声，当前：%@"
+          }
+        }
+      }
+    },
+    "trio_noise_toggle_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开关自然底噪轨"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle natural soundscape track"
           }
         }
       }
@@ -8898,13 +9085,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toggle gentle sound wave"
+            "value": "Toggle rhythmic pulse track"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启或关闭柔和声波"
+            "value": "开关节律脉动轨"
           }
         }
       }
@@ -9058,6 +9245,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "咩哞"
+          }
+        }
+      }
+    },
+    "ts_color_strip_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白噪音天光色温条，随所选自然天象柔和流转，无倒计时压迫"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White-noise skylight color strip, flowing gently with the active weather without countdown pressure"
           }
         }
       }
@@ -9266,6 +9470,23 @@
         }
       }
     },
+    "ts_enter_fullscreen_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "展开满屏草原天光画幅"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand full-screen prairie skylight"
+          }
+        }
+      }
+    },
     "ts_flood_rest_caption": {
       "extractionState": "manual",
       "localizations": {
@@ -9330,6 +9551,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "绘本视窗"
+          }
+        }
+      }
+    },
+    "ts_fullscreen_btn_short": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "满屏"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand"
           }
         }
       }
@@ -10540,6 +10778,23 @@
         }
       }
     },
+    "ts_sleep_mins_opt_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 分钟"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
     "ts_stage_flood": {
       "extractionState": "manual",
       "localizations": {
@@ -10791,6 +11046,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "山坡常伴"
+          }
+        }
+      }
+    },
+    "ts_stop_wn": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻抚收声"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Sound"
+          }
+        }
+      }
+    },
+    "ts_strip_dawn": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨光"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dawn"
+          }
+        }
+      }
+    },
+    "ts_strip_dusk": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暮色"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dusk"
           }
         }
       }
@@ -11230,6 +11536,108 @@
         }
       }
     },
+    "wash_mood_breeze": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长风拂苇"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wind in Reeds"
+          }
+        }
+      }
+    },
+    "wash_mood_mist": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云雾漫坡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valley Mist"
+          }
+        }
+      }
+    },
+    "wash_mood_rain": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雨幕润坡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain on Slopes"
+          }
+        }
+      }
+    },
+    "wash_mood_stream": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清涧绕坡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winding Brook"
+          }
+        }
+      }
+    },
+    "wash_mood_thunder": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云低雷远"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Distant Storm"
+          }
+        }
+      }
+    },
+    "wash_mood_waves": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潮声漫湾"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coastal Surf"
+          }
+        }
+      }
+    },
     "wash_mute_btn": {
       "extractionState": "manual",
       "localizations": {
@@ -11498,6 +11906,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stream"
+          }
+        }
+      }
+    },
+    "weather_toggle_off_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点关闭此白噪音天象"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to turn off this weather soundscape"
+          }
+        }
+      }
+    },
+    "weather_toggle_on_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点开启此白噪音天象并变换天光画境"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to turn on this weather soundscape and shift the skylight scene"
           }
         }
       }

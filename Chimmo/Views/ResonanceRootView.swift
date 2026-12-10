@@ -135,7 +135,7 @@ private struct ResonanceMiniBar: View {
     }
 
     var body: some View {
-        let seaAccent = palette.celadonAccent
+        let seaAccent = palette.weatherAccent(for: vm.washKind)
         let isPlaying = vm.isResonancePlaying || vm.isSpecimenPlaying
         let progressFraction: Double? = {
             if vm.isSpecimenPlaying, let spec = vm.activeSpecimen {
@@ -166,15 +166,14 @@ private struct ResonanceMiniBar: View {
 
                     VStack(alignment: .leading, spacing: 2.5) {
                         Text(vm.isSpecimenPlaying ? vm.activeMasterTitle : "\(vm.tidestoneStageHeadline) · \(vm.activeMasterTitle)")
-                            .font(.system(.subheadline, design: .serif).weight(.bold))
-                            .tracking(0.25)
+                            .font(ChimmoTypography.title(.subheadline, weight: .bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                             .lineLimit(1)
 
                         if vm.isSpecimenPlaying, let spec = vm.activeSpecimen {
                             Text("\(spec.preferredVoice?.label ?? "室内乐") · \(formatMMSS(vm.specimenElapsedSeconds))/\(spec.formattedDurationLabel)")
-                                .font(.system(size: 11, weight: .medium, design: .serif).monospacedDigit())
+                                .font(ChimmoTypography.metricFixed(size: 11, weight: .semibold))
                                 .foregroundStyle(seaAccent)
                                 .lineLimit(1)
                         } else {
@@ -183,7 +182,7 @@ private struct ResonanceMiniBar: View {
                                     noise: vm.noiseLevel,
                                     wave: vm.effectiveWaveLevel,
                                     music: vm.musicLevel,
-                                    noiseColor: palette.celadonAccent,
+                                    noiseColor: seaAccent,
                                     waveColor: palette.harmonyWash,
                                     musicColor: palette.nightLampGold,
                                     trackColor: palette.insetStageSurface,
@@ -195,7 +194,7 @@ private struct ResonanceMiniBar: View {
                                 Text(vm.musicLevel > 0.02
                                      ? "\(vm.tidestoneMode.shortTitle) · \(vm.currentAmbientSpecimen.shortDisplayTitle)"
                                      : vm.tidestoneMode.title)
-                                    .font(.system(size: 11, weight: .medium, design: .serif))
+                                    .font(ChimmoTypography.caption(.caption2, weight: .medium))
                                     .foregroundStyle(palette.secondaryInk)
                                     .lineLimit(1)
                             }
@@ -214,10 +213,10 @@ private struct ResonanceMiniBar: View {
                     vm.cycleSpecimenAudition(step: -1)
                 } label: {
                     Image(systemName: "backward.end.fill")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(palette.secondaryInk)
-                        .frame(width: 32, height: 36)
-                        .background(Circle().fill(palette.insetStageSurface.opacity(0.85)))
+                        .font(.system(size: 10.5, weight: .bold))
+                        .foregroundStyle(palette.primaryInk)
+                        .frame(width: 34, height: 34)
+                        .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: false, isCapsule: true)
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
                 .frame(minWidth: 34, minHeight: ChimmoAffordance.minHitTarget)
@@ -227,10 +226,10 @@ private struct ResonanceMiniBar: View {
                     vm.cycleSpecimenAudition(step: 1)
                 } label: {
                     Image(systemName: "forward.end.fill")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.system(size: 10.5, weight: .bold))
                         .foregroundStyle(seaAccent)
-                        .frame(width: 32, height: 36)
-                        .background(Circle().fill(palette.insetStageSurface.opacity(0.85)))
+                        .frame(width: 34, height: 34)
+                        .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: false, isCapsule: true)
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
                 .frame(minWidth: 34, minHeight: ChimmoAffordance.minHitTarget)
@@ -248,9 +247,9 @@ private struct ResonanceMiniBar: View {
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(palette.contrastInkOnAccent)
                     .frame(width: 40, height: 40)
-                    .background(Circle().fill(seaAccent))
+                    .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: true, isCapsule: true)
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.4))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.3))
             .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
             .accessibilityLabel(isPlaying
                                 ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
@@ -263,19 +262,19 @@ private struct ResonanceMiniBar: View {
             ZStack(alignment: .bottom) {
                 Capsule()
                     .fill(palette.cardSurface)
-                    .shadow(color: palette.elevationShadow(dayOpacity: 0.11, nightOpacity: 0.38), radius: 14, y: 5)
+                    .shadow(color: palette.elevationShadow(dayOpacity: 0.12, nightOpacity: 0.38), radius: 14, y: 5)
                     .overlay(
                         Capsule()
-                            .strokeBorder(seaAccent.opacity(palette.isNight ? 0.28 : 0.20), lineWidth: 1)
+                            .strokeBorder(seaAccent.opacity(palette.isNight ? 0.32 : 0.24), lineWidth: 1.1)
                     )
 
                 if let frac = progressFraction {
                     GeometryReader { geo in
                         let innerW = max(12, geo.size.width - 48)
                         Capsule()
-                            .fill(seaAccent.opacity(0.75))
-                            .frame(width: max(8, innerW * CGFloat(frac)), height: 2.2)
-                            .offset(x: 24, y: geo.size.height - 3.2)
+                            .fill(seaAccent.opacity(0.80))
+                            .frame(width: max(8, innerW * CGFloat(frac)), height: 2.4)
+                            .offset(x: 24, y: geo.size.height - 3.4)
                     }
                     .allowsHitTesting(false)
                 }

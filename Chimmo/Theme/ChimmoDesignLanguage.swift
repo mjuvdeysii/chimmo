@@ -271,7 +271,7 @@ public enum StorybookSurfaceClarityPolicy: Sendable {
         if reduceTransparency {
             return isActive ? 1.8 : 1.25
         }
-        return isActive ? 1.5 : 1.0
+        return isActive ? 1.5 : 1.1
     }
 
     public static func subtleBorderOpacity(isNight: Bool, reduceTransparency: Bool, increasedContrast: Bool) -> Double {
@@ -281,7 +281,7 @@ public enum StorybookSurfaceClarityPolicy: Sendable {
         if reduceTransparency {
             return isNight ? 0.24 : 0.20
         }
-        return isNight ? 0.16 : 0.13
+        return isNight ? 0.18 : 0.14
     }
 }
 
@@ -364,14 +364,58 @@ public enum ChimmoAffordance {
     public static let minHitTarget: CGFloat = 44
 }
 
-/// Editorial typography & spacing rhythm benchmarked to Things 3 x Apple Music Classical.
+/// Emotional Dual-Voice Typography & Spacing System benchmarked to (Not Boring) Weather, Loóna, Portal, Tide, and Things 3:
+/// - Voice 1 (`poetic`, warm `.serif`, < 15% of UI): Reserved strictly for poetic skylight verses, brand wordmark, hero invitations, and artwork signatures.
+/// - Voice 2 (`title` / `control` / `metric`, warm `.rounded`, ~65% of UI): Soft, pillowy, approachable human terminals for buttons, weather pebbles, mode switches, section titles, and monospaced timers.
+/// - Voice 3 (`body` / `caption`, breathable `.default` sans, ~20% of UI): Comfortable long-form companion notes, composer insights, and disclosures.
 public enum ChimmoTypography {
-    public static let sectionTracking: CGFloat = 0.45
-    public static let titleTracking: CGFloat = 0.25
-    public static let poeticTracking: CGFloat = 0.55
-    public static let bodyLineSpacing: CGFloat = 4.0
+    public static let sectionTracking: CGFloat = 0.20
+    public static let titleTracking: CGFloat = 0.15
+    public static let poeticTracking: CGFloat = 0.75
+    public static let controlTracking: CGFloat = 0.12
+    public static let bodyLineSpacing: CGFloat = 4.6
     public static let rowVerticalPadding: CGFloat = 14.0
     public static let sectionVerticalSpacing: CGFloat = 28.0
+
+    public static func poetic(_ style: Font.TextStyle = .subheadline, weight: Font.Weight = .medium) -> Font {
+        .system(style, design: .serif).weight(weight)
+    }
+
+    public static func poeticFixed(size: CGFloat, weight: Font.Weight = .medium) -> Font {
+        .system(size: size, weight: weight, design: .serif)
+    }
+
+    public static func title(_ style: Font.TextStyle = .headline, weight: Font.Weight = .semibold) -> Font {
+        .system(style, design: .rounded).weight(weight)
+    }
+
+    public static func titleFixed(size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: weight, design: .rounded)
+    }
+
+    public static func control(_ style: Font.TextStyle = .subheadline, weight: Font.Weight = .semibold) -> Font {
+        .system(style, design: .rounded).weight(weight)
+    }
+
+    public static func controlFixed(size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: weight, design: .rounded)
+    }
+
+    public static func metric(_ style: Font.TextStyle = .caption, weight: Font.Weight = .semibold) -> Font {
+        .system(style, design: .rounded).weight(weight).monospacedDigit()
+    }
+
+    public static func metricFixed(size: CGFloat, weight: Font.Weight = .semibold) -> Font {
+        .system(size: size, weight: weight, design: .rounded).monospacedDigit()
+    }
+
+    public static func body(_ style: Font.TextStyle = .subheadline, weight: Font.Weight = .regular) -> Font {
+        .system(style, design: .default).weight(weight)
+    }
+
+    public static func caption(_ style: Font.TextStyle = .caption, weight: Font.Weight = .regular) -> Font {
+        .system(style, design: .default).weight(weight)
+    }
 }
 
 /// Tactile micro-scale and vertical depression feedback honoring Reduce Motion.
@@ -379,7 +423,7 @@ public struct StorybookTactileButtonStyle: ButtonStyle {
     public var sinkY: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(sinkY: CGFloat = 1.5) {
+    public init(sinkY: CGFloat = 1.6) {
         self.sinkY = sinkY
     }
 
@@ -387,7 +431,7 @@ public struct StorybookTactileButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed && !reduceMotion
         configuration.label
             .offset(y: pressed ? sinkY : 0)
-            .scaleEffect(pressed ? 0.978 : 1.0)
+            .scaleEffect(pressed ? 0.972 : 1.0)
             .opacity(configuration.isPressed && reduceMotion ? 0.78 : 1.0)
             .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.66), value: configuration.isPressed)
     }
@@ -420,7 +464,7 @@ public struct ChimmoResonanceBead: View {
     }
 }
 
-/// Unified editorial section heading with combined VoiceOver `.isHeader` semantics and AX1-AX5 flow.
+/// Unified section heading using soft rounded humanist title typography with VoiceOver `.isHeader` semantics and AX1-AX5 flow.
 public struct ChimmoSectionTitle: View {
     public let title: String
     public var detail: String?
@@ -448,15 +492,14 @@ public struct ChimmoSectionTitle: View {
                     HStack(alignment: .center, spacing: 9) {
                         ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
                         Text(title)
-                            .font(.system(.headline, design: .serif).weight(.bold))
+                            .font(ChimmoTypography.title(.headline, weight: .bold))
                             .tracking(ChimmoTypography.sectionTracking)
                             .foregroundStyle(sectionTheme.primaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if let detail, !detail.isEmpty {
                         Text(detail)
-                            .font(.system(.caption, design: .serif).weight(.medium))
-                            .tracking(0.25)
+                            .font(ChimmoTypography.caption(.caption, weight: .medium))
                             .foregroundStyle(sectionTheme.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.leading, 19)
@@ -468,15 +511,14 @@ public struct ChimmoSectionTitle: View {
                     HStack(alignment: .center, spacing: 9) {
                         ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
                         Text(title)
-                            .font(.system(.headline, design: .serif).weight(.bold))
+                            .font(ChimmoTypography.title(.headline, weight: .bold))
                             .tracking(ChimmoTypography.sectionTracking)
                             .foregroundStyle(sectionTheme.primaryInk)
                             .fixedSize(horizontal: true, vertical: false)
                         Spacer(minLength: 10)
                         if let detail, !detail.isEmpty {
                             Text(detail)
-                                .font(.system(.caption, design: .serif).weight(.medium))
-                                .tracking(0.25)
+                                .font(ChimmoTypography.caption(.caption, weight: .medium))
                                 .foregroundStyle(sectionTheme.secondaryInk)
                                 .fixedSize(horizontal: true, vertical: false)
                         }
@@ -486,15 +528,14 @@ public struct ChimmoSectionTitle: View {
                         HStack(alignment: .center, spacing: 9) {
                             ChimmoResonanceBead(size: 10, isNight: isNight, tint: tint)
                             Text(title)
-                                .font(.system(.headline, design: .serif).weight(.bold))
+                                .font(ChimmoTypography.title(.headline, weight: .bold))
                                 .tracking(ChimmoTypography.sectionTracking)
                                 .foregroundStyle(sectionTheme.primaryInk)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if let detail, !detail.isEmpty {
                             Text(detail)
-                                .font(.system(.caption, design: .serif).weight(.medium))
-                                .tracking(0.25)
+                                .font(ChimmoTypography.caption(.caption, weight: .medium))
                                 .foregroundStyle(sectionTheme.secondaryInk)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.leading, 19)
@@ -629,7 +670,107 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
     }
 }
 
-/// Accessible Mint-Celadon porcelain pill button with guaranteed foreground contrast in both light and dark themes.
+/// 2.5D Mosshi Glazed Porcelain Tactile Keycap / Pebble Surface:
+/// Gives every clickable button unmistakable physical button affordance (raised ceramic fill, top inner specular glaze rim,
+/// crisp celadon tactile border, and bottom contact shadow) so buttons never look like flat static labels.
+public struct ChimmoTactileKeycapModifier: ViewModifier {
+    public let palette: ChimmoPalette
+    public var tint: Color?
+    public var isSelected: Bool
+    public var cornerRadius: CGFloat
+    public var isCapsule: Bool
+
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    public init(
+        palette: ChimmoPalette,
+        tint: Color? = nil,
+        isSelected: Bool = false,
+        cornerRadius: CGFloat = ChimmoRadius.inner,
+        isCapsule: Bool = false
+    ) {
+        self.palette = palette
+        self.tint = tint
+        self.isSelected = isSelected
+        self.cornerRadius = cornerRadius
+        self.isCapsule = isCapsule
+    }
+
+    public func body(content: Content) -> some View {
+        let dark = palette.isNight
+        let increased = (contrast == .increased)
+        let resolvedTint = tint ?? palette.celadonAccent
+        let shape = isCapsule
+            ? AnyShape(Capsule())
+            : AnyShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+
+        let baseFill: Color = isSelected ? resolvedTint : palette.cardSurface
+        let strokeColor: Color = {
+            if isSelected {
+                return increased ? palette.primaryInk : Color.white.opacity(dark ? 0.30 : 0.28)
+            }
+            if increased {
+                return resolvedTint.opacity(0.88)
+            }
+            return resolvedTint.opacity(dark ? 0.42 : 0.28)
+        }()
+
+        let lineWidth: CGFloat = isSelected
+            ? (increased ? 2.0 : 1.35)
+            : (increased ? 1.75 : 1.15)
+
+        let shadowColor: Color = isSelected
+            ? resolvedTint.opacity(dark ? 0.36 : 0.24)
+            : palette.elevationShadow(dayOpacity: 0.085, nightOpacity: 0.34)
+
+        content
+            .background {
+                shape
+                    .fill(baseFill)
+                    .overlay {
+                        if !reduceTransparency {
+                            if isSelected {
+                                shape.fill(
+                                    LinearGradient(
+                                        colors: [
+                                            Color.white.opacity(dark ? 0.20 : 0.18),
+                                            Color.clear,
+                                            Color.black.opacity(dark ? 0.14 : 0.08)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            } else {
+                                shape.fill(
+                                    LinearGradient(
+                                        colors: [
+                                            Color.white.opacity(dark ? 0.08 : 0.85),
+                                            resolvedTint.opacity(dark ? 0.09 : 0.045)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    .shadow(
+                        color: shadowColor,
+                        radius: isSelected ? 6.0 : 3.2,
+                        x: 0,
+                        y: isSelected ? 2.8 : 1.8
+                    )
+                    .overlay {
+                        shape.strokeBorder(strokeColor, lineWidth: lineWidth)
+                    }
+            }
+            .contentShape(shape)
+    }
+}
+
+/// Accessible 2.5D Mint-Celadon porcelain pill button with guaranteed foreground contrast and tactile specular keycap rim.
 public struct ChimmoVinylButtonStyle: ButtonStyle {
     public let palette: ChimmoPalette
     public var tint: Color?
@@ -659,21 +800,21 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
         let pressed = configuration.isPressed
         let increased = (contrast == .increased)
         let highClarity = reduceTransparency || increased
-        let shape = RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: large ? 16 : ChimmoRadius.inner, style: .continuous)
 
         let bodyFill: Color = prominent ? resolvedTint : palette.cardSurface
         let labelColor: Color = prominent ? palette.contrastInkOnAccent : palette.primaryInk
 
         let strokeColor: Color = {
             if prominent {
-                return increased ? palette.primaryInk : resolvedTint.opacity(0.45)
+                return increased ? palette.primaryInk : Color.white.opacity(dark ? 0.28 : 0.25)
             }
-            return increased ? resolvedTint.opacity(0.95) : resolvedTint.opacity(dark ? 0.50 : 0.34)
+            return increased ? resolvedTint.opacity(0.95) : resolvedTint.opacity(dark ? 0.48 : 0.34)
         }()
 
         let shadowColor = prominent
-            ? palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.34)
-            : palette.elevationShadow(dayOpacity: 0.05, nightOpacity: 0.16)
+            ? resolvedTint.opacity(dark ? 0.36 : 0.25)
+            : palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.28)
 
         configuration.label
             .foregroundStyle(labelColor)
@@ -684,11 +825,27 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
                 shape
                     .fill(bodyFill)
                     .overlay {
-                        if !prominent && !highClarity {
-                            shape.fill(resolvedTint.opacity(dark ? 0.12 : 0.06))
+                        if !highClarity {
+                            if prominent {
+                                shape.fill(
+                                    LinearGradient(
+                                        colors: [Color.white.opacity(dark ? 0.20 : 0.16), Color.clear],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            } else {
+                                shape.fill(
+                                    LinearGradient(
+                                        colors: [Color.white.opacity(dark ? 0.08 : 0.82), resolvedTint.opacity(dark ? 0.10 : 0.055)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            }
                         }
                     }
-                    .shadow(color: shadowColor, radius: pressed ? 1.5 : (prominent ? 6 : 2.5), y: pressed ? 0.8 : (prominent ? 3 : 1.5))
+                    .shadow(color: shadowColor, radius: pressed ? 1.5 : (prominent ? 6.5 : 3.2), y: pressed ? 0.8 : (prominent ? 3.0 : 1.8))
                     .overlay {
                         shape.strokeBorder(
                             strokeColor,
@@ -702,8 +859,8 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
             }
             .contentShape(shape)
             .opacity(enabled ? (pressed && reduceMotion ? 0.82 : 1.0) : 0.45)
-            .offset(y: !reduceMotion && pressed ? 1.5 : 0)
-            .scaleEffect(!reduceMotion && pressed ? 0.978 : 1.0)
+            .offset(y: !reduceMotion && pressed ? 1.6 : 0)
+            .scaleEffect(!reduceMotion && pressed ? 0.974 : 1.0)
             .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.64), value: pressed)
     }
 }
@@ -715,6 +872,24 @@ public extension View {
         tint: Color? = nil
     ) -> some View {
         modifier(ChimmoAtelierCardModifier(palette: palette, radius: radius, tint: tint))
+    }
+
+    func chimmoTactileKeycap(
+        palette: ChimmoPalette,
+        tint: Color? = nil,
+        isSelected: Bool = false,
+        cornerRadius: CGFloat = ChimmoRadius.inner,
+        isCapsule: Bool = false
+    ) -> some View {
+        modifier(
+            ChimmoTactileKeycapModifier(
+                palette: palette,
+                tint: tint,
+                isSelected: isSelected,
+                cornerRadius: cornerRadius,
+                isCapsule: isCapsule
+            )
+        )
     }
 }
 

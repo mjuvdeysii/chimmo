@@ -20,10 +20,10 @@ public struct TidestoneGuideSheet: View {
 
         NavigationStack {
             ZStack {
-                AmbientPaperBackdrop(palette: palette, tint: seaAccent)
+                AmbientPaperBackdrop(palette: palette, tint: seaAccent, weatherWash: vm.washKind)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 32) {
+                    VStack(alignment: .leading, spacing: 30) {
                         introEditorialHeader(seaAccent: seaAccent)
 
                         interactiveSkylightSpecimen(seaAccent: seaAccent)
@@ -44,7 +44,7 @@ public struct TidestoneGuideSheet: View {
                     Button(String(localized: "action_done", defaultValue: "完成")) {
                         dismiss()
                     }
-                    .font(.system(.subheadline, design: .serif).weight(.semibold))
+                    .font(ChimmoTypography.control(.subheadline, weight: .semibold))
                     .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                 }
             }
@@ -56,20 +56,20 @@ public struct TidestoneGuideSheet: View {
             HStack(spacing: 9) {
                 TidestoneBrandCrestView(isNight: palette.isNight, size: 26)
                 Text("CALM TECHNOLOGY · MIE & MOU")
-                    .font(.system(size: 11, weight: .bold, design: .serif))
-                    .tracking(1.6)
+                    .font(ChimmoTypography.controlFixed(size: 11, weight: .bold))
+                    .tracking(1.4)
                     .foregroundStyle(seaAccent)
             }
 
             Text(String(localized: "ts_guide_headline", defaultValue: "把这片山坡放在视野一角。天光与流云，足够读出一段时间。"))
-                .font(.system(.title3, design: .serif).weight(.bold))
+                .font(ChimmoTypography.poetic(.title3, weight: .bold))
                 .tracking(0.35)
                 .lineSpacing(3.5)
                 .foregroundStyle(palette.primaryInk)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(String(localized: "ts_guide_calm_lead", defaultValue: "平静技术（Calm Technology）主张技术应退居注意力的外周边缘：不弹窗、不催促、不用跳动的倒计时秒数制造紧迫感，让你把全部心神留给手边真正重要的事。"))
-                .font(.system(.subheadline, design: .serif))
+                .font(ChimmoTypography.body(.subheadline))
                 .lineSpacing(ChimmoTypography.bodyLineSpacing)
                 .foregroundStyle(palette.secondaryInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -88,15 +88,15 @@ public struct TidestoneGuideSheet: View {
             TidestoneMountedPlateView(
                 ebbProgress: previewStage.representativeProgress,
                 isNight: palette.isNight,
-                wash: TidestoneWashDescriptor(rawValue: vm.washKind.rawValue) ?? .kilnOvertone,
+                wash: vm.currentTidestoneWashDescriptor,
                 isPlaying: false,
                 showSignature: true,
                 compactDetail: false
             )
             .shadow(color: palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.30), radius: 14, y: 6)
 
-            // Open-vellum ink underline stage selector (consistent with Library & Archive)
-            HStack(spacing: 0) {
+            // 3 Raised 2.5D Tactile Stage Keycap Buttons (unmistakably interactive!)
+            HStack(spacing: 8) {
                 ForEach(TidestoneStage.allCases) { stage in
                     let selected = (previewStage == stage)
                     Button {
@@ -107,35 +107,33 @@ public struct TidestoneGuideSheet: View {
                             AcousticHapticsEngine.shared.playScrubTick()
                         }
                     } label: {
-                        VStack(spacing: 4) {
+                        VStack(spacing: 3) {
                             Text(stage.title)
-                                .font(.system(.subheadline, design: .serif).weight(selected ? .bold : .regular))
-                                .tracking(0.35)
-                                .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk)
+                                .font(ChimmoTypography.control(.subheadline, weight: .bold))
+                                .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
                             Text(stage.compactReading)
-                                .font(.system(size: 11.5, design: .serif))
-                                .foregroundStyle(selected ? seaAccent : palette.secondaryInk.opacity(0.75))
+                                .font(ChimmoTypography.caption(.caption2))
+                                .foregroundStyle(selected ? palette.contrastInkOnAccent.opacity(0.88) : seaAccent)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
-                            Capsule()
-                                .fill(selected ? seaAccent : Color.clear)
-                                .frame(width: 24, height: 2)
-                                .padding(.top, 2)
                         }
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
                         .frame(minHeight: ChimmoAffordance.minHitTarget)
-                        .contentShape(Rectangle())
+                        .chimmoTactileKeycap(
+                            palette: palette,
+                            tint: seaAccent,
+                            isSelected: selected,
+                            cornerRadius: 14
+                        )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.1))
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
-            .overlay(alignment: .bottom) {
-                Rectangle().fill(palette.divider.opacity(0.55)).frame(height: 0.7)
-            }
 
             Text(previewStage.readingCaption)
-                .font(.system(.subheadline, design: .serif))
+                .font(ChimmoTypography.poetic(.subheadline, weight: .regular))
                 .lineSpacing(ChimmoTypography.bodyLineSpacing)
                 .foregroundStyle(palette.primaryInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -152,7 +150,7 @@ public struct TidestoneGuideSheet: View {
                 tint: seaAccent
             )
 
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 usageRow(
                     symbol: .fullScreenFrame,
                     title: String(localized: "ts_guide_surf_full_t", defaultValue: "桌边满屏静观（横竖屏常亮）"),
@@ -178,6 +176,8 @@ public struct TidestoneGuideSheet: View {
                     tint: palette.nightLampGold
                 )
             }
+            .padding(16)
+            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
         }
     }
 
@@ -195,15 +195,14 @@ public struct TidestoneGuideSheet: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(pillar.chineseTitle)
-                                .font(.system(.subheadline, design: .serif).weight(.bold))
-                                .tracking(0.3)
+                                .font(ChimmoTypography.title(.subheadline, weight: .bold))
                                 .foregroundStyle(palette.primaryInk)
                             Text(pillar.englishTitle)
-                                .font(.system(.caption, design: .serif).italic())
+                                .font(ChimmoTypography.poetic(.caption, weight: .regular).italic())
                                 .foregroundStyle(seaAccent)
                         }
                         Text(pillar.essence)
-                            .font(.system(.caption, design: .serif))
+                            .font(ChimmoTypography.body(.caption))
                             .lineSpacing(3.8)
                             .foregroundStyle(palette.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
@@ -216,6 +215,9 @@ public struct TidestoneGuideSheet: View {
                     }
                 }
             }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 4)
+            .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card)
         }
     }
 
@@ -229,11 +231,10 @@ public struct TidestoneGuideSheet: View {
                 )
             VStack(alignment: .leading, spacing: 5) {
                 Text(title)
-                    .font(.system(.subheadline, design: .serif).weight(.bold))
-                    .tracking(0.25)
+                    .font(ChimmoTypography.title(.subheadline, weight: .bold))
                     .foregroundStyle(palette.primaryInk)
                 Text(body)
-                    .font(.system(.caption, design: .serif))
+                    .font(ChimmoTypography.body(.caption))
                     .lineSpacing(3.8)
                     .foregroundStyle(palette.secondaryInk)
                     .fixedSize(horizontal: false, vertical: true)

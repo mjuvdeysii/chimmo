@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Sound Library Tab (Tab 2):
-/// Benchmarked to Things 3 x Apple Music Classical — Mint-Celadon porcelain whitespace,
-/// editorial serif tracking & rhythm, circadian spotlight, and unified 40-work chamber repertoire entry.
+/// Benchmarked to (Not Boring) Weather x Apple Music Classical x Things 3 —
+/// Mint-Celadon porcelain whitespace, Dual-Voice typography (poetic serif circadian quote + soft rounded controls + breathable prose),
+/// 2.5D tactile filter & layer buttons, and universal symmetric On/Off toggles.
 public struct AcousticLibraryView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -82,10 +83,10 @@ public struct AcousticLibraryView: View {
 
         NavigationStack {
             ZStack {
-                AmbientPaperBackdrop(palette: palette, tint: accent)
+                AmbientPaperBackdrop(palette: palette, tint: accent, weatherWash: vm.washKind)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 32) {
+                    VStack(alignment: .leading, spacing: 26) {
                         circadianSpotlight(accent: accent)
 
                         archiveEntrySection(accent: accent)
@@ -97,7 +98,7 @@ public struct AcousticLibraryView: View {
 
                         frissonCapsulesSection(accent: accent)
                     }
-                    .padding(.horizontal, 22)
+                    .padding(.horizontal, 20)
                     .padding(.top, 12)
                     .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying) ? 96 : 38)
                 }
@@ -120,94 +121,108 @@ public struct AcousticLibraryView: View {
         }
     }
 
-    // MARK: - Quiet Circadian Header (Editorial Mint-Celadon Lead)
+    // MARK: - Quiet Circadian Spotlight Card (Symmetric Play / Pause)
 
     private func circadianSpotlight(accent: Color) -> some View {
         let banner = ResonanceKinematics.timeOfDayBanner(forHour: currentHour)
         let recommended = ResonanceKinematics.recommendedPresets(forHour: currentHour).first
         let active = (recommended != nil && vm.activePreset?.id == recommended?.id && vm.isResonancePlaying)
 
-        return VStack(spacing: 15) {
-            HStack(alignment: .center, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 7) {
-                        Circle()
-                            .fill(accent)
-                            .frame(width: 6, height: 6)
-                        Text(banner.title)
-                            .font(.system(.caption, design: .serif).weight(.semibold))
-                            .tracking(0.4)
-                            .foregroundStyle(palette.secondaryInk)
-                    }
-                    Text(recommended?.title ?? banner.subtitle)
-                        .font(.system(.title3, design: .serif).weight(.bold))
-                        .tracking(0.3)
-                        .foregroundStyle(palette.primaryInk)
-                        .lineLimit(2)
+        return HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 7) {
+                    Circle()
+                        .fill(accent)
+                        .frame(width: 6, height: 6)
+                    Text(banner.title)
+                        .font(ChimmoTypography.control(.caption, weight: .semibold))
+                        .foregroundStyle(palette.secondaryInk)
                 }
-
-                Spacer(minLength: 8)
-
-                if let recommended {
-                    Button {
-                        if active {
-                            vm.pauseResonancePlayback()
-                        } else {
-                            vm.startPreset(recommended)
-                        }
-                    } label: {
-                        Image(systemName: active ? "pause.fill" : "play.fill")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(palette.contrastInkOnAccent)
-                            .frame(width: 44, height: 44)
-                            .background(Circle().fill(accent))
-                    }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                    .accessibilityLabel(active
-                                        ? String(format: String(localized: "lib_playing_preset_fmt", defaultValue: "正在聆听：%@"), recommended.title)
-                                        : String(format: String(localized: "lib_quick_start_fmt", defaultValue: "一键开启此刻建议：%@"), recommended.title))
+                Text(recommended?.title ?? banner.subtitle)
+                    .font(ChimmoTypography.poetic(.title3, weight: .bold))
+                    .tracking(0.35)
+                    .foregroundStyle(palette.primaryInk)
+                    .lineLimit(2)
+                if let sub = recommended?.subtitle {
+                    Text(sub)
+                        .font(ChimmoTypography.caption(.caption))
+                        .foregroundStyle(palette.secondaryInk)
+                        .lineLimit(1)
                 }
             }
 
-            Rectangle()
-                .fill(palette.divider.opacity(0.70))
-                .frame(height: 0.6)
+            Spacer(minLength: 8)
+
+            if let recommended {
+                Button {
+                    if active {
+                        vm.pauseResonancePlayback()
+                    } else {
+                        vm.startPreset(recommended)
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: active ? "pause.fill" : "play.fill")
+                            .font(.caption.weight(.bold))
+                        Text(active
+                             ? String(localized: "action_pause", defaultValue: "暂停")
+                             : String(localized: "action_listen_now", defaultValue: "聆听"))
+                            .font(ChimmoTypography.control(.caption, weight: .bold))
+                    }
+                    .foregroundStyle(palette.contrastInkOnAccent)
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 42)
+                    .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: true, isCapsule: true)
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.1))
+                .accessibilityLabel(active
+                                    ? String(format: String(localized: "lib_playing_preset_fmt", defaultValue: "正在聆听：%@"), recommended.title)
+                                    : String(format: String(localized: "lib_quick_start_fmt", defaultValue: "一键开启此刻建议：%@"), recommended.title))
+            }
         }
+        .padding(16)
+        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
     }
 
-    // MARK: - Borderless Ink-Underline Filter Ribbon
+    // MARK: - 2.5D Tactile Filter Pill Buttons (Symmetric Toggle Back to `.all`)
 
     private func filterRibbon(accent: Color) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 22) {
+            HStack(spacing: 8) {
                 ForEach(LibraryFilter.allCases) { item in
                     let selected = (selectedFilter == item)
                     Button {
                         withAnimation(.easeInOut(duration: 0.18)) {
-                            selectedFilter = item
+                            if selected && item != .all {
+                                selectedFilter = .all
+                            } else {
+                                selectedFilter = item
+                            }
                         }
                     } label: {
-                        VStack(spacing: 6) {
-                            Text(item.label)
-                                .font(.system(.subheadline, design: .serif).weight(selected ? .bold : .regular))
-                                .tracking(0.25)
-                                .foregroundStyle(selected ? palette.primaryInk : palette.secondaryInk.opacity(0.85))
-                            Capsule()
-                                .fill(selected ? accent : Color.clear)
-                                .frame(width: 20, height: 2)
-                        }
-                        .frame(minHeight: ChimmoAffordance.minHitTarget)
-                        .contentShape(Rectangle())
+                        Text(item.label)
+                            .font(ChimmoTypography.control(.caption, weight: selected ? .bold : .semibold))
+                            .foregroundStyle(selected ? palette.contrastInkOnAccent : palette.primaryInk)
+                            .padding(.horizontal, 13)
+                            .frame(minHeight: 36)
+                            .chimmoTactileKeycap(
+                                palette: palette,
+                                tint: accent,
+                                isSelected: selected,
+                                isCapsule: true
+                            )
                     }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                    .frame(minHeight: ChimmoAffordance.minHitTarget)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
-            .padding(.trailing, 8)
+            .padding(.horizontal, 2)
+            .padding(.vertical, 2)
         }
     }
 
-    // MARK: - Borderless Zen Scene Rows
+    // MARK: - Tactile Scene Preset Cards (Symmetric On/Off Playback & Favorite Toggle)
 
     @ViewBuilder
     private func presetsSection(accent: Color) -> some View {
@@ -221,23 +236,17 @@ public struct AcousticLibraryView: View {
 
             if filteredPresets.isEmpty {
                 Text(selectedFilter == .favorites
-                     ? String(localized: "lib_empty_favorites", defaultValue: "轻点任意声景卡片右上角的心形图标，即可收集常听配方。")
+                     ? String(localized: "lib_empty_favorites", defaultValue: "轻点任意声景卡片右侧心形按钮，即可收集常听配方。")
                      : String(localized: "lib_empty_search", defaultValue: "没有匹配该关键词的声景"))
-                    .font(.system(.subheadline, design: .serif))
+                    .font(ChimmoTypography.body(.subheadline))
                     .lineSpacing(ChimmoTypography.bodyLineSpacing)
                     .foregroundStyle(palette.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 18)
+                    .padding(.vertical, 16)
             } else {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(filteredPresets.enumerated()), id: \.element.id) { idx, preset in
+                LazyVStack(spacing: 9) {
+                    ForEach(filteredPresets) { preset in
                         presetRow(preset)
-                        if idx < filteredPresets.count - 1 {
-                            Rectangle()
-                                .fill(palette.divider.opacity(0.60))
-                                .frame(height: 0.5)
-                                .padding(.leading, 46)
-                        }
                     }
                 }
             }
@@ -245,7 +254,7 @@ public struct AcousticLibraryView: View {
     }
 
     private func presetRow(_ preset: ResonancePreset) -> some View {
-        let rowAccent = palette.celadonAccent
+        let rowAccent = palette.weatherAccent(for: preset.washKind)
         let bandColor = preset.band.accentColor(isNight: palette.isNight)
         let sig = preset.trioSignature
         let active = (vm.activePreset?.id == preset.id && vm.isResonancePlaying)
@@ -259,27 +268,25 @@ public struct AcousticLibraryView: View {
                     vm.startPreset(preset)
                 }
             } label: {
-                HStack(spacing: 13) {
+                HStack(spacing: 12) {
                     ZStack {
                         Circle()
-                            .fill(active ? rowAccent : palette.insetStageSurface.opacity(0.85))
-                            .frame(width: 34, height: 34)
-                        Image(systemName: active ? "pause.fill" : preset.band.iconName)
-                            .font(.caption.weight(.semibold))
+                            .fill(active ? rowAccent : rowAccent.opacity(palette.isNight ? 0.22 : 0.12))
+                            .frame(width: 38, height: 38)
+                        Image(systemName: active ? "pause.fill" : preset.washKind.iconName)
+                            .font(.caption.weight(.bold))
                             .foregroundStyle(active ? palette.contrastInkOnAccent : rowAccent)
                     }
 
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 3.5) {
                         Text(preset.title)
-                            .font(.system(.subheadline, design: .serif).weight(active ? .bold : .semibold))
-                            .tracking(ChimmoTypography.titleTracking)
+                            .font(ChimmoTypography.title(.subheadline, weight: active ? .bold : .semibold))
                             .foregroundStyle(active ? rowAccent : palette.primaryInk)
                             .lineLimit(type.isAccessibilitySize ? 3 : 1)
                             .multilineTextAlignment(.leading)
 
                         Text(preset.subtitle)
-                            .font(.system(.caption, design: .serif))
-                            .lineSpacing(1.5)
+                            .font(ChimmoTypography.caption(.caption))
                             .foregroundStyle(palette.secondaryInk)
                             .lineLimit(type.isAccessibilitySize ? 3 : 1)
                             .multilineTextAlignment(.leading)
@@ -300,11 +307,13 @@ public struct AcousticLibraryView: View {
                         barSpacing: 3
                     )
                 }
-                .padding(.vertical, ChimmoTypography.rowVerticalPadding)
-                .frame(minHeight: ChimmoAffordance.minHitTarget)
+                .padding(.leading, 12)
+                .padding(.trailing, 8)
+                .padding(.vertical, 11)
+                .frame(minHeight: 58)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
             .accessibilityLabel(String(format: String(localized: "vo_pair_fmt", defaultValue: "%@ · %@"), preset.title, preset.subtitle))
             .accessibilityValue(active ? String(localized: "state_playing", defaultValue: "正在播放") : "")
 
@@ -313,16 +322,19 @@ public struct AcousticLibraryView: View {
                 if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
             } label: {
                 Image(systemName: fav ? "heart.fill" : "heart")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(fav ? palette.homeAnchor : palette.secondaryInk.opacity(0.45))
-                    .frame(width: 40, height: 44)
-                    .contentShape(Rectangle())
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(fav ? palette.homeAnchor : palette.secondaryInk)
+                    .frame(width: 36, height: 36)
+                    .chimmoTactileKeycap(palette: palette, tint: fav ? palette.homeAnchor : palette.celadonAccent, isSelected: false, isCapsule: true)
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+            .padding(.trailing, 10)
+            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
             .accessibilityLabel(fav
                                 ? String(localized: "lib_unfav_vo", defaultValue: "取消收藏该声景")
                                 : String(localized: "lib_fav_vo", defaultValue: "收藏该声景"))
         }
+        .chimmoAtelierCard(palette: palette, radius: 16, tint: active ? rowAccent : nil)
     }
 
     // MARK: - Single-Home Directory Links (40 Complete Chamber Works + 7 Note Friends)
@@ -334,7 +346,7 @@ public struct AcousticLibraryView: View {
             ? vm.currentAmbientSpecimen.shortDisplayTitle
             : (favCount > 0 ? String(format: String(localized: "lib_archive_fav_count_fmt", defaultValue: "已藏 %lld"), Int64(favCount)) : nil)
 
-        return VStack(spacing: 0) {
+        return VStack(spacing: 10) {
             NavigationLink {
                 SpecimenArchiveSheet(vm: vm, palette: palette)
             } label: {
@@ -342,7 +354,7 @@ public struct AcousticLibraryView: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: 11, style: .continuous)
                             .fill(accent.opacity(palette.isNight ? 0.22 : 0.12))
-                            .frame(width: 40, height: 40)
+                            .frame(width: 42, height: 42)
                         ChimmoCraftMark(.soundLibrary, color: accent)
                             .frame(width: 20, height: 20)
                     }
@@ -350,43 +362,38 @@ public struct AcousticLibraryView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .center, spacing: 7) {
                             Text(String(localized: "lib_archive_link_title", defaultValue: "全部 40 首完整室内乐"))
-                                .font(.system(.subheadline, design: .serif).weight(.bold))
-                                .tracking(0.25)
+                                .font(ChimmoTypography.title(.subheadline, weight: .bold))
                                 .foregroundStyle(palette.primaryInk)
                                 .lineLimit(1)
 
                             if let statusBadge {
                                 Text(statusBadge)
-                                    .font(.system(size: 10.5, weight: .semibold, design: .serif).monospacedDigit())
+                                    .font(ChimmoTypography.controlFixed(size: 10.5, weight: .semibold))
                                     .foregroundStyle(accent)
                                     .lineLimit(1)
-                                    .padding(.horizontal, 7)
-                                    .padding(.vertical, 2)
-                                    .background(Capsule().fill(palette.mintMist.opacity(palette.isNight ? 0.56 : 0.78)))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 2.5)
+                                    .background(Capsule().fill(palette.mintMist.opacity(palette.isNight ? 0.56 : 0.82)))
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
 
                         Text(String(localized: "lib_archive_link_sub", defaultValue: "公版古典名作整曲与原创青瓷室内乐，钢琴、大提琴、竖琴与八音盒离线演奏"))
-                            .font(.system(.caption, design: .serif))
+                            .font(ChimmoTypography.caption(.caption))
                             .lineSpacing(2)
                             .foregroundStyle(palette.secondaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .lineLimit(2)
                     }
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(palette.secondaryInk.opacity(0.65))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(accent)
                 }
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
+                .padding(.horizontal, 14)
+                .padding(.vertical, 13)
+                .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: false, cornerRadius: 16)
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
-
-            Rectangle()
-                .fill(palette.divider.opacity(0.60))
-                .frame(height: 0.5)
-                .padding(.leading, 54)
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
 
             NavigationLink {
                 CharacterSoundTestView(palette: palette) { member in
@@ -397,38 +404,36 @@ public struct AcousticLibraryView: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: 11, style: .continuous)
                             .fill(palette.nightLampGold.opacity(palette.isNight ? 0.20 : 0.12))
-                            .frame(width: 40, height: 40)
+                            .frame(width: 42, height: 42)
                         ChimmoCraftMark(.frissonSeed, color: palette.nightLampGold)
                             .frame(width: 20, height: 20)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
                         Text(String(localized: "lib_friends_title", defaultValue: "音符朋友（7 位）"))
-                            .font(.system(.subheadline, design: .serif).weight(.bold))
-                            .tracking(0.25)
+                            .font(ChimmoTypography.title(.subheadline, weight: .bold))
                             .foregroundStyle(palette.primaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(String(localized: "lib_friends_sub", defaultValue: "听 7 位音符朋友的琴声，还能一起合奏"))
-                            .font(.system(.caption, design: .serif))
+                        Text(String(localized: "lib_friends_sub", defaultValue: "听 7 位音符朋友的琴声，随时开启或停止温柔合奏"))
+                            .font(ChimmoTypography.caption(.caption))
                             .lineSpacing(1.5)
                             .foregroundStyle(palette.secondaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .lineLimit(2)
                     }
                     Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(palette.secondaryInk.opacity(0.65))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(palette.nightLampGold)
                 }
-                .padding(.vertical, 14)
-                .contentShape(Rectangle())
+                .padding(.horizontal, 14)
+                .padding(.vertical, 13)
+                .chimmoTactileKeycap(palette: palette, tint: palette.nightLampGold, isSelected: false, cornerRadius: 16)
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
         }
-        .padding(.horizontal, 14)
-        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
     }
 
-    // MARK: - Open Porcelain Chamber Highlights (Full-Length Works)
+    // MARK: - Featured Full-Length Chamber Highlights (With Symmetric `+ 伴景 <-> 已伴入` Tactile Toggle)
 
     @ViewBuilder
     private func frissonCapsulesSection(accent: Color) -> some View {
@@ -442,16 +447,16 @@ public struct AcousticLibraryView: View {
 
             if filteredCapsules.isEmpty {
                 Text(String(localized: "lib_empty_capsules", defaultValue: "没有找到匹配的轻音乐"))
-                    .font(.system(.subheadline, design: .serif))
+                    .font(ChimmoTypography.body(.subheadline))
                     .foregroundStyle(palette.secondaryInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 18)
             } else {
-                LazyVStack(spacing: 0) {
-                    ForEach(Array(filteredCapsules.enumerated()), id: \.element.id) { idx, cap in
+                LazyVStack(spacing: 9) {
+                    ForEach(filteredCapsules) { cap in
                         let playing = (vm.activeCapsule?.id == cap.id && vm.isSpecimenPlaying)
-                        let isLayeredInScene = (vm.selectedSpecimenKey == cap.specimen.specimenKey && vm.musicLevel > 0.02 && vm.isResonancePlaying && !vm.isSpecimenPlaying)
-                        let highlighted = playing || isLayeredInScene
+                        let isLayeredInScene = (!vm.isSpecimenPlaying && vm.selectedSpecimenKey == cap.specimen.specimenKey && vm.musicLevel > 0.02)
+                        let highlighted = playing || (isLayeredInScene && vm.isResonancePlaying)
                         let isFav = vm.stats.isFavoriteSpecimen(cap.specimen.specimenKey)
                         let voiceLabel = cap.specimen.preferredVoice?.label ?? String(localized: "voice_piano", defaultValue: "毛毡钢琴")
 
@@ -459,73 +464,58 @@ public struct AcousticLibraryView: View {
                             Button {
                                 vm.toggleCapsule(cap)
                             } label: {
-                                HStack(spacing: 13) {
+                                HStack(spacing: 12) {
                                     ZStack {
                                         Circle()
-                                            .fill(playing ? accent : (isLayeredInScene ? accent.opacity(0.18) : palette.insetStageSurface.opacity(0.85)))
-                                            .frame(width: 35, height: 35)
-                                        Image(systemName: playing ? "pause.fill" : (isLayeredInScene ? "waveform" : "play.fill"))
+                                            .fill(playing ? accent : accent.opacity(palette.isNight ? 0.20 : 0.11))
+                                            .frame(width: 36, height: 36)
+                                        Image(systemName: playing ? "pause.fill" : "play.fill")
                                             .font(.caption2.weight(.bold))
                                             .foregroundStyle(playing ? palette.contrastInkOnAccent : accent)
                                     }
 
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                            Text(cap.title)
-                                                .font(.system(.subheadline, design: .serif).weight(highlighted ? .bold : .semibold))
-                                                .tracking(ChimmoTypography.titleTracking)
-                                                .foregroundStyle(highlighted ? accent : palette.primaryInk)
-                                                .lineLimit(1)
+                                    VStack(alignment: .leading, spacing: 3.5) {
+                                        Text(cap.title)
+                                            .font(ChimmoTypography.title(.subheadline, weight: highlighted ? .bold : .semibold))
+                                            .foregroundStyle(highlighted ? accent : palette.primaryInk)
+                                            .lineLimit(1)
 
-                                            if isLayeredInScene {
-                                                Text(String(localized: "picker_layered_badge", defaultValue: "伴奏中"))
-                                                    .font(.system(size: 10, weight: .semibold, design: .serif))
-                                                    .foregroundStyle(accent)
-                                                    .padding(.horizontal, 6)
-                                                    .padding(.vertical, 1.5)
-                                                    .background(Capsule().fill(accent.opacity(palette.isNight ? 0.22 : 0.12)))
-                                            } else {
-                                                Text("\(voiceLabel) · \(cap.specimen.formattedDurationLabel)")
-                                                    .font(.system(size: 11, weight: .medium, design: .serif).monospacedDigit())
-                                                    .foregroundStyle(accent.opacity(0.88))
-                                                    .lineLimit(1)
-                                            }
-                                        }
-                                        Text(cap.frissonNote)
-                                            .font(.system(.caption, design: .serif))
-                                            .lineSpacing(1.5)
+                                        Text("\(voiceLabel) · \(cap.specimen.formattedDurationLabel) · \(cap.frissonNote)")
+                                            .font(ChimmoTypography.caption(.caption))
                                             .foregroundStyle(palette.secondaryInk)
-                                            .lineLimit(type.isAccessibilitySize ? 4 : 1)
+                                            .lineLimit(type.isAccessibilitySize ? 3 : 1)
                                             .multilineTextAlignment(.leading)
                                     }
                                     Spacer(minLength: 4)
-
-                                    MiniMelodySparkline(
-                                        points: cap.sparklinePoints,
-                                        color: highlighted ? accent : palette.secondaryInk.opacity(0.48),
-                                        isPlaying: playing || isLayeredInScene
-                                    )
-                                    .frame(width: 38, height: 18)
                                 }
-                                .padding(.vertical, ChimmoTypography.rowVerticalPadding)
-                                .frame(minHeight: ChimmoAffordance.minHitTarget)
+                                .padding(.leading, 12)
+                                .padding(.vertical, 11)
+                                .frame(minHeight: 58)
                                 .contentShape(Rectangle())
                             }
-                            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
+                            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                             .accessibilityLabel("\(cap.title)，\(cap.specimen.formattedDurationLabel)，\(cap.frissonNote)")
                             .accessibilityValue(playing ? String(localized: "state_playing", defaultValue: "正在播放") : "")
 
+                            // Symmetric Layer On/Off Tactile Pill Button (`+ 伴景` <-> `已伴入`)
                             Button {
-                                vm.selectAmbientMusicSpecimen(cap.specimen, autoStart: true)
+                                vm.toggleAmbientMusicSpecimen(cap.specimen, autoStart: true)
                             } label: {
-                                Image(systemName: isLayeredInScene ? "checkmark.circle.fill" : "plus.circle")
-                                    .font(.system(size: 14.5, weight: .semibold))
-                                    .foregroundStyle(isLayeredInScene ? accent : palette.secondaryInk.opacity(0.60))
-                                    .frame(width: 34, height: 44)
-                                    .contentShape(Rectangle())
+                                Text(isLayeredInScene
+                                     ? String(localized: "picker_layered_on_short", defaultValue: "已伴入")
+                                     : String(localized: "picker_layer_add_short", defaultValue: "+ 伴景"))
+                                    .font(ChimmoTypography.controlFixed(size: 11, weight: .bold))
+                                    .foregroundStyle(isLayeredInScene ? palette.contrastInkOnAccent : accent)
+                                    .padding(.horizontal, 9)
+                                    .frame(height: 32)
+                                    .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: isLayeredInScene, isCapsule: true)
                             }
-                            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
-                            .accessibilityLabel(String(localized: "picker_layer_into_scene", defaultValue: "伴入天光声景"))
+                            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                            .frame(minHeight: ChimmoAffordance.minHitTarget)
+                            .accessibilityLabel(isLayeredInScene
+                                                ? String(localized: "picker_unlayer_vo", defaultValue: "取消伴入天光声景")
+                                                : String(localized: "picker_layer_into_scene", defaultValue: "伴入天光声景"))
+                            .accessibilityAddTraits(isLayeredInScene ? .isSelected : [])
 
                             if let key = cap.specimen.specimenKey {
                                 Button {
@@ -533,24 +523,20 @@ public struct AcousticLibraryView: View {
                                     if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
                                 } label: {
                                     Image(systemName: isFav ? "heart.fill" : "heart")
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk.opacity(0.42))
-                                        .frame(width: 34, height: 44)
-                                        .contentShape(Rectangle())
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk)
+                                        .frame(width: 34, height: 34)
+                                        .chimmoTactileKeycap(palette: palette, tint: isFav ? palette.homeAnchor : accent, isSelected: false, isCapsule: true)
                                 }
-                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
+                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+                                .padding(.trailing, 10)
+                                .frame(minHeight: ChimmoAffordance.minHitTarget)
                                 .accessibilityLabel(isFav
                                                     ? String(localized: "archive_unfav_vo", defaultValue: "取消收藏该乐曲")
                                                     : String(localized: "archive_fav_vo", defaultValue: "收藏该乐曲"))
                             }
                         }
-
-                        if idx < filteredCapsules.count - 1 {
-                            Rectangle()
-                                .fill(palette.divider.opacity(0.60))
-                                .frame(height: 0.5)
-                                .padding(.leading, 48)
-                        }
+                        .chimmoAtelierCard(palette: palette, radius: 16, tint: highlighted ? accent : nil)
                     }
                 }
             }

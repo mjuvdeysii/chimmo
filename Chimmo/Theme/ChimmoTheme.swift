@@ -82,6 +82,24 @@ public struct ChimmoPalette: Sendable {
         isNight ? Color(hex: 0x061011) : Color(hex: 0xFAFDFB)
     }
 
+    /// Distinct, WCAG-verified emotional micro-climate accent for each of the 6 natural white-noise weather modes.
+    public func weatherAccent(for wash: AcousticWashKind) -> Color {
+        switch wash {
+        case .rainBrown:
+            return isNight ? Color(hex: 0x82C0D4) : Color(hex: 0x2E6476)
+        case .streamWater:
+            return isNight ? Color(hex: 0x6DE0C2) : Color(hex: 0x1A7562)
+        case .breezePink:
+            return celadonAccent
+        case .distantThunder:
+            return isNight ? Color(hex: 0xA4ACE6) : Color(hex: 0x4A527D)
+        case .kilnOvertone:
+            return isNight ? Color(hex: 0x76D1E2) : Color(hex: 0x1D6878)
+        case .mistWhite:
+            return isNight ? Color(hex: 0xA4CCC2) : Color(hex: 0x3D685E)
+        }
+    }
+
     public init(isNight: Bool) {
         self.isNight = isNight
         if isNight {

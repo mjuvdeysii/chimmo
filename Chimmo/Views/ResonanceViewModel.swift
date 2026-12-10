@@ -76,6 +76,7 @@ public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable
 /// Unified single-source-of-truth ViewModel for Mie & Mou v3.1:
 /// Coordinates the 3-stage prairie skylight clock (Focus, Pomodoro, White Noise),
 /// unified 40-piece full-length chamber music catalog shared across Home, Full-Screen & Library,
+/// universal symmetric On/Off toggles across every layer and preset,
 /// 1024px full-bleed Lock Screen artwork, day/night synced Live Activity, and 44-voice offline DSP audio.
 @MainActor
 public final class ResonanceViewModel: ObservableObject {
@@ -259,6 +260,11 @@ public final class ResonanceViewModel: ObservableObject {
     private var lastSystemScheme: ColorScheme = .light
     private var resolvedDarkMode: Bool = false
 
+    private var lastNonZeroNoiseLevel: Double = 0.55
+    private var lastNonZeroWaveLevel: Double = 0.36
+    private var lastNonZeroMusicLevel: Double = 0.48
+    private var startedFromWeatherTapWhileIdle: Bool = false
+
     public init(
         preferences: UserDefaults = .standard,
         statsStore: ResonanceStatsStore? = nil,
@@ -330,6 +336,11 @@ public final class ResonanceViewModel: ObservableObject {
         }
 
         restorePersistedTidestoneState(from: preferences)
+        if self.noiseLevel > 0.05 {
+            self.lastNonZeroNoiseLevel = self.noiseLevel
+        }
+        self.lastNonZeroWaveLevel = max(0.28, self.waveLevel)
+        self.lastNonZeroMusicLevel = max(0.35, self.musicLevel)
         s.setTidalHorizonProgress(self.tidestoneEbbProgress)
         installRouteObserver()
         bindRemoteCommands()
@@ -350,6 +361,10 @@ public final class ResonanceViewModel: ObservableObject {
         TidestoneStage.from(ebbProgress: tidestoneEbbProgress)
     }
 
+    public var currentTidestoneWashDescriptor: TidestoneWashDescriptor {
+        TidestoneWashDescriptor(rawValue: washKind.rawValue) ?? .kilnOvertone
+    }
+
     public var isTidestoneRulerLocked: Bool {
         tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused)
     }
@@ -357,8 +372,8 @@ public final class ResonanceViewModel: ObservableObject {
     public var tidestoneStageHeadline: String {
         if tidestoneMode == .whiteNoise {
             return isResonancePlaying
-                ? "\(currentTidestoneStage.title) · \(washKind.title)"
-                : currentTidestoneStage.title
+                ? "\(washKind.title) · \(currentTidestoneWashDescriptor.poeticMoodTag)"
+                : "\(currentTidestoneStage.title) · \(washKind.title)"
         }
         if tidestonePhase.isRestFlood {
             return String(localized: "ts_status_flood_rest", defaultValue: "晴风小憩")
@@ -385,6 +400,11 @@ public final class ResonanceViewModel: ObservableObject {
         }
         let mins = Int64(ceil(Double(secs) / 60.0))
         return String(format: String(localized: "ts_rem_minutes_fmt", defaultValue: "余 %lld 分"), mins)
+    }
+
+    /// True only when `kind` is actively producing sound right now (eliminating false "lit while paused" states).
+    public func isWeatherWashActivelyPlaying(_ kind: AcousticWashKind) -> Bool {
+        isResonancePlaying && washKind == kind && noiseLevel > 0.02
     }
 
     public func setFullScreenLuminance(_ value: Double) {
@@ -537,6 +557,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func startTidestoneDemo24Seconds() {
         clearResetUndoBanner()
+        startedFromWeatherTapWhileIdle = false
         isDemo24sActive = true
         if tidestoneMode == .whiteNoise {
             tidestoneMode = .focus
@@ -573,7 +594,11 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func startTidestoneSession() {
         clearResetUndoBanner()
+        startedFromWeatherTapWhileIdle = false
         if tidestoneMode == .whiteNoise {
+            if noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+                noiseGain = max(0.18, washKind.noiseGain)
+            }
             startResonancePlayback()
             syncTidestoneSharedSnapshot()
             return
@@ -604,6 +629,9 @@ public final class ResonanceViewModel: ObservableObject {
             break
         }
 
+        if noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+            noiseGain = max(0.18, washKind.noiseGain)
+        }
         synth.setTidalHorizonProgress(tidestoneEbbProgress)
         startResonancePlayback()
         syncTidestoneSharedSnapshot()
@@ -1242,17 +1270,28 @@ public final class ResonanceViewModel: ObservableObject {
         updateScreenIdleTimerPolicy()
     }
 
-    // MARK: - Playback & Unified Music Selection Controls
+    // MARK: - Playback, Symmetric On/Off Toggles & Unified Music Selection Controls
 
     public func toggleResonancePlayback() {
         if isResonancePlaying {
             pauseResonancePlayback()
         } else {
+            if noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+                noiseGain = max(0.18, washKind.noiseGain)
+            }
             startResonancePlayback()
         }
     }
 
+    private func autoPauseIfAllTracksSilent() {
+        if isResonancePlaying && !isSpecimenPlaying && !tidestonePhase.isRunning &&
+           noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+            pauseResonancePlayback()
+        }
+    }
+
     public func startPreset(_ preset: ResonancePreset) {
+        startedFromWeatherTapWhileIdle = false
         stopSpecimenPlayback()
         prepareAudioEngineIfNeeded()
         if pureAmbientWashOnly {
@@ -1265,11 +1304,14 @@ public final class ResonanceViewModel: ObservableObject {
         carrierHz = matchedHumHz ?? preset.carrierHz
         washKind = preset.washKind
         noiseGain = preset.washKind.noiseGain
+        lastNonZeroNoiseLevel = max(0.35, noiseLevel)
         overtoneWarmth = preset.washKind.overtoneWarmth
         let trio = preset.trioSignature
         waveLevel = trio.wave
+        lastNonZeroWaveLevel = max(0.28, trio.wave)
         if musicLevel > 0.02 {
             musicLevel = trio.music
+            lastNonZeroMusicLevel = max(0.35, trio.music)
         }
         syncDefaultMusicTrack(for: preset.band)
 
@@ -1319,6 +1361,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func pauseResonancePlayback() {
         wasInterruptedBySystem = false
+        startedFromWeatherTapWhileIdle = false
         isResonancePlaying = false
         liveAcousticEnergy = 0.0
         stopAmbientMusicLoop()
@@ -1348,6 +1391,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func selectBand(_ band: BrainwaveBand, startPlayingIfIdle: Bool = true) {
+        startedFromWeatherTapWhileIdle = false
         let wasPureWash = pureAmbientWashOnly
         let keepWashMuted = !wasPureWash && isAmbientWashMuted
         let keepMusicMuted = (musicLevel <= 0.02)
@@ -1366,8 +1410,10 @@ public final class ResonanceViewModel: ObservableObject {
         overtoneWarmth = recommendedWash.overtoneWarmth
         noiseGain = keepWashMuted ? 0.0 : recommendedWash.noiseGain
         waveLevel = trio.wave
+        lastNonZeroWaveLevel = max(0.28, trio.wave)
         if !keepMusicMuted {
             musicLevel = trio.music
+            lastNonZeroMusicLevel = max(0.35, trio.music)
         }
         syncDefaultMusicTrack(for: band)
 
@@ -1385,6 +1431,22 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    /// Symmetric On/Off toggle for Night Lamp & Bedside band presets (`深睡` / `放空`).
+    public func toggleBandPreset(_ band: BrainwaveBand, customBeatHz: Double? = nil) {
+        if isResonancePlaying && effectiveWaveLevel > 0.02 && selectedBand == band {
+            setWaveLevel(0.0, autoStart: false)
+            autoPauseIfAllTracksSilent()
+            if hapticsEnabled {
+                AcousticHapticsEngine.shared.playScrubTick()
+            }
+            return
+        }
+        selectBand(band, startPlayingIfIdle: true)
+        if let customBeatHz {
+            updateInteractiveDial(beatHz: customBeatHz)
+        }
+    }
+
     public func cycleBand(step: Int) {
         let all = BrainwaveBand.allCases
         guard let idx = all.firstIndex(of: selectedBand) else { return }
@@ -1395,6 +1457,7 @@ public final class ResonanceViewModel: ObservableObject {
     public func applyWashKind(_ kind: AcousticWashKind, updateSynth: Bool = true) {
         washKind = kind
         noiseGain = kind.noiseGain
+        lastNonZeroNoiseLevel = max(0.35, noiseLevel)
         overtoneWarmth = kind.overtoneWarmth
         if updateSynth && isResonancePlaying {
             pushSynthBedState()
@@ -1412,6 +1475,47 @@ public final class ResonanceViewModel: ObservableObject {
         let nextGain = noiseLevel > 0.05 ? noiseGain : max(0.18, kind.noiseGain)
         washKind = kind
         noiseGain = nextGain
+        lastNonZeroNoiseLevel = max(0.35, noiseLevel)
+        overtoneWarmth = kind.overtoneWarmth
+        if isResonancePlaying {
+            pushSynthBedState()
+        } else {
+            startResonancePlayback()
+        }
+        syncTidestoneSharedSnapshot()
+        syncNowPlaying()
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
+    /// Symmetric On/Off toggle for the 6 natural weather soundscapes:
+    /// - Tapping an inactive or different weather turns it ON (and transforms the skylight painting immediately).
+    /// - Tapping the currently active playing weather turns it OFF cleanly (pausing playback if started from idle weather or if no other timed session/music is active, or muting the weather layer if a timed Focus/Pomodoro session or chamber music is running).
+    public func toggleWashKind(_ kind: AcousticWashKind) {
+        if isWeatherWashActivelyPlaying(kind) {
+            if !tidestonePhase.isRunning && (startedFromWeatherTapWhileIdle || pureAmbientWashOnly || (musicLevel <= 0.02 && effectiveWaveLevel <= 0.02)) {
+                pauseResonancePlayback()
+            } else {
+                setNoiseLevel(0.0, autoStart: false)
+                autoPauseIfAllTracksSilent()
+                syncTidestoneSharedSnapshot()
+                syncNowPlaying()
+            }
+            if hapticsEnabled {
+                AcousticHapticsEngine.shared.playScrubTick()
+            }
+            return
+        }
+
+        let wasIdle = !isResonancePlaying && !tidestonePhase.isRunning
+        if wasIdle {
+            startedFromWeatherTapWhileIdle = true
+        }
+        let restoredGain = noiseLevel > 0.05 ? noiseGain : max(0.18, max(kind.noiseGain, lastNonZeroNoiseLevel * 0.45))
+        washKind = kind
+        noiseGain = min(0.45, restoredGain)
+        lastNonZeroNoiseLevel = max(0.35, noiseLevel)
         overtoneWarmth = kind.overtoneWarmth
         if isResonancePlaying {
             pushSynthBedState()
@@ -1434,6 +1538,9 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func setNoiseLevel(_ level: Double, autoStart: Bool = false) {
         let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.3
+        if clamped > 0.05 {
+            lastNonZeroNoiseLevel = clamped
+        }
         noiseGain = clamped * 0.45
         if autoStart && clamped > 0.03 && !isResonancePlaying {
             startResonancePlayback()
@@ -1442,10 +1549,30 @@ public final class ResonanceViewModel: ObservableObject {
         if isResonancePlaying {
             pushSynthBedState()
         }
+        if clamped <= 0.02 {
+            autoPauseIfAllTracksSilent()
+        }
+        syncTidestoneSharedSnapshot()
+        syncNowPlaying()
+    }
+
+    public func toggleNoiseTrack() {
+        if noiseLevel > 0.02 {
+            setNoiseLevel(0.0, autoStart: false)
+        } else {
+            let restored = max(0.40, lastNonZeroNoiseLevel)
+            setNoiseLevel(restored, autoStart: true)
+        }
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
     }
 
     public func setWaveLevel(_ level: Double, autoStart: Bool = false) {
         let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.65
+        if clamped > 0.05 {
+            lastNonZeroWaveLevel = clamped
+        }
         waveLevel = clamped
         if clamped > 0.02 && pureAmbientWashOnly {
             pureAmbientWashOnly = false
@@ -1457,6 +1584,9 @@ public final class ResonanceViewModel: ObservableObject {
         if isResonancePlaying {
             pushSynthBedState()
         }
+        if clamped <= 0.02 {
+            autoPauseIfAllTracksSilent()
+        }
         syncNowPlaying()
     }
 
@@ -1464,7 +1594,8 @@ public final class ResonanceViewModel: ObservableObject {
         if effectiveWaveLevel > 0.02 {
             setWaveLevel(0.0, autoStart: false)
         } else {
-            setWaveLevel(selectedBand.defaultTrioBalance.wave, autoStart: true)
+            let restored = max(0.28, lastNonZeroWaveLevel)
+            setWaveLevel(restored, autoStart: true)
         }
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playScrubTick()
@@ -1474,7 +1605,7 @@ public final class ResonanceViewModel: ObservableObject {
     public func cycleWaveMood() {
         if effectiveWaveLevel <= 0.02 {
             pureAmbientWashOnly = false
-            waveLevel = selectedBand.defaultTrioBalance.wave
+            waveLevel = max(0.28, lastNonZeroWaveLevel)
             if isResonancePlaying {
                 pushSynthBedState()
             } else {
@@ -1494,6 +1625,7 @@ public final class ResonanceViewModel: ObservableObject {
         beatHz = next.defaultBeatHz
         carrierHz = next.defaultCarrierHz
         waveLevel = max(0.28, next.defaultTrioBalance.wave)
+        lastNonZeroWaveLevel = waveLevel
         activePreset = nil
         pureAmbientWashOnly = false
 
@@ -1512,14 +1644,19 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func setMusicLevel(_ level: Double, autoStart: Bool = false) {
         let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.45
+        if clamped > 0.05 {
+            lastNonZeroMusicLevel = clamped
+        }
         musicLevel = clamped
         synth.setMusicMixGain(musicOutputGain(for: clamped))
         if clamped <= 0.02 {
             stopAmbientMusicLoop()
+            autoPauseIfAllTracksSilent()
             syncNowPlaying()
             return
         }
         if autoStart && !isResonancePlaying {
+            startedFromWeatherTapWhileIdle = false
             startResonancePlayback()
             return
         }
@@ -1529,8 +1666,22 @@ public final class ResonanceViewModel: ObservableObject {
         syncNowPlaying()
     }
 
+    public func toggleMusicTrack() {
+        if musicLevel > 0.02 {
+            setMusicLevel(0.0, autoStart: false)
+        } else {
+            startedFromWeatherTapWhileIdle = false
+            let restored = max(0.38, lastNonZeroMusicLevel)
+            setMusicLevel(restored, autoStart: true)
+        }
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
+
     /// Selects any of the 40 complete chamber works directly into the Home/Full-Screen ambient soundscape layer.
     public func selectAmbientMusicSpecimen(_ doc: MelodyDocument, autoStart: Bool = true) {
+        startedFromWeatherTapWhileIdle = false
         stopSpecimenPlayback()
         if let key = doc.specimenKey, !key.isEmpty {
             selectedSpecimenKey = key
@@ -1539,8 +1690,9 @@ public final class ResonanceViewModel: ObservableObject {
             selectedMusicIndex = capIdx
         }
         if musicLevel <= 0.04 {
-            musicLevel = 0.50
+            musicLevel = max(0.45, lastNonZeroMusicLevel)
         }
+        lastNonZeroMusicLevel = max(0.38, musicLevel)
         synth.setMusicMixGain(musicOutputGain(for: musicLevel))
         if isResonancePlaying {
             updateAmbientMusicLoopForCurrentState(restartTrack: true)
@@ -1553,8 +1705,23 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
+    /// Symmetric On/Off toggle for chamber music pieces in Library & Picker:
+    /// If `doc` is already layered (`selectedSpecimenKey == doc.specimenKey && musicLevel > 0.02 && !isSpecimenPlaying`),
+    /// tapping it again unlayers/mutes chamber music cleanly; otherwise it layers `doc` ON.
+    public func toggleAmbientMusicSpecimen(_ doc: MelodyDocument, autoStart: Bool = true) {
+        if !isSpecimenPlaying && selectedSpecimenKey == doc.specimenKey && musicLevel > 0.02 {
+            setMusicLevel(0.0, autoStart: false)
+            if hapticsEnabled {
+                AcousticHapticsEngine.shared.playScrubTick()
+            }
+            return
+        }
+        selectAmbientMusicSpecimen(doc, autoStart: autoStart)
+    }
+
     /// Cycles through the full 40-piece chamber music repertoire (with backward-compatible `selectedMusicIndex` advancement).
     public func cycleMusicTrack(step: Int = 1) {
+        startedFromWeatherTapWhileIdle = false
         let allDocs = SpecimenLibrary.all
         guard !allDocs.isEmpty else { return }
         let capsules = FrissonCapsule.all
@@ -1568,7 +1735,7 @@ public final class ResonanceViewModel: ObservableObject {
             selectedSpecimenKey = key
         }
         if musicLevel <= 0.02 {
-            musicLevel = 0.48
+            musicLevel = max(0.45, lastNonZeroMusicLevel)
         }
         if isResonancePlaying {
             updateAmbientMusicLoopForCurrentState(restartTrack: true)
@@ -1617,6 +1784,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func applyOnboardingIntent(_ intent: OnboardingIntent) {
         hasCompletedOnboarding = true
+        startedFromWeatherTapWhileIdle = false
         switch intent {
         case .sleep:
             selectBand(.delta, startPlayingIfIdle: false)
@@ -1670,6 +1838,9 @@ public final class ResonanceViewModel: ObservableObject {
     public func setNoiseGain(_ gain: Double) {
         let clamped = gain.isFinite ? max(0.0, min(0.45, gain)) : 0.18
         noiseGain = clamped
+        if clamped > 0.03 {
+            lastNonZeroNoiseLevel = clamped / 0.45
+        }
         if isResonancePlaying {
             pushSynthBedState()
         }
@@ -1776,7 +1947,18 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Sleep Fade Timer + Monotonic Progress Loop
+    // MARK: - Sleep Fade Timer + Symmetric Toggle
+
+    public func toggleSleepTimer(minutes: Int) {
+        if sleepTimerMinutes == minutes {
+            setSleepTimer(minutes: nil)
+        } else {
+            setSleepTimer(minutes: minutes)
+        }
+        if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+    }
 
     public func setSleepTimer(minutes: Int?) {
         sleepTimerTask?.cancel()
@@ -1892,7 +2074,7 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Hum Capture Calibration
+    // MARK: - Hum Capture Calibration & Symmetric Vocal Pitch Toggle
 
     public func beginHumCalibration() {
         pauseResonancePlayback()
@@ -1926,6 +2108,23 @@ public final class ResonanceViewModel: ObservableObject {
             AcousticHapticsEngine.shared.playResolutionExhale()
         }
         return true
+    }
+
+    public func isQuickHumPresetActive(_ hz: Double) -> Bool {
+        guard let current = matchedHumHz else { return false }
+        let folded = ResonanceKinematics.foldHumFrequencyToCarrier(hz)
+        return abs(current - folded) < 1.5
+    }
+
+    public func toggleQuickHumPresetHz(_ hz: Double) {
+        if isQuickHumPresetActive(hz) {
+            clearMatchedHum()
+            if hapticsEnabled {
+                AcousticHapticsEngine.shared.playScrubTick()
+            }
+        } else {
+            applyQuickHumPresetHz(hz)
+        }
     }
 
     public func applyQuickHumPresetHz(_ hz: Double) {
@@ -2472,7 +2671,6 @@ public final class ResonanceViewModel: ObservableObject {
         let isNight = resolvedDarkMode
         let brandShort = String(localized: "ts_brand_short", defaultValue: "咩哞")
 
-        // Non-redundant editorial metadata hierarchy benchmarked to Apple Music Classical x Endel
         let lockTitle: String = {
             if isSpecimenPlaying, let spec = activeSpecimen {
                 return spec.title
@@ -2521,7 +2719,7 @@ public final class ResonanceViewModel: ObservableObject {
             accentHex: isNight ? 0x7AD4C2 : 0x216E61,
             isNight: isNight,
             ebbProgress: tidestoneEbbProgress,
-            wash: TidestoneWashDescriptor(rawValue: washKind.rawValue) ?? .kilnOvertone,
+            wash: currentTidestoneWashDescriptor,
             canScrubPosition: isSpecimenPlaying || isUntimedAmbientMusic
         )
     }
