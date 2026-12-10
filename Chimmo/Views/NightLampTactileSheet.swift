@@ -27,7 +27,8 @@ public enum NightLampKinematics {
 }
 
 /// Pure OLED Night Lamp Acoustic Sanctuary:
-/// Pure `#000000` frameless OLED backdrop + dim warm amber standing-wave beacon + relative blind sweep (1.5–42 Hz).
+/// Pure `#000000` frameless OLED backdrop + dim warm amber standing-wave beacon + relative blind sweep (1.5–42 Hz)
+/// + eyes-closed bedside weather & 40-piece chamber music quick tactile pills.
 public struct NightLampTactileSheet: View {
     @ObservedObject public var vm: ResonanceViewModel
 
@@ -108,19 +109,22 @@ public struct NightLampTactileSheet: View {
 
     private var topBar: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(String(localized: "night_lamp_title", defaultValue: "夜间暗屏"))
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
+                    .font(.system(.subheadline, design: .serif).weight(.bold))
+                    .tracking(0.45)
                     .foregroundStyle(Color(hex: 0xE6DAC8))
                 if vm.sleepTimerMinutes != nil, vm.sleepRemainingSeconds > 0 {
                     let m = Int64(vm.sleepRemainingSeconds / 60)
                     let s = Int64(vm.sleepRemainingSeconds % 60)
                     Text(String(format: String(localized: "night_lamp_timer_fmt", defaultValue: "倒计时 %02lld:%02lld"), m, s))
-                        .font(.system(.caption2, design: .rounded).monospacedDigit())
+                        .font(.system(.caption2, design: .serif).monospacedDigit())
+                        .tracking(0.3)
                         .foregroundStyle(amberGlow.opacity(0.88))
                 } else {
                     Text(String(localized: "night_lamp_blind_hint", defaultValue: "上下滑动调缓急 · 轻点暂停 · 长按弹琴声"))
-                        .font(.caption2)
+                        .font(.system(.caption2, design: .serif))
+                        .tracking(0.25)
                         .foregroundStyle(Color(hex: 0x8E8477))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -283,7 +287,8 @@ public struct NightLampTactileSheet: View {
                     Text(vm.effectiveWaveLevel <= 0.02
                          ? vm.washKind.title
                          : activeBand.shortActionLabel)
-                        .font(.system(type.isAccessibilitySize ? .title2 : .largeTitle, design: .rounded).weight(.bold))
+                        .font(.system(type.isAccessibilitySize ? .title2 : .largeTitle, design: .serif).weight(.bold))
+                        .tracking(1.2)
                         .foregroundStyle(amberGlow)
                         .minimumScaleFactor(0.75)
                         .lineLimit(1)
@@ -291,7 +296,8 @@ public struct NightLampTactileSheet: View {
                     Text(vm.isResonancePlaying
                          ? String(localized: "night_lamp_playing_state", defaultValue: "聆听中 · 轻点暂停")
                          : String(localized: "night_lamp_paused_state", defaultValue: "已暂停 · 轻点播放"))
-                        .font(.caption.weight(.medium))
+                        .font(.system(.caption, design: .serif).weight(.medium))
+                        .tracking(0.35)
                         .foregroundStyle(Color(hex: 0x8E8477))
                         .padding(.top, 2)
                 }
@@ -394,6 +400,12 @@ public struct NightLampTactileSheet: View {
             .accessibilityAction(named: String(localized: "frisson_vo_label", defaultValue: "声学和声张力释放")) {
                 vm.releaseFrissonBloom(charged: 0.78)
             }
+            .accessibilityAction(named: String(localized: "ts_vo_action_next_wash", defaultValue: "切换下一自然白噪音")) {
+                vm.cycleWashKind()
+            }
+            .accessibilityAction(named: String(localized: "action_next_track", defaultValue: "下一首")) {
+                vm.cycleMusicTrack(step: 1)
+            }
             .accessibilityAdjustableAction { direction in
                 guard !vm.pureAmbientWashOnly else { return }
                 let delta = direction == .increment ? 0.5 : -0.5
@@ -403,7 +415,9 @@ public struct NightLampTactileSheet: View {
     }
 
     private var footerQuickControls: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let musicOn = vm.musicLevel > 0.02
+
+        return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 amberActionButton(
                     title: String(localized: "night_lamp_quick_sleep", defaultValue: "深睡"),
@@ -417,6 +431,37 @@ public struct NightLampTactileSheet: View {
                 ) {
                     vm.selectBand(.theta, startPlayingIfIdle: true)
                     vm.updateInteractiveDial(beatHz: 5.5)
+                }
+                amberActionButton(
+                    title: vm.washKind.title,
+                    icon: vm.washKind.iconName,
+                    active: vm.noiseLevel > 0.02 && vm.isResonancePlaying
+                ) {
+                    vm.cycleWashKind()
+                }
+                amberActionButton(
+                    title: musicOn ? vm.currentAmbientSpecimen.shortDisplayTitle : String(localized: "ts_music_off", defaultValue: "琴音关"),
+                    icon: musicOn ? (vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note") : "speaker.slash",
+                    active: musicOn
+                ) {
+                    if musicOn {
+                        vm.setMusicLevel(0.0, autoStart: false)
+                    } else {
+                        vm.setMusicLevel(0.42, autoStart: true)
+                    }
+                }
+                if musicOn {
+                    Button {
+                        vm.cycleMusicTrack(step: 1)
+                    } label: {
+                        Image(systemName: "forward.end.fill")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(amberGlow)
+                            .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                            .background(Circle().fill(Color.white.opacity(0.08)))
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                    .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
                 }
                 amberActionButton(
                     title: vm.sleepTimerMinutes == 15 ? String(localized: "timer_15_active", defaultValue: "15分定时中") : String(localized: "timer_15", defaultValue: "15 分关机"),
@@ -434,18 +479,25 @@ public struct NightLampTactileSheet: View {
         }
     }
 
-    private func amberActionButton(title: String, active: Bool, action: @escaping () -> Void) -> some View {
+    private func amberActionButton(title: String, icon: String? = nil, active: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title)
-                .font(.system(.caption, design: .rounded).weight(.semibold))
-                .foregroundStyle(active ? Color(hex: 0x0A0C12) : Color(hex: 0xD8CCB8))
-                .lineLimit(1)
-                .padding(.horizontal, 14)
-                .frame(minHeight: ChimmoAffordance.minHitTarget)
-                .background(
-                    Capsule()
-                        .fill(active ? amberGlow : Color.white.opacity(0.08))
-                )
+            HStack(spacing: 5) {
+                if let icon {
+                    Image(systemName: icon)
+                        .font(.caption2.weight(.semibold))
+                }
+                Text(title)
+                    .font(.system(.caption, design: .serif).weight(.semibold))
+                    .tracking(0.25)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(active ? Color(hex: 0x0A0C12) : Color(hex: 0xD8CCB8))
+            .padding(.horizontal, 14)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .background(
+                Capsule()
+                    .fill(active ? amberGlow : Color.white.opacity(0.08))
+            )
         }
         .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
         .accessibilityAddTraits(active ? .isSelected : [])

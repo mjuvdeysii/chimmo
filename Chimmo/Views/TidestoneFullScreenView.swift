@@ -286,6 +286,9 @@ public struct TidestoneFullScreenView: View {
                 .accessibilityAction(named: String(localized: "ts_vo_action_next_wash", defaultValue: "切换下一自然白噪音")) {
                     vm.cycleWashKind()
                 }
+                .accessibilityAction(named: String(localized: "action_next_track", defaultValue: "下一首")) {
+                    vm.cycleMusicTrack(step: 1)
+                }
                 .accessibilityAction(named: String(localized: "trio_spark_vo", defaultValue: "弹一串轻柔琴声")) {
                     vm.triggerGentleMusicalSpark()
                 }
@@ -733,23 +736,41 @@ public struct TidestoneFullScreenView: View {
                     }
 
                     let musicOn = vm.musicLevel > 0.02
-                    Button {
-                        isFullScreenMusicPickerPresented = true
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note")
-                                .font(.caption2.weight(.bold))
-                            Text(musicOn ? vm.currentAmbientSpecimen.shortDisplayTitle : String(localized: "field_music_pill_off", defaultValue: "选配轻音乐"))
-                                .font(.system(.caption2, design: .serif).weight(musicOn ? .bold : .regular))
-                                .tracking(0.2)
+                    HStack(spacing: 5) {
+                        Button {
+                            isFullScreenMusicPickerPresented = true
+                            scheduleHUDAutoHide()
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: vm.currentAmbientSpecimen.preferredVoice?.iconName ?? "music.note")
+                                    .font(.caption2.weight(.bold))
+                                Text(musicOn ? vm.currentAmbientSpecimen.shortDisplayTitle : String(localized: "field_music_pill_off", defaultValue: "选配轻音乐"))
+                                    .font(.system(.caption2, design: .serif).weight(musicOn ? .bold : .regular))
+                                    .tracking(0.2)
+                            }
+                            .foregroundStyle(musicOn ? seaAccent : theme.secondaryInk)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 30)
+                            .background(Capsule().fill(musicOn ? theme.mintMist.opacity(theme.isNight ? 0.55 : 0.70) : theme.insetStageSurface.opacity(0.75)))
                         }
-                        .foregroundStyle(musicOn ? seaAccent : theme.secondaryInk)
-                        .padding(.horizontal, 9)
-                        .frame(minHeight: 30)
-                        .background(Capsule().fill(musicOn ? theme.mintMist.opacity(theme.isNight ? 0.55 : 0.70) : theme.insetStageSurface.opacity(0.75)))
+                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
+                        .accessibilityLabel(String(localized: "field_music_picker_vo", defaultValue: "打开 40 首完整室内乐选曲抽屉"))
+
+                        if musicOn {
+                            Button {
+                                vm.cycleMusicTrack(step: 1)
+                                scheduleHUDAutoHide()
+                            } label: {
+                                Image(systemName: "forward.end.fill")
+                                    .font(.system(size: 9.5, weight: .bold))
+                                    .foregroundStyle(seaAccent)
+                                    .frame(width: 30, height: 30)
+                                    .background(Circle().fill(theme.mintMist.opacity(theme.isNight ? 0.50 : 0.68)))
+                            }
+                            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
+                            .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
+                        }
                     }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
-                    .accessibilityLabel(String(localized: "field_music_picker_vo", defaultValue: "打开 40 首完整室内乐选曲抽屉"))
                 }
                 .padding(.horizontal, 4)
             }

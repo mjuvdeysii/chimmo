@@ -995,7 +995,8 @@ public final class ResonanceViewModel: ObservableObject {
             washRawValue: washKind.rawValue,
             bandRawValue: selectedBand.rawValue,
             isPlayingAudio: isResonancePlaying,
-            isNightAppearance: resolvedDarkMode
+            isNightAppearance: resolvedDarkMode,
+            appearanceModeRaw: appearanceMode.rawValue
         )
         TidestoneSharedStore.save(snap, to: enableLiveSystemIntegration ? nil : preferences)
         guard enableLiveSystemIntegration else { return }

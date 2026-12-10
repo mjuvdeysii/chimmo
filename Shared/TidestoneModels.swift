@@ -231,7 +231,30 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
     public var bandRawValue: String
     public var isPlayingAudio: Bool
     public var isNightAppearance: Bool
+    /// Explicit user theme preference (`"auto" | "day" | "night"`) so Home Screen & StandBy widgets
+    /// honor explicit Day/Night overrides while dynamically following system Light/Dark when `"auto"`.
+    public var appearanceModeRaw: String
     public var updatedAtEpoch: Double
+
+    private enum CodingKeys: String, CodingKey {
+        case mode
+        case phase
+        case focusMinutes
+        case restMinutes
+        case pomodoroCycleIndex
+        case totalPomodoroCycles
+        case completedTidesToday
+        case phaseStartEpoch
+        case phaseDurationSeconds
+        case pausedProgress
+        case manualScrubProgress
+        case washRawValue
+        case bandRawValue
+        case isPlayingAudio
+        case isNightAppearance
+        case appearanceModeRaw
+        case updatedAtEpoch
+    }
 
     public init(
         mode: TidestoneMode = .focus,
@@ -249,6 +272,7 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
         bandRawValue: String = "alpha",
         isPlayingAudio: Bool = false,
         isNightAppearance: Bool = false,
+        appearanceModeRaw: String = "auto",
         updatedAtEpoch: Double = Date().timeIntervalSince1970
     ) {
         self.mode = mode
@@ -266,7 +290,59 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
         self.bandRawValue = bandRawValue
         self.isPlayingAudio = isPlayingAudio
         self.isNightAppearance = isNightAppearance
+        self.appearanceModeRaw = ["auto", "day", "night"].contains(appearanceModeRaw) ? appearanceModeRaw : "auto"
         self.updatedAtEpoch = updatedAtEpoch.isFinite ? updatedAtEpoch : 0.0
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let mode = try c.decodeIfPresent(TidestoneMode.self, forKey: .mode) ?? .focus
+        let phase = try c.decodeIfPresent(TidestonePhase.self, forKey: .phase) ?? .idle
+        let focusMinutes = try c.decodeIfPresent(Int.self, forKey: .focusMinutes) ?? 25
+        let restMinutes = try c.decodeIfPresent(Int.self, forKey: .restMinutes) ?? 5
+        let pomodoroCycleIndex = try c.decodeIfPresent(Int.self, forKey: .pomodoroCycleIndex) ?? 1
+        let totalPomodoroCycles = try c.decodeIfPresent(Int.self, forKey: .totalPomodoroCycles) ?? 4
+        let completedTidesToday = try c.decodeIfPresent(Int.self, forKey: .completedTidesToday) ?? 0
+        let phaseStartEpoch = try c.decodeIfPresent(Double.self, forKey: .phaseStartEpoch)
+        let phaseDurationSeconds = try c.decodeIfPresent(Double.self, forKey: .phaseDurationSeconds) ?? 1500.0
+        let pausedProgress = try c.decodeIfPresent(Double.self, forKey: .pausedProgress) ?? 0.0
+        let manualScrubProgress = try c.decodeIfPresent(Double.self, forKey: .manualScrubProgress) ?? 0.0
+        let washRawValue = try c.decodeIfPresent(String.self, forKey: .washRawValue) ?? TidestoneWashDescriptor.kilnOvertone.rawValue
+        let bandRawValue = try c.decodeIfPresent(String.self, forKey: .bandRawValue) ?? "alpha"
+        let isPlayingAudio = try c.decodeIfPresent(Bool.self, forKey: .isPlayingAudio) ?? false
+        let isNightAppearance = try c.decodeIfPresent(Bool.self, forKey: .isNightAppearance) ?? false
+        let appearanceModeRaw = try c.decodeIfPresent(String.self, forKey: .appearanceModeRaw) ?? (isNightAppearance ? "night" : "auto")
+        let updatedAtEpoch = try c.decodeIfPresent(Double.self, forKey: .updatedAtEpoch) ?? 0.0
+
+        self.init(
+            mode: mode,
+            phase: phase,
+            focusMinutes: focusMinutes,
+            restMinutes: restMinutes,
+            pomodoroCycleIndex: pomodoroCycleIndex,
+            totalPomodoroCycles: totalPomodoroCycles,
+            completedTidesToday: completedTidesToday,
+            phaseStartEpoch: phaseStartEpoch,
+            phaseDurationSeconds: phaseDurationSeconds,
+            pausedProgress: pausedProgress,
+            manualScrubProgress: manualScrubProgress,
+            washRawValue: washRawValue,
+            bandRawValue: bandRawValue,
+            isPlayingAudio: isPlayingAudio,
+            isNightAppearance: isNightAppearance,
+            appearanceModeRaw: appearanceModeRaw,
+            updatedAtEpoch: updatedAtEpoch
+        )
+    }
+
+    /// Resolves Day vs. Night for Home Screen & StandBy widgets:
+    /// Explicit `.day` / `.night` always wins; `.auto` follows the widget host's live system color scheme.
+    public func resolvedWidgetIsNight(systemIsDark: Bool) -> Bool {
+        switch appearanceModeRaw {
+        case "day": return false
+        case "night": return true
+        default: return systemIsDark
+        }
     }
 
     public var washDescriptor: TidestoneWashDescriptor {

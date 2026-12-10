@@ -3537,6 +3537,23 @@
         }
       }
     },
+    "lib_archive_fav_count_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已藏 %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Saved"
+          }
+        }
+      }
+    },
     "lib_archive_link_sub": {
       "extractionState": "manual",
       "localizations": {

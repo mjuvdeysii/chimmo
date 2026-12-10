@@ -260,6 +260,27 @@
       background: var(--ink); color: var(--mount); border-color: var(--ink);
     }
 
+    .chamber-strip {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      padding: 2px 1px 6px; margin-bottom: 10px; scrollbar-width: none;
+    }
+    .chamber-strip::-webkit-scrollbar { display: none; }
+    .chamber-label {
+      flex: 0 0 auto; font-size: 0.75rem; font-weight: 700; color: var(--muted);
+      letter-spacing: 0.03em; margin-right: 2px;
+    }
+    .chamber-chip {
+      flex: 0 0 auto; min-height: 34px; padding: 0 11px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.78rem; font-weight: 700; color: var(--muted);
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .chamber-chip:hover { border-color: var(--accent); color: var(--ink); }
+    .chamber-chip[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--accent) 15%, var(--bg));
+      border-color: var(--accent); color: var(--accent);
+    }
+
     .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .action-row .primary-flex { flex: 1 1 150px; min-height: 44px; }
 
@@ -578,6 +599,9 @@
         <!-- 6 Physical-Modeled Natural Sounds -->
         <div class="pebble-row" id="pebbleGroup" role="group" aria-label="6 种自然白噪音"></div>
 
+        <!-- Polyphonic Chamber Repertoire Selector (Synced with Library) -->
+        <div class="chamber-strip" id="chamberRow" role="group" aria-label="精选完整室内乐伴奏"></div>
+
         <div class="action-row">
           <button id="playToggle" class="pill-btn primary primary-flex" type="button" aria-pressed="false" data-i18n="playBtn">开始专注并试听</button>
           <button id="chordBtn" class="pill-btn" type="button" data-i18n="chordBtn">轻弹五度琴音</button>
@@ -675,22 +699,22 @@
                 </div>
               </div>
 
-              <!-- Panel 3: Sound Library & 7 Note Friends -->
+              <!-- Panel 3: Sound Library & 40 Full-Length Chamber Works -->
               <div class="ios-screen-panel" data-mock-panel="library">
                 <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;opacity:.72">
                   <span>曲库 · 40 首完整双语室内乐</span><span>首页互通</span>
                 </div>
-                <button type="button" class="mock-track-row" data-track-hz="261.6" style="width:100%;text-align:left;">
-                  <div><strong>毛毡钢琴 · 吉诺佩蒂</strong><small>44 声部实时物理建模合成</small></div>
+                <button type="button" class="mock-track-row" data-chamber-pick="gymnopedie" style="width:100%;text-align:left;">
+                  <div><strong>毛毡钢琴 · 吉诺佩蒂</strong><small>萨蒂 · 多声部和声伴奏整曲</small></div>
                   <span style="color:var(--accent);font-weight:700">试听</span>
                 </button>
-                <button type="button" class="mock-track-row" data-track-hz="196.0" style="width:100%;text-align:left;">
-                  <div><strong>大提琴独奏 · 天鹅湖畔</strong><small>温润低频陪伴山坡静读</small></div>
+                <button type="button" class="mock-track-row" data-chamber-pick="swan" style="width:100%;text-align:left;">
+                  <div><strong>大提琴与竖琴 · 天鹅</strong><small>圣桑 · 长弧旋律与水波织体</small></div>
                   <span style="color:var(--accent);font-weight:700">试听</span>
                 </button>
-                <button type="button" class="mock-track-row" data-track-hz="329.6" style="width:100%;text-align:left;">
-                  <div><strong>七位音符朋友 · 合奏和弦</strong><small>Do · Mi · Sol 一键温柔共鸣</small></div>
-                  <span style="color:var(--accent);font-weight:700">合奏</span>
+                <button type="button" class="mock-track-row" data-chamber-pick="celadon_mist" style="width:100%;text-align:left;">
+                  <div><strong>青瓷竖琴 · 青瓷薄雾</strong><small>磨石原创 · 透明九和弦泛音</small></div>
+                  <span style="color:var(--accent);font-weight:700">伴入</span>
                 </button>
               </div>
 
@@ -768,9 +792,10 @@
         <button type="button" class="chip-sm" data-amb-mode="pomodoro">番茄节律</button>
         <button type="button" class="chip-sm" data-amb-mode="whitenoise">白噪音</button>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="ambientRemText" style="font-size:0.84rem;font-weight:700;color:var(--rust);"></span>
         <button id="ambientSoundBtn" class="pill-btn" type="button">山风</button>
+        <button id="ambientChamberBtn" class="pill-btn" type="button">吉诺佩蒂</button>
         <button id="ambientPlayBtn" class="pill-btn primary" type="button">开始</button>
       </div>
     </div>
@@ -814,6 +839,110 @@
         { id: "thunder", zh: "远雷", en: "Thunder", cutoff: 210, q: 0.9, gain: 0.28, waveRate: 0.09 },
         { id: "ocean", zh: "海浪", en: "Waves", cutoff: 760, q: 1.0, gain: 0.22, waveRate: 0.11 },
         { id: "white", zh: "白噪", en: "White", cutoff: 2400, q: 0.5, gain: 0.13, waveRate: 0 }
+      ];
+
+      /* Real-Time Polyphonic Chamber Repertoire Excerpts (Felt Piano · Warm Cello · Celadon Harp) */
+      const CHAMBER_PIECES = [
+        {
+          id: "gymnopedie", zh: "吉诺佩蒂", en: "Gymnopedie",
+          bpm: 66, loopBeats: 24,
+          notes: [
+            [0, 43, 2.8, 0.42, "piano"], [1, 59, 1.8, 0.30, "piano"], [1, 62, 1.8, 0.30, "piano"], [1, 66, 1.8, 0.32, "piano"],
+            [3, 38, 2.8, 0.42, "piano"], [4, 57, 1.8, 0.30, "piano"], [4, 61, 1.8, 0.30, "piano"], [4, 66, 1.8, 0.32, "piano"],
+            [6, 43, 2.8, 0.40, "piano"], [7, 59, 1.8, 0.28, "piano"], [7, 62, 1.8, 0.28, "piano"], [7, 66, 1.8, 0.30, "piano"],
+            [7, 78, 1.0, 0.56, "piano"], [8, 81, 1.0, 0.60, "piano"],
+            [9, 38, 2.8, 0.40, "piano"], [9, 79, 1.0, 0.56, "piano"],
+            [10, 57, 1.8, 0.28, "piano"], [10, 61, 1.8, 0.28, "piano"], [10, 66, 1.8, 0.30, "piano"],
+            [10, 78, 1.0, 0.54, "piano"], [11, 73, 1.0, 0.52, "piano"],
+            [12, 43, 2.8, 0.40, "piano"], [12, 71, 1.0, 0.52, "piano"],
+            [13, 59, 1.8, 0.28, "piano"], [13, 62, 1.8, 0.28, "piano"], [13, 66, 1.8, 0.30, "piano"],
+            [13, 73, 1.0, 0.54, "piano"], [14, 74, 1.0, 0.56, "piano"],
+            [15, 38, 2.8, 0.40, "piano"], [15, 69, 2.8, 0.54, "piano"],
+            [16, 57, 1.8, 0.28, "piano"], [16, 61, 1.8, 0.28, "piano"], [16, 66, 1.8, 0.30, "piano"],
+            [18, 43, 2.8, 0.38, "piano"], [18, 66, 5.4, 0.52, "piano"],
+            [19, 59, 1.8, 0.26, "piano"], [19, 62, 1.8, 0.26, "piano"],
+            [21, 38, 2.8, 0.38, "piano"], [22, 57, 1.8, 0.26, "piano"], [22, 61, 1.8, 0.26, "piano"]
+          ]
+        },
+        {
+          id: "clair", zh: "德彪西·月光", en: "Clair de Lune",
+          bpm: 56, loopBeats: 24,
+          notes: [
+            [0, 49, 5.5, 0.38, "piano"], [0.5, 56, 5.0, 0.32, "piano"], [1, 65, 2.2, 0.34, "piano"], [1, 68, 2.2, 0.34, "piano"],
+            [3, 77, 1.5, 0.58, "piano"], [4.5, 80, 1.5, 0.62, "piano"],
+            [6, 42, 5.5, 0.38, "piano"], [6.5, 54, 4.8, 0.30, "piano"], [7, 58, 4.2, 0.30, "piano"],
+            [6, 77, 2.8, 0.58, "piano"], [9, 75, 0.75, 0.52, "piano"], [9.75, 77, 0.75, 0.54, "piano"], [10.5, 75, 1.5, 0.54, "piano"],
+            [12, 41, 5.5, 0.38, "piano"], [12.5, 53, 4.8, 0.30, "piano"], [13, 56, 4.2, 0.30, "piano"],
+            [12, 73, 2.8, 0.56, "piano"], [15, 72, 0.75, 0.50, "piano"], [15.75, 73, 0.75, 0.52, "piano"], [16.5, 70, 1.5, 0.52, "piano"],
+            [18, 44, 2.8, 0.36, "piano"], [18.5, 54, 2.3, 0.30, "piano"], [18, 72, 2.8, 0.52, "piano"],
+            [21, 37, 2.9, 0.40, "piano"], [21.5, 49, 2.4, 0.32, "piano"], [21, 68, 2.8, 0.54, "piano"]
+          ]
+        },
+        {
+          id: "swan", zh: "圣桑·天鹅", en: "The Swan",
+          bpm: 62, loopBeats: 24,
+          notes: [
+            [0, 43, 2.8, 0.34, "harp"], [0.5, 55, 1.2, 0.26, "harp"], [1.0, 59, 1.2, 0.26, "harp"], [1.5, 62, 1.2, 0.28, "harp"],
+            [2.0, 59, 1.0, 0.24, "harp"], [2.5, 55, 1.0, 0.24, "harp"],
+            [3, 43, 2.8, 0.32, "harp"], [3.5, 55, 1.2, 0.24, "harp"], [4.0, 59, 1.2, 0.24, "harp"], [4.5, 62, 1.2, 0.26, "harp"],
+            [0.5, 67, 2.5, 0.58, "cello"], [3.0, 66, 1.5, 0.54, "cello"], [4.5, 59, 1.5, 0.52, "cello"],
+            [6, 40, 2.8, 0.34, "harp"], [6.5, 52, 1.2, 0.26, "harp"], [7.0, 55, 1.2, 0.26, "harp"], [7.5, 59, 1.2, 0.28, "harp"],
+            [6.0, 64, 2.0, 0.56, "cello"], [8.0, 62, 1.0, 0.52, "cello"],
+            [9, 45, 2.8, 0.34, "harp"], [9.5, 52, 1.2, 0.26, "harp"], [10.0, 57, 1.2, 0.26, "harp"], [10.5, 60, 1.2, 0.28, "harp"],
+            [9.0, 60, 2.0, 0.54, "cello"], [11.0, 59, 1.0, 0.50, "cello"],
+            [12, 38, 5.6, 0.34, "harp"], [12.5, 50, 1.4, 0.26, "harp"], [13.5, 57, 1.4, 0.26, "harp"], [14.5, 60, 1.4, 0.28, "harp"],
+            [12.0, 57, 3.0, 0.54, "cello"], [15.0, 59, 1.5, 0.52, "cello"], [16.5, 62, 1.5, 0.54, "cello"],
+            [18, 43, 5.6, 0.36, "harp"], [18.5, 50, 1.6, 0.26, "harp"], [19.5, 55, 1.6, 0.26, "harp"], [20.5, 59, 2.0, 0.28, "harp"],
+            [18.0, 67, 5.4, 0.58, "cello"]
+          ]
+        },
+        {
+          id: "raindrop", zh: "雨滴前奏曲", en: "Raindrop",
+          bpm: 58, loopBeats: 16,
+          notes: [
+            [0, 37, 3.8, 0.38, "piano"], [0, 77, 1.5, 0.56, "piano"], [1.5, 73, 0.5, 0.48, "piano"], [2.0, 68, 2.0, 0.52, "piano"],
+            [0, 56, 0.45, 0.24, "piano"], [0.5, 56, 0.45, 0.22, "piano"], [1.0, 56, 0.45, 0.24, "piano"], [1.5, 56, 0.45, 0.22, "piano"],
+            [2.0, 56, 0.45, 0.24, "piano"], [2.5, 56, 0.45, 0.22, "piano"], [3.0, 56, 0.45, 0.24, "piano"], [3.5, 56, 0.45, 0.22, "piano"],
+            [4, 44, 3.8, 0.36, "piano"], [4, 72, 1.5, 0.54, "piano"], [5.5, 73, 0.5, 0.50, "piano"], [6.0, 75, 2.0, 0.54, "piano"],
+            [4, 56, 0.45, 0.24, "piano"], [4.5, 56, 0.45, 0.22, "piano"], [5.0, 56, 0.45, 0.24, "piano"], [5.5, 56, 0.45, 0.22, "piano"],
+            [6.0, 56, 0.45, 0.24, "piano"], [6.5, 56, 0.45, 0.22, "piano"], [7.0, 56, 0.45, 0.24, "piano"], [7.5, 56, 0.45, 0.22, "piano"],
+            [8, 37, 3.8, 0.38, "piano"], [8, 77, 2.5, 0.58, "piano"], [10.5, 78, 0.75, 0.52, "piano"], [11.25, 77, 0.75, 0.52, "piano"],
+            [8, 56, 0.45, 0.24, "piano"], [8.5, 56, 0.45, 0.22, "piano"], [9.0, 56, 0.45, 0.24, "piano"], [9.5, 56, 0.45, 0.22, "piano"],
+            [10.0, 56, 0.45, 0.24, "piano"], [10.5, 56, 0.45, 0.22, "piano"], [11.0, 56, 0.45, 0.24, "piano"], [11.5, 56, 0.45, 0.22, "piano"],
+            [12, 44, 3.8, 0.36, "piano"], [12, 75, 1.8, 0.54, "piano"], [14, 73, 2.0, 0.54, "piano"],
+            [12, 56, 0.45, 0.24, "piano"], [12.5, 56, 0.45, 0.22, "piano"], [13.0, 56, 0.45, 0.24, "piano"], [13.5, 56, 0.45, 0.22, "piano"],
+            [14.0, 56, 0.45, 0.24, "piano"], [14.5, 56, 0.45, 0.22, "piano"], [15.0, 56, 0.45, 0.24, "piano"], [15.5, 56, 0.45, 0.22, "piano"]
+          ]
+        },
+        {
+          id: "celadon_mist", zh: "原创·青瓷薄雾", en: "Celadon Mist",
+          bpm: 64, loopBeats: 16,
+          notes: [
+            [0, 48, 3.8, 0.38, "harp"], [0.5, 55, 3.2, 0.32, "harp"], [1.0, 62, 2.6, 0.34, "harp"], [1.5, 64, 2.4, 0.44, "piano"],
+            [2.5, 71, 1.5, 0.54, "piano"],
+            [4, 48, 3.8, 0.36, "harp"], [4.5, 57, 3.2, 0.32, "harp"], [5.0, 66, 2.6, 0.48, "piano"], [6.5, 74, 1.5, 0.56, "piano"],
+            [8, 47, 3.8, 0.36, "harp"], [8.5, 54, 3.2, 0.30, "harp"], [9.0, 62, 2.6, 0.34, "harp"], [9.5, 71, 2.4, 0.54, "piano"],
+            [12, 40, 3.8, 0.38, "harp"], [12.5, 52, 3.2, 0.30, "harp"], [13.0, 59, 2.6, 0.34, "harp"], [13.0, 67, 2.8, 0.52, "piano"]
+          ]
+        },
+        {
+          id: "meadow_breeze", zh: "原创·草坡长风", en: "Meadow Breeze",
+          bpm: 68, loopBeats: 16,
+          notes: [
+            [0, 41, 3.8, 0.40, "piano"], [0.5, 48, 3.2, 0.32, "piano"], [1.0, 57, 2.8, 0.34, "piano"],
+            [1.0, 69, 1.5, 0.56, "piano"], [2.5, 72, 1.5, 0.58, "piano"],
+            [4, 40, 3.8, 0.38, "piano"], [4.5, 48, 3.2, 0.32, "piano"], [5.0, 55, 2.8, 0.34, "piano"],
+            [4.5, 74, 2.0, 0.56, "piano"], [6.5, 67, 1.5, 0.50, "piano"],
+            [8, 38, 3.8, 0.38, "piano"], [8.5, 45, 3.2, 0.32, "piano"], [9.0, 53, 2.8, 0.34, "piano"],
+            [8.5, 69, 2.0, 0.54, "cello"], [10.5, 65, 1.5, 0.52, "cello"],
+            [12, 46, 3.8, 0.38, "piano"], [12.5, 53, 3.2, 0.32, "piano"], [13.0, 62, 2.8, 0.36, "piano"],
+            [12.0, 67, 3.6, 0.54, "cello"]
+          ]
+        },
+        {
+          id: "mute", zh: "琴音关", en: "Music Off",
+          bpm: 60, loopBeats: 8, notes: []
+        }
       ];
 
       const CALM_PILLARS = [
@@ -969,6 +1098,11 @@ const COPY = {
         pomoCycle: 1,
         wnTimerMins: 0,         // 0 = continuous, 30, 60
         sound: "wind",
+        chamber: "gymnopedie",
+        chamberCursorBeat: 0,
+        chamberNextAudioTime: 0,
+        chamberTimerId: null,
+        chamberBus: null,
         playing: false,
         demo24s: false,
         revealTime: false,
@@ -1894,6 +2028,43 @@ function renderRuler() {
         });
       }
 
+      function selectChamberPiece(pieceId, autoPlay) {
+        state.chamber = pieceId;
+        ensureAudio();
+        if (state.ctx) {
+          state.chamberCursorBeat = 0;
+          state.chamberNextAudioTime = state.ctx.currentTime + 0.05;
+        }
+        if (autoPlay && !state.playing) {
+          togglePlayback();
+          return;
+        }
+        updateAudioParams();
+        updateUI();
+      }
+
+      function renderChamberChips() {
+        const row = $("chamberRow");
+        if (!row) return;
+        row.replaceChildren();
+        const lbl = document.createElement("span");
+        lbl.className = "chamber-label serif";
+        lbl.textContent = state.lang === "zh" ? "室内乐：" : "Chamber:";
+        row.appendChild(lbl);
+
+        CHAMBER_PIECES.forEach((p) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chamber-chip serif";
+          b.setAttribute("aria-pressed", String(state.chamber === p.id));
+          b.textContent = state.lang === "zh" ? p.zh : p.en;
+          b.addEventListener("click", () => {
+            selectChamberPiece(p.id, p.id !== "mute" && !state.playing);
+          });
+          row.appendChild(b);
+        });
+      }
+
       function renderCalmAndCraftSections() {
         const cg = $("calmGrid");
         cg.replaceChildren();
@@ -2004,11 +2175,121 @@ function renderRuler() {
         droneOscR.connect(droneGain);
         droneGain.connect(master);
 
+        const chamberBus = ctx.createGain();
+        chamberBus.gain.value = 0.78;
+        chamberBus.connect(master);
+
         nSrc.start(); waveLfo.start(); droneOscL.start(); droneOscR.start();
         Object.assign(state, {
           ctx, master, dcBlocker, noiseFilter: nFilter, noiseGain: nGain,
-          waveLfo, waveLfoGain, droneOscL, droneOscR, droneGain
+          waveLfo, waveLfoGain, droneOscL, droneOscR, droneGain, chamberBus,
+          chamberCursorBeat: 0, chamberNextAudioTime: ctx.currentTime + 0.06
         });
+        if (!state.chamberTimerId) {
+          state.chamberTimerId = setInterval(scheduleChamberNotes, 160);
+        }
+      }
+
+      function midiToHz(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function triggerChamberNote(midi, startTime, durSec, vel, voice) {
+        if (!state.ctx || !state.chamberBus) return;
+        const ctx = state.ctx;
+        const freq = midiToHz(midi);
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const flt = ctx.createBiquadFilter();
+        const env = ctx.createGain();
+
+        if (voice === "cello") {
+          osc1.type = "sawtooth";
+          osc2.type = "triangle";
+          osc2.detune.value = 4.5;
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(Math.min(1800, freq * 3.4), startTime);
+          flt.Q.value = 0.85;
+          const peak = Math.max(0.015, vel * 0.11);
+          const atk = Math.min(0.28, durSec * 0.26);
+          env.gain.setValueAtTime(0.0001, startTime);
+          env.gain.linearRampToValueAtTime(peak, startTime + atk);
+          env.gain.setTargetAtTime(peak * 0.72, startTime + atk, 0.25);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + durSec + 0.32);
+        } else if (voice === "harp") {
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc2.frequency.value = freq * 2;
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(Math.min(2600, freq * 4.5), startTime);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.4), startTime + durSec + 0.4);
+          const peak = Math.max(0.015, vel * 0.12);
+          env.gain.setValueAtTime(0.0001, startTime);
+          env.gain.linearRampToValueAtTime(peak, startTime + 0.016);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + durSec + 0.45);
+        } else {
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc2.detune.value = 2.2;
+          flt.type = "lowpass";
+          flt.frequency.setValueAtTime(Math.min(2200, freq * 3.8), startTime);
+          flt.frequency.exponentialRampToValueAtTime(Math.max(280, freq * 1.25), startTime + durSec + 0.5);
+          const peak = Math.max(0.016, vel * 0.13);
+          env.gain.setValueAtTime(0.0001, startTime);
+          env.gain.linearRampToValueAtTime(peak, startTime + 0.022);
+          env.gain.exponentialRampToValueAtTime(0.0001, startTime + durSec + 0.55);
+        }
+
+        osc1.frequency.setValueAtTime(freq, startTime);
+        if (voice !== "harp") osc2.frequency.setValueAtTime(freq, startTime);
+
+        const g2 = ctx.createGain();
+        g2.gain.value = voice === "cello" ? 0.45 : 0.28;
+        osc1.connect(flt);
+        osc2.connect(g2).connect(flt);
+        flt.connect(env).connect(state.chamberBus);
+
+        const stopAt = startTime + durSec + 0.62;
+        osc1.start(startTime);
+        osc2.start(startTime);
+        osc1.stop(stopAt);
+        osc2.stop(stopAt);
+      }
+
+      function scheduleChamberNotes() {
+        if (!state.playing || !state.ctx || state.ctx.state !== "running") return;
+        const piece = CHAMBER_PIECES.find((p) => p.id === state.chamber);
+        if (!piece || piece.id === "mute" || !piece.notes.length) return;
+
+        const secPerBeat = 60 / Math.max(36, piece.bpm || 60);
+        const now = state.ctx.currentTime;
+        if (state.chamberNextAudioTime < now - 0.15) {
+          state.chamberNextAudioTime = now + 0.04;
+        }
+
+        const horizonSec = now + 0.42;
+        const stepBeats = 0.25;
+        while (state.chamberNextAudioTime < horizonSec) {
+          const winStart = state.chamberCursorBeat;
+          const winEnd = winStart + stepBeats;
+          piece.notes.forEach(([beat, midi, durBeats, vel, voice]) => {
+            if (beat >= winStart - 1e-6 && beat < winEnd - 1e-6) {
+              const offsetSec = (beat - winStart) * secPerBeat;
+              triggerChamberNote(
+                midi,
+                Math.max(now + 0.005, state.chamberNextAudioTime + offsetSec),
+                Math.max(0.25, durBeats * secPerBeat),
+                vel,
+                voice || "piano"
+              );
+            }
+          });
+          state.chamberNextAudioTime += stepBeats * secPerBeat;
+          state.chamberCursorBeat += stepBeats;
+          if (state.chamberCursorBeat >= piece.loopBeats - 1e-6) {
+            state.chamberCursorBeat = 0;
+          }
+        }
       }
 
       function updateAudioParams() {
@@ -2022,6 +2303,12 @@ function renderRuler() {
         state.noiseGain.gain.setTargetAtTime(s.gain, now, 0.12);
         state.waveLfo.frequency.setTargetAtTime(Math.max(0.05, s.waveRate || 0.1), now, 0.1);
         state.waveLfoGain.gain.setTargetAtTime(s.waveRate > 0 ? s.cutoff * 0.42 : 0.0, now, 0.15);
+        if (state.droneGain) {
+          state.droneGain.gain.setTargetAtTime(state.chamber === "mute" ? 0.032 : 0.012, now, 0.14);
+        }
+        if (state.chamberBus) {
+          state.chamberBus.gain.setTargetAtTime(state.chamber === "mute" ? 0.0001 : 0.78, now, 0.12);
+        }
         state.master.gain.setTargetAtTime(state.playing ? 0.88 : 0.0001, now, 0.08);
       }
 
@@ -2140,7 +2427,11 @@ function renderRuler() {
         $("ambientStageTitle").textContent = `${$("stageName").textContent} · ${$("stageCaption").textContent}`;
         $("ambientRemText").textContent = (state.revealTime || state.demo24s) ? remainingText() : "";
         const curSound = SOUNDS.find((x) => x.id === state.sound) || SOUNDS[0];
+        const curPiece = CHAMBER_PIECES.find((x) => x.id === state.chamber) || CHAMBER_PIECES[0];
         $("ambientSoundBtn").textContent = state.lang === "zh" ? curSound.zh : curSound.en;
+        if ($("ambientChamberBtn")) {
+          $("ambientChamberBtn").textContent = state.lang === "zh" ? curPiece.zh : curPiece.en;
+        }
         $("ambientPlayBtn").textContent = state.playing
           ? (state.lang === "zh" ? "暂停" : "Pause")
           : (state.lang === "zh" ? "开始" : "Start");
@@ -2154,12 +2445,15 @@ function renderRuler() {
         }
         const zenText = $("ambientZenText");
         if (zenText) {
-          zenText.textContent = `${$("stageName").textContent} · ${state.lang === "zh" ? curSound.zh : curSound.en}`;
+          const soundLbl = state.lang === "zh" ? curSound.zh : curSound.en;
+          const pieceLbl = curPiece.id !== "mute" ? ` · ${state.lang === "zh" ? curPiece.zh : curPiece.en}` : "";
+          zenText.textContent = `${$("stageName").textContent} · ${soundLbl}${pieceLbl}`;
         }
 
         syncIcons();
         renderPresets();
         renderSoundPebbles();
+        renderChamberChips();
         renderRuler();
         renderCalmAndCraftSections();
       }
@@ -2282,10 +2576,12 @@ function exportTidePostcardPNG() {
   const dateStr = new Date().toISOString().slice(0, 10);
   ctx.fillStyle = isNight ? "#7AD4C2" : "#216E61";
   ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
+  const curPiece = CHAMBER_PIECES.find((x) => x.id === state.chamber);
+  const pieceMeta = (curPiece && curPiece.id !== "mute") ? `  ·  ${state.lang === "zh" ? curPiece.zh : curPiece.en}` : "";
   const modeLabel = state.mode === "focus"
     ? `${dict.modeFocus} ${state.focusMinutes}m`
     : (state.mode === "pomodoro" ? `${dict.modePomo} ${state.pomoPreset}` : dict.modeWn);
-  ctx.fillText(`${dateStr}  ·  ${modeLabel}  ·  ${state.lang === "zh" ? curSound.zh : curSound.en}`, 116, 1346);
+  ctx.fillText(`${dateStr}  ·  ${modeLabel}  ·  ${state.lang === "zh" ? curSound.zh : curSound.en}${pieceMeta}`, 116, 1346);
 
   ctx.fillStyle = isNight ? "#9AAAB8" : "#5A6861";
   ctx.font = '600 21px -apple-system, "PingFang SC", sans-serif';
@@ -2304,8 +2600,18 @@ function exportTidePostcardPNG() {
         state.playing = !state.playing;
         if (state.playing) {
           unlockMobileAudio();
-          if (state.ctx && state.ctx.state !== "running") {
-            state.ctx.resume().then(() => updateAudioParams()).catch(() => {});
+          if (state.ctx) {
+            state.chamberCursorBeat = 0;
+            state.chamberNextAudioTime = state.ctx.currentTime + 0.05;
+            if (state.ctx.state !== "running") {
+              state.ctx.resume().then(() => {
+                state.chamberNextAudioTime = state.ctx.currentTime + 0.05;
+                updateAudioParams();
+                scheduleChamberNotes();
+              }).catch(() => {});
+            } else {
+              scheduleChamberNotes();
+            }
           }
           if (state.ebb >= 0.99 && state.mode !== "whitenoise") state.ebb = 0.04;
           const dur = currentPhaseSeconds();
@@ -2482,6 +2788,14 @@ function exportTidePostcardPNG() {
         updateUI();
       });
 
+      if ($("ambientChamberBtn")) {
+        $("ambientChamberBtn").addEventListener("click", () => {
+          const idx = CHAMBER_PIECES.findIndex((x) => x.id === state.chamber);
+          const next = CHAMBER_PIECES[(idx + 1) % CHAMBER_PIECES.length];
+          selectChamberPiece(next.id, false);
+        });
+      }
+
       document.querySelectorAll(".mode-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.mode = btn.dataset.mode;
@@ -2577,10 +2891,10 @@ function exportTidePostcardPNG() {
       document.querySelectorAll("[data-mock-ind]").forEach((b) => {
         b.addEventListener("click", () => switchMock(b.getAttribute("data-mock-ind")));
       });
-      document.querySelectorAll("[data-track-hz]").forEach((row) => {
+      document.querySelectorAll("[data-chamber-pick]").forEach((row) => {
         row.addEventListener("click", () => {
-          const freq = parseFloat(row.getAttribute("data-track-hz") || "261.6");
-          playFeltFifthChord(freq);
+          const pickId = row.getAttribute("data-chamber-pick") || "gymnopedie";
+          selectChamberPiece(pickId, true);
         });
       });
 

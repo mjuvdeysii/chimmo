@@ -25,6 +25,7 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
         public var manualScrubProgress: Double
         public var isPlayingAudio: Bool
         public var isNightAppearance: Bool
+        public var appearanceModeRaw: String
 
         private enum CodingKeys: String, CodingKey {
             case modeRaw
@@ -39,6 +40,7 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
             case manualScrubProgress
             case isPlayingAudio
             case isNightAppearance
+            case appearanceModeRaw
         }
 
         public init(from shared: TidestoneSharedState) {
@@ -54,6 +56,7 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
             self.manualScrubProgress = shared.manualScrubProgress
             self.isPlayingAudio = shared.isPlayingAudio
             self.isNightAppearance = shared.isNightAppearance
+            self.appearanceModeRaw = shared.appearanceModeRaw
         }
 
         public init(from decoder: Decoder) throws {
@@ -69,7 +72,9 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
             self.pausedProgress = try c.decode(Double.self, forKey: .pausedProgress)
             self.manualScrubProgress = try c.decodeIfPresent(Double.self, forKey: .manualScrubProgress) ?? 0.48
             self.isPlayingAudio = try c.decode(Bool.self, forKey: .isPlayingAudio)
-            self.isNightAppearance = try c.decodeIfPresent(Bool.self, forKey: .isNightAppearance) ?? false
+            let decodedNight = try c.decodeIfPresent(Bool.self, forKey: .isNightAppearance) ?? false
+            self.isNightAppearance = decodedNight
+            self.appearanceModeRaw = try c.decodeIfPresent(String.self, forKey: .appearanceModeRaw) ?? (decodedNight ? "night" : "auto")
         }
 
         public var asSharedState: TidestoneSharedState {
@@ -85,7 +90,8 @@ public struct TidestoneActivityAttributes: ActivityAttributes, Sendable {
                 manualScrubProgress: manualScrubProgress,
                 washRawValue: washRaw,
                 isPlayingAudio: isPlayingAudio,
-                isNightAppearance: isNightAppearance
+                isNightAppearance: isNightAppearance,
+                appearanceModeRaw: appearanceModeRaw
             )
         }
     }

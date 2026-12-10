@@ -89,12 +89,12 @@ struct TidestoneTimelineProvider: TimelineProvider {
 // MARK: - Container Background Respecting FullColor & StandBy / Tinted Modes
 
 private struct TidestoneWidgetPaperBackground: View {
-    let isNight: Bool
+    let state: TidestoneSharedState
     @Environment(\.widgetRenderingMode) private var renderingMode
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        let night = isNight || (scheme == .dark)
+        let night = state.resolvedWidgetIsNight(systemIsDark: scheme == .dark)
         if renderingMode == .fullColor {
             if night {
                 Color(.sRGB, red: 10 / 255.0, green: 19 / 255.0, blue: 21 / 255.0, opacity: 1.0)
@@ -114,7 +114,7 @@ struct TidestoneHomeWidget: Widget {
         StaticConfiguration(kind: "tidestone.home", provider: TidestoneTimelineProvider()) { entry in
             TidestoneHomeWidgetView(entry: entry)
                 .containerBackground(for: .widget) {
-                    TidestoneWidgetPaperBackground(isNight: entry.state.isNightAppearance)
+                    TidestoneWidgetPaperBackground(state: entry.state)
                 }
         }
         .configurationDisplayName(String(localized: "ts_widget_home_name", defaultValue: "咩哞 · 草甸天光与白噪音"))
@@ -135,7 +135,7 @@ private struct TidestoneHomeWidgetView: View {
     }
 
     private var isNight: Bool {
-        entry.state.isNightAppearance || scheme == .dark
+        entry.state.resolvedWidgetIsNight(systemIsDark: scheme == .dark)
     }
 
     private var pal: TidestonePrintColors {

@@ -1,7 +1,7 @@
 # 咩哞 · Mie & Mou 光影微缩自然绘本重构与 ADA 终极路线图
 
 ## 0. 核心北极星与不可逾越红线（2026-12-09 锁定）
-- **产品原创定位**：100% 回归《咩哞 · Mie & Mou》原创品牌与世界观——基于平静技术（Calm Technology，无跳秒倒计时焦虑，用余光感知时间流逝）打造的**纯平滑矢量光影微缩自然绘本《山坡与天光》**、6 种二代物理建模自然白噪音与 28 首双语室内乐工坊。
+- **产品原创定位**：100% 回归《咩哞 · Mie & Mou》原创品牌与世界观——基于平静技术（Calm Technology，无跳秒倒计时焦虑，用余光感知时间流逝）打造的**纯平滑矢量光影微缩自然绘本《山坡与天光》**、6 种二代物理建模自然白噪音与 40 首完整双语室内乐工坊（磨石 BG5 沁透薄荷青瓷美学全端融合）。
 - **彻底剥离红线（严禁回退）**：
   1. **零像素网格**：严禁使用粗网格矩形扫描（`addRect` 马赛克色块）或低清位图拉伸绘制风景；所有山坡、流云、日月轨迹、溪流、草穗与咩哞双子必须使用高分辨率平滑连续矢量曲线与多段大气渐变渲染。
   2. **彻底剥离「石候」外壳**：严禁在任何用户可见界面、小组件、明信片、网页或商店文案中出现「石候 / Tidestone / 孤礁与石径 / 朱砂方印 / 读潮 / 潮笺」等生搬元素；主角永远是白瓷小羊「咩」与深靛釉陶小牛「哞」，以「初晴 · 云漫 · 暮合」三段连续天光云影推移表达时间。
@@ -106,3 +106,15 @@
 4. **播放画布 v3.0 像素级工艺、全应用衬线字阶韵律与薄荷青瓷留影卡片（对标 *Alto's Odyssey* × *Monument Valley 2* × *Things 3*）**：
    - 修复 iOS 与 Web 播放态下小羊「咩」因 `isPlaying || mieBlink < 0.35` 永久闭眼的缺陷，同步补齐德化白瓷侧耳玫瑰素胎、鎏金角高光、暖瓷腮红、`1.2px` 瞳孔高光点、远空三羽风鸟、受光芦苇金边与前景近景视差框景芦苇；
    - 将 `ResonanceCardExporter`（`1200x1540` 草甸留影与 `1080x1350` 声景卡）彻底从旧燕麦色/砖红与硬黑体迁移至磨石 BG5 沁透薄荷青瓷与夜窑深青衬线版式；全仓 `Localizable.xcstrings` 扩展至 676 键 100% 双语对齐，新增 `testPhaseIVAdaptivePolyphonySpecimenSeekingLiveActivitySyncAndCeladonKeepsakes` 验收断言。
+
+## 5. 五期工程：全生态盲区收口、小组件显式昼夜解析、夜灯盲操与官网实时多声部室内乐工坊（2026-12-10 完成）
+
+- [x] **桌面与待机小组件显式昼夜外观无损解析（`TidestoneModels.swift`、`TidestoneIntents.swift`、`ChimmoWidgetBundle.swift`）**：
+  - 新增 `appearanceModeRaw`（`auto | day | night`）与向后兼容解码器，实装 `resolvedWidgetIsNight(systemIsDark:)`：用户显式指定「白昼」或「夜间」时，深色壁纸下的桌面与 StandBy 组件严格锁定太阳或弯月，绝不再被系统暗色环境误强制为夜景；设定「跟随系统」时在后台挂起态亦能随 iOS 昼夜动态切换。
+- [x] **第二栏曲库、满屏静观与纯黑 OLED 琥珀夜灯精修（`AcousticLibraryView.swift`、`TidestoneFullScreenView.swift`、`NightLampTactileSheet.swift`）**：
+  - 曲库氛围行补齐三轨声学指纹（`MiniTrioBarsView`）与衬线副标，40 首完整室内乐目录行新增实时当前伴奏/收藏计数青瓷徽章，精选轻音乐行补齐「伴奏中」态、一键伴入天光声景与跨页收藏心形对称交互；
+  - 满屏静观底部青瓷控制坞在开启配乐时新增内联一键切曲键（`forward.end.fill`）及 VoiceOver 切曲动作；
+  - 纯黑 `#000000` OLED 琥珀夜灯全量统一为温润衬线字阶，并在底部新增低眩光盲操「自然声轮换」与「琴音开关 / 下一首切曲」琥珀胶囊，睡前无需退回白亮界面即可盲切风雨与室内乐。
+- [x] **官网在线多声部室内乐合成工坊与全站法务/文档薄荷青瓷统一（`docs/index.html`、`docs/privacy.html`、`docs/terms.html`、`docs/licenses.html`、`README.md`）**：
+  - `docs/index.html` 实装 Web Audio 实时多声部室内乐音序与选曲条（毛毡钢琴、大提琴与青瓷竖琴实时演奏《吉诺佩蒂》《德彪西·月光》《圣桑·天鹅》《雨滴前奏曲》《原创·青瓷薄雾》《原创·草坡长风》及「琴音关」），与手机模拟面板及 `1200x1540` 离线留影导出联动；
+  - `privacy.html`、`terms.html`、`licenses.html` 与 `README.md` 全量对齐磨石 BG5 沁透薄荷青瓷色系与 40 首完整室内乐口径，彻底肃清残余旧词与旧计数，并通过 14 道严苛工程验收门禁与 `testPhaseVWidgetExplicitAppearanceResolutionAndBackwardCompatibleDecoding` 单元测试。

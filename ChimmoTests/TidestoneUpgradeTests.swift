@@ -1040,4 +1040,54 @@ final class TidestoneUpgradeTests: XCTestCase {
         }
         #endif
     }
+
+    func testPhaseVWidgetExplicitAppearanceResolutionAndBackwardCompatibleDecoding() throws {
+        // 1. Explicit Day override wins even on dark wallpaper / dark host scheme; Explicit Night wins on light scheme; Auto follows host
+        let explicitDay = TidestoneSharedState(isNightAppearance: false, appearanceModeRaw: "day")
+        XCTAssertFalse(explicitDay.resolvedWidgetIsNight(systemIsDark: false))
+        XCTAssertFalse(explicitDay.resolvedWidgetIsNight(systemIsDark: true))
+
+        let explicitNight = TidestoneSharedState(isNightAppearance: true, appearanceModeRaw: "night")
+        XCTAssertTrue(explicitNight.resolvedWidgetIsNight(systemIsDark: false))
+        XCTAssertTrue(explicitNight.resolvedWidgetIsNight(systemIsDark: true))
+
+        let autoTheme = TidestoneSharedState(isNightAppearance: false, appearanceModeRaw: "auto")
+        XCTAssertFalse(autoTheme.resolvedWidgetIsNight(systemIsDark: false))
+        XCTAssertTrue(autoTheme.resolvedWidgetIsNight(systemIsDark: true))
+
+        let sanitizedInvalid = TidestoneSharedState(isNightAppearance: false, appearanceModeRaw: "unexpected_raw")
+        XCTAssertEqual(sanitizedInvalid.appearanceModeRaw, "auto")
+
+        // 2. Legacy v3.0 JSON payloads without `appearanceModeRaw` decode seamlessly without data loss
+        let legacyDayJSON = Data("""
+        {"mode":"focus","phase":"idle","focusMinutes":25,"restMinutes":5,"pomodoroCycleIndex":1,"totalPomodoroCycles":4,"completedTidesToday":1,"phaseDurationSeconds":1500,"pausedProgress":0,"manualScrubProgress":0.35,"washRawValue":"breezePink","bandRawValue":"alpha","isPlayingAudio":false,"isNightAppearance":false,"updatedAtEpoch":1800000000}
+        """.utf8)
+        let decodedLegacyDay = try JSONDecoder().decode(TidestoneSharedState.self, from: legacyDayJSON)
+        XCTAssertEqual(decodedLegacyDay.appearanceModeRaw, "auto")
+        XCTAssertEqual(decodedLegacyDay.manualScrubProgress, 0.35, accuracy: 0.001)
+
+        let legacyNightJSON = Data("""
+        {"mode":"whiteNoise","phase":"idle","focusMinutes":25,"restMinutes":5,"pomodoroCycleIndex":1,"totalPomodoroCycles":4,"completedTidesToday":0,"phaseDurationSeconds":1500,"pausedProgress":0,"manualScrubProgress":0.48,"washRawValue":"rainBrown","bandRawValue":"delta","isPlayingAudio":true,"isNightAppearance":true,"updatedAtEpoch":1800000100}
+        """.utf8)
+        let decodedLegacyNight = try JSONDecoder().decode(TidestoneSharedState.self, from: legacyNightJSON)
+        XCTAssertEqual(decodedLegacyNight.appearanceModeRaw, "night")
+        XCTAssertTrue(decodedLegacyNight.resolvedWidgetIsNight(systemIsDark: false))
+
+        // 3. ActivityKit ContentState preserves `appearanceModeRaw` across round-trip conversion
+        #if canImport(ActivityKit)
+        let contentDay = TidestoneActivityAttributes.ContentState(from: explicitDay)
+        XCTAssertEqual(contentDay.appearanceModeRaw, "day")
+        XCTAssertEqual(contentDay.asSharedState.appearanceModeRaw, "day")
+        XCTAssertFalse(contentDay.asSharedState.resolvedWidgetIsNight(systemIsDark: true))
+        #endif
+
+        // 4. All 12 circadian soundscape presets expose bounded finite 3-track acoustic balance signatures
+        XCTAssertEqual(ResonancePreset.all.count, 12)
+        for preset in ResonancePreset.all {
+            let sig = preset.trioSignature
+            XCTAssertTrue(sig.noise.isFinite && sig.noise >= 0.15 && sig.noise <= 0.98)
+            XCTAssertTrue(sig.wave.isFinite && sig.wave >= 0.15 && sig.wave <= 0.98)
+            XCTAssertTrue(sig.music.isFinite && sig.music >= 0.15 && sig.music <= 0.98)
+        }
+    }
 }
