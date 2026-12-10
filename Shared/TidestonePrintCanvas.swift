@@ -234,13 +234,13 @@ public enum MeadowSkylightScene {
 
         switch wash {
         case .rainBrown:
-            // 细雨 · 雨幕润坡: Misty slate-celadon rain sky & wet deep-emerald moss slopes
-            weight = 0.58
+            // 细雨 · 雨幕润坡: Misty slate-blue rain sky & wet deep-emerald moss slopes
+            weight = isNight ? 0.62 : 0.58
             target = isNight
                 ? Atmosphere(
-                    skyZenith: RGB(hex: 0x09161D),
-                    skyMid: RGB(hex: 0x142A35),
-                    skyHorizon: RGB(hex: 0x24424E),
+                    skyZenith: RGB(hex: 0x122634),
+                    skyMid: RGB(hex: 0x1C3849),
+                    skyHorizon: RGB(hex: 0x2B4E5E),
                     celestialCore: RGB(hex: 0xE4F0F4),
                     celestialHalo: RGB(hex: 0x7BA9BA),
                     cloudBody: RGB(hex: 0x1A313D),
@@ -275,13 +275,13 @@ public enum MeadowSkylightScene {
                 )
 
         case .streamWater:
-            // 溪流 · 清涧绕坡: Dew-fresh spring aqua sky & sunlit emerald-jade valley
-            weight = 0.56
+            // 溪流 · 清涧绕坡: Dew-fresh spring emerald-aqua sky & sunlit jade valley
+            weight = isNight ? 0.62 : 0.56
             target = isNight
                 ? Atmosphere(
-                    skyZenith: RGB(hex: 0x06191B),
-                    skyMid: RGB(hex: 0x0D3235),
-                    skyHorizon: RGB(hex: 0x194D50),
+                    skyZenith: RGB(hex: 0x042A21),
+                    skyMid: RGB(hex: 0x0C4238),
+                    skyHorizon: RGB(hex: 0x1A5C51),
                     celestialCore: RGB(hex: 0xEEFCF9),
                     celestialHalo: RGB(hex: 0x67D8CA),
                     cloudBody: RGB(hex: 0x14383B),
@@ -316,13 +316,13 @@ public enum MeadowSkylightScene {
                 )
 
         case .breezePink:
-            // 山风 · 长风拂苇: High-clarity highland azure sky & warm sunlit wind-swept reed hills
-            weight = 0.54
+            // 山风 · 长风拂苇: High-clarity highland azure-cobalt sky & wind-swept reed hills
+            weight = isNight ? 0.62 : 0.54
             target = isNight
                 ? Atmosphere(
-                    skyZenith: RGB(hex: 0x071620),
-                    skyMid: RGB(hex: 0x102B3A),
-                    skyHorizon: RGB(hex: 0x1E4554),
+                    skyZenith: RGB(hex: 0x071C3C),
+                    skyMid: RGB(hex: 0x113256),
+                    skyHorizon: RGB(hex: 0x1F4D6C),
                     celestialCore: RGB(hex: 0xF6FBF9),
                     celestialHalo: RGB(hex: 0x87D5DE),
                     cloudBody: RGB(hex: 0x173342),
@@ -357,13 +357,13 @@ public enum MeadowSkylightScene {
                 )
 
         case .distantThunder:
-            // 远雷 · 云低雷远: Deep twilight storm-indigo sky with warm amber horizon glow beneath heavy clouds
-            weight = 0.64
+            // 远雷 · 云低雷远: Deep twilight storm-plum sky with warm amber horizon glow beneath heavy clouds
+            weight = isNight ? 0.68 : 0.64
             target = isNight
                 ? Atmosphere(
-                    skyZenith: RGB(hex: 0x070B16),
-                    skyMid: RGB(hex: 0x141C30),
-                    skyHorizon: RGB(hex: 0x2F2B42),
+                    skyZenith: RGB(hex: 0x20112D),
+                    skyMid: RGB(hex: 0x2D1F40),
+                    skyHorizon: RGB(hex: 0x463554),
                     celestialCore: RGB(hex: 0xF5D9A6),
                     celestialHalo: RGB(hex: 0xC89258),
                     cloudBody: RGB(hex: 0x1B2238),
@@ -399,12 +399,12 @@ public enum MeadowSkylightScene {
 
         case .kilnOvertone:
             // 海浪 · 潮声漫湾: Coastal sea-breeze turquoise sky & warm sand-lit headland above a wide ocean bay
-            weight = 0.50
+            weight = isNight ? 0.56 : 0.50
             target = isNight
                 ? Atmosphere(
-                    skyZenith: RGB(hex: 0x06151C),
-                    skyMid: RGB(hex: 0x0E2B36),
-                    skyHorizon: RGB(hex: 0x1B4550),
+                    skyZenith: RGB(hex: 0x041218),
+                    skyMid: RGB(hex: 0x0C2935),
+                    skyHorizon: RGB(hex: 0x1A4450),
                     celestialCore: RGB(hex: 0xF7FAF4),
                     celestialHalo: RGB(hex: 0x78CFC8),
                     cloudBody: RGB(hex: 0x15313C),
@@ -440,12 +440,12 @@ public enum MeadowSkylightScene {
 
         case .mistWhite:
             // 白噪 · 云雾漫坡: Enveloping milk-porcelain fog sky & hushed soft-contrast celadon ridges
-            weight = 0.62
+            weight = isNight ? 0.66 : 0.62
             target = isNight
                 ? Atmosphere(
-                    skyZenith: RGB(hex: 0x0E1B1D),
-                    skyMid: RGB(hex: 0x1A2F32),
-                    skyHorizon: RGB(hex: 0x2B474A),
+                    skyZenith: RGB(hex: 0x223638),
+                    skyMid: RGB(hex: 0x304B4D),
+                    skyHorizon: RGB(hex: 0x426264),
                     celestialCore: RGB(hex: 0xF3F8F6),
                     celestialHalo: RGB(hex: 0x9BC7BF),
                     cloudBody: RGB(hex: 0x223B3E),

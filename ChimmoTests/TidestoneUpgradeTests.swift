@@ -1086,10 +1086,10 @@ final class TidestoneUpgradeTests: XCTestCase {
         vm.pauseTidestoneSession()
 
         // 2d. Chamber piece symmetric layer / unlayer (`+ 伴景` <-> `已伴入`)
-        let swan = try XCTUnwrap(SpecimenLibrary.all.first(where: { $0.specimenKey == "saint_saens_swan" }))
+        let swan = try XCTUnwrap(SpecimenLibrary.all.first(where: { $0.specimenKey == "swan" }))
         vm.setMusicLevel(0.0, autoStart: false)
         vm.toggleAmbientMusicSpecimen(swan, autoStart: true)
-        XCTAssertEqual(vm.selectedSpecimenKey, "saint_saens_swan")
+        XCTAssertEqual(vm.selectedSpecimenKey, "swan")
         XCTAssertGreaterThan(vm.musicLevel, 0.20)
         XCTAssertTrue(vm.isResonancePlaying)
 
