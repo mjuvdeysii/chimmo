@@ -28,9 +28,7 @@ public struct ResonanceRootView: View {
 
             AcousticLibraryView(vm: vm, palette: palette)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning {
-                        ResonanceMiniBarDock(vm: vm, palette: palette)
-                    }
+                    ResonanceMiniBarDock(vm: vm, palette: palette)
                 }
                 .tag(ResonanceTab.library)
                 .tabItem {
@@ -39,9 +37,7 @@ public struct ResonanceRootView: View {
 
             AtelierSettingsView(vm: vm, palette: palette)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning {
-                        ResonanceMiniBarDock(vm: vm, palette: palette)
-                    }
+                    ResonanceMiniBarDock(vm: vm, palette: palette)
                 }
                 .tag(ResonanceTab.atelier)
                 .tabItem {
@@ -124,27 +120,40 @@ private struct ResonanceMiniBarDock: View {
     }
 }
 
-/// Compact floating Mint-Celadon porcelain playback bar shown on Library and Atelier tabs.
+/// Persistent Apple-Music style Mint-Celadon porcelain mini-player shown on Library and Atelier tabs.
 private struct ResonanceMiniBar: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
 
-    private func formatMMSS(_ seconds: Double) -> String {
-        let s = max(0, Int(seconds.rounded()))
-        return String(format: "%d:%02d", s / 60, s % 60)
-    }
-
     var body: some View {
-        let seaAccent = palette.weatherAccent(for: vm.washKind)
-        let isPlaying = vm.isResonancePlaying || vm.isSpecimenPlaying
-        let progressFraction: Double? = {
-            if vm.isSpecimenPlaying, let spec = vm.activeSpecimen {
-                return max(0.0, min(1.0, vm.specimenElapsedSeconds / max(1.0, spec.totalDuration)))
+        let seaAccent = vm.isMusicLayerActive ? palette.celadonAccent : palette.weatherAccent(for: vm.washKind)
+        let isPlaying = vm.isAnyAudioPlaying
+        let musicActive = vm.isMusicLayerActive
+        let track = vm.activeTrackDocument
+
+        let artworkIcon: String = musicActive
+            ? (track.preferredVoice?.iconName ?? "music.note")
+            : vm.washKind.iconName
+
+        let titleText: String = musicActive
+            ? track.title
+            : vm.activeMasterTitle
+
+        let subtitleText: String = {
+            if !isPlaying {
+                let paused = String(localized: "player_paused_label", defaultValue: "已暂停")
+                if musicActive {
+                    return "\(paused) · \(track.composerBadgeLabel)"
+                }
+                return "\(paused) · \(vm.washKind.title)"
             }
-            if vm.tidestoneMode != .whiteNoise && (vm.tidestonePhase.isRunning || vm.tidestonePhase.isPaused) {
-                return max(0.0, min(1.0, vm.tidestoneEbbProgress))
+            if musicActive {
+                if vm.noiseLevel > 0.02 {
+                    return "\(track.composerBadgeLabel) · \(vm.washKind.title)"
+                }
+                return track.composerBadgeLabel
             }
-            return nil
+            return "\(String(localized: "player_pure_nature_badge", defaultValue: "纯自然白噪音")) · \(vm.washKind.title)"
         }()
 
         HStack(spacing: 8) {
@@ -154,106 +163,86 @@ private struct ResonanceMiniBar: View {
                 HStack(spacing: 11) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(seaAccent.opacity(palette.isNight ? 0.22 : 0.12))
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        seaAccent.opacity(palette.isNight ? 0.28 : 0.16),
+                                        seaAccent.opacity(palette.isNight ? 0.14 : 0.08)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    .strokeBorder(
+                                        LinearGradient(
+                                            colors: [
+                                                Color.white.opacity(palette.isNight ? 0.22 : 0.78),
+                                                seaAccent.opacity(0.24)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        ),
+                                        lineWidth: 0.85
+                                    )
+                            )
                             .frame(width: 38, height: 38)
-                        TidestoneThreeStonesGlyph(
-                            exposedCount: vm.currentTidestoneStage.exposedStoneCount,
-                            accent: seaAccent,
-                            submergedColor: palette.divider
-                        )
-                        .frame(width: 22, height: 17)
+
+                        Image(systemName: artworkIcon)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(seaAccent)
                     }
 
                     VStack(alignment: .leading, spacing: 2.5) {
-                        Text(vm.isSpecimenPlaying ? vm.activeMasterTitle : "\(vm.tidestoneStageHeadline) · \(vm.activeMasterTitle)")
+                        Text(titleText)
                             .font(ChimmoTypography.title(.subheadline, weight: .bold))
                             .foregroundStyle(palette.primaryInk)
                             .multilineTextAlignment(.leading)
                             .lineLimit(1)
 
-                        if vm.isSpecimenPlaying, let spec = vm.activeSpecimen {
-                            Text("\(spec.preferredVoice?.label ?? "室内乐") · \(formatMMSS(vm.specimenElapsedSeconds))/\(spec.formattedDurationLabel)")
-                                .font(ChimmoTypography.metricFixed(size: 11, weight: .semibold))
-                                .foregroundStyle(seaAccent)
-                                .lineLimit(1)
-                        } else {
-                            HStack(alignment: .center, spacing: 6) {
-                                MiniTrioBarsView(
-                                    noise: vm.noiseLevel,
-                                    wave: vm.effectiveWaveLevel,
-                                    music: vm.musicLevel,
-                                    noiseColor: seaAccent,
-                                    waveColor: palette.harmonyWash,
-                                    musicColor: palette.nightLampGold,
-                                    trackColor: palette.insetStageSurface,
-                                    barWidth: 3,
-                                    barHeight: 11,
-                                    barSpacing: 2.5
-                                )
-
-                                Text(vm.musicLevel > 0.02
-                                     ? "\(vm.tidestoneMode.shortTitle) · \(vm.currentAmbientSpecimen.shortDisplayTitle)"
-                                     : vm.tidestoneMode.title)
-                                    .font(ChimmoTypography.caption(.caption2, weight: .medium))
-                                    .foregroundStyle(palette.secondaryInk)
-                                    .lineLimit(1)
-                            }
-                        }
+                        Text(subtitleText)
+                            .font(ChimmoTypography.caption(.caption2, weight: .medium))
+                            .foregroundStyle(isPlaying ? seaAccent : palette.secondaryInk)
+                            .lineLimit(1)
                     }
                     Spacer(minLength: 2)
                 }
                 .frame(minHeight: ChimmoAffordance.minHitTarget)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
             .accessibilityLabel(String(localized: "minibar_jump_vo", defaultValue: "返回聆听页"))
-
-            if vm.isSpecimenPlaying {
-                Button {
-                    vm.cycleSpecimenAudition(step: -1)
-                } label: {
-                    Image(systemName: "backward.end.fill")
-                        .font(.system(size: 10.5, weight: .bold))
-                        .foregroundStyle(palette.primaryInk)
-                        .frame(width: 34, height: 34)
-                        .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: false, isCapsule: true)
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                .frame(minWidth: 34, minHeight: ChimmoAffordance.minHitTarget)
-                .accessibilityLabel(String(localized: "action_prev_track", defaultValue: "上一首"))
-
-                Button {
-                    vm.cycleSpecimenAudition(step: 1)
-                } label: {
-                    Image(systemName: "forward.end.fill")
-                        .font(.system(size: 10.5, weight: .bold))
-                        .foregroundStyle(seaAccent)
-                        .frame(width: 34, height: 34)
-                        .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: false, isCapsule: true)
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                .frame(minWidth: 34, minHeight: ChimmoAffordance.minHitTarget)
-                .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
-            }
+            .accessibilityValue("\(titleText)，\(subtitleText)")
 
             Button {
-                if vm.isSpecimenPlaying {
-                    vm.stopSpecimenPlayback()
-                } else {
-                    vm.toggleTidestoneSession()
-                }
+                vm.togglePrimaryPlayback()
             } label: {
                 Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(palette.contrastInkOnAccent)
-                    .frame(width: 40, height: 40)
+                    .offset(x: isPlaying ? 0 : 0.8)
+                    .frame(width: 38, height: 38)
                     .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: true, isCapsule: true)
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.3))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
             .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
             .accessibilityLabel(isPlaying
                                 ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
                                 : String(localized: "action_play_sound", defaultValue: "开始播放"))
+
+            Button {
+                vm.playNextTrack(autoPlay: true)
+            } label: {
+                Image(systemName: "forward.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(palette.primaryInk)
+                    .frame(width: 36, height: 36)
+                    .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: false, isCapsule: true)
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+            .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
         }
         .padding(.leading, 10)
         .padding(.trailing, 8)
@@ -268,17 +257,45 @@ private struct ResonanceMiniBar: View {
                             .strokeBorder(seaAccent.opacity(palette.isNight ? 0.32 : 0.24), lineWidth: 1.1)
                     )
 
-                if let frac = progressFraction {
+                if musicActive {
+                    MiniBarProgressLine(clock: vm.playbackClock, accent: seaAccent)
+                } else if vm.isTimedFocusActive {
                     GeometryReader { geo in
                         let innerW = max(12, geo.size.width - 48)
+                        let frac = max(0.0, min(1.0, vm.tidestoneEbbProgress))
                         Capsule()
                             .fill(seaAccent.opacity(0.80))
-                            .frame(width: max(8, innerW * CGFloat(frac)), height: 2.4)
-                            .offset(x: 24, y: geo.size.height - 3.4)
+                            .frame(width: max(8, innerW * CGFloat(frac)), height: 2.5)
+                            .offset(x: 24, y: geo.size.height - 3.5)
                     }
                     .allowsHitTesting(false)
                 }
             }
         }
+    }
+}
+
+/// Isolated 1Hz progress bar observer so only this 2.5pt hairline ticks every second without redrawing ResonanceRootView.
+private struct MiniBarProgressLine: View {
+    @ObservedObject var clock: TrackPlaybackClock
+    let accent: Color
+
+    var body: some View {
+        let total = max(1.0, clock.totalDuration)
+        let frac = max(0.0, min(1.0, clock.elapsedSeconds / total))
+
+        GeometryReader { geo in
+            let innerW = max(12, geo.size.width - 48)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(accent.opacity(0.14))
+                    .frame(width: innerW, height: 2.5)
+                Capsule()
+                    .fill(accent.opacity(0.86))
+                    .frame(width: max(6, innerW * CGFloat(frac)), height: 2.5)
+            }
+            .offset(x: 24, y: geo.size.height - 3.5)
+        }
+        .allowsHitTesting(false)
     }
 }

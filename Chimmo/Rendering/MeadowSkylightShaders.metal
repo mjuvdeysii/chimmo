@@ -141,6 +141,26 @@ static inline float gradNoise2D(float2 p) {
     return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 0.5 + 0.5;
 }
 
+static inline float fbm2(float2 p) {
+    const float2x2 rot = float2x2(0.80, -0.60, 0.60, 0.80);
+    float sum = 0.65 * gradNoise2D(p);
+    p = rot * p * 2.03 + float2(17.1, 31.7);
+    sum += 0.325 * gradNoise2D(p);
+    return sum;
+}
+
+static inline float fbm3(float2 p) {
+    const float2x2 rot = float2x2(0.80, -0.60, 0.60, 0.80);
+    float sum = 0.0;
+    float amp = 0.56;
+    for (int i = 0; i < 3; ++i) {
+        sum += amp * gradNoise2D(p);
+        p = rot * p * 2.03 + float2(17.1, 31.7);
+        amp *= 0.50;
+    }
+    return sum;
+}
+
 static inline float fbm4(float2 p) {
     const float2x2 rot = float2x2(0.80, -0.60, 0.60, 0.80);
     float sum = 0.0;
@@ -149,18 +169,6 @@ static inline float fbm4(float2 p) {
         sum += amp * gradNoise2D(p);
         p = rot * p * 2.03 + float2(17.1, 31.7);
         amp *= 0.50;
-    }
-    return sum;
-}
-
-static inline float fbm5(float2 p) {
-    const float2x2 rot = float2x2(0.80, -0.60, 0.60, 0.80);
-    float sum = 0.0;
-    float amp = 0.51;
-    for (int i = 0; i < 5; ++i) {
-        sum += amp * gradNoise2D(p);
-        p = rot * p * 2.02 + float2(13.7, 29.3);
-        amp *= 0.49;
     }
     return sum;
 }
@@ -224,15 +232,17 @@ static inline float sampleCloudDensity(
 ) {
     // Keep OLED top zenith completely cloud-free
     float oledGate = (isOled > 0.5) ? smoothstep(0.14, 0.30, uv.y) : 1.0;
+    if (oledGate <= 0.001) return 0.0;
+
+    float baseLine = 0.44 + wThunder * 0.04 + wRain * 0.02;
+    if (uv.y >= baseLine) return 0.0;
 
     float speed = 0.007 + wBreeze * 0.011 + wThunder * 0.006;
     float drift = t * speed + progress * 0.16;
 
-    // Layer 1: Sculptural towering Miyazaki/Shinkai cumulus banks (flat shadowed bases, billowy sunlit cauliflower crowns!)
-    float baseLine = 0.44 + wThunder * 0.04 + wRain * 0.02;
+    // Layer 1: Sculptural towering Miyazaki/Shinkai cumulus banks (flat shadowed bases, billowy sunlit cauliflower crowns)
     float topLine  = 0.05 - wThunder * 0.02;
     float altFrac = clamp((baseLine - uv.y) / max(baseLine - topLine, 0.10), 0.0, 1.0);
-    // Crisp flat cloud base transitioning into soaring domed cumulus crowns
     float verticalProfile = smoothstep(0.0, 0.14, altFrac) * smoothstep(1.0, 0.18, altFrac);
 
     // Macro cumulus bank composition: dramatic sweeping towers flanking left & right sky with breathable open clear sky around sun/moon
@@ -241,28 +251,30 @@ static inline float sampleCloudDensity(
 
     float2 q = float2(uv.x * 2.35 - drift, uv.y * 4.15);
     float2 warp = float2(
-        fbm4(q * 0.85 + float2(1.4, 3.2)) - 0.5,
-        fbm4(q * 0.85 + float2(5.7, 1.1)) - 0.5
+        gradNoise2D(q * 0.85 + float2(1.4, 3.2)) - 0.5,
+        gradNoise2D(q * 0.85 + float2(5.7, 1.1)) - 0.5
     );
-    float billow = fbm5(q + warp * 0.76);
+    float billow = fbm3(q + warp * 0.72);
     // Crisp billowing cauliflower lobes crowning the upper cumulus edge
-    float puff1 = gradNoise2D(float2(uv.x * 6.2 - drift * 1.15, uv.y * 9.5 + 1.2));
-    float puff2 = gradNoise2D(float2(uv.x * 12.4 - drift * 1.30, uv.y * 17.5 + 4.3));
-    float cauliflower = (puff1 * 0.24 + puff2 * 0.11) * smoothstep(0.10, 0.72, altFrac);
+    float puff1 = gradNoise2D(float2(uv.x * 6.8 - drift * 1.15, uv.y * 10.5 + 1.2));
+    float cauliflower = (puff1 * 0.31) * smoothstep(0.10, 0.72, altFrac);
 
-    float cloudRaw = billow * 0.82 + cauliflower + (macroBank - 0.5) * 0.24;
+    float cloudRaw = billow * 0.84 + cauliflower + (macroBank - 0.5) * 0.24;
 
-    // Crisp sculptural threshold so daytime cumulus clouds have unmistakable 3D form & towering silhouettes!
+    // Crisp sculptural threshold so daytime cumulus clouds have unmistakable 3D form & towering silhouettes
     float threshold = 0.46 - wRain * 0.10 - wThunder * 0.13 - wMist * 0.04 + isOled * 0.18;
     float edgeSoft  = mix(0.105, 0.18, wMist + wRain * 0.45);
     float cumulus = smoothstep(threshold, threshold + edgeSoft, cloudRaw) * verticalProfile;
 
     // Layer 2: High sweeping wind-combed cirrus filaments catching sunlit altitude sheen
+    float cirrus = 0.0;
     float highMask = smoothstep(0.35, 0.12, uv.y) * smoothstep(0.01, 0.09, uv.y);
-    float2 qc = float2(uv.x * 3.1 - drift * 1.55, uv.y * 12.0);
-    float nCirrus = fbm4(qc + float2(fbm4(qc * 0.55) * 1.15, 0.0));
     float cirrusAmt = (0.44 + wBreeze * 0.36) * (1.0 - wThunder * 0.65) * (1.0 - isOled * 0.88);
-    float cirrus = smoothstep(0.50, 0.74, nCirrus) * highMask * cirrusAmt;
+    if (highMask > 0.001 && cirrusAmt > 0.01) {
+        float2 qc = float2(uv.x * 3.1 - drift * 1.55, uv.y * 12.0);
+        float nCirrus = fbm2(qc + float2(warp.x * 0.95, 0.0));
+        cirrus = smoothstep(0.50, 0.74, nCirrus) * highMask * cirrusAmt;
+    }
 
     return clamp((cumulus * (0.96 + wThunder * 0.10) + cirrus) * oledGate, 0.0, 1.0);
 }
@@ -299,7 +311,7 @@ static inline float sdCurvedHorn(float3 p, float3 p0, float3 p1, float3 p2, floa
     float d = 1e5;
     float3 prev = p0;
     float prevR = r0;
-    const int SEGS = 6;
+    const int SEGS = 4;
     for (int i = 1; i <= SEGS; ++i) {
         float t = float(i) / float(SEGS);
         float omt = 1.0 - t;
@@ -461,27 +473,15 @@ static inline float3 calcMouNormal(float3 p, float breath) {
 }
 
 static inline float calcMieAO(float3 p, float3 n, float breath) {
-    float occ = 0.0;
-    float sca = 1.0;
-    for (int i = 1; i <= 3; ++i) {
-        float h = 0.045 * float(i);
-        float d = evalMieSDF(p + n * h, breath).dist;
-        occ += max(0.0, (h - d)) * sca;
-        sca *= 0.65;
-    }
-    return clamp(1.0 - occ * 2.0, 0.42, 1.0);
+    const float h = 0.065;
+    float d = evalMieSDF(p + n * h, breath).dist;
+    return clamp(1.0 - max(0.0, h - d) * 5.2, 0.45, 1.0);
 }
 
 static inline float calcMouAO(float3 p, float3 n, float breath) {
-    float occ = 0.0;
-    float sca = 1.0;
-    for (int i = 1; i <= 3; ++i) {
-        float h = 0.045 * float(i);
-        float d = evalMouSDF(p + n * h, breath).dist;
-        occ += max(0.0, (h - d)) * sca;
-        sca *= 0.65;
-    }
-    return clamp(1.0 - occ * 2.0, 0.42, 1.0);
+    const float h = 0.065;
+    float d = evalMouSDF(p + n * h, breath).dist;
+    return clamp(1.0 - max(0.0, h - d) * 5.2, 0.45, 1.0);
 }
 
 static inline float sdArc2D(float2 p, float r, float halfAngle) {
@@ -518,53 +518,53 @@ static inline float3 shadePorcelainCharacter(
     float3 sssTint = srgbToLinear(float3(1.0, 0.90, 0.76));
 
     if (matID == 1) {
-        // Dehua White-Celadon Porcelain Wool ("德化白瓷")
-        albedo = srgbToLinear(mix(float3(0.992, 0.996, 0.990), float3(0.84, 0.93, 0.91), isNight * 0.42));
-        roughness = 0.28;
-        clearcoat = 0.82;
-        sssAmount = 0.44;
+        // Dehua White-Celadon Porcelain Wool ("德化白瓷", creamy ivory porcelain with rich 3D shading, zero clipping)
+        albedo = srgbToLinear(mix(float3(0.925, 0.945, 0.915), float3(0.78, 0.855, 0.835), isNight * 0.45));
+        roughness = 0.30;
+        clearcoat = 0.54;
+        sssAmount = 0.40;
     } else if (matID == 2) {
         // Mie Satin Porcelain Face
-        albedo = srgbToLinear(mix(float3(0.975, 0.985, 0.976), float3(0.81, 0.90, 0.88), isNight * 0.42));
-        roughness = 0.24;
-        clearcoat = 0.68;
-        sssAmount = 0.38;
+        albedo = srgbToLinear(mix(float3(0.905, 0.928, 0.902), float3(0.75, 0.83, 0.81), isNight * 0.45));
+        roughness = 0.28;
+        clearcoat = 0.46;
+        sssAmount = 0.36;
     } else if (matID == 3) {
         // Translucent Rose-Porcelain Inner Ear
-        albedo = srgbToLinear(mix(float3(0.94, 0.77, 0.73), float3(0.68, 0.55, 0.55), isNight * 0.48));
-        roughness = 0.32;
-        clearcoat = 0.45;
-        sssAmount = 0.52;
+        albedo = srgbToLinear(mix(float3(0.89, 0.71, 0.67), float3(0.64, 0.51, 0.51), isNight * 0.48));
+        roughness = 0.34;
+        clearcoat = 0.38;
+        sssAmount = 0.45;
         sssTint = srgbToLinear(float3(1.0, 0.74, 0.68));
     } else if (matID == 4) {
         // Mie Warm Honey-Gold Ceramic Horns (AppIcon-Light/Dark warm amber glaze)
-        albedo = srgbToLinear(float3(0.92, 0.65, 0.30));
-        roughness = 0.18;
-        clearcoat = 0.95;
-        sssAmount = 0.26;
+        albedo = srgbToLinear(float3(0.89, 0.61, 0.27));
+        roughness = 0.22;
+        clearcoat = 0.72;
+        sssAmount = 0.24;
         sssTint = srgbToLinear(float3(1.0, 0.78, 0.42));
     } else if (matID == 5 || matID == 8) {
         // Mou Deep Slate-Indigo Kiln-Glaze Ceramic ("青花霁蓝窑变瓷")
         float zenithGrad = smoothstep(-0.45, 0.48, localP.y);
-        float3 botHex = srgbToLinear(float3(0.16, 0.26, 0.39));
-        float3 topHex = srgbToLinear(float3(0.38, 0.52, 0.69));
+        float3 botHex = srgbToLinear(float3(0.14, 0.23, 0.37));
+        float3 topHex = srgbToLinear(float3(0.32, 0.47, 0.63));
         albedo = mix(botHex, topHex, zenithGrad);
-        roughness = 0.15;
-        clearcoat = 1.00;
-        sssAmount = 0.12;
+        roughness = 0.24;
+        clearcoat = 0.58;
+        sssAmount = 0.10;
         sssTint = srgbToLinear(float3(0.55, 0.78, 0.88));
     } else if (matID == 6) {
         // Mou Luminous Milk-Porcelain Muzzle
-        albedo = srgbToLinear(mix(float3(0.980, 0.992, 0.986), float3(0.83, 0.91, 0.90), isNight * 0.42));
-        roughness = 0.22;
-        clearcoat = 0.74;
-        sssAmount = 0.34;
+        albedo = srgbToLinear(mix(float3(0.91, 0.935, 0.91), float3(0.76, 0.84, 0.82), isNight * 0.45));
+        roughness = 0.28;
+        clearcoat = 0.44;
+        sssAmount = 0.32;
     } else {
         // Mou Slender Ivory-Porcelain Crescent Horns (matID == 7)
-        albedo = srgbToLinear(float3(0.98, 0.995, 0.99));
-        roughness = 0.17;
-        clearcoat = 0.90;
-        sssAmount = 0.30;
+        albedo = srgbToLinear(float3(0.92, 0.945, 0.925));
+        roughness = 0.22;
+        clearcoat = 0.56;
+        sssAmount = 0.26;
     }
 
     // OLED Amber harmonic palette override
@@ -584,8 +584,8 @@ static inline float3 shadePorcelainCharacter(
     // Mie Facial Features (gracefully spaced, expressive obsidian porcelain eyes + rosy cheeks + serene smile)
     if (matID == 2 && localP.z > 0.18) {
         float2 cheekD = float2(abs(localP.x) - 0.215, localP.y + 0.048) / float2(0.088, 0.052);
-        float blush = exp(-dot(cheekD, cheekD) * 1.6) * mix(0.26, 0.14, isNight) * (1.0 - isOled * 0.72);
-        albedo = mix(albedo, srgbToLinear(float3(0.96, 0.64, 0.58)), blush);
+        float blush = exp(-dot(cheekD, cheekD) * 1.6) * mix(0.30, 0.16, isNight) * (1.0 - isOled * 0.72);
+        albedo = mix(albedo, srgbToLinear(float3(0.92, 0.56, 0.50)), blush);
 
         float2 ep = float2(abs(localP.x) - 0.148, localP.y - 0.025);
         if (blink < 0.38) {
@@ -603,14 +603,14 @@ static inline float3 shadePorcelainCharacter(
                 float c1 = 1.0 - smoothstep(0.013, 0.021, length(rawEp - float2(-0.017, 0.018)));
                 float c2 = 1.0 - smoothstep(0.005, 0.011, length(rawEp - float2( 0.017, -0.016)));
                 if (c1 > 0.25 || c2 > 0.35) isCatchlight = true;
-                albedo = mix(albedo, float3(1.18), max(c1 * 0.96, c2 * 0.45) * eyeM);
+                albedo = mix(albedo, float3(1.05), max(c1 * 0.96, c2 * 0.45) * eyeM);
             }
         }
 
         // Delicate serene smile curve
         float dSmile = sdArc2D(float2(localP.x, -(localP.y + 0.036)), 0.050, 0.72);
         float smileM = 1.0 - smoothstep(0.006, 0.014, dSmile);
-        albedo = mix(albedo, srgbToLinear(float3(0.32, 0.42, 0.40)), smileM * 0.56);
+        albedo = mix(albedo, srgbToLinear(float3(0.26, 0.36, 0.34)), smileM * 0.65);
     }
 
     // Mou Facial Features
@@ -649,27 +649,27 @@ static inline float3 shadePorcelainCharacter(
     }
 
     if (isCatchlight) {
-        return mix(float3(1.18), celCoreLin * 1.18, isOled * 0.8);
+        return mix(float3(1.04), celCoreLin * 1.04, isOled * 0.8);
     }
 
-    roughness = mix(roughness, roughness * 0.55, wetness * 0.7);
-    clearcoat = clamp(clearcoat + wetness * 0.25, 0.0, 1.15);
+    roughness = mix(roughness, roughness * 0.62, wetness * 0.7);
+    clearcoat = clamp(clearcoat + wetness * 0.18, 0.0, 0.92);
 
-    // 1. Wrapped Diffuse Key Light from live Sun / Moon
+    // 1. Energy-Conserving Wrapped Diffuse Key Light from live Sun / Moon
     float NdotL = dot(N, L);
     float wrapDiff = clamp((NdotL + 0.40) / 1.40, 0.0, 1.0);
-    float3 keyColor = mix(celCoreLin, celHaloLin, 0.20) * mix(1.06, 0.74, isNight) * (1.0 - isOled * 0.22);
-    keyColor += srgbToLinear(float3(1.0, 0.76, 0.46)) * lightningPulse * 0.48;
+    float3 keyColor = mix(celCoreLin, celHaloLin, 0.22) * mix(0.84, 0.66, isNight) * (1.0 - isOled * 0.22);
+    keyColor += srgbToLinear(float3(1.0, 0.76, 0.46)) * lightningPulse * 0.40;
 
     // 2. Warm Porcelain Subsurface Scattering
     float sssBack = pow(clamp(dot(V, -L) * 0.5 + 0.5, 0.0, 1.0), 2.2) * (1.0 - abs(NdotL)) * 0.52;
     float sssWrap = smoothstep(-0.45, 0.45, NdotL) * (1.0 - smoothstep(0.05, 0.85, NdotL));
-    float3 sss = sssTint * keyColor * (sssWrap * 0.30 + sssBack * 0.26) * sssAmount;
+    float3 sss = sssTint * keyColor * (sssWrap * 0.20 + sssBack * 0.18) * sssAmount;
 
     // 3. Hemisphere Environment Ambient (Sky overhead + Lush Meadow bounce underneath)
     float up = N.y * 0.5 + 0.5;
     float3 skyAmb = mix(skyHorizonLin, skyZenithLin, 0.42);
-    float3 ambient = mix(meadowBounceLin * 0.78, skyAmb * 0.90 + float3(0.06), up) * mix(0.60, 0.44, isNight);
+    float3 ambient = mix(meadowBounceLin * 0.68, skyAmb * 0.76 + float3(0.035), up) * mix(0.49, 0.38, isNight);
     if (isOled > 0.5) {
         ambient = srgbToLinear(float3(0.18, 0.11, 0.04)) * mix(0.28, 0.55, up);
     }
@@ -680,12 +680,12 @@ static inline float3 shadePorcelainCharacter(
     float NdotH = clamp(dot(N, H), 0.0, 1.0);
 
     float fresnel = 0.045 + 0.955 * pow(1.0 - NdotV, 4.2);
-    float specBroad = pow(NdotH, mix(14.0, 48.0, 1.0 - roughness)) * (0.26 + clearcoat * 0.20);
-    float specSharp = pow(NdotH, mix(68.0, 190.0, clamp(clearcoat, 0.0, 1.0))) * (0.44 * clearcoat);
+    float specBroad = pow(NdotH, mix(14.0, 48.0, 1.0 - roughness)) * (0.12 + clearcoat * 0.10);
+    float specSharp = pow(NdotH, mix(68.0, 190.0, clamp(clearcoat, 0.0, 1.0))) * (0.17 * clearcoat);
 
     float3 Lsky = normalize(float3(-0.48, 0.72, 0.50));
     float3 Hsky = normalize(Lsky + V);
-    float skyGlaze = pow(clamp(dot(N, Hsky), 0.0, 1.0), 28.0) * clearcoat * mix(0.30, 0.24, isNight);
+    float skyGlaze = pow(clamp(dot(N, Hsky), 0.0, 1.0), 28.0) * clearcoat * mix(0.09, 0.09, isNight);
 
     float3 R = reflect(-V, N);
     float3 envRefl = mix(meadowBounceLin * 0.45, mix(skyHorizonLin, celCoreLin, 0.35), smoothstep(-0.15, 0.65, R.y));
@@ -693,20 +693,23 @@ static inline float3 shadePorcelainCharacter(
         envRefl = srgbToLinear(float3(0.82, 0.52, 0.18)) * smoothstep(0.0, 0.75, R.y) * 0.38;
     }
 
-    float3 specColor = keyColor * (specBroad + specSharp) + mix(skyZenithLin, float3(1.0), 0.65) * skyGlaze * (1.0 - isOled * 0.65);
+    float3 specColor = keyColor * (specBroad + specSharp) + mix(skyZenithLin, float3(1.0), 0.55) * skyGlaze * (1.0 - isOled * 0.65);
     if (isEyePixel) specColor *= 1.35;
 
     // 5. Delicate Back-Rim Light
     float rim = pow(1.0 - NdotV, 3.0) * smoothstep(-0.35, 0.65, dot(N, normalize(float3(L.x, 0.65, -0.35))));
-    float3 rimLight = mix(celCoreLin, skyHorizonLin, 0.30) * rim * mix(0.38, 0.48, isNight) * (1.0 - isOled * 0.45);
+    float3 rimLight = mix(celCoreLin, skyHorizonLin, 0.30) * rim * mix(0.18, 0.28, isNight) * (1.0 - isOled * 0.45);
 
-    float3 col = albedo * (ambient * ao + keyColor * wrapDiff * mix(0.78, 1.0, ao))
+    float3 col = albedo * (ambient * ao + keyColor * wrapDiff * mix(0.76, 1.0, ao))
                + sss * ao
                + specColor * mix(0.68, 1.0, ao)
-               + envRefl * fresnel * clearcoat * mix(0.44, 0.52, isNight) * ao
+               + envRefl * fresnel * clearcoat * mix(0.19, 0.26, isNight) * ao
                + rimLight;
 
-    return max(col, float3(0.0));
+    // Gentle soft-shoulder porcelain highlight compression preventing clipped flat white without muddying ivory tones
+    col = max(col, float3(0.0));
+    col = col / (1.0 + col * 0.08);
+    return col;
 }
 
 // Raymarch Mie or Mou inside tight bounding box with silky sub-pixel silhouette AA
@@ -740,22 +743,29 @@ static inline float4 raymarchCharacter(
     float3 ro = float3(localXY.x * 0.88, localXY.y * 0.88 + 0.08, 3.2);
     float3 rd = normalize(float3(localXY.x * 0.12, localXY.y * 0.12 - 0.05, -1.0));
 
-    float t = 1.65;
-    float tMax = 4.65;
+    // Analytical bounding-sphere reject before raymarching (zero wasted march steps outside silhouette sphere)
+    float bSph = dot(ro, rd);
+    float cSph = dot(ro, ro) - (isMie ? 0.92 : 1.04);
+    float discSph = bSph * bSph - cSph;
+    if (discSph < 0.0) return float4(0.0);
+    float sqrtDisc = sqrt(discSph);
+
+    float t = max(1.65, -bSph - sqrtDisc);
+    float tMax = min(4.65, -bSph + sqrtDisc);
     float hitT = -1.0;
     int hitMat = 0;
     float3 hitLocalP = float3(0.0);
 
-    for (int i = 0; i < 36; ++i) {
+    for (int i = 0; i < 22; ++i) {
         float3 p = ro + rd * t;
         DuoHit h = isMie ? evalMieSDF(p, breath) : evalMouSDF(p, breath);
-        if (h.dist < 0.0012) {
+        if (h.dist < 0.0018) {
             hitT = t;
             hitMat = h.matID;
             hitLocalP = h.localP;
             break;
         }
-        t += h.dist * 0.92;
+        t += h.dist * 0.95;
         if (t > tMax) break;
     }
 
@@ -800,6 +810,7 @@ static inline void evalAlpineBrook(float flowS, float aspect, thread float &cent
 
 static inline float4 evaluateGrassStratum(
     float2 uv,
+    float hillV,
     float aspect,
     float t,
     float isPlaying,
@@ -812,6 +823,7 @@ static inline float4 evaluateGrassStratum(
     float layerSeed,
     float colCount,
     float depthOffsetV,
+    float depthSpreadV,
     float heightScale,
     float widthScale,
     float duoAnchorU,
@@ -827,9 +839,8 @@ static inline float4 evaluateGrassStratum(
     float2 celestialUV,
     float pxY
 ) {
-    float hillV = foreMeadowV(uv.x);
     float rootEstimate = hillV + depthOffsetV;
-    if (uv.y < rootEstimate - heightScale * 1.65 || uv.y > rootEstimate + 0.090) {
+    if (uv.y < rootEstimate - heightScale * 1.65 - depthSpreadV * 0.5 || uv.y > rootEstimate + depthSpreadV * 0.65 + 0.075) {
         return float4(0.0);
     }
 
@@ -839,35 +850,35 @@ static inline float4 evaluateGrassStratum(
     float3 premulRGB = float3(0.0);
     float accumA = 0.0;
 
-    float streamStartY = midHillV(0.35);
+    float streamStartY = (wStream > 0.20) ? midHillV(0.35) : 1.0;
 
-    for (int dc = -2; dc <= 2; ++dc) {
+    for (int dc = -1; dc <= 1; ++dc) {
         float cIdx = baseCol + float(dc);
         float2 rnd = hash22(float2(cIdx, layerSeed * 19.37));
         float rnd3 = hash12(float2(cIdx * 1.73, layerSeed * 43.11));
 
-        // Organic irregular clumping density so grass grows in natural wild tufts rather than evenly-spaced needles!
+        // Organic irregular clumping density so grass grows in natural wild tufts rather than evenly-spaced needles
         float clumpU = (cIdx + 0.06 + rnd.x * 0.88) / colCount;
         if (clumpU < -0.02 || clumpU > 1.02) continue;
 
         float clumpField = gradNoise2D(float2(clumpU * 11.5 + layerSeed * 2.7, layerSeed * 5.3));
-        // Skip ~22% of cells in open pockets so dense tufts contrast organically with velvety sunlit meadow clearings
-        if (clumpField < 0.28 && rnd3 < 0.52) continue;
+        // Skip only sparse open pockets so 3 lush strata deliver full velvety Miyazaki meadow richness
+        if (clumpField < 0.20 && rnd3 < 0.36) continue;
 
         float inDuo = exp(-pow((clumpU - duoAnchorU) / max(duoHalfSpanU, 0.055), 2.0));
-        float clumpBoost = smoothstep(0.25, 0.82, clumpField);
+        float clumpBoost = smoothstep(0.22, 0.80, clumpField);
 
-        // Evaluate a natural 2-blade organic fanning tuft inside each clump!
+        // Evaluate a natural 2-blade organic fanning tuft inside each clump
         for (int sub = 0; sub < 2; ++sub) {
             float subF = float(sub);
             float2 sRnd = (sub == 0) ? rnd : hash22(float2(cIdx * 3.11 + 17.0, layerSeed * 29.7));
             float sRnd3 = (sub == 0) ? rnd3 : hash12(float2(cIdx * 5.23 + 9.0, layerSeed * 61.3));
-            // Secondary tuft blade appears in lush clusters
-            if (sub == 1 && clumpField < 0.38 && sRnd3 < 0.45) continue;
+            // Secondary tuft blade fills out clusters organically
+            if (sub == 1 && clumpField < 0.26 && sRnd3 < 0.30) continue;
 
             float rootU = clumpU + (subF * 2.0 - 1.0) * (0.0022 + sRnd.x * 0.0038) / max(aspect, 0.6);
             float baseHillV = foreMeadowV(rootU);
-            float rootV = baseHillV + depthOffsetV + (sRnd.y - 0.5) * 0.042 + (isForeground ? inDuo * 0.044 : 0.0);
+            float rootV = baseHillV + depthOffsetV + (sRnd.y - 0.5) * depthSpreadV + (isForeground ? inDuo * 0.044 : 0.0);
 
             // Organic alpine brook bankside integration: keep inner channel clear, let lush bankside tufts overhang the mossy edges!
             float nearBrookBank = 0.0;
@@ -1025,86 +1036,97 @@ fragment float4 meadowSkylightFragment(
     float stormCycle2 = pow(max(0.0, sin(t * 0.58 + 0.12)), 14.0) * 0.55;
     float lightningPulse = wThunder * mix(0.26, 0.14 + (stormCycle1 + stormCycle2) * 0.85, isPlaying);
 
-    // =========================================================================
-    // 1. PHYSICAL RAYLEIGH + MIE ATMOSPHERIC SKY
-    // =========================================================================
-    float skyT1 = smoothstep(0.0, 0.44, uv.y);
-    float skyT2 = smoothstep(0.32, 0.72, uv.y);
-    // Slightly deeper crisp daytime zenith azure-celadon so sunlit cream cumulus crowns POP with Shinkai clarity!
-    float3 richSkyZenith = skyZenithLin * mix(0.84, 1.0, isNight) + srgbToLinear(float3(0.0, 0.04, 0.06)) * (1.0 - isNight) * (1.0 - wMist * 0.85) * (1.0 - wThunder * 0.8);
-    float3 skyCol = mix(richSkyZenith, skyMidLin * mix(0.94, 1.0, isNight), skyT1);
-    skyCol = mix(skyCol, skyHorizLin, skyT2);
+    // Precompute analytical prairie ridges once per fragment for lossless opaque early-out
+    float farV = farMountainV(uv.x);
+    float midV = midHillV(uv.x);
+    float clampedU = clamp(uv.x, 0.0, 1.0);
+    float footV = 0.48 * farV + 0.52 * midV
+                + 0.012 * sin(clampedU * 3.14159265 * 2.6 + 0.7)
+                + (gradNoise2D(float2(clampedU * 5.8 + 3.4, 8.2)) - 0.5) * 0.014;
+    float foreV = foreMeadowV(uv.x);
+    float aaHill = pxY * 1.6;
+
+    bool skyVisible = (uv.y <= farV + aaHill * 2.5);
+    bool behindMid  = (uv.y <= midV + aaHill * 2.5);
+    bool behindFore = (uv.y <= foreV + aaHill * 2.5);
 
     float2 celUV = u.celestialUV;
-    float2 dCelIso = (uv - celUV) * float2(aspect, 1.0);
-    float celDist = length(dCelIso);
-
-    // Warm/luminous horizon Mie scattering glow beneath sun/moon
-    float horizScatter = exp(-pow((uv.x - celUV.x) * aspect * 1.10, 2.0))
-                       * exp(-pow((uv.y - 0.50) * 3.2, 2.0));
-    skyCol += celHaloLin * horizScatter * mix(0.34, 0.16, isNight) * (1.0 - isOled * 0.85);
-
-    // Multi-lobe atmospheric solar/lunar Mie aureole
-    float celestialVeil = 1.0 - wRain * 0.24 - wThunder * 0.30 - wMist * 0.10;
-    float mieWide  = exp(-celDist * mix(2.3, 3.0, isNight)) * mix(0.38, 0.22, isNight);
-    float mieTight = exp(-celDist * 7.8) * mix(0.56, 0.30, isNight);
-    skyCol += (celHaloLin * mieWide + celCoreLin * mieTight) * celestialVeil * (1.0 - isOled * 0.62);
-
-    // Strict OLED Amber #000000 zenith guarantee (top 9% fades cleanly to zero)
     float oledZenithGate = (isOled > 0.5) ? smoothstep(0.08, 0.24, uv.y) : 1.0;
-    if (isOled > 0.5) {
-        skyCol *= oledZenithGate;
-    }
 
     // =========================================================================
-    // 2. PINPOINT ANTI-ALIASED MULTI-MAGNITUDE STARS & NOCTURNAL STARDUST
+    // 1–5. SKY, STARS, SUN/MOON, VOLUMETRIC CLOUDS, GOD RAYS & BIRDS (EARLY-OUT)
     // =========================================================================
-    float farV = farMountainV(uv.x);
-    if (u.starOpacity > 0.01 && uv.y < farV + 0.04) {
-        float starMask = smoothstep(farV + 0.01, farV - 0.14, uv.y) * u.starOpacity * oledZenithGate;
-        starMask *= (1.0 - wThunder * 0.48 - wRain * 0.42 - wMist * 0.36);
+    float3 skyCol = float3(0.0);
 
-        if (isOled < 0.5 && starMask > 0.02) {
-            float2 nebP = float2(uv.x * 2.2 + uv.y * 1.4, uv.y * 3.6 - uv.x * 0.9);
-            float band = exp(-pow((uv.y - 0.24 + (uv.x - 0.5) * 0.26) * 5.2, 2.0));
-            float dust = fbm4(nebP + float2(3.1, 1.7));
-            skyCol += mix(celHaloLin, celCoreLin, 0.4) * band * smoothstep(0.35, 0.85, dust) * starMask * 0.065;
+    if (skyVisible) {
+        // 1. PHYSICAL RAYLEIGH + MIE ATMOSPHERIC SKY
+        float skyT1 = smoothstep(0.0, 0.44, uv.y);
+        float skyT2 = smoothstep(0.32, 0.72, uv.y);
+        float3 richSkyZenith = skyZenithLin * mix(0.84, 1.0, isNight) + srgbToLinear(float3(0.0, 0.04, 0.06)) * (1.0 - isNight) * (1.0 - wMist * 0.85) * (1.0 - wThunder * 0.8);
+        skyCol = mix(richSkyZenith, skyMidLin * mix(0.94, 1.0, isNight), skyT1);
+        skyCol = mix(skyCol, skyHorizLin, skyT2);
+
+        float2 dCelIso = (uv - celUV) * float2(aspect, 1.0);
+        float celDist = length(dCelIso);
+
+        // Warm/luminous horizon Mie scattering glow beneath sun/moon
+        float horizScatter = exp(-pow((uv.x - celUV.x) * aspect * 1.10, 2.0))
+                           * exp(-pow((uv.y - 0.50) * 3.2, 2.0));
+        skyCol += celHaloLin * horizScatter * mix(0.34, 0.16, isNight) * (1.0 - isOled * 0.85);
+
+        // Multi-lobe atmospheric solar/lunar Mie aureole
+        float celestialVeil = 1.0 - wRain * 0.24 - wThunder * 0.30 - wMist * 0.10;
+        float mieWide  = exp(-celDist * mix(2.3, 3.0, isNight)) * mix(0.36, 0.22, isNight);
+        float mieTight = exp(-celDist * 7.8) * mix(0.50, 0.30, isNight);
+        skyCol += (celHaloLin * mieWide + celCoreLin * mieTight) * celestialVeil * (1.0 - isOled * 0.62);
+
+        // Strict OLED Amber #000000 zenith guarantee (top 9% fades cleanly to zero)
+        if (isOled > 0.5) {
+            skyCol *= oledZenithGate;
         }
 
-        if (starMask > 0.01) {
-            for (int tier = 0; tier < 2; ++tier) {
-                float scale = (tier == 0) ? 14.0 : 28.0;
-                float2 grid = uv * float2(scale * aspect, scale);
-                float2 cell = floor(grid);
-                float2 f = fract(grid);
-                float2 rnd = hash22(cell + float2(float(tier) * 73.1, 19.7));
-                float chance = (tier == 0) ? 0.78 : 0.72;
-                if (rnd.x > chance) {
-                    float2 starPos = 0.22 + 0.56 * hash22(cell + float2(11.3, float(tier) * 41.9));
-                    float2 ds = f - starPos;
-                    float dist = length(ds);
-                    float mag = (rnd.x - chance) / (1.0 - chance);
-                    float rad = mix(0.022, 0.052, mag) * (tier == 0 ? 1.10 : 0.70);
-                    float core = exp(-pow(dist / max(rad, 0.008), 2.0));
-                    float glint = (tier == 0 && mag > 0.58)
-                        ? (exp(-abs(ds.x) * 54.0) * exp(-abs(ds.y) * 10.0) + exp(-abs(ds.y) * 54.0) * exp(-abs(ds.x) * 10.0)) * 0.30 * mag
-                        : 0.0;
-                    float twinkle = mix(0.84, 0.58 + 0.42 * sin(t * (1.2 + rnd.y * 1.8) + rnd.x * 31.4), isPlaying);
-                    float3 sTint = mix(celCoreLin, mix(celHaloLin, float3(0.86, 0.96, 1.0), 0.5), rnd.y * 0.45);
-                    float starPower = (core * 1.12 + glint) * (0.45 + 0.55 * mag) * twinkle * starMask * (tier == 0 ? 1.0 : 0.50);
-                    float moonClear = smoothstep(0.068, 0.118, celDist);
-                    skyCol += sTint * starPower * moonClear;
+        // 2. PINPOINT ANTI-ALIASED MULTI-MAGNITUDE STARS & NOCTURNAL STARDUST
+        if (u.starOpacity > 0.01) {
+            float starMask = smoothstep(farV + 0.01, farV - 0.14, uv.y) * u.starOpacity * oledZenithGate;
+            starMask *= (1.0 - wThunder * 0.48 - wRain * 0.42 - wMist * 0.36);
+
+            if (isOled < 0.5 && starMask > 0.02) {
+                float2 nebP = float2(uv.x * 2.2 + uv.y * 1.4, uv.y * 3.6 - uv.x * 0.9);
+                float band = exp(-pow((uv.y - 0.24 + (uv.x - 0.5) * 0.26) * 5.2, 2.0));
+                float dust = fbm2(nebP + float2(3.1, 1.7));
+                skyCol += mix(celHaloLin, celCoreLin, 0.4) * band * smoothstep(0.35, 0.85, dust) * starMask * 0.065;
+            }
+
+            if (starMask > 0.01) {
+                for (int tier = 0; tier < 2; ++tier) {
+                    float scale = (tier == 0) ? 14.0 : 28.0;
+                    float2 grid = uv * float2(scale * aspect, scale);
+                    float2 cell = floor(grid);
+                    float2 f = fract(grid);
+                    float2 rnd = hash22(cell + float2(float(tier) * 73.1, 19.7));
+                    float chance = (tier == 0) ? 0.78 : 0.72;
+                    if (rnd.x > chance) {
+                        float2 starPos = 0.22 + 0.56 * hash22(cell + float2(11.3, float(tier) * 41.9));
+                        float2 ds = f - starPos;
+                        float dist = length(ds);
+                        float mag = (rnd.x - chance) / (1.0 - chance);
+                        float rad = mix(0.022, 0.052, mag) * (tier == 0 ? 1.10 : 0.70);
+                        float core = exp(-pow(dist / max(rad, 0.008), 2.0));
+                        float glint = (tier == 0 && mag > 0.58)
+                            ? (exp(-abs(ds.x) * 54.0) * exp(-abs(ds.y) * 10.0) + exp(-abs(ds.y) * 54.0) * exp(-abs(ds.x) * 10.0)) * 0.30 * mag
+                            : 0.0;
+                        float twinkle = mix(0.84, 0.58 + 0.42 * sin(t * (1.2 + rnd.y * 1.8) + rnd.x * 31.4), isPlaying);
+                        float3 sTint = mix(celCoreLin, mix(celHaloLin, float3(0.86, 0.96, 1.0), 0.5), rnd.y * 0.45);
+                        float starPower = (core * 1.12 + glint) * (0.45 + 0.55 * mag) * twinkle * starMask * (tier == 0 ? 1.0 : 0.50);
+                        float moonClear = smoothstep(0.068, 0.118, celDist);
+                        skyCol += sTint * starPower * moonClear;
+                    }
                 }
             }
         }
-    }
 
-    // =========================================================================
-    // 3. LUMINOUS SCULPTED SUN / 3D CRESCENT MOON + GOSSAMER ACOUSTIC HALOS
-    // =========================================================================
-    float celR = (compact > 0.5) ? 0.072 : 0.065;
-    if (uv.y < farV + 0.08) {
-        // Ultra-delicate gossamer concentric acoustic rings (subtle poetic nod to AppIcon-Light/Dark)
+        // 3. LUMINOUS SCULPTED SUN / 3D CRESCENT MOON + GOSSAMER ACOUSTIC HALOS
+        float celR = (compact > 0.5) ? 0.072 : 0.065;
         if (compact < 0.5) {
             float ringBreath = 1.0 + audio * 0.06;
             for (int ri = 0; ri < 2; ++ri) {
@@ -1120,167 +1142,141 @@ fragment float4 meadowSkylightFragment(
         float discMask = 1.0 - smoothstep(celR - aaCel, celR + aaCel, celDist);
 
         if (u.isCrescentMoon > 0.5) {
-            // Sculpted 3D Lunar Sphere -> Luminous Creamy-Gold Crescent + Whisper-Subtle Earthshine
             if (discMask > 0.001) {
                 float2 mLocal = dCelIso / celR;
                 float2 mXY = float2(mLocal.x, -mLocal.y);
                 float z2 = max(0.0, 1.0 - dot(mXY, mXY));
                 float3 nMoon = normalize(float3(mXY, sqrt(z2)));
 
-                // Iconic graceful C-crescent matching AppIcon-Dark.png
                 float3 lMoon = normalize(float3(-0.75, -0.32, -0.54));
                 float lit = smoothstep(-0.02, 0.20, dot(nMoon, lMoon));
 
                 float limbWarm = smoothstep(-0.40, 0.72, mXY.y);
-                float3 crescentCol = mix(celHaloLin * 1.12, celCoreLin * 1.38, 0.56 + 0.38 * limbWarm);
+                float3 crescentCol = mix(celHaloLin * 1.08, celCoreLin * 1.28, 0.56 + 0.38 * limbWarm);
                 float3 earthshine = skyCol + mix(celHaloLin * 0.032, float3(0.0), isOled);
 
                 float3 moonRGB = mix(earthshine, crescentCol, lit);
                 float outerRim = pow(1.0 - clamp(nMoon.z, 0.0, 1.0), 2.2) * lit;
-                moonRGB += celCoreLin * outerRim * 0.36;
+                moonRGB += celCoreLin * outerRim * 0.32;
 
                 float moonAlpha = discMask * mix(mix(0.22, 0.0, isOled), 1.0, lit) * celestialVeil;
                 skyCol = mix(skyCol, moonRGB, moonAlpha);
             }
         } else {
-            // Luminous Radiant Pearlescent-Gold 3D Sun (inspired by AppIcon-Light.png!)
-            float corona = exp(-pow(celDist / (celR * 2.05), 1.55)) * 0.52 * celestialVeil;
+            float corona = exp(-pow(celDist / (celR * 2.05), 1.55)) * 0.44 * celestialVeil;
             skyCol += mix(celHaloLin, celCoreLin, 0.45) * corona;
 
             if (discMask > 0.001) {
                 float2 sLocal = dCelIso / celR;
                 float2 hlOff = sLocal - float2(-0.22, -0.25);
                 float pearlGrad = clamp(length(hlOff) * 0.76, 0.0, 1.0);
-                // Rich warm peach-apricot outer limb & luminous ivory-gold pearlescent center
-                float3 warmLimb = mix(celHaloLin * 1.15, srgbToLinear(float3(0.96, 0.72, 0.46)), 0.38);
-                float3 sunCol = mix(celCoreLin * 1.52, warmLimb, smoothstep(0.0, 1.0, pearlGrad));
+                float3 warmLimb = mix(celHaloLin * 1.08, srgbToLinear(float3(0.96, 0.72, 0.46)), 0.38);
+                float3 sunCol = mix(celCoreLin * 1.24, warmLimb, smoothstep(0.0, 1.0, pearlGrad));
                 skyCol = mix(skyCol, sunCol, discMask * celestialVeil);
             }
         }
-    }
 
-    // =========================================================================
-    // 4. VOLUMETRIC MULTI-OCTAVE CLOUDS + 2-TAP OPTICAL LIGHTING + LOCALIZED STORM LIGHTNING
-    // =========================================================================
-    float cloudDensity = 0.0;
-    if (uv.y < 0.56) {
-        cloudDensity = sampleCloudDensity(uv, t, p, wRain, wBreeze, wThunder, wMist, isOled);
+        // 4. VOLUMETRIC CLOUDS + 1-TAP OPTICAL LIGHTING + LOCALIZED STORM LIGHTNING
+        float cloudDensity = 0.0;
+        if (uv.y < 0.50) {
+            cloudDensity = sampleCloudDensity(uv, t, p, wRain, wBreeze, wThunder, wMist, isOled);
 
-        if (cloudDensity > 0.004) {
-            // 2-tap directional optical depth toward live sun/moon (angled gently upward for natural sky-dome zenith bounce on cumulus crowns)
-            float2 toCel = celUV - uv;
-            float2 lightVec = normalize(toCel + float2(1e-4, -0.26 * (1.0 - wThunder * 0.7)));
-            float2 stepDir = lightVec * float2(0.034 / aspect, 0.034);
-            float dLight1 = sampleCloudDensity(uv + stepDir * 0.80, t, p, wRain, wBreeze, wThunder, wMist, isOled);
-            float dLight2 = sampleCloudDensity(uv + stepDir * 2.10, t, p, wRain, wBreeze, wThunder, wMist, isOled);
-            float opticalDepth = dLight1 * 0.95 + dLight2 * 0.70;
+            if (cloudDensity > 0.004) {
+                // Single directional optical depth tap toward live sun/moon
+                float2 toCel = celUV - uv;
+                float2 lightVec = normalize(toCel + float2(1e-4, -0.26 * (1.0 - wThunder * 0.7)));
+                float2 stepDir = lightVec * float2(0.034 / aspect, 0.034);
+                float dLight1 = sampleCloudDensity(uv + stepDir * 1.35, t, p, wRain, wBreeze, wThunder, wMist, isOled);
+                float opticalDepth = dLight1 * 1.52;
 
-            // Physical Beer-Lambert transmittance + powder-sugar scattering + silver-lining Henyey-Greenstein lobe
-            float transmittance = exp(-opticalDepth * mix(1.75, 2.75, wetness));
-            float powder = 1.0 - exp(-cloudDensity * 2.9);
-            float forwardScatter = exp(-celDist * 3.2) * mix(0.72, 0.42, isNight) * (1.0 - isOled * 0.65);
+                float transmittance = exp(-opticalDepth * mix(1.75, 2.75, wetness));
+                float powder = 1.0 - exp(-cloudDensity * 2.9);
+                float forwardScatter = exp(-celDist * 3.2) * mix(0.64, 0.40, isNight) * (1.0 - isOled * 0.65);
 
-            // 3-zone Miyazaki/Shinkai volumetric cumulus lighting:
-            // Fair-weather daytime: luminous sunlit cream-white puffy crowns + airy pastel celadon-mint shadowed bases!
-            // Rain / Thunder: moody sculpted slate-indigo storm undersides!
-            float topBias = smoothstep(0.44, 0.14, uv.y);
-            float litFactor = clamp(transmittance * 0.62 + topBias * 0.44, 0.0, 1.0);
-            litFactor = smoothstep(mix(0.10, 0.22, wetness), mix(0.72, 0.86, wetness), litFactor * (0.58 + 0.42 * powder) + forwardScatter * 0.36);
+                float topBias = smoothstep(0.44, 0.14, uv.y);
+                float litFactor = clamp(transmittance * 0.62 + topBias * 0.44, 0.0, 1.0);
+                litFactor = smoothstep(mix(0.10, 0.22, wetness), mix(0.72, 0.86, wetness), litFactor * (0.58 + 0.42 * powder) + forwardScatter * 0.34);
 
-            float3 fairDayShadow = mix(skyZenithLin * 0.82, farMtnLin * 0.95, 0.28);
-            float3 rainDayShadow = mix(skyZenithLin * 0.56, farMtnLin * 0.70, 0.46);
-            float3 coolDayShadow = mix(fairDayShadow, rainDayShadow, clamp(wetness * 1.15, 0.0, 1.0));
-            float3 stormDarkBase = srgbToLinear(float3(0.07, 0.08, 0.15));
-            float3 shadowCol = mix(coolDayShadow, cloudBodyLin * 0.80, isNight);
-            shadowCol = mix(shadowCol, stormDarkBase, wThunder * mix(0.46, 0.74, isNight));
+                float3 fairDayShadow = mix(skyZenithLin * 0.82, farMtnLin * 0.95, 0.28);
+                float3 rainDayShadow = mix(skyZenithLin * 0.56, farMtnLin * 0.70, 0.46);
+                float3 coolDayShadow = mix(fairDayShadow, rainDayShadow, clamp(wetness * 1.15, 0.0, 1.0));
+                float3 stormDarkBase = srgbToLinear(float3(0.07, 0.08, 0.15));
+                float3 shadowCol = mix(coolDayShadow, cloudBodyLin * 0.80, isNight);
+                shadowCol = mix(shadowCol, stormDarkBase, wThunder * mix(0.46, 0.74, isNight));
 
-            float3 midCloudCol = mix(shadowCol, mix(cloudBodyLin, cloudRimLin, 0.45) * 1.14, 0.66);
-            float3 sunlitCol = mix(cloudRimLin * 1.58, mix(celCoreLin, celHaloLin, 0.18) * 1.72, 0.52 + forwardScatter * 0.32);
-            if (wThunder > 0.5 && isNight > 0.5) {
-                sunlitCol = mix(cloudRimLin * 0.78, celHaloLin * 0.88, 0.36);
+                float3 midCloudCol = mix(shadowCol, mix(cloudBodyLin, cloudRimLin, 0.45) * 1.08, 0.66);
+                float3 sunlitCol = mix(cloudRimLin * 1.24, mix(celCoreLin, celHaloLin, 0.18) * 1.34, 0.52 + forwardScatter * 0.30);
+                if (wThunder > 0.5 && isNight > 0.5) {
+                    sunlitCol = mix(cloudRimLin * 0.78, celHaloLin * 0.88, 0.36);
+                }
+
+                float3 cloudCol = mix(shadowCol, midCloudCol, smoothstep(0.0, 0.42, litFactor));
+                cloudCol = mix(cloudCol, sunlitCol, smoothstep(0.32, 0.96, litFactor));
+                cloudCol += mix(celCoreLin, celHaloLin, 0.42) * forwardScatter * (1.0 - cloudDensity * 0.38) * 0.56;
+
+                if (lightningPulse > 0.01) {
+                    float2 boltCenter1 = float2(0.62 + 0.05 * sin(t * 0.23), 0.25);
+                    float2 boltCenter2 = float2(0.32 - 0.04 * cos(t * 0.19), 0.29);
+                    float d1 = length((uv - boltCenter1) * float2(aspect * 1.15, 2.2));
+                    float d2 = length((uv - boltCenter2) * float2(aspect * 1.35, 2.6));
+                    float pocket1 = exp(-d1 * d1 * 6.5) * smoothstep(0.28, 0.92, cloudDensity);
+                    float pocket2 = exp(-d2 * d2 * 8.0) * smoothstep(0.35, 0.95, cloudDensity) * 0.55;
+                    float internalScatter = (pocket1 + pocket2) * (1.0 - opticalDepth * 0.32);
+                    float3 stormAmber = srgbToLinear(float3(1.0, 0.76, 0.44));
+                    cloudCol += stormAmber * lightningPulse * internalScatter * 1.35;
+                }
+
+                float horizBlend = smoothstep(0.38, 0.54, uv.y) * 0.46;
+                cloudCol = mix(cloudCol, skyHorizLin, horizBlend);
+
+                float alpha = clamp(cloudDensity * mix(0.96, 0.88, isNight), 0.0, 0.97);
+                skyCol = mix(skyCol, cloudCol, alpha);
             }
-
-            float3 cloudCol = mix(shadowCol, midCloudCol, smoothstep(0.0, 0.42, litFactor));
-            cloudCol = mix(cloudCol, sunlitCol, smoothstep(0.32, 0.96, litFactor));
-            // Luminous warm silver-gold Mie silver lining around sun/moon
-            cloudCol += mix(celCoreLin, celHaloLin, 0.42) * forwardScatter * (1.0 - cloudDensity * 0.38) * 0.72;
-
-            // Localized volumetric sheet-lightning glowing INSIDE dark storm cloud pockets
-            if (lightningPulse > 0.01) {
-                float2 boltCenter1 = float2(0.62 + 0.05 * sin(t * 0.23), 0.25);
-                float2 boltCenter2 = float2(0.32 - 0.04 * cos(t * 0.19), 0.29);
-                float d1 = length((uv - boltCenter1) * float2(aspect * 1.15, 2.2));
-                float d2 = length((uv - boltCenter2) * float2(aspect * 1.35, 2.6));
-                float pocket1 = exp(-d1 * d1 * 6.5) * smoothstep(0.28, 0.92, cloudDensity);
-                float pocket2 = exp(-d2 * d2 * 8.0) * smoothstep(0.35, 0.95, cloudDensity) * 0.55;
-                float internalScatter = (pocket1 + pocket2) * (1.0 - opticalDepth * 0.32);
-                float3 stormAmber = srgbToLinear(float3(1.0, 0.76, 0.44));
-                cloudCol += stormAmber * lightningPulse * internalScatter * 1.35;
-            }
-
-            // Soft atmospheric aerial fade into horizon mist at very bottom of cloud deck
-            float horizBlend = smoothstep(0.38, 0.56, uv.y) * 0.46;
-            cloudCol = mix(cloudCol, skyHorizLin, horizBlend);
-
-            float alpha = clamp(cloudDensity * mix(0.96, 0.88, isNight), 0.0, 0.97);
-            skyCol = mix(skyCol, cloudCol, alpha);
         }
-    }
 
-    // =========================================================================
-    // 5. REAL VOLUMETRIC CREPUSCULAR GOD RAYS (Soft Sunbeams Through Cloud Gaps)
-    // =========================================================================
-    if (compact < 0.5 && uv.y < 0.88) {
-        float rayWeight = (1.0 - wRain * 0.74 - wThunder * 0.68) * (1.0 - isOled * 0.82);
-        if (rayWeight > 0.04) {
-            float rayAccum = 0.0;
-            const int RAY_STEPS = 6;
-            for (int rs = 1; rs <= RAY_STEPS; ++rs) {
-                float frac = float(rs) / float(RAY_STEPS + 1);
-                float2 sp = mix(uv, celUV, frac * 0.84);
-                float cOcc = sampleCloudDensity(sp, t, p, wRain, wBreeze, wThunder, wMist, isOled);
-                float mOcc = smoothstep(farMountainV(sp.x) - 0.02, farMountainV(sp.x) + 0.03, sp.y);
-                rayAccum += (1.0 - cOcc * 0.90) * (1.0 - mOcc * 0.78);
+        // 5. ANALYTICAL CREPUSCULAR GOD RAYS (Zero 6-Step Cloud Raymarch)
+        if (compact < 0.5) {
+            float rayWeight = (1.0 - wRain * 0.74 - wThunder * 0.68) * (1.0 - isOled * 0.82);
+            if (rayWeight > 0.04) {
+                float ang = atan2(dCelIso.y, dCelIso.x);
+                float shaftMod = 0.42
+                               + 0.34 * sin(ang * 8.0 + t * 0.07)
+                               + 0.24 * sin(ang * 15.0 - t * 0.05 + 1.4);
+                float gapNoise = gradNoise2D(float2(ang * 3.2 + t * 0.04, celDist * 2.4 - t * 0.03));
+                float cloudGap = (1.0 - cloudDensity * 0.72) * (0.48 + 0.52 * gapNoise);
+                float radialFalloff = exp(-celDist * 1.55) * smoothstep(0.035, 0.15, celDist);
+                float downwardBias = smoothstep(-0.14, 0.26, uv.y - celUV.y + 0.10);
+                float godRay = cloudGap * shaftMod * radialFalloff * downwardBias * rayWeight;
+
+                float3 dayWarmBeam = mix(celHaloLin * 1.12, srgbToLinear(float3(1.0, 0.90, 0.68)), 0.45);
+                float3 rayCol = mix(dayWarmBeam, mix(celHaloLin, celCoreLin, 0.55), isNight);
+                skyCol += rayCol * godRay * mix(0.42, 0.16, isNight) * (1.0 + audio * 0.18);
             }
-            rayAccum /= float(RAY_STEPS);
-
-            float ang = atan2(dCelIso.y, dCelIso.x);
-            float shaftMod = 0.42
-                           + 0.34 * sin(ang * 8.0 + t * 0.07)
-                           + 0.24 * sin(ang * 15.0 - t * 0.05 + 1.4);
-            float radialFalloff = exp(-celDist * 1.55) * smoothstep(0.035, 0.15, celDist);
-            float downwardBias = smoothstep(-0.14, 0.26, uv.y - celUV.y + 0.10);
-            float godRay = rayAccum * shaftMod * radialFalloff * downwardBias * rayWeight;
-
-            // Warm golden-cream daytime crepuscular sunbeams vs silvery-mint nocturnal moonbeams
-            float3 dayWarmBeam = mix(celHaloLin * 1.18, srgbToLinear(float3(1.0, 0.90, 0.68)), 0.45);
-            float3 rayCol = mix(dayWarmBeam, mix(celHaloLin, celCoreLin, 0.55), isNight);
-            skyCol += rayCol * godRay * mix(0.46, 0.16, isNight) * (1.0 + audio * 0.18);
         }
-    }
 
-    // Distant calligraphic sky birds gliding serenely
-    if (compact < 0.5 && wThunder < 0.55 && isOled < 0.5 && uv.y > 0.24 && uv.y < 0.44) {
-        float3 birdCol = mix(farMtnLin, skyZenithLin, 0.22);
-        if (isNight > 0.5) birdCol = celCoreLin * 0.55;
-        float birdAlpha = mix(0.46, 0.26, isNight) * (1.0 - wThunder * 1.5) * (1.0 - wMist * 0.55);
-        for (int bi = 0; bi < 3; ++bi) {
-            float bu0 = (bi == 0) ? 0.285 : ((bi == 1) ? 0.324 : 0.354);
-            float bv0 = (bi == 0) ? 0.352 : ((bi == 1) ? 0.334 : 0.362);
-            float bSpan = (bi == 0) ? 0.017 : ((bi == 1) ? 0.013 : 0.010);
-            float bPh = float(bi) * 1.35;
-            float travel = isPlaying * t * (0.0045 + wBreeze * 0.004);
-            float bu = fract(bu0 + travel) * 0.88 + 0.06;
-            float bv = bv0 + isPlaying * sin(t * 0.72 + bPh) * 0.005;
-            float2 bp = float2((uv.x - bu) * aspect, uv.y - bv);
-            if (abs(bp.x) < bSpan * 1.2 && abs(bp.y) < bSpan * 0.7) {
-                float flap = isPlaying ? sin(t * 2.4 + bPh) * 0.26 : 0.12;
-                float xNorm = abs(bp.x) / max(bSpan * 0.55, 1e-4);
-                float wingY = -sin(clamp(xNorm, 0.0, 1.0) * 3.14159265) * bSpan * (0.14 + flap * 0.22)
-                            + xNorm * xNorm * bSpan * 0.06;
-                float dBird = abs(bp.y - wingY);
-                float wingMask = (1.0 - smoothstep(pxY * 0.6, pxY * 1.9, dBird)) * smoothstep(1.08, 0.82, xNorm);
-                skyCol = mix(skyCol, birdCol, wingMask * clamp(birdAlpha, 0.0, 0.6));
+        // Distant calligraphic sky birds gliding serenely
+        if (compact < 0.5 && wThunder < 0.55 && isOled < 0.5 && uv.y > 0.24 && uv.y < 0.44) {
+            float3 birdCol = mix(farMtnLin, skyZenithLin, 0.22);
+            if (isNight > 0.5) birdCol = celCoreLin * 0.55;
+            float birdAlpha = mix(0.46, 0.26, isNight) * (1.0 - wThunder * 1.5) * (1.0 - wMist * 0.55);
+            for (int bi = 0; bi < 3; ++bi) {
+                float bu0 = (bi == 0) ? 0.285 : ((bi == 1) ? 0.324 : 0.354);
+                float bv0 = (bi == 0) ? 0.352 : ((bi == 1) ? 0.334 : 0.362);
+                float bSpan = (bi == 0) ? 0.017 : ((bi == 1) ? 0.013 : 0.010);
+                float bPh = float(bi) * 1.35;
+                float travel = isPlaying * t * (0.0045 + wBreeze * 0.004);
+                float bu = fract(bu0 + travel) * 0.88 + 0.06;
+                float bv = bv0 + isPlaying * sin(t * 0.72 + bPh) * 0.005;
+                float2 bp = float2((uv.x - bu) * aspect, uv.y - bv);
+                if (abs(bp.x) < bSpan * 1.2 && abs(bp.y) < bSpan * 0.7) {
+                    float flap = isPlaying ? sin(t * 2.4 + bPh) * 0.26 : 0.12;
+                    float xNorm = abs(bp.x) / max(bSpan * 0.55, 1e-4);
+                    float wingY = -sin(clamp(xNorm, 0.0, 1.0) * 3.14159265) * bSpan * (0.14 + flap * 0.22)
+                                + xNorm * xNorm * bSpan * 0.06;
+                    float dBird = abs(bp.y - wingY);
+                    float wingMask = (1.0 - smoothstep(pxY * 0.6, pxY * 1.9, dBird)) * smoothstep(1.08, 0.82, xNorm);
+                    skyCol = mix(skyCol, birdCol, wingMask * clamp(birdAlpha, 0.0, 0.6));
+                }
             }
         }
     }
@@ -1294,170 +1290,162 @@ fragment float4 meadowSkylightFragment(
     ));
 
     // =========================================================================
-    // 6. FIVE-PLANE 3D-LIT SCULPTED MOUNTAIN & MEADOW TOPOGRAPHY
+    // 6. FIVE-PLANE 3D-LIT SCULPTED MOUNTAIN & MEADOW TOPOGRAPHY (EARLY-OUT)
     // =========================================================================
-    float aaHill = pxY * 1.6;
+    if (behindMid) {
+        // --- PLANE 1: Far Mountain Range ---
+        float farMask = smoothstep(farV - aaHill, farV + aaHill, uv.y);
+        if (farMask > 0.001) {
+            float dvdu = (farMountainV(uv.x + 0.004) - farMountainV(uv.x - 0.004)) / 0.008;
+            float facet = (gradNoise2D(float2(uv.x * 16.0 + uv.y * 5.0, uv.y * 12.0)) - 0.5) * 0.65;
+            float3 nFar = normalize(float3(-dvdu * 2.1 + facet * 0.50, 1.0, 0.68));
+            float litFar = clamp(dot(nFar, sunDir3D) * 0.62 + 0.52, 0.24, 1.18);
 
-    // --- PLANE 1: Far Mountain Range ---
-    float farMask = smoothstep(farV - aaHill, farV + aaHill, uv.y);
-    if (farMask > 0.001) {
-        float dvdu = (farMountainV(uv.x + 0.004) - farMountainV(uv.x - 0.004)) / 0.008;
-        float facet = (gradNoise2D(float2(uv.x * 16.0 + uv.y * 5.0, uv.y * 12.0)) - 0.5) * 0.65;
-        float3 nFar = normalize(float3(-dvdu * 2.1 + facet * 0.50, 1.0, 0.68));
-        float litFar = clamp(dot(nFar, sunDir3D) * 0.62 + 0.52, 0.24, 1.18);
+            float depthBelowCrest = clamp((uv.y - farV) / 0.18, 0.0, 1.0);
+            float3 mtnCol = farMtnLin * mix(0.72, 1.18, litFar);
 
-        float depthBelowCrest = clamp((uv.y - farV) / 0.18, 0.0, 1.0);
-        float3 mtnCol = farMtnLin * mix(0.72, 1.18, litFar);
+            float crestRim = exp(-max(0.0, uv.y - farV) * 82.0) * smoothstep(0.0, 0.003, uv.y - farV + 0.001);
+            float sunProximity = exp(-abs(uv.x - celUV.x) * 2.0);
+            mtnCol += mix(cloudRimLin, celHaloLin, 0.50) * crestRim * (0.20 + 0.30 * sunProximity) * mix(1.0, 0.55, isNight);
+            mtnCol += srgbToLinear(float3(1.0, 0.76, 0.44)) * crestRim * lightningPulse * 0.52;
 
-        float crestRim = exp(-max(0.0, uv.y - farV) * 82.0) * smoothstep(0.0, 0.003, uv.y - farV + 0.001);
-        float sunProximity = exp(-abs(uv.x - celUV.x) * 2.0);
-        mtnCol += mix(cloudRimLin, celHaloLin, 0.50) * crestRim * (0.20 + 0.30 * sunProximity) * mix(1.0, 0.55, isNight);
-        mtnCol += srgbToLinear(float3(1.0, 0.76, 0.44)) * crestRim * lightningPulse * 0.52;
+            float fogAmt = smoothstep(0.0, 1.0, depthBelowCrest) * mix(0.56, 0.38, isNight) + wMist * 0.22;
+            mtnCol = mix(mtnCol, valleyMistLin, clamp(fogAmt, 0.0, 0.80));
 
-        float fogAmt = smoothstep(0.0, 1.0, depthBelowCrest) * mix(0.56, 0.38, isNight) + wMist * 0.22;
-        mtnCol = mix(mtnCol, valleyMistLin, clamp(fogAmt, 0.0, 0.80));
-
-        col = mix(col, mtnCol, farMask);
-    }
-
-    // --- PLANE 2A: Perspective-Correct Turquoise Coastal Sea Bay (`.kilnOvertone`) ---
-    float footV = foothillV(uv.x);
-    float midV  = midHillV(uv.x);
-    float seaHorizonV = 0.515;
-    if (wSea > 0.01 && uv.y > seaHorizonV - aaHill && uv.y < midV + 0.04) {
-        float seaMask = smoothstep(seaHorizonV - aaHill, seaHorizonV + aaHill * 1.5, uv.y) * wSea;
-        float yNorm = clamp((uv.y - seaHorizonV) / 0.165, 0.0, 1.0);
-
-        float zPersp = 1.0 / (yNorm + 0.11);
-        float xPersp = (uv.x - 0.5) * aspect * zPersp * 0.58;
-
-        // Dual-layer animated ocean swells + micro-ripples
-        float w1 = gradNoise2D(float2(xPersp * 2.4 + t * 0.18, zPersp * 1.55 - t * 0.52));
-        float w2 = gradNoise2D(float2(xPersp * 6.5 - t * 0.26, zPersp * 3.80 - t * 0.92));
-        float w3 = sin(zPersp * 4.4 - t * 1.65 + sin(xPersp * 1.8) * 1.4) * 0.5 + 0.5;
-        float3 nSea = normalize(float3((w1 - 0.5) * 0.20 + (w2 - 0.5) * 0.12, 1.0, (w1 - 0.5) * 0.28 + (w3 - 0.5) * 0.24));
-
-        // Rich turquoise-cerulean ocean body + physical Fresnel grazing reflection (NOT washed-out silver!)
-        float viewGrazing = clamp(0.16 + yNorm * 0.78, 0.0, 1.0);
-        float fresnel = 0.05 + 0.95 * pow(1.0 - viewGrazing, 3.8);
-
-        float3 deepOcean  = mix(distBayLin * 0.74, srgbToLinear(float3(0.14, 0.44, 0.50)), mix(0.32, 0.15, isNight));
-        float3 aquaShallow = mix(distBayLin * 1.12, srgbToLinear(float3(0.28, 0.68, 0.66)), mix(0.36, 0.12, isNight));
-        float3 waterBody = mix(deepOcean, aquaShallow, smoothstep(0.25, 0.96, yNorm));
-        // Subtle wave crest shadow/light modulation
-        waterBody *= (0.86 + 0.28 * w3);
-
-        float3 skyRefl = mix(skyHorizLin, skyMidLin, 0.45 + nSea.z * 0.25);
-        float3 seaCol = mix(waterBody, skyRefl, fresnel * 0.62);
-
-        // Sparkling broken sun/moon glitter path across waves
-        float horizDistToSun = abs(uv.x - celUV.x + nSea.x * 0.18);
-        float colWidth = 0.036 + yNorm * 0.105;
-        float shimmerColumn = exp(-pow(horizDistToSun / colWidth, 2.0));
-        float microSparkle = pow(clamp(w2 * 0.58 + w3 * 0.42, 0.0, 1.0), 2.4);
-        float crispGlint = smoothstep(0.56, 0.90, w2 * 0.62 + w3 * 0.38);
-        float3 glintCol = mix(celHaloLin, celCoreLin * 1.35, crispGlint);
-        seaCol += glintCol * shimmerColumn * (0.24 + 0.95 * microSparkle + 0.65 * crispGlint) * mix(1.0, 0.88, isNight) * (1.0 - isOled * 0.35);
-
-        // 3 organic perspective-curved rolling whitecap surf foam bands
-        for (int tier = 0; tier < 3; ++tier) {
-            float surfPhase = isPlaying > 0.01
-                ? fract(t * 0.14 + float(tier) * 0.333)
-                : (0.20 + float(tier) * 0.28);
-            float swellY = 0.20 + surfPhase * 0.68;
-            float swellCurve = swellY + 0.042 * sin(uv.x * 8.8 + float(tier) * 2.1 + t * 0.24)
-                                      + 0.020 * (gradNoise2D(float2(uv.x * 11.0, float(tier) * 5.0 + t * 0.14)) - 0.5);
-            float distToCrest = yNorm - swellCurve;
-            float crestBand = exp(-pow(distToCrest / 0.019, 2.0)) * 0.92;
-            float wakeBand  = exp(-pow((distToCrest + 0.032) / 0.048, 2.0)) * smoothstep(0.02, -0.02, distToCrest) * 0.38;
-            float lace = smoothstep(0.28, 0.76, gradNoise2D(float2(uv.x * 34.0 + float(tier) * 7.0, yNorm * 24.0 - t * 0.6)));
-            float lifeFade = sin(surfPhase * 3.14159265);
-            float foam = (crestBand + wakeBand) * (0.45 + 0.55 * lace) * lifeFade;
-            float3 foamCol = mix(celCoreLin * 1.10, skyHorizLin, 0.20);
-            seaCol = mix(seaCol, foamCol, clamp(foam * mix(0.80, 0.58, isNight), 0.0, 0.86));
+            col = mix(col, mtnCol, farMask);
         }
 
-        float horizonHaze = exp(-yNorm * 13.0) * 0.52;
-        seaCol = mix(seaCol, mix(skyHorizLin, valleyMistLin, 0.45), horizonHaze);
+        // --- PLANE 2A: Perspective-Correct Turquoise Coastal Sea Bay (`.kilnOvertone`) ---
+        float seaHorizonV = 0.515;
+        if (wSea > 0.01 && uv.y > seaHorizonV - aaHill) {
+            float seaMask = smoothstep(seaHorizonV - aaHill, seaHorizonV + aaHill * 1.5, uv.y) * wSea;
+            float yNorm = clamp((uv.y - seaHorizonV) / 0.165, 0.0, 1.0);
 
-        col = mix(col, seaCol, seaMask);
-    }
+            float zPersp = 1.0 / (yNorm + 0.11);
+            float xPersp = (uv.x - 0.5) * aspect * zPersp * 0.58;
 
-    // --- PLANE 2B: Foothills (blended smoothly when non-sea weight > 0) ---
-    float nonSea = 1.0 - wSea;
-    if (nonSea > 0.01) {
-        float footMask = smoothstep(footV - aaHill, footV + aaHill, uv.y) * nonSea;
-        if (footMask > 0.001) {
-            float dvdu = (foothillV(uv.x + 0.004) - foothillV(uv.x - 0.004)) / 0.008;
-            float3 nFoot = normalize(float3(-dvdu * 1.8, 1.0, 0.72));
-            float litFoot = clamp(dot(nFoot, sunDir3D) * 0.56 + 0.54, 0.28, 1.15);
+            float w1 = gradNoise2D(float2(xPersp * 2.4 + t * 0.18, zPersp * 1.55 - t * 0.52));
+            float w2 = gradNoise2D(float2(xPersp * 6.5 - t * 0.26, zPersp * 3.80 - t * 0.92));
+            float w3 = sin(zPersp * 4.4 - t * 1.65 + sin(xPersp * 1.8) * 1.4) * 0.5 + 0.5;
+            float3 nSea = normalize(float3((w1 - 0.5) * 0.20 + (w2 - 0.5) * 0.12, 1.0, (w1 - 0.5) * 0.28 + (w3 - 0.5) * 0.24));
 
-            float3 baseFoot = mix(farMtnLin, midHillLin, 0.48) * mix(0.76, 1.14, litFoot);
-            float crestRim = exp(-max(0.0, uv.y - footV) * 86.0) * smoothstep(0.0, 0.003, uv.y - footV + 0.001);
-            baseFoot += mix(midRimLin, celHaloLin, 0.25) * crestRim * mix(0.32, 0.20, isNight);
+            float viewGrazing = clamp(0.16 + yNorm * 0.78, 0.0, 1.0);
+            float fresnel = 0.05 + 0.95 * pow(1.0 - viewGrazing, 3.8);
 
-            float depthF = clamp((uv.y - footV) / 0.17, 0.0, 1.0);
-            baseFoot = mix(baseFoot, valleyMistLin, depthF * mix(0.42, 0.28, isNight) + wMist * 0.18);
-            col = mix(col, baseFoot, footMask);
+            float3 deepOcean  = mix(distBayLin * 0.74, srgbToLinear(float3(0.14, 0.44, 0.50)), mix(0.32, 0.15, isNight));
+            float3 aquaShallow = mix(distBayLin * 1.12, srgbToLinear(float3(0.28, 0.68, 0.66)), mix(0.36, 0.12, isNight));
+            float3 waterBody = mix(deepOcean, aquaShallow, smoothstep(0.25, 0.96, yNorm));
+            waterBody *= (0.86 + 0.28 * w3);
+
+            float3 skyRefl = mix(skyHorizLin, skyMidLin, 0.45 + nSea.z * 0.25);
+            float3 seaCol = mix(waterBody, skyRefl, fresnel * 0.62);
+
+            float horizDistToSun = abs(uv.x - celUV.x + nSea.x * 0.18);
+            float colWidth = 0.036 + yNorm * 0.105;
+            float shimmerColumn = exp(-pow(horizDistToSun / colWidth, 2.0));
+            float microSparkle = pow(clamp(w2 * 0.58 + w3 * 0.42, 0.0, 1.0), 2.4);
+            float crispGlint = smoothstep(0.56, 0.90, w2 * 0.62 + w3 * 0.38);
+            float3 glintCol = mix(celHaloLin, celCoreLin * 1.28, crispGlint);
+            seaCol += glintCol * shimmerColumn * (0.24 + 0.95 * microSparkle + 0.65 * crispGlint) * mix(1.0, 0.88, isNight) * (1.0 - isOled * 0.35);
+
+            for (int tier = 0; tier < 3; ++tier) {
+                float surfPhase = isPlaying > 0.01
+                    ? fract(t * 0.14 + float(tier) * 0.333)
+                    : (0.20 + float(tier) * 0.28);
+                float swellY = 0.20 + surfPhase * 0.68;
+                float swellCurve = swellY + 0.042 * sin(uv.x * 8.8 + float(tier) * 2.1 + t * 0.24)
+                                          + 0.020 * (gradNoise2D(float2(uv.x * 11.0, float(tier) * 5.0 + t * 0.14)) - 0.5);
+                float distToCrest = yNorm - swellCurve;
+                float crestBand = exp(-pow(distToCrest / 0.019, 2.0)) * 0.92;
+                float wakeBand  = exp(-pow((distToCrest + 0.032) / 0.048, 2.0)) * smoothstep(0.02, -0.02, distToCrest) * 0.38;
+                float lace = smoothstep(0.28, 0.76, gradNoise2D(float2(uv.x * 34.0 + float(tier) * 7.0, yNorm * 24.0 - t * 0.6)));
+                float lifeFade = sin(surfPhase * 3.14159265);
+                float foam = (crestBand + wakeBand) * (0.45 + 0.55 * lace) * lifeFade;
+                float3 foamCol = mix(celCoreLin * 1.06, skyHorizLin, 0.20);
+                seaCol = mix(seaCol, foamCol, clamp(foam * mix(0.80, 0.58, isNight), 0.0, 0.86));
+            }
+
+            float horizonHaze = exp(-yNorm * 13.0) * 0.52;
+            seaCol = mix(seaCol, mix(skyHorizLin, valleyMistLin, 0.45), horizonHaze);
+
+            col = mix(col, seaCol, seaMask);
+        }
+
+        // --- PLANE 2B: Foothills (blended smoothly when non-sea weight > 0) ---
+        float nonSea = 1.0 - wSea;
+        if (nonSea > 0.01) {
+            float footMask = smoothstep(footV - aaHill, footV + aaHill, uv.y) * nonSea;
+            if (footMask > 0.001) {
+                float dvdu = (foothillV(uv.x + 0.004) - foothillV(uv.x - 0.004)) / 0.008;
+                float3 nFoot = normalize(float3(-dvdu * 1.8, 1.0, 0.72));
+                float litFoot = clamp(dot(nFoot, sunDir3D) * 0.56 + 0.54, 0.28, 1.15);
+
+                float3 baseFoot = mix(farMtnLin, midHillLin, 0.48) * mix(0.76, 1.14, litFoot);
+                float crestRim = exp(-max(0.0, uv.y - footV) * 86.0) * smoothstep(0.0, 0.003, uv.y - footV + 0.001);
+                baseFoot += mix(midRimLin, celHaloLin, 0.25) * crestRim * mix(0.32, 0.20, isNight);
+
+                float depthF = clamp((uv.y - footV) / 0.17, 0.0, 1.0);
+                baseFoot = mix(baseFoot, valleyMistLin, depthF * mix(0.42, 0.28, isNight) + wMist * 0.18);
+                col = mix(col, baseFoot, footMask);
+            }
+        }
+
+        // --- Volumetric Valley Mist Layer #1 ---
+        if (uv.y > 0.42) {
+            float fogN1 = fbm2(float2(uv.x * 3.2 - t * 0.022, uv.y * 8.5 + 1.4));
+            float fogBand1 = exp(-pow((uv.y - (midV - 0.022)) / (0.068 + wMist * 0.055 + wetness * 0.028), 2.0));
+            float fogAlpha1 = fogBand1 * (0.40 + 0.60 * fogN1) * (mix(0.32, 0.20, isNight) + wMist * 0.42 + wetness * 0.22) * (1.0 - wSea * 0.55) * (1.0 - isOled * 0.68);
+            float3 valleyTint = mix(valleyMistLin, mix(celHaloLin, skyHorizLin, 0.55), 0.16 + wetness * 0.18);
+            col = mix(col, valleyTint, clamp(fogAlpha1, 0.0, 0.76));
         }
     }
 
-    // --- Volumetric Valley Mist Layer #1 (enriched with cool rainy-valley humidity in rainBrown / distantThunder!) ---
-    if (uv.y > 0.42 && uv.y < 0.72) {
-        float fogN1 = fbm4(float2(uv.x * 3.2 - t * 0.022, uv.y * 8.5 + 1.4));
-        float fogBand1 = exp(-pow((uv.y - (midV - 0.022)) / (0.068 + wMist * 0.055 + wetness * 0.028), 2.0));
-        float fogAlpha1 = fogBand1 * (0.40 + 0.60 * fogN1) * (mix(0.32, 0.20, isNight) + wMist * 0.42 + wetness * 0.22) * (1.0 - wSea * 0.55) * (1.0 - isOled * 0.68);
-        float3 valleyTint = mix(valleyMistLin, mix(celHaloLin, skyHorizLin, 0.55), 0.16 + wetness * 0.18);
-        col = mix(col, valleyTint, clamp(fogAlpha1, 0.0, 0.76));
-    }
+    // --- PLANE 3: Midground Sunlit Pasture Slope + Fast fbm2 Drifting Cloud Shadows ---
+    if (behindFore) {
+        float midMask = smoothstep(midV - aaHill, midV + aaHill, uv.y);
+        if (midMask > 0.001) {
+            float dvdu = (midHillV(uv.x + 0.004) - midHillV(uv.x - 0.004)) / 0.008;
+            float rollNoise = gradNoise2D(float2(uv.x * 6.5, (uv.y - midV) * 20.0 + 1.2));
+            float3 nMid = normalize(float3(-dvdu * 1.65 + (rollNoise - 0.5) * 0.34, 1.0, 0.64));
+            float litMid = clamp(dot(nMid, sunDir3D) * 0.58 + 0.52, 0.26, 1.20);
 
-    // --- PLANE 3: Midground Sunlit Pasture Slope + Drifting Cloud Shadows ---
-    float midMask = smoothstep(midV - aaHill, midV + aaHill, uv.y);
-    if (midMask > 0.001) {
-        float dvdu = (midHillV(uv.x + 0.004) - midHillV(uv.x - 0.004)) / 0.008;
-        float rollNoise = gradNoise2D(float2(uv.x * 6.5, (uv.y - midV) * 20.0 + 1.2));
-        float3 nMid = normalize(float3(-dvdu * 1.65 + (rollNoise - 0.5) * 0.34, 1.0, 0.64));
-        float litMid = clamp(dot(nMid, sunDir3D) * 0.58 + 0.52, 0.26, 1.20);
+            float depthM = clamp((uv.y - midV) / 0.24, 0.0, 1.0);
+            float3 hillBase = mix(mix(midHillLin, midRimLin, 0.14), mix(midHillLin, foreMdwLin, 0.58), depthM);
+            hillBase *= mix(0.72, 1.18, litMid);
 
-        float depthM = clamp((uv.y - midV) / 0.24, 0.0, 1.0);
-        float3 hillBase = mix(mix(midHillLin, midRimLin, 0.14), mix(midHillLin, foreMdwLin, 0.58), depthM);
-        hillBase *= mix(0.72, 1.18, litMid);
+            // Fast 2-octave fbm2 drifting cloud shadows across the pasture
+            float shadowDrift = t * (0.012 + wBreeze * 0.014) + p * 0.16;
+            float cloudProj = fbm2(float2(uv.x * 2.6 - shadowDrift + (uv.y - midV) * 0.65, (uv.y - midV) * 5.2 + 1.8));
+            float shadowBand = smoothstep(0.32, 0.76, cloudProj) * mix(0.28, 0.18, isNight) * (1.0 - wMist * 0.55);
+            hillBase *= (1.0 - shadowBand);
 
-        // Drifting soft cloud shadows gliding smoothly across the pasture!
-        float cloudProj = sampleCloudDensity(
-            float2(uv.x + (uv.y - midV) * 0.35, 0.32 + (uv.y - midV) * 0.45),
-            t, p, wRain, wBreeze, wThunder, wMist, isOled
-        );
-        float shadowBand = smoothstep(0.24, 0.80, cloudProj) * mix(0.28, 0.18, isNight) * (1.0 - wMist * 0.55);
-        hillBase *= (1.0 - shadowBand);
+            // Travelling sunlight wind-wave sheen across mid-hill
+            float windWaveMid = sin(uv.x * 7.5 - t * (1.1 + wBreeze * 0.7) + uv.y * 8.0) * 0.5 + 0.5;
+            hillBase += midRimLin * windWaveMid * (0.045 + wBreeze * 0.12) * (1.0 - depthM * 0.6) * (1.0 - isOled * 0.5);
 
-        // Travelling sunlight wind-wave sheen across mid-hill
-        float windWaveMid = sin(uv.x * 7.5 - t * (1.1 + wBreeze * 0.7) + uv.y * 8.0) * 0.5 + 0.5;
-        hillBase += midRimLin * windWaveMid * (0.045 + wBreeze * 0.12) * (1.0 - depthM * 0.6) * (1.0 - isOled * 0.5);
+            if (wetness > 0.05) {
+                float dampSpec = pow(clamp(dot(nMid, normalize(sunDir3D + float3(0.0, 0.2, 1.0))), 0.0, 1.0), 14.0);
+                hillBase += mix(skyHorizLin, celCoreLin, 0.35) * dampSpec * wetness * 0.16;
+            }
 
-        if (wetness > 0.05) {
-            float dampSpec = pow(clamp(dot(nMid, normalize(sunDir3D + float3(0.0, 0.2, 1.0))), 0.0, 1.0), 14.0);
-            hillBase += mix(skyHorizLin, celCoreLin, 0.35) * dampSpec * wetness * 0.16;
+            float crestDist = max(0.0, uv.y - midV);
+            float softRim = exp(-crestDist * 65.0) * smoothstep(-aaHill, aaHill * 2.5, uv.y - midV);
+            float sunFace = 0.42 + 0.58 * exp(-abs(uv.x - celUV.x) * 1.8);
+            hillBase += mix(midRimLin, celHaloLin, 0.28) * softRim * sunFace * mix(0.46, 0.34, isNight);
+            hillBase += srgbToLinear(float3(1.0, 0.76, 0.44)) * softRim * lightningPulse * 0.45;
+
+            float lowMistBand = smoothstep(foreV - 0.15, foreV + 0.01, uv.y);
+            if (lowMistBand > 0.002) {
+                float fogN2 = fbm2(float2(uv.x * 4.2 + t * 0.025, uv.y * 10.0 + 4.3));
+                float lowMistAmt = lowMistBand * (0.45 + 0.55 * fogN2) * (mix(0.22, 0.14, isNight) + wMist * 0.36 + wetness * 0.20) * (1.0 - isOled * 0.72);
+                hillBase = mix(hillBase, valleyMistLin, clamp(lowMistAmt, 0.0, 0.68));
+            }
+
+            col = mix(col, hillBase, midMask);
         }
-
-        // Volumetric sunlit atmospheric rim along crest (soft & glowing, zero wire line!)
-        float crestDist = max(0.0, uv.y - midV);
-        float softRim = exp(-crestDist * 65.0) * smoothstep(-aaHill, aaHill * 2.5, uv.y - midV);
-        float sunFace = 0.42 + 0.58 * exp(-abs(uv.x - celUV.x) * 1.8);
-        hillBase += mix(midRimLin, celHaloLin, 0.28) * softRim * sunFace * mix(0.46, 0.34, isNight);
-        hillBase += srgbToLinear(float3(1.0, 0.76, 0.44)) * softRim * lightningPulse * 0.45;
-
-        float foreVLocal = foreMeadowV(uv.x);
-        float lowMistBand = smoothstep(foreVLocal - 0.15, foreVLocal + 0.01, uv.y);
-        float fogN2 = fbm4(float2(uv.x * 4.2 + t * 0.025, uv.y * 10.0 + 4.3));
-        float lowMistAmt = lowMistBand * (0.45 + 0.55 * fogN2) * (mix(0.22, 0.14, isNight) + wMist * 0.36 + wetness * 0.20) * (1.0 - isOled * 0.72);
-        hillBase = mix(hillBase, valleyMistLin, clamp(lowMistAmt, 0.0, 0.68));
-
-        col = mix(col, hillBase, midMask);
     }
 
     // --- PLANE 4: Foreground Deep Celadon Meadow Knoll ---
-    float foreV = foreMeadowV(uv.x);
     float foreMask = smoothstep(foreV - aaHill, foreV + aaHill, uv.y);
 
     // Character anchor & scale (aspect-safe across landscape, portrait & 1024x1024 square!)
@@ -1474,7 +1462,7 @@ fragment float4 meadowSkylightFragment(
     if (foreMask > 0.001) {
         float dvdu = (foreMeadowV(uv.x + 0.004) - foreMeadowV(uv.x - 0.004)) / 0.008;
         // Fine lush velvet meadow grass micro-texture across the entire foreground slope
-        float grassMicro = fbm4(float2(uv.x * 24.0, (uv.y - foreV) * 34.0));
+        float grassMicro = fbm2(float2(uv.x * 24.0, (uv.y - foreV) * 34.0));
         float3 nFore = normalize(float3(-dvdu * 1.40 + (grassMicro - 0.5) * 0.28, 1.0, 0.64));
         float litFore = clamp(dot(nFore, sunDir3D) * 0.52 + 0.56, 0.28, 1.16);
 
@@ -1600,20 +1588,12 @@ fragment float4 meadowSkylightFragment(
 
     if (compact < 0.5) {
         float4 bg1 = evaluateGrassStratum(
-            uv, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            1.0, 74.0, -0.006, 0.084, 0.0021,
+            uv, foreV, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
+            1.0, 68.0, 0.002, 0.048, 0.094, 0.0026,
             duoAnchorU, duoUnitV * 1.30 / aspect, duoBaseFloorV, false,
             backRoot, backMid, backTip, plumeCol, celCoreLin, celHaloLin, celUV, pxY
         );
         col = mix(col, bg1.rgb, bg1.a);
-
-        float4 bg2 = evaluateGrassStratum(
-            uv, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            2.0, 66.0, 0.012, 0.092, 0.0023,
-            duoAnchorU, duoUnitV * 1.30 / aspect, duoBaseFloorV, false,
-            foreMdwLin * 0.96, mix(foreMdwLin, midHillLin, 0.52), mix(midHillLin, midRimLin, 0.54), plumeCol, celCoreLin, celHaloLin, celUV, pxY
-        );
-        col = mix(col, bg2.rgb, bg2.a);
     }
 
     // Soft warm ethereal breath glow behind Mie & Mou when playing (feathered gossamer luminescence, zero crisp geometric rings!)
@@ -1675,32 +1655,23 @@ fragment float4 meadowSkylightFragment(
         float3 fgMid1  = mix(foreMdwLin, midHillLin, 0.52);
         float3 fgTip1  = mix(midHillLin, midRimLin, 0.56);
 
-        // Stratum 3: Softly cradling Mie & Mou's bottom bases (clamped strictly below faces/muzzles!)
+        // Stratum 2: Softly cradling Mie & Mou's bottom bases (clamped strictly below faces/muzzles)
         float4 fg1 = evaluateGrassStratum(
-            uv, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            3.0, 72.0, 0.036, 0.092, 0.0023,
-            duoAnchorU, duoUnitV * 1.48 / aspect, duoBaseFloorV, true,
+            uv, foreV, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
+            3.0, 64.0, 0.046, 0.062, 0.100, 0.0029,
+            duoAnchorU, duoUnitV * 1.46 / aspect, duoBaseFloorV, true,
             fgRoot1, fgMid1, fgTip1, plumeCol, celCoreLin, celHaloLin, celUV, pxY
         );
         col = mix(col, fg1.rgb, fg1.a);
 
-        // Stratum 4: Mid-foreground lush clumped meadow waves + sunlit wildflower specks
+        // Stratum 3: Sweeping lush foreground meadow carpet + sunlit wildflower specks
         float4 fg2 = evaluateGrassStratum(
-            uv, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            4.0, 58.0, 0.086, 0.106, 0.0027,
-            duoAnchorU, duoUnitV * 1.32 / aspect, duoBaseFloorV + 0.015, true,
-            foreGrassLin * 0.90, mix(foreGrassLin, foreMdwLin, 0.72), mix(foreMdwLin, midRimLin, 0.46), plumeCol, celCoreLin, celHaloLin, celUV, pxY
+            uv, foreV, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
+            5.0, 50.0, 0.130, 0.096, 0.124, 0.0034,
+            duoAnchorU, duoUnitV * 1.18 / aspect, duoBaseFloorV + 0.032, true,
+            foreGrassLin * 0.84, mix(foreGrassLin, foreMdwLin, 0.58), mix(foreMdwLin, midRimLin, 0.42), plumeCol, celCoreLin, celHaloLin, celUV, pxY
         );
         col = mix(col, fg2.rgb, fg2.a);
-
-        // Stratum 5: Lower-foreground lush meadow carpet sweeping across the slope
-        float4 fg3 = evaluateGrassStratum(
-            uv, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            5.0, 46.0, 0.148, 0.120, 0.0031,
-            duoAnchorU, duoUnitV * 1.08 / aspect, duoBaseFloorV + 0.045, true,
-            foreGrassLin * 0.78, mix(foreGrassLin, foreMdwLin, 0.45), mix(foreMdwLin, midRimLin, 0.34), plumeCol, celCoreLin, celHaloLin, celUV, pxY
-        );
-        col = mix(col, fg3.rgb, fg3.a);
 
         // Soft creamy shallow-DOF bokeh foreground framing reeds at lower corners (varied organic silhouettes)
         if (uv.y > 0.72 && (uv.x < 0.24 || uv.x > 0.76)) {
@@ -1739,11 +1710,11 @@ fragment float4 meadowSkylightFragment(
     // =========================================================================
 
     // A. Multi-plane Volumetric Mountain Valley Fog Ribbon (`.mistWhite`)
-    if (wMist > 0.01) {
+    if (wMist > 0.01 && uv.y > 0.34) {
         float2 fogP1 = float2(uv.x * 2.4 - t * 0.032, uv.y * 5.6);
         float2 fogP2 = float2(uv.x * 3.8 + t * 0.022, uv.y * 8.2 + 3.7);
-        float fn1 = fbm5(fogP1 + float2(fbm4(fogP1 * 0.7) * 0.6, 0.0));
-        float fn2 = fbm4(fogP2);
+        float fn1 = fbm3(fogP1 + float2(gradNoise2D(fogP1 * 0.7) * 0.55, 0.0));
+        float fn2 = fbm2(fogP2);
 
         float rib1 = exp(-pow((uv.y - (0.50 + 0.024 * sin(uv.x * 5.2 + t * 0.18))) / 0.088, 2.0)) * fn1;
         float rib2 = exp(-pow((uv.y - (0.67 + 0.020 * cos(uv.x * 4.4 - t * 0.15))) / 0.082, 2.0)) * fn2;

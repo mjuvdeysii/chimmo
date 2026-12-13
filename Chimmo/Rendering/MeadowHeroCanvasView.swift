@@ -3,10 +3,10 @@ import SwiftUI
 import MetalKit
 #endif
 
-/// Real-time 60fps Metal volumetric prairie skylight & 3D Dehua porcelain diorama hero canvas.
+/// Real-time adaptive 30/60fps Metal volumetric prairie skylight & 3D Dehua porcelain diorama hero canvas.
 /// Drives its own smooth internal Metal GPU render loop when `isAnimating && !reduceMotion`,
-/// pauses cleanly to zero idle GPU draw when paused, and falls back gracefully to `TidestonePlateCanvasView`
-/// if Metal is unavailable.
+/// pauses cleanly to zero idle GPU draw when paused, caps live drawable scale at 1.5x for cool thermals,
+/// and falls back gracefully to `TidestonePlateCanvasView` if Metal is unavailable.
 public struct MeadowHeroCanvasView: View {
     public let ebbProgress: Double
     public let isNight: Bool
@@ -18,6 +18,7 @@ public struct MeadowHeroCanvasView: View {
     public var compactDetail: Bool
     public var deckledClip: Bool
     public var audioEnergy: Double
+    public var audioEnergyProvider: (() -> Double)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -31,7 +32,8 @@ public struct MeadowHeroCanvasView: View {
         isAnimating: Bool = true,
         compactDetail: Bool = false,
         deckledClip: Bool = true,
-        audioEnergy: Double = 0.0
+        audioEnergy: Double = 0.0,
+        audioEnergyProvider: (() -> Double)? = nil
     ) {
         self.ebbProgress = ebbProgress
         self.isNight = isNight
@@ -43,6 +45,7 @@ public struct MeadowHeroCanvasView: View {
         self.compactDetail = compactDetail
         self.deckledClip = deckledClip
         self.audioEnergy = audioEnergy
+        self.audioEnergyProvider = audioEnergyProvider
     }
 
     private var resolvedStyle: TidestonePaletteStyle {
@@ -63,6 +66,7 @@ public struct MeadowHeroCanvasView: View {
                     isAnimating: isAnimating,
                     compactDetail: compactDetail,
                     audioEnergy: audioEnergy,
+                    audioEnergyProvider: audioEnergyProvider,
                     reduceMotion: reduceMotion
                 )
             } else {
@@ -85,7 +89,7 @@ public struct MeadowHeroCanvasView: View {
             isPlaying: isPlaying,
             compactDetail: compactDetail,
             deckledClip: false,
-            audioEnergy: audioEnergy
+            audioEnergy: audioEnergyProvider?() ?? audioEnergy
         )
     }
 }
@@ -106,6 +110,28 @@ private struct MeadowDeckledClipModifier: ViewModifier {
 }
 
 #if os(iOS)
+private final class CappedScaleMTKView: MTKView {
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        applyCappedLiveScale()
+    }
+
+    func applyCappedLiveScale() {
+        let rawScale: CGFloat
+        if let windowScale = window?.screen.scale, windowScale > 0 {
+            rawScale = windowScale
+        } else if traitCollection.displayScale > 0 {
+            rawScale = traitCollection.displayScale
+        } else {
+            rawScale = 2.0
+        }
+        let capped = max(1.0, min(rawScale, 1.5))
+        if abs(contentScaleFactor - capped) > 0.01 {
+            contentScaleFactor = capped
+        }
+    }
+}
+
 private struct MeadowMetalSurfaceRepresentable: UIViewRepresentable {
     let resources: MeadowMetalResources
     let ebbProgress: Double
@@ -116,6 +142,7 @@ private struct MeadowMetalSurfaceRepresentable: UIViewRepresentable {
     let isAnimating: Bool
     let compactDetail: Bool
     let audioEnergy: Double
+    let audioEnergyProvider: (() -> Double)?
     let reduceMotion: Bool
 
     func makeCoordinator() -> MeadowMetalLiveCoordinator {
@@ -129,21 +156,23 @@ private struct MeadowMetalSurfaceRepresentable: UIViewRepresentable {
             isAnimating: isAnimating,
             compactDetail: compactDetail,
             audioEnergy: audioEnergy,
+            audioEnergyProvider: audioEnergyProvider,
             reduceMotion: reduceMotion
         )
     }
 
     func makeUIView(context: Context) -> MTKView {
-        let view = MTKView(frame: .zero, device: resources.device)
+        let view = CappedScaleMTKView(frame: .zero, device: resources.device)
         view.colorPixelFormat = .bgra8Unorm
         view.framebufferOnly = true
-        view.preferredFramesPerSecond = 60
+        view.preferredFramesPerSecond = 30
         view.isOpaque = true
         view.layer.isOpaque = true
         view.backgroundColor = .clear
         view.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
         view.autoResizeDrawable = true
         view.contentMode = .redraw
+        view.applyCappedLiveScale()
 
         let shouldRun = isAnimating && !reduceMotion
         view.isPaused = !shouldRun
@@ -157,6 +186,22 @@ private struct MeadowMetalSurfaceRepresentable: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: MTKView, context: Context) {
+        if let cappedView = uiView as? CappedScaleMTKView {
+            cappedView.applyCappedLiveScale()
+        } else {
+            let rawScale: CGFloat
+            if let windowScale = uiView.window?.screen.scale, windowScale > 0 {
+                rawScale = windowScale
+            } else if uiView.traitCollection.displayScale > 0 {
+                rawScale = uiView.traitCollection.displayScale
+            } else {
+                rawScale = 2.0
+            }
+            let capped = max(1.0, min(rawScale, 1.5))
+            if abs(uiView.contentScaleFactor - capped) > 0.01 {
+                uiView.contentScaleFactor = capped
+            }
+        }
         context.coordinator.sync(
             to: uiView,
             ebbProgress: ebbProgress,
@@ -167,6 +212,7 @@ private struct MeadowMetalSurfaceRepresentable: UIViewRepresentable {
             isAnimating: isAnimating,
             compactDetail: compactDetail,
             audioEnergy: audioEnergy,
+            audioEnergyProvider: audioEnergyProvider,
             reduceMotion: reduceMotion
         )
     }

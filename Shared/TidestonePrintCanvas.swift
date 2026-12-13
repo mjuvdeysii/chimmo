@@ -2035,9 +2035,9 @@ public enum TidestoneCoreGraphicsRenderer {
 
         // 1. Mou (3D Deep Slate-Indigo Kiln-Glaze Ceramic "哞")
         let cy = cowBaseY - unit * 0.39 + bobCow
-        let cowHighlight = isNight ? MeadowSkylightScene.RGB(hex: 0x8BA9C9) : MeadowSkylightScene.RGB(hex: 0x95B0CC)
-        let cowMid = isNight ? MeadowSkylightScene.RGB(hex: 0x3D587A) : MeadowSkylightScene.RGB(hex: 0x486588)
-        let cowDeep = isNight ? MeadowSkylightScene.RGB(hex: 0x162438) : MeadowSkylightScene.RGB(hex: 0x1E3048)
+        let cowHighlight = isNight ? MeadowSkylightScene.RGB(hex: 0x6E8FB0) : MeadowSkylightScene.RGB(hex: 0x7A97B6)
+        let cowMid = isNight ? MeadowSkylightScene.RGB(hex: 0x334D70) : MeadowSkylightScene.RGB(hex: 0x3E5A7E)
+        let cowDeep = isNight ? MeadowSkylightScene.RGB(hex: 0x111E31) : MeadowSkylightScene.RGB(hex: 0x17273E)
         let cowRimBounce = isNight ? MeadowSkylightScene.RGB(hex: 0x7AD4C2) : MeadowSkylightScene.RGB(hex: 0xCBE7DF)
         let cowRect = CGRect(x: cowX - unit * 0.36, y: cy - unit * 0.28, width: unit * 0.72, height: unit * 0.59)
         let cowPath = CGPath(roundedRect: cowRect, cornerWidth: unit * 0.29, cornerHeight: unit * 0.29, transform: nil)
@@ -2061,9 +2061,9 @@ public enum TidestoneCoreGraphicsRenderer {
         }
 
         // Sculpted luminous porcelain-ivory crescent horns
-        let hornHi = MeadowSkylightScene.RGB(hex: 0xFFFFFF)
-        let hornMid = MeadowSkylightScene.RGB(hex: 0xE2F0EC)
-        let hornShade = MeadowSkylightScene.RGB(hex: 0xA2B9B4)
+        let hornHi = MeadowSkylightScene.RGB(hex: 0xEAF3F0)
+        let hornMid = MeadowSkylightScene.RGB(hex: 0xD2E4DE)
+        let hornShade = MeadowSkylightScene.RGB(hex: 0x93ADA7)
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
             let hp = MeadowVectorPaths.sculptedCowHornPath(centerX: cowX, centerY: cy, unit: unit, side: sx)
@@ -2095,8 +2095,8 @@ public enum TidestoneCoreGraphicsRenderer {
             rx: unit * 0.17,
             ry: unit * 0.075,
             angle: -0.34,
-            rgb: MeadowSkylightScene.RGB(hex: 0xFFFFFF),
-            centerAlpha: isNight ? 0.34 : 0.48
+            rgb: MeadowSkylightScene.RGB(hex: 0xE8F3F1),
+            centerAlpha: isNight ? 0.18 : 0.24
         )
         // Cool lower-right rim reflection
         drawEllipticalRadialGlowCG(
@@ -2130,17 +2130,17 @@ public enum TidestoneCoreGraphicsRenderer {
             center: CGPoint(x: cowX, y: cy + unit * 0.125),
             radius: unit * 0.24,
             stops: [
-                (0.0, MeadowSkylightScene.RGB(hex: 0xFFFFFF), 0.99),
-                (0.55, MeadowSkylightScene.RGB(hex: 0xEAF5F1), 0.98),
-                (1.0, MeadowSkylightScene.RGB(hex: 0xBDD2CC), 0.98)
+                (0.0, MeadowSkylightScene.RGB(hex: isNight ? 0xD6E7E2 : 0xEBF4F1), 0.99),
+                (0.55, MeadowSkylightScene.RGB(hex: isNight ? 0xB8D2CB : 0xD5E7E1), 0.98),
+                (1.0, MeadowSkylightScene.RGB(hex: isNight ? 0x89A59F : 0xABC5BE), 0.98)
             ]
         )
 
         // 2. Mie (3D Dehua White-Celadon Porcelain "咩")
         let sy = sheepBaseY - unit * 0.37 + bobSheep
-        let woolHi = isNight ? MeadowSkylightScene.RGB(hex: 0xF7FCF9) : MeadowSkylightScene.RGB(hex: 0xFFFFFF)
-        let woolMid = isNight ? MeadowSkylightScene.RGB(hex: 0xDCECE7) : MeadowSkylightScene.RGB(hex: 0xF2FAF7)
-        let woolShade = isNight ? MeadowSkylightScene.RGB(hex: 0x8EB0A9) : MeadowSkylightScene.RGB(hex: 0xBED8D0)
+        let woolHi = isNight ? MeadowSkylightScene.RGB(hex: 0xDDEEE8) : MeadowSkylightScene.RGB(hex: 0xEDF6F3)
+        let woolMid = isNight ? MeadowSkylightScene.RGB(hex: 0xC0DAD2) : MeadowSkylightScene.RGB(hex: 0xDAEBE5)
+        let woolShade = isNight ? MeadowSkylightScene.RGB(hex: 0x799D96) : MeadowSkylightScene.RGB(hex: 0xA8C6BE)
 
         // Sculpted warm-amber gold curved horns (no black border!)
         for side in [-1.0, 1.0] {
@@ -2150,15 +2150,15 @@ public enum TidestoneCoreGraphicsRenderer {
                 in: cg,
                 path: shp.cgPath,
                 stops: [
-                    (0.0, MeadowSkylightScene.RGB(hex: 0xFFF0C2), 1.0),
-                    (0.48, MeadowSkylightScene.RGB(hex: 0xECA849), 1.0),
-                    (1.0, MeadowSkylightScene.RGB(hex: 0xB86D1A), 1.0)
+                    (0.0, MeadowSkylightScene.RGB(hex: 0xF4DC9F), 1.0),
+                    (0.48, MeadowSkylightScene.RGB(hex: 0xDE9B3C), 1.0),
+                    (1.0, MeadowSkylightScene.RGB(hex: 0xA86014), 1.0)
                 ],
                 start: CGPoint(x: sheepX + sx * unit * 0.16, y: sy - unit * 0.42),
                 end: CGPoint(x: sheepX + sx * unit * 0.28, y: sy - unit * 0.18)
             )
             if !compact {
-                setStrokeRGB(cg, MeadowSkylightScene.RGB(hex: 0xFFF7DD), alpha: 0.72)
+                setStrokeRGB(cg, MeadowSkylightScene.RGB(hex: 0xFBF2D6), alpha: 0.48)
                 cg.setLineWidth(max(0.7, unit * 0.018))
                 cg.setLineCap(.round)
                 cg.move(to: CGPoint(x: sheepX + sx * unit * 0.125, y: sy - unit * 0.285))
@@ -2211,9 +2211,9 @@ public enum TidestoneCoreGraphicsRenderer {
             center: CGPoint(x: sheepX, y: sy + unit * 0.015),
             radius: unit * 0.22,
             stops: [
-                (0.0, MeadowSkylightScene.RGB(hex: isNight ? 0xE6F2EE : 0xFAFDFB), 1.0),
-                (0.58, MeadowSkylightScene.RGB(hex: isNight ? 0xCFE3DD : 0xE8F3EF), 1.0),
-                (1.0, MeadowSkylightScene.RGB(hex: isNight ? 0xA8C5BE : 0xCEE1DA), 1.0)
+                (0.0, MeadowSkylightScene.RGB(hex: isNight ? 0xD4E6E1 : 0xE8F3EF), 1.0),
+                (0.58, MeadowSkylightScene.RGB(hex: isNight ? 0xB9D3CC : 0xD4E6E0), 1.0),
+                (1.0, MeadowSkylightScene.RGB(hex: isNight ? 0x8FAEA6 : 0xB2CBC3), 1.0)
             ]
         )
 
@@ -2252,8 +2252,8 @@ public enum TidestoneCoreGraphicsRenderer {
                 rx: unit * 0.13,
                 ry: unit * 0.055,
                 angle: -0.22,
-                rgb: MeadowSkylightScene.RGB(hex: 0xFFFFFF),
-                centerAlpha: isNight ? 0.44 : 0.68
+                rgb: MeadowSkylightScene.RGB(hex: 0xF5FBF8),
+                centerAlpha: isNight ? 0.22 : 0.34
             )
 
             // Ultra-soft translucent radial rose cheek glow (zero flat blush circles)
@@ -3803,9 +3803,9 @@ public struct TidestonePlateCanvasView: View {
 
         // 1. Mou (3D Deep Slate-Indigo Kiln-Glaze Ceramic "哞")
         let cy = cowBaseY - unit * 0.39 + bobCow
-        let cowHi: MeadowSkylightScene.RGB = isOled ? .init(hex: 0x9E7541) : (isDay ? .init(hex: 0x95B0CC) : .init(hex: 0x8BA9C9))
-        let cowMid: MeadowSkylightScene.RGB = isOled ? .init(hex: 0x614422) : (isDay ? .init(hex: 0x486588) : .init(hex: 0x3D587A))
-        let cowDeep: MeadowSkylightScene.RGB = isOled ? .init(hex: 0x241709) : (isDay ? .init(hex: 0x1E3048) : .init(hex: 0x162438))
+        let cowHi: MeadowSkylightScene.RGB = isOled ? .init(hex: 0x9E7541) : (isDay ? .init(hex: 0x7A97B6) : .init(hex: 0x6E8FB0))
+        let cowMid: MeadowSkylightScene.RGB = isOled ? .init(hex: 0x614422) : (isDay ? .init(hex: 0x3E5A7E) : .init(hex: 0x334D70))
+        let cowDeep: MeadowSkylightScene.RGB = isOled ? .init(hex: 0x241709) : (isDay ? .init(hex: 0x17273E) : .init(hex: 0x111E31))
         let cowRim: MeadowSkylightScene.RGB = isOled ? .init(hex: 0xE2AE66) : (isDay ? .init(hex: 0xCBE7DF) : .init(hex: 0x7AD4C2))
 
         // Sculpted 3D radial ears
@@ -3825,9 +3825,9 @@ public struct TidestonePlateCanvasView: View {
         }
 
         // Sculpted luminous porcelain-ivory crescent horns
-        let hornHi = isOled ? MeadowSkylightScene.RGB(hex: 0xF8D99B) : MeadowSkylightScene.RGB(hex: 0xFFFFFF)
-        let hornMid = isOled ? MeadowSkylightScene.RGB(hex: 0xDFAF68) : MeadowSkylightScene.RGB(hex: 0xE2F0EC)
-        let hornShade = isOled ? MeadowSkylightScene.RGB(hex: 0x9C7134) : MeadowSkylightScene.RGB(hex: 0xA2B9B4)
+        let hornHi = isOled ? MeadowSkylightScene.RGB(hex: 0xF8D99B) : MeadowSkylightScene.RGB(hex: 0xEAF3F0)
+        let hornMid = isOled ? MeadowSkylightScene.RGB(hex: 0xDFAF68) : MeadowSkylightScene.RGB(hex: 0xD2E4DE)
+        let hornShade = isOled ? MeadowSkylightScene.RGB(hex: 0x9C7134) : MeadowSkylightScene.RGB(hex: 0x93ADA7)
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
             let hp = MeadowVectorPaths.sculptedCowHornPath(centerX: cowX, centerY: cy, unit: unit, side: sx)
@@ -3869,8 +3869,8 @@ public struct TidestonePlateCanvasView: View {
             rx: unit * 0.17,
             ry: unit * 0.075,
             angle: -0.34,
-            rgb: isOled ? MeadowSkylightScene.RGB(hex: 0xF5D293) : MeadowSkylightScene.RGB(hex: 0xFFFFFF),
-            centerAlpha: isDay ? 0.48 : 0.32
+            rgb: isOled ? MeadowSkylightScene.RGB(hex: 0xF5D293) : MeadowSkylightScene.RGB(hex: 0xE8F3F1),
+            centerAlpha: isDay ? 0.24 : 0.18
         )
         drawEllipticalGlowSwiftUI(
             in: &cowClip,
@@ -3892,9 +3892,9 @@ public struct TidestonePlateCanvasView: View {
         )
 
         // Satin Dehua celadon-white sculpted muzzle
-        let snoutHi = isOled ? MeadowSkylightScene.RGB(hex: 0xEBC27E) : MeadowSkylightScene.RGB(hex: 0xFFFFFF)
-        let snoutMid = isOled ? MeadowSkylightScene.RGB(hex: 0xCC9E5A) : MeadowSkylightScene.RGB(hex: 0xEAF5F1)
-        let snoutShade = isOled ? MeadowSkylightScene.RGB(hex: 0x9B7036) : MeadowSkylightScene.RGB(hex: 0xBDD2CC)
+        let snoutHi = isOled ? MeadowSkylightScene.RGB(hex: 0xEBC27E) : MeadowSkylightScene.RGB(hex: isDay ? 0xEBF4F1 : 0xD6E7E2)
+        let snoutMid = isOled ? MeadowSkylightScene.RGB(hex: 0xCC9E5A) : MeadowSkylightScene.RGB(hex: isDay ? 0xD5E7E1 : 0xB8D2CB)
+        let snoutShade = isOled ? MeadowSkylightScene.RGB(hex: 0x9B7036) : MeadowSkylightScene.RGB(hex: isDay ? 0xABC5BE : 0x89A59F)
         let snoutRect = CGRect(x: cowX - unit * 0.205, y: cy + unit * 0.018, width: unit * 0.41, height: unit * 0.215)
         ctx.fill(
             Path(ellipseIn: snoutRect),
@@ -3912,9 +3912,9 @@ public struct TidestonePlateCanvasView: View {
 
         // 2. Mie (3D Dehua White-Celadon Porcelain "咩")
         let sy = sheepBaseY - unit * 0.37 + bobSheep
-        let woolHi: MeadowSkylightScene.RGB = isOled ? .init(hex: 0xF7D797) : (isDay ? .init(hex: 0xFFFFFF) : .init(hex: 0xF7FCF9))
-        let woolMid: MeadowSkylightScene.RGB = isOled ? .init(hex: 0xDDAE66) : (isDay ? .init(hex: 0xF2FAF7) : .init(hex: 0xDCECE7))
-        let woolShade: MeadowSkylightScene.RGB = isOled ? .init(hex: 0xA27437) : (isDay ? .init(hex: 0xBED8D0) : .init(hex: 0x8EB0A9))
+        let woolHi: MeadowSkylightScene.RGB = isOled ? .init(hex: 0xF7D797) : (isDay ? .init(hex: 0xEDF6F3) : .init(hex: 0xDDEEE8))
+        let woolMid: MeadowSkylightScene.RGB = isOled ? .init(hex: 0xDDAE66) : (isDay ? .init(hex: 0xDAEBE5) : .init(hex: 0xC0DAD2))
+        let woolShade: MeadowSkylightScene.RGB = isOled ? .init(hex: 0xA27437) : (isDay ? .init(hex: 0xA8C6BE) : .init(hex: 0x799D96))
 
         // Sculpted warm-amber gold curved horns (no black border!)
         for side in [-1.0, 1.0] {
@@ -3924,9 +3924,9 @@ public struct TidestonePlateCanvasView: View {
                 shp,
                 with: .linearGradient(
                     Gradient(stops: [
-                        .init(color: MeadowSkylightScene.RGB(hex: 0xFFF0C2).color(), location: 0.0),
-                        .init(color: MeadowSkylightScene.RGB(hex: 0xECA849).color(), location: 0.48),
-                        .init(color: MeadowSkylightScene.RGB(hex: 0xB86D1A).color(), location: 1.0)
+                        .init(color: MeadowSkylightScene.RGB(hex: 0xF4DC9F).color(), location: 0.0),
+                        .init(color: MeadowSkylightScene.RGB(hex: 0xDE9B3C).color(), location: 0.48),
+                        .init(color: MeadowSkylightScene.RGB(hex: 0xA86014).color(), location: 1.0)
                     ]),
                     startPoint: CGPoint(x: sheepX + sx * unit * 0.16, y: sy - unit * 0.42),
                     endPoint: CGPoint(x: sheepX + sx * unit * 0.28, y: sy - unit * 0.18)
@@ -3941,7 +3941,7 @@ public struct TidestonePlateCanvasView: View {
                 )
                 ctx.stroke(
                     hornSheen,
-                    with: .color(MeadowSkylightScene.RGB(hex: 0xFFF7DD).color(opacity: isOled ? 0.40 : 0.72)),
+                    with: .color(MeadowSkylightScene.RGB(hex: 0xFBF2D6).color(opacity: isOled ? 0.34 : 0.48)),
                     style: StrokeStyle(lineWidth: max(0.7, unit * 0.018), lineCap: .round)
                 )
             }
@@ -3983,9 +3983,9 @@ public struct TidestonePlateCanvasView: View {
         )
 
         // Recessed Dehua porcelain face
-        let faceHi = isOled ? MeadowSkylightScene.RGB(hex: 0xE5BA75) : MeadowSkylightScene.RGB(hex: isDay ? 0xFAFDFB : 0xE6F2EE)
-        let faceMid = isOled ? MeadowSkylightScene.RGB(hex: 0xCE9F58) : MeadowSkylightScene.RGB(hex: isDay ? 0xE8F3EF : 0xCFE3DD)
-        let faceShade = isOled ? MeadowSkylightScene.RGB(hex: 0xA67938) : MeadowSkylightScene.RGB(hex: isDay ? 0xCEE1DA : 0xA8C5BE)
+        let faceHi = isOled ? MeadowSkylightScene.RGB(hex: 0xE5BA75) : MeadowSkylightScene.RGB(hex: isDay ? 0xE8F3EF : 0xD4E6E1)
+        let faceMid = isOled ? MeadowSkylightScene.RGB(hex: 0xCE9F58) : MeadowSkylightScene.RGB(hex: isDay ? 0xD4E6E0 : 0xB9D3CC)
+        let faceShade = isOled ? MeadowSkylightScene.RGB(hex: 0xA67938) : MeadowSkylightScene.RGB(hex: isDay ? 0xB2CBC3 : 0x8FAEA6)
         let faceRect = CGRect(x: sheepX - unit * 0.175, y: sy - unit * 0.118, width: unit * 0.35, height: unit * 0.27)
         ctx.fill(
             Path(ellipseIn: faceRect),
@@ -4039,8 +4039,8 @@ public struct TidestonePlateCanvasView: View {
                 rx: unit * 0.13,
                 ry: unit * 0.055,
                 angle: -0.22,
-                rgb: isOled ? MeadowSkylightScene.RGB(hex: 0xFBE0A8) : MeadowSkylightScene.RGB(hex: 0xFFFFFF),
-                centerAlpha: isOled ? 0.34 : (isDay ? 0.68 : 0.44)
+                rgb: isOled ? MeadowSkylightScene.RGB(hex: 0xFBE0A8) : MeadowSkylightScene.RGB(hex: 0xF5FBF8),
+                centerAlpha: isOled ? 0.26 : (isDay ? 0.34 : 0.22)
             )
 
             // Ultra-soft translucent radial rose cheek glow

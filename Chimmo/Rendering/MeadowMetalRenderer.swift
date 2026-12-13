@@ -311,7 +311,7 @@ public enum MeadowMetalOffscreenRenderer {
     }
 }
 
-// MARK: - Live 60fps MTKView Coordinator with Smooth Weather & Skylight Interpolation
+// MARK: - Live Adaptive 30/60fps MTKView Coordinator with Smooth Weather & Skylight Interpolation
 
 @MainActor
 internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
@@ -326,6 +326,7 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
     var targetIsAnimating: Bool
     var targetCompactDetail: Bool
     var targetAudioEnergy: Double
+    var audioEnergyProvider: (() -> Double)?
     var reduceMotion: Bool
 
     // Smoothly damped real-time GPU state
@@ -343,6 +344,7 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
 
     private var elapsedTime: Double
     private var lastFrameMonotonic: CFTimeInterval = 0
+    private var highFPSUntilMonotonic: CFTimeInterval = 0
 
     init(
         resources: MeadowMetalResources,
@@ -354,11 +356,13 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
         isAnimating: Bool,
         compactDetail: Bool,
         audioEnergy: Double,
+        audioEnergyProvider: (() -> Double)? = nil,
         reduceMotion: Bool
     ) {
         let clampedP = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
         let clampedTime = phaseTime.isFinite ? max(0.0, phaseTime) : 0.0
-        let clampedAudio = audioEnergy.isFinite ? max(0.0, min(1.0, audioEnergy)) : 0.0
+        let rawInitialAudio = audioEnergyProvider?() ?? audioEnergy
+        let clampedAudio = rawInitialAudio.isFinite ? max(0.0, min(1.0, rawInitialAudio)) : 0.0
 
         self.resources = resources
         self.targetEbbProgress = clampedP
@@ -369,6 +373,7 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
         self.targetIsAnimating = isAnimating
         self.targetCompactDetail = compactDetail
         self.targetAudioEnergy = clampedAudio
+        self.audioEnergyProvider = audioEnergyProvider
         self.reduceMotion = reduceMotion
 
         self.currentEbbProgress = clampedP
@@ -400,20 +405,24 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
         isAnimating: Bool,
         compactDetail: Bool,
         audioEnergy: Double,
+        audioEnergyProvider: (() -> Double)? = nil,
         reduceMotion: Bool
     ) {
         let clampedP = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
         let clampedTime = phaseTime.isFinite ? max(0.0, phaseTime) : 0.0
         let clampedAudio = audioEnergy.isFinite ? max(0.0, min(1.0, audioEnergy)) : 0.0
 
-        let changed =
+        let interactiveTransition =
             abs(clampedP - targetEbbProgress) > 0.0001 ||
             style != targetStyle ||
-            wash != targetWash ||
+            wash != targetWash
+
+        let changed =
+            interactiveTransition ||
             isPlaying != targetIsPlaying ||
             isAnimating != targetIsAnimating ||
             compactDetail != targetCompactDetail ||
-            abs(clampedAudio - targetAudioEnergy) > 0.002 ||
+            (audioEnergyProvider == nil && abs(clampedAudio - targetAudioEnergy) > 0.002) ||
             reduceMotion != self.reduceMotion ||
             (!isAnimating && abs(clampedTime - targetPhaseTime) > 0.001)
 
@@ -424,11 +433,33 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
         targetIsPlaying = isPlaying
         targetIsAnimating = isAnimating
         targetCompactDetail = compactDetail
-        targetAudioEnergy = clampedAudio
+        self.audioEnergyProvider = audioEnergyProvider
+        if audioEnergyProvider == nil {
+            targetAudioEnergy = clampedAudio
+        }
         self.reduceMotion = reduceMotion
+
+        let rawScale: CGFloat
+        if let windowScale = view.window?.screen.scale, windowScale > 0 {
+            rawScale = windowScale
+        } else if view.traitCollection.displayScale > 0 {
+            rawScale = view.traitCollection.displayScale
+        } else {
+            rawScale = 2.0
+        }
+        let cappedScale = max(1.0, min(rawScale, 1.5))
+        if abs(view.contentScaleFactor - cappedScale) > 0.01 {
+            view.contentScaleFactor = cappedScale
+        }
 
         let shouldRunLiveLoop = isAnimating && !reduceMotion
         if shouldRunLiveLoop {
+            if interactiveTransition {
+                highFPSUntilMonotonic = CACurrentMediaTime() + 0.65
+                if view.preferredFramesPerSecond != 60 {
+                    view.preferredFramesPerSecond = 60
+                }
+            }
             if view.isPaused {
                 lastFrameMonotonic = CACurrentMediaTime()
                 view.enableSetNeedsDisplay = false
@@ -461,14 +492,24 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
             return
         }
 
+        if let provider = audioEnergyProvider {
+            let liveSample = provider()
+            if liveSample.isFinite {
+                targetAudioEnergy = max(0.0, min(1.0, liveSample))
+            }
+        }
+
         let shouldRunLiveLoop = targetIsAnimating && !reduceMotion
         if shouldRunLiveLoop {
             let now = CACurrentMediaTime()
+            if now > highFPSUntilMonotonic && view.preferredFramesPerSecond != 30 {
+                view.preferredFramesPerSecond = 30
+            }
             let dt: Double
             if lastFrameMonotonic > 0 {
-                dt = max(0.0, min(0.05, now - lastFrameMonotonic))
+                dt = max(0.0, min(0.067, now - lastFrameMonotonic))
             } else {
-                dt = 1.0 / 60.0
+                dt = 1.0 / Double(max(30, view.preferredFramesPerSecond))
             }
             lastFrameMonotonic = now
             stepSimulation(dt: dt)

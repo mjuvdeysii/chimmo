@@ -269,11 +269,11 @@ public struct ChimmoSheepView: View {
             )
         }
 
-        // 3. 德化白青瓷光影色阶（左上暖象牙高光 -> 温润素瓷 -> 影青暗部）
-        let woolHi = isNight ? Color(hex: 0xF5FBF8) : Color(hex: 0xFFFFFF)
-        let woolMid = isNight ? Color(hex: 0xD6E8E2) : Color(hex: 0xF1FAF7)
-        let woolShade = isNight ? Color(hex: 0x7FA39B) : Color(hex: 0xBED7CF)
-        let rimBounce = isNight ? Color(hex: 0x90E2D1) : Color(hex: 0xE6F8F2)
+        // 3. 德化白青瓷光影色阶（左上暖象牙高光 -> 温润素瓷 -> 影青暗部，柔化高光零过曝）
+        let woolHi = isNight ? Color(hex: 0xDDEEE8) : Color(hex: 0xEDF6F3)
+        let woolMid = isNight ? Color(hex: 0xBDD8D1) : Color(hex: 0xDAEBE5)
+        let woolShade = isNight ? Color(hex: 0x73978F) : Color(hex: 0xA8C6BE)
+        let rimBounce = isNight ? Color(hex: 0x90E2D1) : Color(hex: 0xDCEFE9)
 
         // 4. 立体瓷釉小蹄（底部先绘，零黑边）
         for side in [-1.0, 1.0] {
@@ -381,8 +381,8 @@ public struct ChimmoSheepView: View {
             rx: s * 0.145,
             ry: s * 0.062,
             angle: -0.24,
-            color: Color.white,
-            centerOpacity: isNight ? 0.42 : 0.72
+            color: Color(hex: 0xF5FBF8),
+            centerOpacity: isNight ? 0.24 : 0.36
         )
 
         // 7. 云朵额绒与素瓷面部之间的柔和环境光遮蔽（AO）凹折影
@@ -403,9 +403,9 @@ public struct ChimmoSheepView: View {
             facePath,
             with: .radialGradient(
                 Gradient(stops: [
-                    .init(color: isNight ? Color(hex: 0xEAF5F2) : Color(hex: 0xFAFDFB), location: 0.0),
-                    .init(color: isNight ? Color(hex: 0xCCE0DA) : Color(hex: 0xE7F2EE), location: 0.58),
-                    .init(color: isNight ? Color(hex: 0x9BBAB3) : Color(hex: 0xC8DCD5), location: 1.0)
+                    .init(color: isNight ? Color(hex: 0xD4E6E1) : Color(hex: 0xE8F3EF), location: 0.0),
+                    .init(color: isNight ? Color(hex: 0xB8D2CB) : Color(hex: 0xD3E6DF), location: 0.58),
+                    .init(color: isNight ? Color(hex: 0x8BAEA6) : Color(hex: 0xB2CBC3), location: 1.0)
                 ]),
                 center: CGPoint(x: cx - s * 0.055, y: cy - s * 0.055),
                 startRadius: 0,
@@ -425,9 +425,9 @@ public struct ChimmoSheepView: View {
         )
 
         // 9. 立体琥珀金窑釉弯角（闭合渐细雕塑曲面 + 顶部高光釉脊，保持标志性琥珀金釉，唱响时柔暖提亮）
-        let hornHi = isSinging ? Color(hex: 0xFFFBF0) : Color(hex: 0xFFF2C8)
-        let hornMid = isSinging ? Color(hex: 0xF8BD52) : (isNight ? Color(hex: 0xF5B552) : Color(hex: 0xEBAA44))
-        let hornShade = isSinging ? Color(hex: 0xC67518) : (isNight ? Color(hex: 0xA86016) : Color(hex: 0xB56815))
+        let hornHi = isSinging ? Color(hex: 0xFBEAC0) : Color(hex: 0xF3DB9E)
+        let hornMid = isSinging ? Color(hex: 0xE8AA44) : (isNight ? Color(hex: 0xE0A040) : Color(hex: 0xDA9635))
+        let hornShade = isSinging ? Color(hex: 0xB56815) : (isNight ? Color(hex: 0x995412) : Color(hex: 0xA65D13))
 
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
@@ -482,7 +482,7 @@ public struct ChimmoSheepView: View {
             )
             ctx.stroke(
                 ridge,
-                with: .color(Color(hex: 0xFFF9E5).opacity(0.76)),
+                with: .color(Color(hex: 0xFBF2D6).opacity(0.48)),
                 style: StrokeStyle(lineWidth: max(0.75, lw * 0.34), lineCap: .round)
             )
 
@@ -673,10 +673,10 @@ public struct ChimmoCowView: View {
             )
         }
 
-        // 3. 深靛钴蓝窑釉陶色阶（对齐 AppIcon-Light / Dark 陶瓷质感）
-        let domeHi = isNight ? Color(hex: 0x87A7C9) : Color(hex: 0x94B0CE)
-        let domeMid = isNight ? Color(hex: 0x3A5579) : Color(hex: 0x476488)
-        let domeDeep = isNight ? Color(hex: 0x132135) : Color(hex: 0x1C2E47)
+        // 3. 深靛钴蓝窑釉陶色阶（对齐 AppIcon-Light / Dark 陶瓷质感，克制清漆高光零白斑）
+        let domeHi = isNight ? Color(hex: 0x6F8FB2) : Color(hex: 0x7996B6)
+        let domeMid = isNight ? Color(hex: 0x334D70) : Color(hex: 0x3E5A7E)
+        let domeDeep = isNight ? Color(hex: 0x111E31) : Color(hex: 0x17273E)
         let rimBounce = isNight ? Color(hex: 0x7AD4C2) : Color(hex: 0xCBE8E0)
 
         // 4. 立体釉陶双蹄（无黑边）
@@ -721,9 +721,9 @@ public struct ChimmoCowView: View {
         }
 
         // 6. 温润象牙青白瓷新月弯角（日夜皆清晰可辨的斜切倒角立体渐变，零黑线）
-        let hornHi = isAwake ? (isNight ? Color(hex: 0xFFFFFF) : Color(hex: 0xF7FCFA)) : Color(hex: 0xD8E5E2)
-        let hornMid = isAwake ? (isNight ? Color(hex: 0xDCECE7) : Color(hex: 0xC6DDD6)) : Color(hex: 0xA4B9B7)
-        let hornShade = isAwake ? (isNight ? Color(hex: 0x95B0AA) : Color(hex: 0x7A9893)) : Color(hex: 0x738A89)
+        let hornHi = isAwake ? (isNight ? Color(hex: 0xE6F2EE) : Color(hex: 0xE9F3F0)) : Color(hex: 0xCCDAD7)
+        let hornMid = isAwake ? (isNight ? Color(hex: 0xC8DDD7) : Color(hex: 0xBFD6CE)) : Color(hex: 0x9CB2B0)
+        let hornShade = isAwake ? (isNight ? Color(hex: 0x8BA7A1) : Color(hex: 0x74928D)) : Color(hex: 0x6E8584)
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
             var horn = Path()
@@ -779,8 +779,8 @@ public struct ChimmoCowView: View {
             rx: s * 0.165,
             ry: s * 0.072,
             angle: -0.34,
-            color: Color.white,
-            centerOpacity: isNight ? 0.36 : 0.50
+            color: Color(hex: 0xE8F3F1),
+            centerOpacity: isNight ? 0.18 : 0.24
         )
         // 右下柔和青瓷轮廓环境反光
         fillEllipticalRadialBloom(
@@ -809,9 +809,9 @@ public struct ChimmoCowView: View {
             snoutPath,
             with: .radialGradient(
                 Gradient(stops: [
-                    .init(color: isNight ? Color(hex: 0xE8F3F0) : Color(hex: 0xFFFFFF), location: 0.0),
-                    .init(color: isNight ? Color(hex: 0xC6DDD7) : Color(hex: 0xEAF5F1), location: 0.56),
-                    .init(color: isNight ? Color(hex: 0x8FA9A4) : Color(hex: 0xBDD3CC), location: 1.0)
+                    .init(color: isNight ? Color(hex: 0xD3E5E0) : Color(hex: 0xEBF4F1), location: 0.0),
+                    .init(color: isNight ? Color(hex: 0xB4CFC8) : Color(hex: 0xD5E7E1), location: 0.56),
+                    .init(color: isNight ? Color(hex: 0x809C97) : Color(hex: 0xABC5BE), location: 1.0)
                 ]),
                 center: CGPoint(x: cx - s * 0.065, y: cy + s * 0.055),
                 startRadius: 0,
@@ -824,8 +824,8 @@ public struct ChimmoCowView: View {
             rx: s * 0.095,
             ry: s * 0.036,
             angle: -0.18,
-            color: Color.white,
-            centerOpacity: isNight ? 0.30 : 0.55
+            color: Color(hex: 0xF2F9F6),
+            centerOpacity: isNight ? 0.16 : 0.26
         )
         let nostrilCol = isNight ? Color(hex: 0x455D5B) : Color(hex: 0x5A7470)
         for side in [-1.0, 1.0] {
