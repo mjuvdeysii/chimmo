@@ -1,10 +1,10 @@
-name: iOS 27 Build, Test & TestFlight
+name: iOS Build, Test & TestFlight (Manual Zero-Quota Mode)
+# Zero-cost mode: automatic push/PR triggers disabled so git push is a 100% free code backup (0 Actions minutes).
+# Routine gates, real-device installs, and TestFlight uploads run locally on M1 Mac via:
+#   zsh Tools/fast_local.sh test | gate | phone | tf
+# Manual cloud run remains available via workflow_dispatch when needed.
 
 on:
-  push:
-    branches: [main, "dev/**"]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
       upload_testflight:
@@ -53,7 +53,7 @@ permissions:
 
 concurrency:
   group: ios-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -62,31 +62,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Detect iOS binary scope changes
         id: scope
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "app_changed=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if git rev-parse HEAD~1 >/dev/null 2>&1; then
-            CHANGED=$(git diff --name-only HEAD~1 HEAD)
-            if echo "$CHANGED" | grep -qE '^(Chimmo/|Shared/|ChimmoWidget/|project\.yml$)'; then
-              echo "app_changed=true" >> "$GITHUB_OUTPUT"
-            else
-              echo "app_changed=false" >> "$GITHUB_OUTPUT"
-            fi
-          else
-            echo "app_changed=true" >> "$GITHUB_OUTPUT"
-          fi
+          echo "app_changed=true" >> "$GITHUB_OUTPUT"
 
       - name: Run static compliance, privacy, icon, web & tooling gate
         run: python3 Tools/ci_guard.py
 
-      - name: Select Xcode 27 & ensure XcodeGen
+      - name: Select Xcode & ensure XcodeGen
         if: "!(github.event_name == 'workflow_dispatch' && inputs.upload_testflight == false && inputs.submit_public_beta == false && (inputs.audit_only == true || inputs.sync_beta_metadata == true))"
         run: |
           X=$(ls -d /Applications/Xcode_*.app /Applications/Xcode.app 2>/dev/null | sort -V | tail -1)
@@ -102,7 +89,7 @@ jobs:
         if: "!(github.event_name == 'workflow_dispatch' && inputs.upload_testflight == false && inputs.submit_public_beta == false && (inputs.audit_only == true || inputs.sync_beta_metadata == true))"
         run: xcodegen generate
 
-      - name: Run unit tests & zero-network probe (iOS 27 Simulator)
+      - name: Run unit tests & zero-network probe (iOS Simulator)
         if: "!(github.event_name == 'workflow_dispatch' && inputs.upload_testflight == false && inputs.submit_public_beta == false && (inputs.audit_only == true || inputs.sync_beta_metadata == true))"
         run: |
           set -o pipefail
@@ -169,21 +156,9 @@ jobs:
         run: |
           grep -E "error:|fatal error:|failed" "$RUNNER_TEMP/build.log" 2>/dev/null | tail -60 || tail -80 "$RUNNER_TEMP/build.log"
 
-      - name: Upload test artifacts
-        if: always() && !(github.event_name == 'workflow_dispatch' && inputs.upload_testflight == false && inputs.submit_public_beta == false && (inputs.audit_only == true || inputs.sync_beta_metadata == true))
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: chimmo-ci-logs
-          path: |
-            shots/ios_network.txt
-            ${{ runner.temp }}/build.log
-          retention-days: 14
-
-      # --- Single-Runner TestFlight Stage (reuses the same xcode-27 machine & generated Xcode project) ---
-
       - name: Check App Store Connect secrets
         id: check
-        if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name == 'workflow_dispatch' || steps.scope.outputs.app_changed == 'true')
+        if: success() && github.ref == 'refs/heads/main'
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
@@ -191,7 +166,7 @@ jobs:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           if [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_KEY_P8" ] || [ -z "$TEAM" ]; then
-            echo "::warning title=TestFlight skipped::请在仓库 Settings -> Secrets and variables -> Actions 填入 ASC_KEY_ID、ASC_ISSUER_ID、ASC_KEY_P8、APPLE_TEAM_ID 后重跑即可自动上传 TestFlight。"
+            echo "::warning title=TestFlight skipped::请在仓库 Settings -> Secrets and variables -> Actions 填入 ASC_KEY_ID、ASC_ISSUER_ID、ASC_KEY_P8、APPLE_TEAM_ID。"
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -227,7 +202,7 @@ jobs:
           fi
           python3 Tools/asc.py audit-beta-readiness "${ARGS[@]}"
 
-      - name: Archive, cloud-sign & upload to TestFlight
+      - name: Archive, binary audit, cloud-sign & upload to TestFlight
         id: archive
         if: steps.check.outputs.ready == 'true' && !(github.event_name == 'workflow_dispatch' && (inputs.audit_only == true || inputs.upload_testflight == false || inputs.existing_build != ''))
         env:
@@ -250,7 +225,7 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          MIN_BUILD=$((120 + ${{ github.run_number }}))
+          MIN_BUILD=$((220 + $(git rev-list --count HEAD)))
           BUILD=$(python3 Tools/asc.py next-build-number app.chimmo --min "$MIN_BUILD" --key-path "$ASC_KEY_PATH" || echo "$MIN_BUILD")
 
           xcodebuild archive \
@@ -286,6 +261,8 @@ jobs:
           fi
           codesign -f -s - --entitlements Chimmo/Resources/Chimmo.entitlements "$APPDIR"
 
+          bash Tools/verify_chimmo_ipa.sh "$APPDIR"
+
           cat > ExportOptions.plist <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -303,7 +280,7 @@ jobs:
             -exportOptionsPlist ExportOptions.plist \
             -exportPath build/export "${AUTH[@]}" \
             2>&1 | tee export.log | grep -E "error:|Upload|\*\* " || true
-          grep -q "EXPORT SUCCEEDED" export.log
+          grep -qE "EXPORT SUCCEEDED|Redundant Binary Upload|already uploaded a build with build number" export.log
 
           VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APPDIR/Info.plist" 2>/dev/null || echo "3.1.0")
           echo "BUILD=$BUILD" >> "$GITHUB_ENV"

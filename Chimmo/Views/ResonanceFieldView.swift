@@ -14,6 +14,7 @@ public struct ResonanceFieldView: View {
     public let palette: ChimmoPalette
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.scenePhase) private var scenePhase
@@ -338,93 +339,13 @@ public struct ResonanceFieldView: View {
     // MARK: - 2. Prairie Skylight Window + Micro-Climate Badge + Mode-Differentiated Horizon & Explicit `看余时` Button
 
     private var prairieArtworkSection: some View {
-        let weatherLive = vm.isResonancePlaying && vm.noiseLevel > 0.02
-
-        return VStack(spacing: 11) {
+        VStack(spacing: 11) {
             GeometryReader { proxy in
                 let canvasWidth = max(180, proxy.size.width)
 
-                TimelineView(.animation(minimumInterval: 1.0 / 24.0, paused: !shouldAnimatePlate)) { timeline in
-                    let phaseT = shouldAnimatePlate ? timeline.date.timeIntervalSinceReferenceDate : 0.0
-
-                    ZStack {
-                        TidestonePlateCanvasView(
-                            ebbProgress: vm.tidestoneEbbProgress,
-                            isNight: palette.isNight,
-                            phaseTime: phaseT,
-                            wash: washDesc,
-                            isPlaying: vm.isResonancePlaying,
-                            compactDetail: false,
-                            deckledClip: true,
-                            audioEnergy: vm.liveAcousticEnergy
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                                .strokeBorder(Color.white.opacity(palette.isNight ? 0.16 : 0.66), lineWidth: 1.1)
-                        )
-                        .shadow(
-                            color: activeWeatherAccent.opacity(palette.isNight ? 0.26 : 0.16),
-                            radius: 18,
-                            x: 0,
-                            y: 8
-                        )
-                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.36), value: vm.washKind)
-
-                        // Floating Micro-Climate Tag (Left) + Tactile Full-Screen Button Pill (Right)
-                        VStack {
-                            HStack(spacing: 8) {
-                                HStack(spacing: 5.5) {
-                                    Circle()
-                                        .fill(weatherLive ? activeWeatherAccent : palette.secondaryInk.opacity(0.45))
-                                        .frame(width: 6.5, height: 6.5)
-                                    Image(systemName: vm.washKind.iconName)
-                                        .font(.system(size: 10.5, weight: .bold))
-                                        .foregroundStyle(activeWeatherAccent)
-                                    Text("\(vm.washKind.title) · \(washDesc.poeticMoodTag)")
-                                        .font(ChimmoTypography.controlFixed(size: 11.5, weight: .semibold))
-                                        .foregroundStyle(palette.primaryInk)
-                                }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5.5)
-                                .background(
-                                    Capsule()
-                                        .fill(palette.cardSurface.opacity(palette.isNight ? 0.80 : 0.84))
-                                        .overlay(
-                                            Capsule().strokeBorder(activeWeatherAccent.opacity(0.32), lineWidth: 0.9)
-                                        )
-                                )
-                                .allowsHitTesting(false)
-                                .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: vm.washKind)
-
-                                Spacer(minLength: 8)
-
-                                Button {
-                                    vm.isTidestoneFullScreenPresented = true
-                                } label: {
-                                    HStack(spacing: 4) {
-                                        ChimmoCraftMark(.fullScreenFrame, color: palette.primaryInk)
-                                            .frame(width: 11.5, height: 11.5)
-                                        Text(String(localized: "ts_fullscreen_btn_short", defaultValue: "满屏"))
-                                            .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
-                                            .foregroundStyle(palette.primaryInk)
-                                    }
-                                    .padding(.horizontal, 9.5)
-                                    .padding(.vertical, 5.5)
-                                    .chimmoTactileKeycap(
-                                        palette: palette,
-                                        tint: seaAccent,
-                                        isSelected: false,
-                                        isCapsule: true
-                                    )
-                                }
-                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-                                .accessibilityLabel(String(localized: "ts_enter_fullscreen_vo", defaultValue: "打开满屏静观模式"))
-                            }
-                            .padding(11)
-
-                            Spacer(minLength: 0)
-                        }
-                    }
+                ZStack {
+                    prairieApertureWindow
+                    prairieFloatingHeaderOverlay
                 }
                 .contentShape(Rectangle())
                 .onTapGesture {
@@ -516,61 +437,244 @@ public struct ResonanceFieldView: View {
             )
             .padding(.horizontal, 4)
 
-            // Pure Poetic Verse (Static Ink on Paper — NOT a disguised button!) + Explicit Tactile `看余时` Button
-            HStack(alignment: .center, spacing: 8) {
-                if vm.tidestoneMode == .pomodoro {
-                    pomodoroCycleBadge
+            prairiePoeticCaptionRow
+        }
+    }
+
+    private var prairieApertureWindow: some View {
+        let highClarity = reduceTransparency || contrast == .increased
+        let dark = palette.isNight
+        let apertureShape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let lowerRimBase = dark ? palette.celadonAccent : Color(hex: 0x216E61)
+
+        return MeadowHeroCanvasView(
+            ebbProgress: vm.tidestoneEbbProgress,
+            isNight: dark,
+            phaseTime: 0.0,
+            wash: washDesc,
+            isPlaying: vm.isResonancePlaying,
+            isAnimating: shouldAnimatePlate,
+            compactDetail: false,
+            deckledClip: true,
+            audioEnergy: vm.liveAcousticEnergy
+        )
+        .allowsHitTesting(false)
+        .overlay {
+            apertureShape
+                .inset(by: 0.8)
+                .strokeBorder(
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color.black.opacity(dark ? 0.36 : 0.11), location: 0.0),
+                            .init(color: Color.clear, location: 0.18),
+                            .init(color: Color.clear, location: 0.80),
+                            .init(color: Color.white.opacity(dark ? 0.12 : 0.44), location: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1.4
+                )
+                .allowsHitTesting(false)
+        }
+        .overlay {
+            apertureShape
+                .strokeBorder(
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color.white.opacity(dark ? 0.24 : 0.88), location: 0.0),
+                            .init(color: activeWeatherAccent.opacity(dark ? 0.22 : 0.18), location: 0.50),
+                            .init(color: lowerRimBase.opacity(dark ? 0.26 : 0.22), location: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: highClarity ? 1.6 : 1.25
+                )
+                .allowsHitTesting(false)
+        }
+        .shadow(
+            color: palette.elevationShadow(dayOpacity: 0.11, nightOpacity: 0.44),
+            radius: 4.5,
+            x: 0,
+            y: 2.5
+        )
+        .shadow(
+            color: activeWeatherAccent.opacity(dark ? 0.30 : 0.18),
+            radius: 22,
+            x: 0,
+            y: 10
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 23, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            palette.elevationShadow(dayOpacity: 0.09, nightOpacity: 0.45),
+                            Color.white.opacity(dark ? 0.08 : 0.72)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: 1.0
+                )
+                .padding(-1.0)
+                .allowsHitTesting(false)
+        }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.36), value: vm.washKind)
+    }
+
+    private var prairieFloatingHeaderOverlay: some View {
+        VStack {
+            HStack(spacing: 8) {
+                prairieMicroClimatePill
+                Spacer(minLength: 8)
+                prairieFullScreenPill
+            }
+            .padding(11)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var prairieMicroClimatePill: some View {
+        let weatherLive = vm.isResonancePlaying && vm.noiseLevel > 0.02
+        let highClarity = reduceTransparency || contrast == .increased
+        let dark = palette.isNight
+
+        return HStack(spacing: 5.5) {
+            ZStack {
+                if weatherLive {
+                    Circle()
+                        .fill(activeWeatherAccent.opacity(dark ? 0.38 : 0.28))
+                        .frame(width: 11.5, height: 11.5)
                 }
+                Circle()
+                    .fill(weatherLive ? activeWeatherAccent : palette.secondaryInk.opacity(0.45))
+                    .frame(width: 6.5, height: 6.5)
+            }
+            Image(systemName: vm.washKind.iconName)
+                .font(.system(size: 10.5, weight: .bold))
+                .foregroundStyle(activeWeatherAccent)
+            Text("\(vm.washKind.title) · \(washDesc.poeticMoodTag)")
+                .font(ChimmoTypography.controlFixed(size: 11.5, weight: .semibold))
+                .foregroundStyle(palette.primaryInk)
+        }
+        .padding(.horizontal, 10.5)
+        .padding(.vertical, 5.5)
+        .background {
+            if highClarity {
+                Capsule()
+                    .fill(palette.cardSurface.opacity(0.95))
+                    .overlay(
+                        Capsule().strokeBorder(activeWeatherAccent.opacity(0.58), lineWidth: 1.2)
+                    )
+            } else {
+                Capsule()
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        Capsule()
+                            .fill(palette.cardSurface.opacity(dark ? 0.36 : 0.46))
+                    )
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(dark ? 0.28 : 0.84),
+                                        activeWeatherAccent.opacity(dark ? 0.34 : 0.28)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                ),
+                                lineWidth: 0.95
+                            )
+                    )
+                    .shadow(color: Color.black.opacity(dark ? 0.30 : 0.08), radius: 6, x: 0, y: 2)
+            }
+        }
+        .allowsHitTesting(false)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.28), value: vm.washKind)
+    }
 
-                HStack(spacing: 6) {
-                    Text(vm.tidestoneStageHeadline)
-                        .font(ChimmoTypography.poeticFixed(size: 13.5, weight: .bold))
-                        .tracking(ChimmoTypography.poeticTracking)
-                        .foregroundStyle(palette.primaryInk)
+    private var prairieFullScreenPill: some View {
+        Button {
+            vm.isTidestoneFullScreenPresented = true
+        } label: {
+            HStack(spacing: 4) {
+                ChimmoCraftMark(.fullScreenFrame, color: palette.primaryInk)
+                    .frame(width: 11.5, height: 11.5)
+                Text(String(localized: "ts_fullscreen_btn_short", defaultValue: "满屏"))
+                    .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
+                    .foregroundStyle(palette.primaryInk)
+            }
+            .padding(.horizontal, 9.5)
+            .padding(.vertical, 5.5)
+            .chimmoTactileKeycap(
+                palette: palette,
+                tint: seaAccent,
+                isSelected: false,
+                isCapsule: true
+            )
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+        .accessibilityLabel(String(localized: "ts_enter_fullscreen_vo", defaultValue: "打开满屏静观模式"))
+    }
 
-                    Text("·")
-                        .foregroundStyle(activeWeatherAccent.opacity(0.75))
+    private var prairiePoeticCaptionRow: some View {
+        // Pure Poetic Verse (Static Ink on Paper — NOT a disguised button!) + Explicit Tactile `看余时` Button
+        HStack(alignment: .center, spacing: 8) {
+            if vm.tidestoneMode == .pomodoro {
+                pomodoroCycleBadge
+            }
 
-                    Text(vm.tidestoneReadingDescription)
-                        .font(ChimmoTypography.poeticFixed(size: 13, weight: .regular))
-                        .tracking(0.3)
-                        .foregroundStyle(palette.secondaryInk)
-                        .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                        .minimumScaleFactor(0.80)
-                }
-                .frame(maxWidth: .infinity, alignment: vm.tidestoneMode == .whiteNoise ? .center : .leading)
+            HStack(spacing: 6) {
+                Text(vm.tidestoneStageHeadline)
+                    .font(ChimmoTypography.poeticFixed(size: 13.5, weight: .bold))
+                    .tracking(ChimmoTypography.poeticTracking)
+                    .foregroundStyle(palette.primaryInk)
 
-                if vm.tidestoneMode != .whiteNoise {
-                    Button {
-                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.20)) {
-                            vm.toggleRevealRemainingTime()
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            ChimmoCraftMark(.sleepTimer, color: vm.isShowingRemainingTime ? palette.contrastInkOnAccent : seaAccent)
-                                .frame(width: 11.5, height: 11.5)
-                            Text(vm.isShowingRemainingTime
-                                 ? vm.formattedRemainingMinutesLabel
-                                 : String(localized: "ts_reveal_time", defaultValue: "看余时"))
-                                .font(ChimmoTypography.metricFixed(size: 11.5, weight: .semibold))
-                                .foregroundStyle(vm.isShowingRemainingTime ? palette.contrastInkOnAccent : palette.primaryInk)
-                                .lineLimit(1)
-                        }
-                        .padding(.horizontal, 10)
-                        .frame(height: 30)
-                        .chimmoTactileKeycap(
-                            palette: palette,
-                            tint: seaAccent,
-                            isSelected: vm.isShowingRemainingTime,
-                            isCapsule: true
-                        )
+                Text("·")
+                    .foregroundStyle(activeWeatherAccent.opacity(0.75))
+
+                Text(vm.tidestoneReadingDescription)
+                    .font(ChimmoTypography.poeticFixed(size: 13, weight: .regular))
+                    .tracking(0.3)
+                    .foregroundStyle(palette.secondaryInk)
+                    .lineLimit(type.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.80)
+            }
+            .frame(maxWidth: .infinity, alignment: vm.tidestoneMode == .whiteNoise ? .center : .leading)
+
+            if vm.tidestoneMode != .whiteNoise {
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.20)) {
+                        vm.toggleRevealRemainingTime()
                     }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                    .frame(minHeight: 34)
-                    .accessibilityLabel(String(localized: "ts_reveal_time", defaultValue: "看余时"))
-                    .accessibilityValue(vm.formattedRemainingMinutesLabel)
-                    .accessibilityAddTraits(vm.isShowingRemainingTime ? .isSelected : [])
+                } label: {
+                    HStack(spacing: 4) {
+                        ChimmoCraftMark(.sleepTimer, color: vm.isShowingRemainingTime ? palette.contrastInkOnAccent : seaAccent)
+                            .frame(width: 11.5, height: 11.5)
+                        Text(vm.isShowingRemainingTime
+                             ? vm.formattedRemainingMinutesLabel
+                             : String(localized: "ts_reveal_time", defaultValue: "看余时"))
+                            .font(ChimmoTypography.metricFixed(size: 11.5, weight: .semibold))
+                            .foregroundStyle(vm.isShowingRemainingTime ? palette.contrastInkOnAccent : palette.primaryInk)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(height: 30)
+                    .chimmoTactileKeycap(
+                        palette: palette,
+                        tint: seaAccent,
+                        isSelected: vm.isShowingRemainingTime,
+                        isCapsule: true
+                    )
                 }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                .frame(minHeight: 34)
+                .accessibilityLabel(String(localized: "ts_reveal_time", defaultValue: "看余时"))
+                .accessibilityValue(vm.formattedRemainingMinutesLabel)
+                .accessibilityAddTraits(vm.isShowingRemainingTime ? .isSelected : [])
             }
         }
     }
@@ -723,10 +827,41 @@ public struct ResonanceFieldView: View {
                                     if selected {
                                         Capsule()
                                             .fill(modeTint)
-                                            .shadow(color: modeTint.opacity(palette.isNight ? 0.34 : 0.22), radius: 4, y: 1.5)
+                                            .overlay {
+                                                if !reduceTransparency {
+                                                    Capsule().fill(
+                                                        LinearGradient(
+                                                            stops: [
+                                                                .init(color: Color.white.opacity(palette.isNight ? 0.26 : 0.22), location: 0.0),
+                                                                .init(color: Color.clear, location: 0.55),
+                                                                .init(color: Color.black.opacity(palette.isNight ? 0.18 : 0.12), location: 1.0)
+                                                            ],
+                                                            startPoint: .top,
+                                                            endPoint: .bottom
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                            .overlay(
+                                                Capsule()
+                                                    .inset(by: 0.65)
+                                                    .strokeBorder(
+                                                        LinearGradient(
+                                                            colors: [
+                                                                Color.white.opacity(palette.isNight ? 0.42 : 0.50),
+                                                                Color.clear
+                                                            ],
+                                                            startPoint: .top,
+                                                            endPoint: .bottom
+                                                        ),
+                                                        lineWidth: 0.9
+                                                    )
+                                            )
+                                            .shadow(color: Color.black.opacity(palette.isNight ? 0.36 : 0.12), radius: 1.4, y: 0.9)
+                                            .shadow(color: modeTint.opacity(palette.isNight ? 0.36 : 0.24), radius: 5.5, y: 2.2)
                                     } else {
                                         Capsule()
-                                            .fill(palette.cardSurface.opacity(0.65))
+                                            .fill(palette.cardSurface.opacity(0.68))
                                             .overlay(Capsule().strokeBorder(palette.divider.opacity(0.85), lineWidth: 0.8))
                                     }
                                 }
@@ -921,6 +1056,7 @@ public struct ResonanceFieldView: View {
         let activeFill = isRunning
             ? (palette.isNight ? Color(hex: 0x5CC2AE) : Color(hex: 0x18584D))
             : baseTint
+        let dark = palette.isNight
 
         return Button {
             vm.toggleTidestoneSession()
@@ -942,22 +1078,48 @@ public struct ResonanceFieldView: View {
                 Capsule()
                     .fill(activeFill)
                     .overlay {
-                        Capsule()
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color.white.opacity(palette.isNight ? 0.22 : 0.18), Color.clear],
-                                    startPoint: .top,
-                                    endPoint: .bottom
+                        if !reduceTransparency {
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        stops: [
+                                            .init(color: Color.white.opacity(dark ? 0.28 : 0.24), location: 0.0),
+                                            .init(color: Color.white.opacity(dark ? 0.08 : 0.06), location: 0.28),
+                                            .init(color: Color.clear, location: 0.56),
+                                            .init(color: Color.black.opacity(dark ? 0.22 : 0.14), location: 1.0)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
                                 )
-                            )
+                        }
                     }
-                    .shadow(color: baseTint.opacity(palette.isNight ? 0.34 : 0.26), radius: 10, y: 4)
+                    .shadow(color: Color.black.opacity(dark ? 0.44 : 0.18), radius: 2.0, x: 0, y: 1.2)
+                    .shadow(color: baseTint.opacity(dark ? 0.40 : 0.30), radius: 12, x: 0, y: 5)
+                    .overlay {
+                        if !reduceTransparency && !increased {
+                            Capsule()
+                                .inset(by: 0.85)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        stops: [
+                                            .init(color: Color.white.opacity(dark ? 0.48 : 0.58), location: 0.0),
+                                            .init(color: Color.white.opacity(dark ? 0.14 : 0.18), location: 0.34),
+                                            .init(color: Color.clear, location: 0.65)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    ),
+                                    lineWidth: 1.1
+                                )
+                        }
+                    }
                     .overlay(
                         Capsule()
                             .strokeBorder(
                                 increased
                                     ? palette.primaryInk
-                                    : Color.white.opacity(palette.isNight ? 0.26 : 0.34),
+                                    : Color.white.opacity(dark ? 0.28 : 0.36),
                                 lineWidth: increased ? 2.0 : 1.15
                             )
                     )
@@ -1243,35 +1405,39 @@ public struct TidestoneRulerControl: View {
 
                 ZStack {
                     Canvas { ctx, size in
-                        let trackH: CGFloat = isAmbientColorStrip ? (increased ? 8.0 : 6.2) : (increased ? 6.0 : 4.6)
+                        let trackH: CGFloat = isAmbientColorStrip ? (increased ? 8.0 : 6.4) : (increased ? 6.2 : 5.0)
                         let trackRect = CGRect(x: 4, y: midY - trackH * 0.5, width: max(2, size.width - 8), height: trackH)
+                        let trackPath = Capsule().path(in: trackRect)
 
                         if isAmbientColorStrip {
-                            // Continuous Sunrise-to-Dusk Ambient Color-Temperature Spectrum (distinct from timer progress bar!)
+                            // Continuous Sunrise-to-Dusk Ambient Porcelain Color-Temperature Spectrum
                             ctx.fill(
-                                Capsule().path(in: trackRect),
+                                trackPath,
                                 with: .linearGradient(
                                     Gradient(colors: [
-                                        palette.isNight ? Color(hex: 0x3D9B8C) : Color(hex: 0x8ED4C6),
+                                        palette.isNight ? Color(hex: 0x3A958A) : Color(hex: 0x8BD5C7),
                                         resolvedAccent,
-                                        palette.isNight ? Color(hex: 0xD9A35F) : Color(hex: 0xECAE70)
+                                        palette.isNight ? Color(hex: 0xB89B6E) : Color(hex: 0xDFBF8A),
+                                        palette.isNight ? Color(hex: 0xDF9F59) : Color(hex: 0xEFA868)
                                     ]),
                                     startPoint: CGPoint(x: 4, y: midY),
                                     endPoint: CGPoint(x: size.width - 4, y: midY)
                                 )
                             )
                         } else {
-                            ctx.fill(
-                                Capsule().path(in: trackRect),
-                                with: .color(palette.insetStageSurface)
-                            )
+                            // Recessed porcelain channel groove
+                            ctx.fill(trackPath, with: .color(palette.insetStageSurface))
 
                             let activeW = max(trackH, thumbX - 4)
                             let activeRect = CGRect(x: 4, y: midY - trackH * 0.5, width: activeW, height: trackH)
                             ctx.fill(
                                 Capsule().path(in: activeRect),
                                 with: .linearGradient(
-                                    Gradient(colors: [resolvedAccent.opacity(0.75), resolvedAccent]),
+                                    Gradient(colors: [
+                                        resolvedAccent.opacity(0.64),
+                                        resolvedAccent,
+                                        palette.isNight ? Color(hex: 0xA8E7D8) : resolvedAccent.opacity(0.92)
+                                    ]),
                                     startPoint: CGPoint(x: 4, y: midY),
                                     endPoint: CGPoint(x: size.width - 4, y: midY)
                                 )
@@ -1280,27 +1446,82 @@ public struct TidestoneRulerControl: View {
                             for th in [TidestoneStage.halfEbbThreshold, TidestoneStage.lowStrandThreshold] {
                                 let mx = 4 + CGFloat(th) * (size.width - 8)
                                 let passed = clamped >= th
-                                let r: CGFloat = increased ? 4.0 : 3.0
+                                let r: CGFloat = increased ? 3.8 : 2.8
                                 let dot = CGRect(x: mx - r, y: midY - r, width: r * 2, height: r * 2)
                                 ctx.fill(
                                     Path(ellipseIn: dot),
-                                    with: .color(passed ? palette.cardSurface : palette.secondaryInk.opacity(0.32))
+                                    with: .color(passed ? Color.white.opacity(palette.isNight ? 0.86 : 0.94) : palette.secondaryInk.opacity(0.32))
                                 )
                             }
                         }
 
-                        let haloR: CGFloat = 10.5
+                        // Subtle recessed rim on horizon ribbon
+                        ctx.stroke(
+                            trackPath,
+                            with: .linearGradient(
+                                Gradient(colors: [
+                                    Color.black.opacity(palette.isNight ? 0.34 : 0.10),
+                                    Color.white.opacity(palette.isNight ? 0.12 : 0.68)
+                                ]),
+                                startPoint: CGPoint(x: size.width * 0.5, y: trackRect.minY),
+                                endPoint: CGPoint(x: size.width * 0.5, y: trackRect.maxY)
+                            ),
+                            lineWidth: 0.75
+                        )
+
+                        // Luminous 3D Porcelain Sun / Moon Pearl Indicator
+                        let haloR: CGFloat = 13.0
                         ctx.fill(
                             Path(ellipseIn: CGRect(x: thumbX - haloR, y: midY - haloR, width: haloR * 2, height: haloR * 2)),
-                            with: .color(resolvedAccent.opacity(palette.isNight ? 0.28 : 0.18))
+                            with: .radialGradient(
+                                Gradient(colors: [
+                                    resolvedAccent.opacity(palette.isNight ? 0.36 : 0.26),
+                                    resolvedAccent.opacity(0.0)
+                                ]),
+                                center: CGPoint(x: thumbX, y: midY),
+                                startRadius: 3.0,
+                                endRadius: haloR
+                            )
                         )
-                        let coreR: CGFloat = 6.5
+
+                        let coreR: CGFloat = 7.4
+                        let shadowRect = CGRect(x: thumbX - coreR * 0.92, y: midY - coreR * 0.72 + 2.0, width: coreR * 1.84, height: coreR * 1.72)
+                        ctx.fill(
+                            Path(ellipseIn: shadowRect),
+                            with: .color(Color.black.opacity(palette.isNight ? 0.48 : 0.18))
+                        )
+
                         let coreRect = CGRect(x: thumbX - coreR, y: midY - coreR, width: coreR * 2, height: coreR * 2)
-                        ctx.fill(Path(ellipseIn: coreRect), with: .color(palette.cardSurface))
+                        let pearlMid: Color = palette.isNight
+                            ? Color(hex: 0xD8F1E9)
+                            : (isAmbientColorStrip ? Color(hex: 0xFDF2DB) : Color(hex: 0xF5FBF8))
+                        let pearlEdge: Color = palette.isNight
+                            ? Color(hex: 0x6DBCAE)
+                            : (isAmbientColorStrip ? Color(hex: 0xE6B97D) : Color(hex: 0xBCE0D6))
+
+                        ctx.fill(
+                            Path(ellipseIn: coreRect),
+                            with: .radialGradient(
+                                Gradient(stops: [
+                                    .init(color: Color.white, location: 0.0),
+                                    .init(color: pearlMid, location: 0.52),
+                                    .init(color: pearlEdge, location: 1.0)
+                                ]),
+                                center: CGPoint(x: thumbX - coreR * 0.34, y: midY - coreR * 0.34),
+                                startRadius: 0.5,
+                                endRadius: coreR * 1.35
+                            )
+                        )
                         ctx.stroke(
                             Path(ellipseIn: coreRect),
-                            with: .color(resolvedAccent),
-                            lineWidth: increased ? 2.6 : 2.2
+                            with: .color(resolvedAccent.opacity(increased ? 1.0 : 0.88)),
+                            lineWidth: increased ? 2.4 : 1.55
+                        )
+
+                        let glintR: CGFloat = 1.65
+                        ctx.fill(
+                            Path(ellipseIn: CGRect(x: thumbX - coreR * 0.36 - glintR, y: midY - coreR * 0.36 - glintR, width: glintR * 2, height: glintR * 2)),
+                            with: .color(Color.white.opacity(0.95))
                         )
                     }
                     .allowsHitTesting(false)

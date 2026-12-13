@@ -42,8 +42,8 @@ public struct ChimmoCraftMark: View {
 
             switch symbol {
             case .soundLibrary:
-                let box = s * 0.31
-                let gap = s * 0.07
+                let box = s * 0.305
+                let gap = s * 0.075
                 let rects = [
                     CGRect(x: cx - box - gap * 0.5, y: cy - box - gap * 0.5, width: box, height: box),
                     CGRect(x: cx + gap * 0.5, y: cy - box - gap * 0.5, width: box, height: box),
@@ -54,12 +54,28 @@ public struct ChimmoCraftMark: View {
                     let p = RoundedRectangle(cornerRadius: s * 0.09, style: .continuous).path(in: r)
                     if idx == 0 {
                         ctx.fill(p, with: .color(color))
+                        let glaze = RoundedRectangle(cornerRadius: s * 0.07, style: .continuous)
+                            .path(in: CGRect(x: r.minX + r.width * 0.14, y: r.minY + r.height * 0.12, width: r.width * 0.72, height: r.height * 0.30))
+                        ctx.fill(glaze, with: .color(Color.white.opacity(0.24)))
                     } else {
+                        if idx == 3 {
+                            ctx.fill(p, with: .color(accent.opacity(0.24)))
+                        }
                         ctx.stroke(p, with: .color(idx == 3 ? accent : color), style: style)
                     }
                 }
 
             case .nightLampHalo:
+                let glowR = s * 0.44
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: cx - glowR, y: cy - glowR, width: glowR * 2, height: glowR * 2)),
+                    with: .radialGradient(
+                        Gradient(colors: [color.opacity(0.20), Color.clear]),
+                        center: CGPoint(x: cx, y: cy),
+                        startRadius: s * 0.04,
+                        endRadius: glowR
+                    )
+                )
                 let r = s * 0.30
                 var moon = Path()
                 let top = CGPoint(x: cx + r * 0.28, y: cy - r * 0.88)
@@ -68,17 +84,24 @@ public struct ChimmoCraftMark: View {
                 moon.addCurve(to: bot, control1: CGPoint(x: cx - r * 1.05, y: cy - r * 0.45), control2: CGPoint(x: cx - r * 1.05, y: cy + r * 0.45))
                 moon.addCurve(to: top, control1: CGPoint(x: cx - r * 0.18, y: cy + r * 0.35), control2: CGPoint(x: cx - r * 0.18, y: cy - r * 0.35))
                 moon.closeSubpath()
-                ctx.fill(moon, with: .color(color))
+                ctx.fill(
+                    moon,
+                    with: .linearGradient(
+                        Gradient(colors: [color, color.opacity(0.84)]),
+                        startPoint: CGPoint(x: cx - r, y: cy - r),
+                        endPoint: CGPoint(x: cx + r, y: cy + r)
+                    )
+                )
                 let haloR = s * 0.42
                 ctx.stroke(
                     Path(ellipseIn: CGRect(x: cx - haloR, y: cy - haloR, width: haloR * 2, height: haloR * 2)),
                     with: .color(accent),
-                    style: StrokeStyle(lineWidth: lw * 0.8, lineCap: .round, dash: [lw * 1.5, lw * 2.2])
+                    style: StrokeStyle(lineWidth: lw * 0.78, lineCap: .round, dash: [lw * 1.6, lw * 2.2])
                 )
 
             case .humWave:
                 var wave = Path()
-                let steps = 16
+                let steps = 24
                 for idx in 0...steps {
                     let u = CGFloat(idx) / CGFloat(steps)
                     let x = cx - s * 0.38 + u * s * 0.76
@@ -86,13 +109,15 @@ public struct ChimmoCraftMark: View {
                     let y = cy - sin(u * .pi * 2.5) * s * 0.24 * env
                     if idx == 0 { wave.move(to: CGPoint(x: x, y: y)) } else { wave.addLine(to: CGPoint(x: x, y: y)) }
                 }
+                ctx.stroke(wave, with: .color(color.opacity(0.22)), style: StrokeStyle(lineWidth: lw * 2.1, lineCap: .round, lineJoin: .round))
                 ctx.stroke(wave, with: .color(color), style: style)
-                let dotR = s * 0.08
+                let dotR = s * 0.085
                 ctx.fill(Path(ellipseIn: CGRect(x: cx - dotR, y: cy - dotR, width: dotR * 2, height: dotR * 2)), with: .color(accent))
 
             case .appearanceDial:
                 let r = s * 0.34
                 let rect = CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)
+                ctx.fill(Path(ellipseIn: rect), with: .color(accent.opacity(0.18)))
                 var half = Path()
                 half.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
                 half.closeSubpath()
@@ -101,9 +126,20 @@ public struct ChimmoCraftMark: View {
 
             case .cardSeal:
                 let rect = CGRect(x: cx - s * 0.30, y: cy - s * 0.36, width: s * 0.60, height: s * 0.72)
-                ctx.stroke(RoundedRectangle(cornerRadius: s * 0.10, style: .continuous).path(in: rect), with: .color(color), style: style)
-                let orbR = s * 0.13
-                ctx.fill(Path(ellipseIn: CGRect(x: cx - orbR, y: cy - orbR - s * 0.04, width: orbR * 2, height: orbR * 2)), with: .color(accent))
+                let cardPath = RoundedRectangle(cornerRadius: s * 0.10, style: .continuous).path(in: rect)
+                ctx.fill(cardPath, with: .color(accent.opacity(0.14)))
+                ctx.stroke(cardPath, with: .color(color), style: style)
+                let orbR = s * 0.135
+                let orbRect = CGRect(x: cx - orbR, y: cy - orbR - s * 0.045, width: orbR * 2, height: orbR * 2)
+                ctx.fill(
+                    Path(ellipseIn: orbRect),
+                    with: .radialGradient(
+                        Gradient(colors: [color.opacity(0.82), accent]),
+                        center: CGPoint(x: cx - orbR * 0.32, y: cy - s * 0.045 - orbR * 0.32),
+                        startRadius: 0.5,
+                        endRadius: orbR * 1.25
+                    )
+                )
                 var line = Path()
                 line.move(to: CGPoint(x: cx - s * 0.16, y: cy + s * 0.19))
                 line.addLine(to: CGPoint(x: cx + s * 0.16, y: cy + s * 0.19))
@@ -111,23 +147,44 @@ public struct ChimmoCraftMark: View {
 
             case .sleepTimer:
                 let r = s * 0.34
-                ctx.stroke(Path(ellipseIn: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)), with: .color(color), style: style)
+                let dialRect = CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)
+                ctx.fill(Path(ellipseIn: dialRect), with: .color(accent.opacity(0.16)))
+                ctx.stroke(Path(ellipseIn: dialRect), with: .color(color), style: style)
                 var hand = Path()
                 hand.move(to: CGPoint(x: cx, y: cy - r * 0.54))
                 hand.addLine(to: CGPoint(x: cx, y: cy))
                 hand.addLine(to: CGPoint(x: cx + r * 0.42, y: cy + r * 0.22))
                 ctx.stroke(hand, with: .color(color), style: style)
+                let hubR = max(0.9, s * 0.055)
+                ctx.fill(Path(ellipseIn: CGRect(x: cx - hubR, y: cy - hubR, width: hubR * 2, height: hubR * 2)), with: .color(color))
 
             case .frissonSeed:
                 for idx in 0..<4 {
                     let angle = CGFloat(idx) * .pi * 0.5
                     let px = cx + cos(angle) * s * 0.18
                     let py = cy + sin(angle) * s * 0.18
-                    let pr = s * 0.15
-                    ctx.fill(Path(ellipseIn: CGRect(x: px - pr, y: py - pr, width: pr * 2, height: pr * 2)), with: .color(idx.isMultiple(of: 2) ? color : accent))
+                    let pr = s * 0.155
+                    let petalCol = idx.isMultiple(of: 2) ? color : accent
+                    ctx.fill(
+                        Path(ellipseIn: CGRect(x: px - pr, y: py - pr, width: pr * 2, height: pr * 2)),
+                        with: .radialGradient(
+                            Gradient(colors: [petalCol, petalCol.opacity(0.76)]),
+                            center: CGPoint(x: px - pr * 0.28, y: py - pr * 0.28),
+                            startRadius: 0.5,
+                            endRadius: pr * 1.25
+                        )
+                    )
                 }
-                let cr = s * 0.10
-                ctx.fill(Path(ellipseIn: CGRect(x: cx - cr, y: cy - cr, width: cr * 2, height: cr * 2)), with: .color(color))
+                let cr = s * 0.105
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: cx - cr, y: cy - cr, width: cr * 2, height: cr * 2)),
+                    with: .radialGradient(
+                        Gradient(colors: [Color.white.opacity(0.55), color]),
+                        center: CGPoint(x: cx - cr * 0.30, y: cy - cr * 0.30),
+                        startRadius: 0.4,
+                        endRadius: cr * 1.2
+                    )
+                )
 
             case .washDroplet:
                 var drop = Path()
@@ -150,8 +207,20 @@ public struct ChimmoCraftMark: View {
                     control2: CGPoint(x: cx - s * 0.14, y: cy - s * 0.14)
                 )
                 drop.closeSubpath()
-                ctx.fill(drop, with: .color(accent))
+                ctx.fill(
+                    drop,
+                    with: .linearGradient(
+                        Gradient(colors: [accent.opacity(0.65), accent]),
+                        startPoint: CGPoint(x: cx, y: cy - s * 0.36),
+                        endPoint: CGPoint(x: cx, y: cy + s * 0.35)
+                    )
+                )
                 ctx.stroke(drop, with: .color(color), style: style)
+                let hlR = s * 0.045
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: cx - s * 0.08 - hlR, y: cy + s * 0.04 - hlR, width: hlR * 1.8, height: hlR * 2.4)),
+                    with: .color(Color.white.opacity(0.50))
+                )
                 var ripple = Path()
                 ripple.move(to: CGPoint(x: cx - s * 0.32, y: cy + s * 0.38))
                 ripple.addQuadCurve(
@@ -166,8 +235,10 @@ public struct ChimmoCraftMark: View {
                 ctx.stroke(arch, with: .color(color), style: style)
                 let cupW = s * 0.16
                 let cupH = s * 0.28
-                let leftCup = RoundedRectangle(cornerRadius: s * 0.06, style: .continuous).path(in: CGRect(x: cx - s * 0.36, y: cy - s * 0.02, width: cupW, height: cupH))
-                let rightCup = RoundedRectangle(cornerRadius: s * 0.06, style: .continuous).path(in: CGRect(x: cx + s * 0.20, y: cy - s * 0.02, width: cupW, height: cupH))
+                let leftRect = CGRect(x: cx - s * 0.36, y: cy - s * 0.02, width: cupW, height: cupH)
+                let rightRect = CGRect(x: cx + s * 0.20, y: cy - s * 0.02, width: cupW, height: cupH)
+                let leftCup = RoundedRectangle(cornerRadius: s * 0.06, style: .continuous).path(in: leftRect)
+                let rightCup = RoundedRectangle(cornerRadius: s * 0.06, style: .continuous).path(in: rightRect)
                 ctx.fill(leftCup, with: .color(color))
                 ctx.fill(rightCup, with: .color(color))
 
@@ -179,7 +250,14 @@ public struct ChimmoCraftMark: View {
                     control: CGPoint(x: cx - s * 0.13, y: cy - s * 0.42)
                 )
                 reef.closeSubpath()
-                ctx.fill(reef, with: .color(color))
+                ctx.fill(
+                    reef,
+                    with: .linearGradient(
+                        Gradient(colors: [color, color.opacity(0.78)]),
+                        startPoint: CGPoint(x: cx - s * 0.13, y: cy - s * 0.28),
+                        endPoint: CGPoint(x: cx - s * 0.13, y: cy + s * 0.08)
+                    )
+                )
 
                 var smallStone = Path()
                 smallStone.move(to: CGPoint(x: cx + s * 0.08, y: cy + s * 0.08))
@@ -196,12 +274,12 @@ public struct ChimmoCraftMark: View {
                     wave.move(to: CGPoint(x: cx - s * 0.38, y: wy))
                     wave.addQuadCurve(to: CGPoint(x: cx, y: wy), control: CGPoint(x: cx - s * 0.19, y: wy - s * 0.06))
                     wave.addQuadCurve(to: CGPoint(x: cx + s * 0.38, y: wy), control: CGPoint(x: cx + s * 0.19, y: wy + s * 0.06))
-                    ctx.stroke(wave, with: .color(color), style: style)
+                    ctx.stroke(wave, with: .color(row == 0 ? color : color.opacity(0.72)), style: style)
                 }
 
             case .fullScreenFrame:
                 let d = s * 0.34
-                let arm = s * 0.16
+                let arm = s * 0.165
                 var corners = Path()
                 for (sx, sy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
                     let px = cx + CGFloat(sx) * d
@@ -211,6 +289,11 @@ public struct ChimmoCraftMark: View {
                     corners.addLine(to: CGPoint(x: px - CGFloat(sx) * arm, y: py))
                 }
                 ctx.stroke(corners, with: .color(color), style: style)
+                let beadR = max(0.85, s * 0.065)
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: cx - beadR, y: cy - beadR, width: beadR * 2, height: beadR * 2)),
+                    with: .color(accent)
+                )
 
             case .tideRuler:
                 var base = Path()
@@ -224,13 +307,24 @@ public struct ChimmoCraftMark: View {
                 }
                 ctx.stroke(base, with: .color(color), style: style)
                 var pointer = Path()
-                pointer.move(to: CGPoint(x: cx - s * 0.08, y: cy - s * 0.28))
-                pointer.addLine(to: CGPoint(x: cx + s * 0.08, y: cy - s * 0.28))
-                pointer.addLine(to: CGPoint(x: cx, y: cy - s * 0.13))
+                pointer.move(to: CGPoint(x: cx - s * 0.085, y: cy - s * 0.28))
+                pointer.addLine(to: CGPoint(x: cx + s * 0.085, y: cy - s * 0.28))
+                pointer.addLine(to: CGPoint(x: cx, y: cy - s * 0.12))
                 pointer.closeSubpath()
                 ctx.fill(pointer, with: .color(accent))
 
             case .readingGuide:
+                var pages = Path()
+                pages.move(to: CGPoint(x: cx, y: cy - s * 0.24))
+                pages.addQuadCurve(to: CGPoint(x: cx - s * 0.36, y: cy - s * 0.20), control: CGPoint(x: cx - s * 0.18, y: cy - s * 0.30))
+                pages.addLine(to: CGPoint(x: cx - s * 0.36, y: cy + s * 0.24))
+                pages.addQuadCurve(to: CGPoint(x: cx, y: cy + s * 0.28), control: CGPoint(x: cx - s * 0.18, y: cy + s * 0.20))
+                pages.addQuadCurve(to: CGPoint(x: cx + s * 0.36, y: cy + s * 0.24), control: CGPoint(x: cx + s * 0.18, y: cy + s * 0.20))
+                pages.addLine(to: CGPoint(x: cx + s * 0.36, y: cy - s * 0.20))
+                pages.addQuadCurve(to: CGPoint(x: cx, y: cy - s * 0.24), control: CGPoint(x: cx + s * 0.18, y: cy - s * 0.30))
+                pages.closeSubpath()
+                ctx.fill(pages, with: .color(accent.opacity(0.16)))
+
                 var book = Path()
                 book.move(to: CGPoint(x: cx, y: cy - s * 0.26))
                 book.addLine(to: CGPoint(x: cx, y: cy + s * 0.28))
@@ -252,6 +346,11 @@ public struct ChimmoCraftMark: View {
                 var floodArc = Path()
                 floodArc.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: .degrees(30), endAngle: .degrees(160), clockwise: false)
                 ctx.stroke(floodArc, with: .color(accent), style: style)
+                let tipR = max(0.95, lw * 0.72)
+                let tip1 = CGPoint(x: cx + cos(-20.0 * .pi / 180.0) * r, y: cy + sin(-20.0 * .pi / 180.0) * r)
+                let tip2 = CGPoint(x: cx + cos(160.0 * .pi / 180.0) * r, y: cy + sin(160.0 * .pi / 180.0) * r)
+                ctx.fill(Path(ellipseIn: CGRect(x: tip1.x - tipR, y: tip1.y - tipR, width: tipR * 2, height: tipR * 2)), with: .color(color))
+                ctx.fill(Path(ellipseIn: CGRect(x: tip2.x - tipR, y: tip2.y - tipR, width: tipR * 2, height: tipR * 2)), with: .color(accent))
             }
         }
         .accessibilityHidden(true)
@@ -437,7 +536,7 @@ public struct StorybookTactileButtonStyle: ButtonStyle {
     }
 }
 
-/// Minimal Mint-Celadon porcelain bead accent for editorial section anchors.
+/// Minimal Mint-Celadon 3D sculpted porcelain dome bead accent for editorial section anchors.
 public struct ChimmoResonanceBead: View {
     public var size: CGFloat
     public var isNight: Bool
@@ -452,12 +551,43 @@ public struct ChimmoResonanceBead: View {
     public var body: some View {
         let beadTheme = ChimmoPalette(isNight: isNight)
         let core = tint ?? beadTheme.celadonAccent
+        let domeInset = size * 0.18
+
         ZStack {
             Circle()
-                .fill(core.opacity(isNight ? 0.28 : 0.18))
+                .fill(
+                    RadialGradient(
+                        colors: [
+                            core.opacity(isNight ? 0.34 : 0.22),
+                            core.opacity(0.0)
+                        ],
+                        center: .center,
+                        startRadius: size * 0.18,
+                        endRadius: size * 0.56
+                    )
+                )
+
             Circle()
-                .fill(core)
-                .padding(size * 0.22)
+                .fill(
+                    RadialGradient(
+                        stops: [
+                            .init(color: Color.white.opacity(isNight ? 0.72 : 0.85), location: 0.0),
+                            .init(color: core, location: 0.42),
+                            .init(color: core.opacity(isNight ? 0.72 : 0.88), location: 1.0)
+                        ],
+                        center: UnitPoint(x: 0.32, y: 0.28),
+                        startRadius: 0.2,
+                        endRadius: max(2.0, (size - domeInset * 2) * 0.72)
+                    )
+                )
+                .overlay(
+                    Circle()
+                        .strokeBorder(
+                            Color.white.opacity(isNight ? 0.24 : 0.42),
+                            lineWidth: 0.5
+                        )
+                )
+                .padding(domeInset)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
@@ -615,7 +745,7 @@ public struct ChimmoFlowRow: Layout {
     }
 }
 
-/// Editorial Mint-Celadon porcelain & nocturnal kiln basalt card modifier.
+/// Editorial Mint-Celadon porcelain & nocturnal kiln basalt card modifier with layered elevation and top-edge specular glaze.
 public struct ChimmoAtelierCardModifier: ViewModifier {
     public let palette: ChimmoPalette
     public var radius: CGFloat
@@ -634,6 +764,7 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let dark = palette.isNight
         let increased = (contrast == .increased)
+        let showsGlaze = StorybookSurfaceClarityPolicy.showsTranslucentTintWash(reduceTransparency: reduceTransparency)
         let borderOpacity = StorybookSurfaceClarityPolicy.subtleBorderOpacity(
             isNight: dark,
             reduceTransparency: reduceTransparency,
@@ -644,17 +775,51 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
             reduceTransparency: reduceTransparency,
             increasedContrast: increased
         )
-        let cardShadow = palette.elevationShadow(dayOpacity: 0.055, nightOpacity: 0.28)
+        let contactShadow = palette.elevationShadow(dayOpacity: 0.055, nightOpacity: 0.34)
+        let ambientShadow = palette.elevationShadow(dayOpacity: 0.048, nightOpacity: 0.24)
 
         content
             .background {
                 shape
                     .fill(palette.cardSurface)
-                    .shadow(color: cardShadow, radius: dark ? 11 : 8, y: 3)
                     .overlay {
-                        if let tint,
-                           StorybookSurfaceClarityPolicy.showsTranslucentTintWash(reduceTransparency: reduceTransparency) {
-                            shape.fill(tint.opacity(dark ? 0.12 : 0.055))
+                        if showsGlaze {
+                            shape.fill(
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: Color.white.opacity(dark ? 0.055 : 0.72), location: 0.0),
+                                        .init(color: Color.clear, location: 0.38),
+                                        .init(color: (tint ?? palette.celadonAccent).opacity(dark ? 0.05 : 0.025), location: 1.0)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                        }
+                    }
+                    .overlay {
+                        if let tint, showsGlaze {
+                            shape.fill(tint.opacity(dark ? 0.11 : 0.05))
+                        }
+                    }
+                    .shadow(color: contactShadow, radius: dark ? 2.2 : 1.5, x: 0, y: 1.0)
+                    .shadow(color: ambientShadow, radius: dark ? 14 : 11, x: 0, y: dark ? 5.5 : 4.2)
+                    .overlay {
+                        if showsGlaze && !increased {
+                            shape
+                                .inset(by: 0.65)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        stops: [
+                                            .init(color: Color.white.opacity(dark ? 0.16 : 0.88), location: 0.0),
+                                            .init(color: Color.white.opacity(dark ? 0.04 : 0.26), location: 0.28),
+                                            .init(color: Color.clear, location: 0.58)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    ),
+                                    lineWidth: 0.9
+                                )
                         }
                     }
                     .overlay {
@@ -670,9 +835,10 @@ public struct ChimmoAtelierCardModifier: ViewModifier {
     }
 }
 
-/// 2.5D Mosshi Glazed Porcelain Tactile Keycap / Pebble Surface:
-/// Gives every clickable button unmistakable physical button affordance (raised ceramic fill, top inner specular glaze rim,
-/// crisp celadon tactile border, and bottom contact shadow) so buttons never look like flat static labels.
+/// 2.5D Optical Sculpted Porcelain Kiln-Glaze Tactile Keycap / Pebble Surface:
+/// Gives every clickable button unmistakable physical kiln-fired stone affordance (multi-stop vertical glaze gradient,
+/// ultra-fine top inner specular catchlight crescent, crisp celadon border, and dual-tier contact + ambient shadow)
+/// so buttons never look like flat static labels.
 public struct ChimmoTactileKeycapModifier: ViewModifier {
     public let palette: ChimmoPalette
     public var tint: Color?
@@ -705,21 +871,25 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
         let baseFill: Color = isSelected ? resolvedTint : palette.cardSurface
         let strokeColor: Color = {
             if isSelected {
-                return increased ? palette.primaryInk : Color.white.opacity(dark ? 0.30 : 0.28)
+                return increased ? palette.primaryInk : Color.white.opacity(dark ? 0.32 : 0.30)
             }
             if increased {
                 return resolvedTint.opacity(0.88)
             }
-            return resolvedTint.opacity(dark ? 0.42 : 0.28)
+            return resolvedTint.opacity(dark ? 0.44 : 0.30)
         }()
 
         let lineWidth: CGFloat = isSelected
-            ? (increased ? 2.0 : 1.35)
-            : (increased ? 1.75 : 1.15)
+            ? (increased ? 2.0 : 1.25)
+            : (increased ? 1.75 : 1.1)
 
-        let shadowColor: Color = isSelected
-            ? resolvedTint.opacity(dark ? 0.36 : 0.24)
-            : palette.elevationShadow(dayOpacity: 0.085, nightOpacity: 0.34)
+        let contactShadow: Color = isSelected
+            ? Color.black.opacity(dark ? 0.42 : 0.16)
+            : palette.elevationShadow(dayOpacity: 0.085, nightOpacity: 0.40)
+
+        let ambientShadow: Color = isSelected
+            ? resolvedTint.opacity(dark ? 0.38 : 0.28)
+            : palette.elevationShadow(dayOpacity: 0.065, nightOpacity: 0.24)
 
         content
             .background {
@@ -727,21 +897,25 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
                     keycapSurface(
                         Capsule(),
                         dark: dark,
+                        increased: increased,
                         resolvedTint: resolvedTint,
                         baseFill: baseFill,
                         strokeColor: strokeColor,
                         lineWidth: lineWidth,
-                        shadowColor: shadowColor
+                        contactShadow: contactShadow,
+                        ambientShadow: ambientShadow
                     )
                 } else {
                     keycapSurface(
                         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous),
                         dark: dark,
+                        increased: increased,
                         resolvedTint: resolvedTint,
                         baseFill: baseFill,
                         strokeColor: strokeColor,
                         lineWidth: lineWidth,
-                        shadowColor: shadowColor
+                        contactShadow: contactShadow,
+                        ambientShadow: ambientShadow
                     )
                 }
             }
@@ -755,11 +929,13 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
     private func keycapSurface<S: InsettableShape>(
         _ shape: S,
         dark: Bool,
+        increased: Bool,
         resolvedTint: Color,
         baseFill: Color,
         strokeColor: Color,
         lineWidth: CGFloat,
-        shadowColor: Color
+        contactShadow: Color,
+        ambientShadow: Color
     ) -> some View {
         shape
             .fill(baseFill)
@@ -768,10 +944,11 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
                     if isSelected {
                         shape.fill(
                             LinearGradient(
-                                colors: [
-                                    Color.white.opacity(dark ? 0.20 : 0.18),
-                                    Color.clear,
-                                    Color.black.opacity(dark ? 0.14 : 0.08)
+                                stops: [
+                                    .init(color: Color.white.opacity(dark ? 0.28 : 0.24), location: 0.0),
+                                    .init(color: Color.white.opacity(dark ? 0.07 : 0.06), location: 0.26),
+                                    .init(color: Color.clear, location: 0.56),
+                                    .init(color: Color.black.opacity(dark ? 0.22 : 0.14), location: 1.0)
                                 ],
                                 startPoint: .top,
                                 endPoint: .bottom
@@ -780,9 +957,11 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
                     } else {
                         shape.fill(
                             LinearGradient(
-                                colors: [
-                                    Color.white.opacity(dark ? 0.08 : 0.85),
-                                    resolvedTint.opacity(dark ? 0.09 : 0.045)
+                                stops: [
+                                    .init(color: Color.white.opacity(dark ? 0.11 : 0.94), location: 0.0),
+                                    .init(color: resolvedTint.opacity(dark ? 0.03 : 0.015), location: 0.42),
+                                    .init(color: resolvedTint.opacity(dark ? 0.13 : 0.075), location: 0.86),
+                                    .init(color: Color.black.opacity(dark ? 0.16 : 0.032), location: 1.0)
                                 ],
                                 startPoint: .top,
                                 endPoint: .bottom
@@ -792,18 +971,56 @@ public struct ChimmoTactileKeycapModifier: ViewModifier {
                 }
             }
             .shadow(
-                color: shadowColor,
-                radius: isSelected ? 6.0 : 3.2,
+                color: contactShadow,
+                radius: isSelected ? 1.6 : 1.1,
                 x: 0,
-                y: isSelected ? 2.8 : 1.8
+                y: isSelected ? 1.0 : 0.9
             )
+            .shadow(
+                color: ambientShadow,
+                radius: isSelected ? 8.5 : 4.2,
+                x: 0,
+                y: isSelected ? 4.0 : 2.2
+            )
+            .overlay {
+                if !reduceTransparency && !increased {
+                    shape
+                        .inset(by: 0.75)
+                        .strokeBorder(
+                            LinearGradient(
+                                stops: [
+                                    .init(
+                                        color: Color.white.opacity(
+                                            isSelected ? (dark ? 0.46 : 0.54) : (dark ? 0.24 : 0.94)
+                                        ),
+                                        location: 0.0
+                                    ),
+                                    .init(
+                                        color: Color.white.opacity(
+                                            isSelected ? (dark ? 0.14 : 0.18) : (dark ? 0.06 : 0.34)
+                                        ),
+                                        location: 0.32
+                                    ),
+                                    .init(color: Color.clear, location: 0.62),
+                                    .init(
+                                        color: (isSelected ? Color.black : resolvedTint).opacity(dark ? 0.18 : 0.08),
+                                        location: 1.0
+                                    )
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1.0
+                        )
+                }
+            }
             .overlay {
                 shape.strokeBorder(strokeColor, lineWidth: lineWidth)
             }
     }
 }
 
-/// Accessible 2.5D Mint-Celadon porcelain pill button with guaranteed foreground contrast and tactile specular keycap rim.
+/// Accessible 2.5D Mint-Celadon porcelain pill button with guaranteed foreground contrast and optical kiln-glaze specular rim.
 public struct ChimmoVinylButtonStyle: ButtonStyle {
     public let palette: ChimmoPalette
     public var tint: Color?
@@ -840,14 +1057,18 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
 
         let strokeColor: Color = {
             if prominent {
-                return increased ? palette.primaryInk : Color.white.opacity(dark ? 0.28 : 0.25)
+                return increased ? palette.primaryInk : Color.white.opacity(dark ? 0.30 : 0.28)
             }
             return increased ? resolvedTint.opacity(0.95) : resolvedTint.opacity(dark ? 0.48 : 0.34)
         }()
 
-        let shadowColor = prominent
-            ? resolvedTint.opacity(dark ? 0.36 : 0.25)
-            : palette.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.28)
+        let contactShadow = prominent
+            ? Color.black.opacity(dark ? 0.42 : 0.16)
+            : palette.elevationShadow(dayOpacity: 0.085, nightOpacity: 0.36)
+
+        let ambientShadow = prominent
+            ? resolvedTint.opacity(dark ? 0.38 : 0.28)
+            : palette.elevationShadow(dayOpacity: 0.065, nightOpacity: 0.24)
 
         configuration.label
             .foregroundStyle(labelColor)
@@ -862,7 +1083,12 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
                             if prominent {
                                 shape.fill(
                                     LinearGradient(
-                                        colors: [Color.white.opacity(dark ? 0.20 : 0.16), Color.clear],
+                                        stops: [
+                                            .init(color: Color.white.opacity(dark ? 0.26 : 0.22), location: 0.0),
+                                            .init(color: Color.white.opacity(dark ? 0.07 : 0.05), location: 0.28),
+                                            .init(color: Color.clear, location: 0.56),
+                                            .init(color: Color.black.opacity(dark ? 0.20 : 0.13), location: 1.0)
+                                        ],
                                         startPoint: .top,
                                         endPoint: .bottom
                                     )
@@ -870,7 +1096,12 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
                             } else {
                                 shape.fill(
                                     LinearGradient(
-                                        colors: [Color.white.opacity(dark ? 0.08 : 0.82), resolvedTint.opacity(dark ? 0.10 : 0.055)],
+                                        stops: [
+                                            .init(color: Color.white.opacity(dark ? 0.11 : 0.92), location: 0.0),
+                                            .init(color: resolvedTint.opacity(dark ? 0.03 : 0.015), location: 0.42),
+                                            .init(color: resolvedTint.opacity(dark ? 0.12 : 0.07), location: 0.88),
+                                            .init(color: Color.black.opacity(dark ? 0.14 : 0.03), location: 1.0)
+                                        ],
                                         startPoint: .top,
                                         endPoint: .bottom
                                     )
@@ -878,7 +1109,26 @@ public struct ChimmoVinylButtonStyle: ButtonStyle {
                             }
                         }
                     }
-                    .shadow(color: shadowColor, radius: pressed ? 1.5 : (prominent ? 6.5 : 3.2), y: pressed ? 0.8 : (prominent ? 3.0 : 1.8))
+                    .shadow(color: contactShadow, radius: pressed ? 0.8 : 1.4, x: 0, y: pressed ? 0.5 : 1.0)
+                    .shadow(color: ambientShadow, radius: pressed ? 1.8 : (prominent ? 8.5 : 4.2), x: 0, y: pressed ? 0.9 : (prominent ? 3.8 : 2.1))
+                    .overlay {
+                        if !highClarity {
+                            shape
+                                .inset(by: 0.75)
+                                .strokeBorder(
+                                    LinearGradient(
+                                        stops: [
+                                            .init(color: Color.white.opacity(prominent ? (dark ? 0.44 : 0.50) : (dark ? 0.22 : 0.92)), location: 0.0),
+                                            .init(color: Color.white.opacity(prominent ? 0.14 : (dark ? 0.05 : 0.30)), location: 0.34),
+                                            .init(color: Color.clear, location: 0.64)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    ),
+                                    lineWidth: 1.0
+                                )
+                        }
+                    }
                     .overlay {
                         shape.strokeBorder(
                             strokeColor,

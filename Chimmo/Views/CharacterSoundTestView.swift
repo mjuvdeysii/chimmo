@@ -153,22 +153,148 @@ public struct CharacterSoundTestView: View {
         } label: {
             VStack(spacing: 9) {
                 ZStack {
-                    if let age = rippleAge {
-                        Canvas { ctx, size in
-                            let center = CGPoint(x: size.width * 0.5, y: size.height * 0.56)
-                            let maxR = min(size.width, size.height) * 0.52
-                            for ring in 0..<2 {
-                                let shifted = age - Double(ring) * 0.22
-                                guard shifted > 0.0, shifted < 1.0 else { continue }
-                                let radius = CGFloat(0.28 + shifted * 0.72) * maxR
-                                let alpha = (1.0 - shifted) * (1.0 - shifted) * (ring == 0 ? 0.48 : 0.28)
-                                let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
-                                ctx.stroke(Path(ellipseIn: rect), with: .color(accent.opacity(alpha)), lineWidth: ring == 0 ? 1.8 : 1.2)
+                    // Recessed circular porcelain acoustic dish pedestal + multi-layered luminous expanding sound waves
+                    Canvas { ctx, size in
+                        let cx = size.width * 0.5
+                        let dishCenterY = size.height * 0.78
+                        let dishRx: CGFloat = 31.0
+                        let dishRy: CGFloat = 10.2
+                        let dark = palette.isNight
+
+                        // Soft ambient acoustic resonance halo behind singing ceramic figurine
+                        if isSinging {
+                            let auraCenter = CGPoint(x: cx, y: size.height * 0.48)
+                            let auraR: CGFloat = 38.0
+                            ctx.fill(
+                                Path(ellipseIn: CGRect(x: auraCenter.x - auraR, y: auraCenter.y - auraR, width: auraR * 2, height: auraR * 2)),
+                                with: .radialGradient(
+                                    Gradient(colors: [
+                                        accent.opacity(dark ? 0.30 : 0.18),
+                                        accent.opacity(0.0)
+                                    ]),
+                                    center: auraCenter,
+                                    startRadius: 4,
+                                    endRadius: auraR
+                                )
+                            )
+                        }
+
+                        // 1. Porcelain Acoustic Dish Pedestal (recessed glazed dish under figurine)
+                        let outerRect = CGRect(x: cx - dishRx, y: dishCenterY - dishRy, width: dishRx * 2, height: dishRy * 2)
+                        let shadowRect = CGRect(x: cx - dishRx * 0.96, y: dishCenterY - dishRy * 0.72 + 2.4, width: dishRx * 1.92, height: dishRy * 1.72)
+                        ctx.fill(
+                            Path(ellipseIn: shadowRect),
+                            with: .radialGradient(
+                                Gradient(colors: [
+                                    palette.elevationShadow(dayOpacity: 0.15, nightOpacity: 0.55),
+                                    Color.clear
+                                ]),
+                                center: CGPoint(x: cx, y: dishCenterY + 2.2),
+                                startRadius: 6,
+                                endRadius: dishRx * 1.05
+                            )
+                        )
+
+                        // Outer glazed rim body
+                        ctx.fill(
+                            Path(ellipseIn: outerRect),
+                            with: .linearGradient(
+                                Gradient(stops: [
+                                    .init(color: dark ? Color(hex: 0x0C181A) : Color(hex: 0xD6E9E2), location: 0.0),
+                                    .init(color: dark ? Color(hex: 0x162C2F) : Color(hex: 0xEDF6F2), location: 0.52),
+                                    .init(color: dark ? Color(hex: 0x203E42) : Color(hex: 0xFFFFFF), location: 1.0)
+                                ]),
+                                startPoint: CGPoint(x: cx, y: outerRect.minY),
+                                endPoint: CGPoint(x: cx, y: outerRect.maxY)
+                            )
+                        )
+
+                        // Recessed concave ceramic bowl floor catching subtle harmonic tint bounce
+                        let innerRx = dishRx - 3.0
+                        let innerRy = dishRy - 1.9
+                        let innerRect = CGRect(x: cx - innerRx, y: dishCenterY - innerRy + 0.4, width: innerRx * 2, height: innerRy * 2)
+                        ctx.fill(
+                            Path(ellipseIn: innerRect),
+                            with: .radialGradient(
+                                Gradient(stops: [
+                                    .init(color: accent.opacity(isSinging ? (dark ? 0.36 : 0.24) : (dark ? 0.14 : 0.09)), location: 0.0),
+                                    .init(color: dark ? Color(hex: 0x0D1B1D) : Color(hex: 0xE2EFEA), location: 0.68),
+                                    .init(color: dark ? Color(hex: 0x071012) : Color(hex: 0xCFE3DC), location: 1.0)
+                                ]),
+                                center: CGPoint(x: cx, y: dishCenterY + 1.2),
+                                startRadius: 2,
+                                endRadius: innerRx * 1.1
+                            )
+                        )
+
+                        // Delicate etched concentric resonance groove inside porcelain dish
+                        let grooveRx = innerRx * 0.72
+                        let grooveRy = innerRy * 0.72
+                        let grooveRect = CGRect(x: cx - grooveRx, y: dishCenterY - grooveRy + 0.4, width: grooveRx * 2, height: grooveRy * 2)
+                        ctx.stroke(
+                            Path(ellipseIn: grooveRect),
+                            with: .color(accent.opacity(isSinging ? 0.46 : (dark ? 0.20 : 0.16))),
+                            lineWidth: 0.75
+                        )
+
+                        // Crisp beveled rim highlight: subtle shaded back lip -> luminous front porcelain specular lip
+                        ctx.stroke(
+                            Path(ellipseIn: outerRect),
+                            with: .linearGradient(
+                                Gradient(stops: [
+                                    .init(color: Color.black.opacity(dark ? 0.42 : 0.12), location: 0.0),
+                                    .init(color: accent.opacity(isSinging ? 0.45 : 0.22), location: 0.48),
+                                    .init(color: Color.white.opacity(dark ? 0.28 : 0.92), location: 1.0)
+                                ]),
+                                startPoint: CGPoint(x: cx, y: outerRect.minY),
+                                endPoint: CGPoint(x: cx, y: outerRect.maxY)
+                            ),
+                            lineWidth: 1.05
+                        )
+
+                        // 2. Multi-layered soft luminous expanding sound waves when tapped
+                        if let age = rippleAge {
+                            let waveCenter = CGPoint(x: cx, y: size.height * 0.56)
+                            let maxRx = size.width * 0.48
+                            let maxRy = size.height * 0.42
+
+                            for ring in 0..<3 {
+                                let shifted = age - Double(ring) * 0.18
+                                guard shifted > 0.0, shifted < 0.92 else { continue }
+                                let norm = shifted / 0.92
+                                let ease = 1.0 - pow(1.0 - norm, 2.2)
+                                let fade = pow(1.0 - norm, 1.85)
+                                let weight: Double = ring == 0 ? 1.0 : (ring == 1 ? 0.68 : 0.42)
+
+                                let rx = maxRx * CGFloat(0.28 + ease * 0.72)
+                                let ry = maxRy * CGFloat(0.26 + ease * 0.74)
+                                let waveRect = CGRect(x: waveCenter.x - rx, y: waveCenter.y - ry, width: rx * 2, height: ry * 2)
+                                let wavePath = Path(ellipseIn: waveRect)
+
+                                // Soft luminous outer acoustic bloom band
+                                ctx.stroke(
+                                    wavePath,
+                                    with: .color(accent.opacity(fade * 0.22 * weight)),
+                                    lineWidth: CGFloat(5.2 - Double(ring) * 1.1)
+                                )
+                                // Glowing harmonic core ribbon
+                                ctx.stroke(
+                                    wavePath,
+                                    with: .linearGradient(
+                                        Gradient(colors: [
+                                            Color.white.opacity(fade * (dark ? 0.52 : 0.65) * weight),
+                                            accent.opacity(fade * 0.62 * weight)
+                                        ]),
+                                        startPoint: CGPoint(x: waveCenter.x, y: waveRect.minY),
+                                        endPoint: CGPoint(x: waveCenter.x, y: waveRect.maxY)
+                                    ),
+                                    lineWidth: CGFloat(1.9 - Double(ring) * 0.35)
+                                )
                             }
                         }
-                        .frame(width: 78, height: 74)
-                        .allowsHitTesting(false)
                     }
+                    .frame(width: 92, height: 78)
+                    .allowsHitTesting(false)
 
                     ChimmoFigureView(
                         member: member,
@@ -179,8 +305,9 @@ public struct CharacterSoundTestView: View {
                         time: time
                     )
                     .frame(width: 60, height: 68)
+                    .offset(y: -3)
                 }
-                .frame(height: 70)
+                .frame(height: 76)
 
                 VStack(spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {

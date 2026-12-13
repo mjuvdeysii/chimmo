@@ -31,22 +31,33 @@ public final class NowPlayingResonanceController {
     deinit {
         #if os(iOS)
         if enabled {
-            let capturedPlay = playTargetToken
-            let capturedPause = pauseTargetToken
-            let capturedToggle = toggleTargetToken
-            let capturedStop = stopTargetToken
-            let capturedNext = nextTargetToken
-            let capturedPrev = prevTargetToken
-            let capturedSeek = seekTargetToken
+            struct TokenCleanupPayload: @unchecked Sendable {
+                let play: Any?
+                let pause: Any?
+                let toggle: Any?
+                let stop: Any?
+                let next: Any?
+                let prev: Any?
+                let seek: Any?
+            }
+            let payload = TokenCleanupPayload(
+                play: playTargetToken,
+                pause: pauseTargetToken,
+                toggle: toggleTargetToken,
+                stop: stopTargetToken,
+                next: nextTargetToken,
+                prev: prevTargetToken,
+                seek: seekTargetToken
+            )
             DispatchQueue.main.async {
                 let center = MPRemoteCommandCenter.shared()
-                if let t = capturedPlay { center.playCommand.removeTarget(t) }
-                if let t = capturedPause { center.pauseCommand.removeTarget(t) }
-                if let t = capturedToggle { center.togglePlayPauseCommand.removeTarget(t) }
-                if let t = capturedStop { center.stopCommand.removeTarget(t) }
-                if let t = capturedNext { center.nextTrackCommand.removeTarget(t) }
-                if let t = capturedPrev { center.previousTrackCommand.removeTarget(t) }
-                if let t = capturedSeek { center.changePlaybackPositionCommand.removeTarget(t) }
+                if let t = payload.play { center.playCommand.removeTarget(t) }
+                if let t = payload.pause { center.pauseCommand.removeTarget(t) }
+                if let t = payload.toggle { center.togglePlayPauseCommand.removeTarget(t) }
+                if let t = payload.stop { center.stopCommand.removeTarget(t) }
+                if let t = payload.next { center.nextTrackCommand.removeTarget(t) }
+                if let t = payload.prev { center.previousTrackCommand.removeTarget(t) }
+                if let t = payload.seek { center.changePlaybackPositionCommand.removeTarget(t) }
             }
         }
         #endif
@@ -153,7 +164,7 @@ public final class NowPlayingResonanceController {
         let clampedEbb = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
         let stage = TidestoneStage.from(ebbProgress: clampedEbb)
         let bucket = Int((clampedEbb * 12.0).rounded())
-        let key = "v40-\(accentHex)-\(isNight)-\(stage.rawValue)-\(bucket)-\(wash.rawValue)"
+        let key = "v41-\(accentHex)-\(isNight)-\(stage.rawValue)-\(bucket)-\(wash.rawValue)"
         if key != cachedArtworkKey || cachedArtwork == nil {
             cachedArtworkKey = key
             cachedArtwork = MPMediaItemArtwork(boundsSize: CGSize(width: 1024, height: 1024)) { size in
@@ -232,17 +243,34 @@ public final class NowPlayingResonanceController {
             let cg = ctx.cgContext
             let rect = CGRect(origin: .zero, size: size)
 
-            TidestoneCoreGraphicsRenderer.drawPlate(
-                in: cg,
-                rect: rect,
+            let pxW = max(64, Int(size.width.rounded()))
+            let pxH = max(64, Int(size.height.rounded()))
+            if let metalArt = MeadowMetalOffscreenRenderer.renderPlateUIImage(
+                pixelWidth: pxW,
+                pixelHeight: pxH,
                 ebbProgress: clampedEbb,
                 isNight: isNight,
-                phaseTime: 1.35 + clampedEbb * 2.1,
+                phaseTime: 1.65 + clampedEbb * 2.1,
                 wash: wash,
                 isPlaying: true,
                 compactDetail: sideIsCompact(size),
+                audioEnergy: 0.25,
                 fullBleedSquare: true
-            )
+            ) {
+                metalArt.draw(in: rect)
+            } else {
+                TidestoneCoreGraphicsRenderer.drawPlate(
+                    in: cg,
+                    rect: rect,
+                    ebbProgress: clampedEbb,
+                    isNight: isNight,
+                    phaseTime: 1.35 + clampedEbb * 2.1,
+                    wash: wash,
+                    isPlaying: true,
+                    compactDetail: sideIsCompact(size),
+                    fullBleedSquare: true
+                )
+            }
 
             // Whisper-subtle porcelain inner glaze sheen border so iOS Lock Screen rounding feels like glazed celadon
             let inset = rect.insetBy(dx: 0.75, dy: 0.75)

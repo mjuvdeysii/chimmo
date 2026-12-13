@@ -221,20 +221,38 @@ public enum ResonanceCardExporter {
                 kern: 0.6
             )
 
-            // Main Smooth Vector Meadow Skylight Picture-Book Window (976 x 678)
+            // Main 3D Volumetric Metal Meadow Skylight Window (976 x 678) with clean CoreGraphics fallback
             let plateRect = CGRect(x: 112, y: 174, width: 976, height: 678)
             let washDesc = TidestoneWashDescriptor(rawValue: spec.washKind.rawValue) ?? .kilnOvertone
-            TidestoneCoreGraphicsRenderer.drawPlate(
-                in: cg,
-                rect: plateRect,
+            let plateOutline = UIBezierPath(roundedRect: plateRect, cornerRadius: 24)
+            if let metalPlate = MeadowMetalOffscreenRenderer.renderPlateUIImage(
+                pixelWidth: Int(plateRect.width.rounded()),
+                pixelHeight: Int(plateRect.height.rounded()),
                 ebbProgress: spec.ebbProgress,
                 isNight: night,
-                phaseTime: 1.2,
+                phaseTime: 1.8,
                 wash: washDesc,
                 isPlaying: true,
-                compactDetail: false
-            )
-            let plateOutline = UIBezierPath(roundedRect: plateRect, cornerRadius: 24)
+                compactDetail: false,
+                audioEnergy: 0.25,
+                fullBleedSquare: false
+            ) {
+                cg.saveGState()
+                plateOutline.addClip()
+                metalPlate.draw(in: plateRect)
+                cg.restoreGState()
+            } else {
+                TidestoneCoreGraphicsRenderer.drawPlate(
+                    in: cg,
+                    rect: plateRect,
+                    ebbProgress: spec.ebbProgress,
+                    isNight: night,
+                    phaseTime: 1.2,
+                    wash: washDesc,
+                    isPlaying: true,
+                    compactDetail: false
+                )
+            }
             borderGlaze.setStroke()
             plateOutline.lineWidth = 1.6
             plateOutline.stroke()
@@ -402,16 +420,35 @@ public enum ResonanceCardExporter {
 
             let plateRect = CGRect(x: 114, y: 192, width: 852, height: 592)
             let washDesc = TidestoneWashDescriptor(rawValue: spec.washKind.rawValue) ?? .kilnOvertone
-            TidestoneCoreGraphicsRenderer.drawPlate(
-                in: cg,
-                rect: plateRect,
+            let cardPlateClip = UIBezierPath(roundedRect: plateRect, cornerRadius: 22)
+            if let metalPlate = MeadowMetalOffscreenRenderer.renderPlateUIImage(
+                pixelWidth: Int(plateRect.width.rounded()),
+                pixelHeight: Int(plateRect.height.rounded()),
                 ebbProgress: spec.pureAmbientWashOnly ? 0.52 : 0.86,
                 isNight: night,
-                phaseTime: 1.2,
+                phaseTime: 1.8,
                 wash: washDesc,
                 isPlaying: true,
-                compactDetail: false
-            )
+                compactDetail: false,
+                audioEnergy: 0.25,
+                fullBleedSquare: false
+            ) {
+                cg.saveGState()
+                cardPlateClip.addClip()
+                metalPlate.draw(in: plateRect)
+                cg.restoreGState()
+            } else {
+                TidestoneCoreGraphicsRenderer.drawPlate(
+                    in: cg,
+                    rect: plateRect,
+                    ebbProgress: spec.pureAmbientWashOnly ? 0.52 : 0.86,
+                    isNight: night,
+                    phaseTime: 1.2,
+                    wash: washDesc,
+                    isPlaying: true,
+                    compactDetail: false
+                )
+            }
 
             drawMosshiCeladonEmblem(in: cg, center: CGPoint(x: 138, y: 136), side: 44, isNight: night)
 

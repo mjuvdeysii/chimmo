@@ -132,7 +132,41 @@ public struct ChimmoDuoMotionKinematics: Equatable, Sendable {
     }
 }
 
-/// 「咩 · Mie」云朵瓷小羊矢量绘制组件（支持任意缩放与离线 ImageRenderer 渲染）。
+// MARK: - Private Sculpted Porcelain & Ceramic Drawing Helpers
+
+private func fillEllipticalRadialBloom(
+    in ctx: inout GraphicsContext,
+    center: CGPoint,
+    rx: CGFloat,
+    ry: CGFloat,
+    angle: CGFloat = 0,
+    color: Color,
+    centerOpacity: Double,
+    midOpacityScale: Double = 0.42
+) {
+    guard rx > 0.3, ry > 0.3, centerOpacity > 0.002 else { return }
+    var tCtx = ctx
+    tCtx.translateBy(x: center.x, y: center.y)
+    if abs(angle) > 0.0001 {
+        tCtx.rotate(by: .radians(Double(angle)))
+    }
+    tCtx.scaleBy(x: rx, y: ry)
+    tCtx.fill(
+        Path(ellipseIn: CGRect(x: -1.0, y: -1.0, width: 2.0, height: 2.0)),
+        with: .radialGradient(
+            Gradient(stops: [
+                .init(color: color.opacity(centerOpacity), location: 0.0),
+                .init(color: color.opacity(centerOpacity * midOpacityScale), location: 0.48),
+                .init(color: color.opacity(0.0), location: 1.0)
+            ]),
+            center: .zero,
+            startRadius: 0,
+            endRadius: 1.0
+        )
+    )
+}
+
+/// 「咩 · Mie」3D 德化白青瓷雕塑小羊组件（支持任意缩放与离线 ImageRenderer 渲染）。
 public struct ChimmoSheepView: View {
     public let isNight: Bool
     public let accentColor: Color
@@ -197,107 +231,269 @@ public struct ChimmoSheepView: View {
         let s = min(w, h)
         let cx = w * 0.5
         let cy = h * 0.54
-        let lw = max(1.1, s * 0.055)
-        let inkContour = isNight ? Color(hex: 0xCBD5E1).opacity(0.55) : Color(hex: 0x1E293B).opacity(0.72)
-        let contourWidth = max(1.0, lw * 0.68)
-        let ceramicStroke = StrokeStyle(lineWidth: contourWidth, lineCap: .round, lineJoin: .round)
+        let lw = max(1.0, s * 0.050)
 
-        // 极简接地接触投影
-        let shadowRect = CGRect(x: cx - s * 0.28, y: cy + s * 0.34, width: s * 0.56, height: s * 0.11)
-        ctx.fill(
-            Path(ellipseIn: shadowRect),
-            with: .color(isNight ? Color(hex: 0x02040A).opacity(0.42) : Color(hex: 0x0F172A).opacity(0.10))
+        // 1. 丝绒柔焦接地投影（多层径向柔影，无硬边椭圆）
+        fillEllipticalRadialBloom(
+            in: &ctx,
+            center: CGPoint(x: cx + s * 0.015, y: cy + s * 0.375),
+            rx: s * 0.34,
+            ry: s * 0.085,
+            color: Color(hex: 0x051412),
+            centerOpacity: isNight ? 0.52 : 0.22
+        )
+        fillEllipticalRadialBloom(
+            in: &ctx,
+            center: CGPoint(x: cx, y: cy + s * 0.365),
+            rx: s * 0.21,
+            ry: s * 0.048,
+            color: Color(hex: 0x040E0D),
+            centerOpacity: isNight ? 0.42 : 0.16
         )
 
-        // 唱响外环微光
+        // 2. 唱响时的多层半透明径向瓷光晕
         if isSinging {
-            let haloR = s * 0.46
-            ctx.stroke(
+            let haloR = s * 0.50
+            ctx.fill(
                 Path(ellipseIn: CGRect(x: cx - haloR, y: cy - haloR, width: haloR * 2, height: haloR * 2)),
-                with: .color(accentColor.opacity(0.55)),
-                lineWidth: max(1.2, lw * 0.85)
+                with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: accentColor.opacity(isNight ? 0.32 : 0.24), location: 0.25),
+                        .init(color: accentColor.opacity(isNight ? 0.14 : 0.10), location: 0.65),
+                        .init(color: accentColor.opacity(0.0), location: 1.0)
+                    ]),
+                    center: CGPoint(x: cx, y: cy),
+                    startRadius: s * 0.16,
+                    endRadius: haloR
+                )
             )
         }
 
-        // 哑光白瓷双耳
-        let earColor = isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xE2E8F0)
+        // 3. 德化白青瓷光影色阶（左上暖象牙高光 -> 温润素瓷 -> 影青暗部）
+        let woolHi = isNight ? Color(hex: 0xF5FBF8) : Color(hex: 0xFFFFFF)
+        let woolMid = isNight ? Color(hex: 0xD6E8E2) : Color(hex: 0xF1FAF7)
+        let woolShade = isNight ? Color(hex: 0x7FA39B) : Color(hex: 0xBED7CF)
+        let rimBounce = isNight ? Color(hex: 0x90E2D1) : Color(hex: 0xE6F8F2)
+
+        // 4. 立体瓷釉小蹄（底部先绘，零黑边）
+        for side in [-1.0, 1.0] {
+            let sx = CGFloat(side)
+            let fx = cx + sx * s * 0.115
+            let fy = cy + s * 0.305
+            let hoofRect = CGRect(x: fx - s * 0.058, y: fy - s * 0.038, width: s * 0.116, height: s * 0.076)
+            ctx.fill(
+                Path(ellipseIn: hoofRect),
+                with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: isNight ? Color(hex: 0x647E87) : Color(hex: 0x566D76), location: 0.0),
+                        .init(color: isNight ? Color(hex: 0x354952) : Color(hex: 0x2F414B), location: 0.58),
+                        .init(color: isNight ? Color(hex: 0x1A2830) : Color(hex: 0x17242C), location: 1.0)
+                    ]),
+                    center: CGPoint(x: fx - s * 0.018, y: fy - s * 0.016),
+                    startRadius: 0,
+                    endRadius: s * 0.085
+                )
+            )
+        }
+
+        // 5. 德化白青瓷立体双耳 + 半透玫瑰瓷内耳
         let wiggleRad: Double = state.sheepEarWiggleDeg * (Double.pi / 180.0) * 0.35
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
-            let ex = cx + sx * s * 0.34
-            let ey = cy - s * 0.04
-            let earRect = CGRect(x: ex - s * 0.10, y: ey - s * 0.06, width: s * 0.20, height: s * 0.12)
-            let angleRad = CGFloat(side * 0.32 + wiggleRad * side)
-            let earRot = CGAffineTransform(translationX: ex, y: ey)
+            let ex = cx + sx * s * 0.335
+            let ey = cy - s * 0.035
+            let angleRad = CGFloat(side * 0.34 + wiggleRad * side)
+            let xform = CGAffineTransform(translationX: ex, y: ey)
                 .rotated(by: angleRad)
                 .translatedBy(x: -ex, y: -ey)
-            let earPath = Path(ellipseIn: earRect).applying(earRot)
-            ctx.fill(earPath, with: .color(earColor))
-            ctx.stroke(earPath, with: .color(inkContour), style: ceramicStroke)
-        }
-
-        // 冷白瓷云朵轮廓
-        let woolFill = isNight ? Color(hex: 0xE2E8F0) : Color(hex: 0xFFFFFF)
-        let cloudPuffs: [CGRect] = [
-            CGRect(x: cx - s * 0.31, y: cy - s * 0.16, width: s * 0.38, height: s * 0.38),
-            CGRect(x: cx - s * 0.07, y: cy - s * 0.16, width: s * 0.38, height: s * 0.38),
-            CGRect(x: cx - s * 0.25, y: cy - s * 0.32, width: s * 0.50, height: s * 0.44),
-            CGRect(x: cx - s * 0.29, y: cy - s * 0.08, width: s * 0.58, height: s * 0.44)
-        ]
-        for puff in cloudPuffs {
-            ctx.stroke(
-                Path(ellipseIn: puff),
-                with: .color(inkContour),
-                style: StrokeStyle(lineWidth: contourWidth * 1.8, lineCap: .round, lineJoin: .round)
+            let earRect = CGRect(x: ex - s * 0.105, y: ey - s * 0.060, width: s * 0.210, height: s * 0.120)
+            let earPath = Path(ellipseIn: earRect).applying(xform)
+            ctx.fill(
+                earPath,
+                with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: woolHi, location: 0.0),
+                        .init(color: woolMid, location: 0.52),
+                        .init(color: woolShade, location: 1.0)
+                    ]),
+                    center: CGPoint(x: ex - s * 0.025, y: ey - s * 0.024),
+                    startRadius: 0,
+                    endRadius: s * 0.135
+                )
+            )
+            // 半透玫瑰象牙釉内耳
+            fillEllipticalRadialBloom(
+                in: &ctx,
+                center: CGPoint(x: ex + sx * s * 0.005, y: ey + s * 0.004),
+                rx: s * 0.068,
+                ry: s * 0.034,
+                angle: angleRad,
+                color: isNight ? Color(hex: 0xC6938A) : Color(hex: 0xF0BDB0),
+                centerOpacity: isNight ? 0.62 : 0.72,
+                midOpacityScale: 0.55
             )
         }
-        for puff in cloudPuffs {
-            ctx.fill(Path(ellipseIn: puff), with: .color(woolFill))
+
+        // 6. 叠层立体云朵羊毛瓷体（每团独立左上偏移径向光影，彻底消除粗黑卡通描边）
+        let cloudPuffs: [CGRect] = [
+            CGRect(x: cx - s * 0.32, y: cy - s * 0.16, width: s * 0.39, height: s * 0.39),
+            CGRect(x: cx - s * 0.07, y: cy - s * 0.16, width: s * 0.39, height: s * 0.39),
+            CGRect(x: cx - s * 0.30, y: cy - s * 0.08, width: s * 0.60, height: s * 0.44),
+            CGRect(x: cx - s * 0.26, y: cy - s * 0.32, width: s * 0.52, height: s * 0.44)
+        ]
+        for (idx, puff) in cloudPuffs.enumerated() {
+            let pPath = Path(ellipseIn: puff)
+            let focalX = puff.midX - puff.width * 0.24
+            let focalY = puff.midY - puff.height * 0.26
+            ctx.fill(
+                pPath,
+                with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: woolHi, location: 0.0),
+                        .init(color: woolMid, location: 0.52),
+                        .init(color: woolShade, location: 1.0)
+                    ]),
+                    center: CGPoint(x: focalX, y: focalY),
+                    startRadius: 0,
+                    endRadius: max(puff.width, puff.height) * 0.80
+                )
+            )
+            // 底部云团右下柔和影青反光
+            if idx == 2 {
+                var botClip = ctx
+                botClip.clip(to: pPath)
+                fillEllipticalRadialBloom(
+                    in: &botClip,
+                    center: CGPoint(x: puff.maxX - puff.width * 0.18, y: puff.maxY - puff.height * 0.14),
+                    rx: puff.width * 0.38,
+                    ry: puff.height * 0.28,
+                    angle: -0.32,
+                    color: rimBounce,
+                    centerOpacity: isNight ? 0.26 : 0.42
+                )
+            }
         }
 
-        // 素瓷面部椭圆（无暖黄、零腮红）
-        let faceFill = isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xECEFF6)
-        let faceRect = CGRect(x: cx - s * 0.19, y: cy - s * 0.16, width: s * 0.38, height: s * 0.31)
-        ctx.fill(Path(ellipseIn: faceRect), with: .color(faceFill))
-        ctx.stroke(
-            Path(ellipseIn: faceRect),
-            with: .color(inkContour.opacity(0.65)),
-            style: StrokeStyle(lineWidth: max(0.9, contourWidth * 0.65), lineCap: .round)
+        // 左上瓷釉清漆柔光高光
+        fillEllipticalRadialBloom(
+            in: &ctx,
+            center: CGPoint(x: cx - s * 0.09, y: cy - s * 0.22),
+            rx: s * 0.145,
+            ry: s * 0.062,
+            angle: -0.24,
+            color: Color.white,
+            centerOpacity: isNight ? 0.42 : 0.72
         )
 
-        // 螺旋卷羊角（粗墨线描边 + 明快高彩平涂填色）
-        let hornColor = isSinging ? accentColor : (isNight ? Color(hex: 0xFFB84D) : Color(hex: 0xE59900))
+        // 7. 云朵额绒与素瓷面部之间的柔和环境光遮蔽（AO）凹折影
+        fillEllipticalRadialBloom(
+            in: &ctx,
+            center: CGPoint(x: cx, y: cy - s * 0.012),
+            rx: s * 0.225,
+            ry: s * 0.175,
+            color: isNight ? Color(hex: 0x395854) : Color(hex: 0x7BA39B),
+            centerOpacity: isNight ? 0.44 : 0.34,
+            midOpacityScale: 0.50
+        )
+
+        // 8. 温润内凹德化素瓷面部（左上亮泽 -> 影青底韵，无粗黑线、零腮红）
+        let faceRect = CGRect(x: cx - s * 0.185, y: cy - s * 0.150, width: s * 0.370, height: s * 0.300)
+        let facePath = Path(ellipseIn: faceRect)
+        ctx.fill(
+            facePath,
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: isNight ? Color(hex: 0xEAF5F2) : Color(hex: 0xFAFDFB), location: 0.0),
+                    .init(color: isNight ? Color(hex: 0xCCE0DA) : Color(hex: 0xE7F2EE), location: 0.58),
+                    .init(color: isNight ? Color(hex: 0x9BBAB3) : Color(hex: 0xC8DCD5), location: 1.0)
+                ]),
+                center: CGPoint(x: cx - s * 0.055, y: cy - s * 0.055),
+                startRadius: 0,
+                endRadius: s * 0.26
+            )
+        )
+        // 额顶绒毛落在面额上的极微环境遮蔽影
+        var faceClip = ctx
+        faceClip.clip(to: facePath)
+        fillEllipticalRadialBloom(
+            in: &faceClip,
+            center: CGPoint(x: cx, y: faceRect.minY - s * 0.025),
+            rx: s * 0.20,
+            ry: s * 0.065,
+            color: isNight ? Color(hex: 0x355350) : Color(hex: 0x7DA39B),
+            centerOpacity: isNight ? 0.36 : 0.24
+        )
+
+        // 9. 立体琥珀金窑釉弯角（闭合渐细雕塑曲面 + 顶部高光釉脊，保持标志性琥珀金釉，唱响时柔暖提亮）
+        let hornHi = isSinging ? Color(hex: 0xFFFBF0) : Color(hex: 0xFFF2C8)
+        let hornMid = isSinging ? Color(hex: 0xF8BD52) : (isNight ? Color(hex: 0xF5B552) : Color(hex: 0xEBAA44))
+        let hornShade = isSinging ? Color(hex: 0xC67518) : (isNight ? Color(hex: 0xA86016) : Color(hex: 0xB56815))
+
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
+            // 角根微小 AO 接触影
+            fillEllipticalRadialBloom(
+                in: &ctx,
+                center: CGPoint(x: cx + sx * s * 0.13, y: cy - s * 0.245),
+                rx: s * 0.055,
+                ry: s * 0.030,
+                color: isNight ? Color(hex: 0x2F4643) : Color(hex: 0x7A9C95),
+                centerOpacity: 0.36
+            )
+
             var horn = Path()
-            horn.move(to: CGPoint(x: cx + sx * s * 0.08, y: cy - s * 0.25))
+            horn.move(to: CGPoint(x: cx + sx * s * 0.095, y: cy - s * 0.295))
             horn.addCurve(
-                to: CGPoint(x: cx + sx * s * 0.30, y: cy - s * 0.24),
-                control1: CGPoint(x: cx + sx * s * 0.14, y: cy - s * 0.44),
-                control2: CGPoint(x: cx + sx * s * 0.34, y: cy - s * 0.40)
+                to: CGPoint(x: cx + sx * s * 0.335, y: cy - s * 0.200),
+                control1: CGPoint(x: cx + sx * s * 0.205, y: cy - s * 0.455),
+                control2: CGPoint(x: cx + sx * s * 0.365, y: cy - s * 0.355)
             )
             horn.addCurve(
-                to: CGPoint(x: cx + sx * s * 0.18, y: cy - s * 0.22),
-                control1: CGPoint(x: cx + sx * s * 0.27, y: cy - s * 0.14),
-                control2: CGPoint(x: cx + sx * s * 0.17, y: cy - s * 0.16)
+                to: CGPoint(x: cx + sx * s * 0.235, y: cy - s * 0.175),
+                control1: CGPoint(x: cx + sx * s * 0.320, y: cy - s * 0.140),
+                control2: CGPoint(x: cx + sx * s * 0.255, y: cy - s * 0.145)
+            )
+            horn.addCurve(
+                to: CGPoint(x: cx + sx * s * 0.145, y: cy - s * 0.235),
+                control1: CGPoint(x: cx + sx * s * 0.280, y: cy - s * 0.265),
+                control2: CGPoint(x: cx + sx * s * 0.210, y: cy - s * 0.320)
+            )
+            horn.closeSubpath()
+
+            ctx.fill(
+                horn,
+                with: .linearGradient(
+                    Gradient(stops: [
+                        .init(color: hornHi, location: 0.0),
+                        .init(color: hornMid, location: 0.46),
+                        .init(color: hornShade, location: 1.0)
+                    ]),
+                    startPoint: CGPoint(x: cx + sx * s * 0.15, y: cy - s * 0.42),
+                    endPoint: CGPoint(x: cx + sx * s * 0.30, y: cy - s * 0.16)
+                )
+            )
+
+            // 羊角顶部釉面高光脊线
+            var ridge = Path()
+            ridge.move(to: CGPoint(x: cx + sx * s * 0.13, y: cy - s * 0.305))
+            ridge.addQuadCurve(
+                to: CGPoint(x: cx + sx * s * 0.295, y: cy - s * 0.245),
+                control: CGPoint(x: cx + sx * s * 0.245, y: cy - s * 0.405)
             )
             ctx.stroke(
-                horn,
-                with: .color(inkContour),
-                style: StrokeStyle(lineWidth: lw * 1.65, lineCap: .round, lineJoin: .round)
+                ridge,
+                with: .color(Color(hex: 0xFFF9E5).opacity(0.76)),
+                style: StrokeStyle(lineWidth: max(0.75, lw * 0.34), lineCap: .round)
             )
-            ctx.stroke(
-                horn,
-                with: .color(hornColor),
-                style: StrokeStyle(lineWidth: lw * 0.95, lineCap: .round, lineJoin: .round)
-            )
+
+            // 唱响柔和声波弧
             if isSinging {
                 for waveIdx in 0..<2 {
                     let waveR = s * (0.14 + CGFloat(waveIdx) * 0.075)
-                    let centerPt = CGPoint(x: cx + sx * s * 0.30, y: cy - s * 0.32)
+                    let centerPt = CGPoint(x: cx + sx * s * 0.31, y: cy - s * 0.31)
                     var waveArc = Path()
-                    let startDeg = side < 0 ? 135.0 : -45.0
-                    let endDeg = side < 0 ? 225.0 : 45.0
+                    let startDeg = side < 0 ? 138.0 : -42.0
+                    let endDeg = side < 0 ? 222.0 : 42.0
                     waveArc.addArc(
                         center: centerPt,
                         radius: waveR,
@@ -307,17 +503,18 @@ public struct ChimmoSheepView: View {
                     )
                     ctx.stroke(
                         waveArc,
-                        with: .color(accentColor.opacity(waveIdx == 0 ? 0.42 : 0.20)),
-                        style: StrokeStyle(lineWidth: max(0.9, lw * 0.55), lineCap: .round)
+                        with: .color(accentColor.opacity(waveIdx == 0 ? 0.46 : 0.22)),
+                        style: StrokeStyle(lineWidth: max(0.85, lw * 0.48), lineCap: .round)
                     )
                 }
             }
         }
 
-        // 上釉圆眼 / 自然眨眼 / 陶醉弯笑眼（零台词零嘴型）
-        let inkColor = Color(hex: 0x1C1D19)
-        let eyeY = cy - s * 0.03
-        let eyeDX = s * 0.095
+        // 10. 黑曜釉圆眼（带双高光眼神光）/ 自然眨眼 / 陶醉弯笑眼
+        let eyeDeep = Color(hex: 0x0C1816)
+        let eyeMid = Color(hex: 0x263E3A)
+        let eyeY = cy - s * 0.025
+        let eyeDX = s * 0.094
         let gazeShiftX = kin.gazeOffsetX * s * 0.022
         for side in [-1.0, 1.0] {
             let ex = cx + CGFloat(side) * eyeDX
@@ -330,50 +527,50 @@ public struct ChimmoSheepView: View {
                 )
                 ctx.stroke(
                     smileArc,
-                    with: .color(inkColor),
-                    style: StrokeStyle(lineWidth: max(1.1, lw * 0.78), lineCap: .round)
+                    with: .color(eyeDeep),
+                    style: StrokeStyle(lineWidth: max(1.1, lw * 0.72), lineCap: .round)
                 )
             } else if kin.sheepBlinkClosed {
-                var blinkLine = Path()
-                blinkLine.move(to: CGPoint(x: ex - s * 0.038, y: eyeY))
-                blinkLine.addLine(to: CGPoint(x: ex + s * 0.038, y: eyeY))
+                var blinkArc = Path()
+                blinkArc.move(to: CGPoint(x: ex - s * 0.038, y: eyeY))
+                blinkArc.addQuadCurve(
+                    to: CGPoint(x: ex + s * 0.038, y: eyeY),
+                    control: CGPoint(x: ex, y: eyeY + s * 0.012)
+                )
                 ctx.stroke(
-                    blinkLine,
-                    with: .color(inkColor),
-                    style: StrokeStyle(lineWidth: max(1.1, lw * 0.76), lineCap: .round)
+                    blinkArc,
+                    with: .color(eyeDeep),
+                    style: StrokeStyle(lineWidth: max(1.1, lw * 0.70), lineCap: .round)
                 )
             } else {
-                let er = max(1.5, s * 0.042)
+                let er = max(1.5, s * 0.043)
                 let gx = ex + gazeShiftX
                 ctx.fill(
                     Path(ellipseIn: CGRect(x: gx - er, y: eyeY - er, width: er * 2, height: er * 2)),
-                    with: .color(inkColor)
+                    with: .radialGradient(
+                        Gradient(colors: [eyeMid, eyeDeep]),
+                        center: CGPoint(x: gx - er * 0.28, y: eyeY - er * 0.28),
+                        startRadius: 0,
+                        endRadius: er * 1.25
+                    )
                 )
-                let hr = max(0.6, er * 0.34)
+                // 主高光点（左上）+ 次反光点（右下）
+                let hr1 = max(0.65, er * 0.36)
                 ctx.fill(
-                    Path(ellipseIn: CGRect(x: gx - er * 0.45, y: eyeY - er * 0.55, width: hr * 2, height: hr * 2)),
-                    with: .color(Color.white.opacity(0.92))
+                    Path(ellipseIn: CGRect(x: gx - er * 0.34 - hr1, y: eyeY - er * 0.34 - hr1, width: hr1 * 2, height: hr1 * 2)),
+                    with: .color(Color.white.opacity(0.96))
+                )
+                let hr2 = max(0.42, er * 0.18)
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: gx + er * 0.32 - hr2, y: eyeY + er * 0.32 - hr2, width: hr2 * 2, height: hr2 * 2)),
+                    with: .color(Color(hex: 0xD8F2EC).opacity(0.72))
                 )
             }
-        }
-
-        // 极简釉陶底座小蹄（严守零腮红工艺规范）
-        for side in [-1.0, 1.0] {
-            let sx = CGFloat(side)
-            let fx = cx + sx * s * 0.115
-            let fy = cy + s * 0.30
-            let hoofRect = CGRect(x: fx - s * 0.055, y: fy - s * 0.035, width: s * 0.11, height: s * 0.07)
-            ctx.fill(Path(ellipseIn: hoofRect), with: .color(isNight ? Color(hex: 0x475569) : Color(hex: 0x334155)))
-            ctx.stroke(
-                Path(ellipseIn: hoofRect),
-                with: .color(inkContour),
-                style: StrokeStyle(lineWidth: max(0.8, contourWidth * 0.75), lineCap: .round)
-            )
         }
     }
 }
 
-/// 「哞 · Mou」可可陶小牛矢量绘制组件（伴奏开启睁眼共鸣、伴奏关闭安静闭眼小憩）。
+/// 「哞 · Mou」3D 深靛钴蓝窑釉陶小牛组件（伴奏开启睁眼共鸣、伴奏关闭安静闭眼小憩）。
 public struct ChimmoCowView: View {
     public let isNight: Bool
     public let accentColor: Color
@@ -421,7 +618,7 @@ public struct ChimmoCowView: View {
         }
         .scaleEffect(state.cowBreathScale * kin.cowBreathScale)
         .offset(y: kin.cowBreathY)
-        .opacity(isAwake ? 1.0 : 0.78)
+        .opacity(isAwake ? 1.0 : 0.84)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: isAwake)
         .accessibilityHidden(true)
     }
@@ -437,85 +634,216 @@ public struct ChimmoCowView: View {
         let s = min(w, h)
         let cx = w * 0.5
         let cy = h * 0.56
-        let lw = max(1.1, s * 0.055)
-        let inkContour = isNight ? Color(hex: 0xCBD5E1).opacity(0.55) : Color(hex: 0x1E293B).opacity(0.72)
-        let contourWidth = max(1.0, lw * 0.68)
-        let ceramicStroke = StrokeStyle(lineWidth: contourWidth, lineCap: .round, lineJoin: .round)
+        let lw = max(1.0, s * 0.050)
 
-        // 极简接地接触投影
-        ctx.fill(
-            Path(ellipseIn: CGRect(x: cx - s * 0.32, y: cy + s * 0.32, width: s * 0.64, height: s * 0.11)),
-            with: .color(isNight ? Color(hex: 0x02040A).opacity(0.42) : Color(hex: 0x0F172A).opacity(0.10))
+        // 1. 丝绒柔焦接地投影
+        fillEllipticalRadialBloom(
+            in: &ctx,
+            center: CGPoint(x: cx + s * 0.015, y: cy + s * 0.355),
+            rx: s * 0.37,
+            ry: s * 0.088,
+            color: Color(hex: 0x04100E),
+            centerOpacity: isNight ? 0.56 : 0.24
+        )
+        fillEllipticalRadialBloom(
+            in: &ctx,
+            center: CGPoint(x: cx, y: cy + s * 0.345),
+            rx: s * 0.24,
+            ry: s * 0.050,
+            color: Color(hex: 0x030B0B),
+            centerOpacity: isNight ? 0.44 : 0.18
         )
 
-        // 发声 / 伴奏唤醒微光环
+        // 2. 发声 / 伴奏唤醒柔和径向微光
         if state.cowGlowOpacity > 0.05 && isPlaying {
-            let haloR = s * 0.45
-            ctx.stroke(
+            let haloR = s * 0.49
+            let glowStrength = min(1.0, state.cowGlowOpacity * 0.42)
+            ctx.fill(
                 Path(ellipseIn: CGRect(x: cx - haloR, y: cy - haloR * 0.96, width: haloR * 2, height: haloR * 1.92)),
-                with: .color(accentColor.opacity(min(1.0, state.cowGlowOpacity * 0.60))),
-                lineWidth: max(1.2, lw * 0.85)
+                with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: accentColor.opacity(glowStrength), location: 0.28),
+                        .init(color: accentColor.opacity(glowStrength * 0.40), location: 0.68),
+                        .init(color: accentColor.opacity(0.0), location: 1.0)
+                    ]),
+                    center: CGPoint(x: cx, y: cy),
+                    startRadius: s * 0.16,
+                    endRadius: haloR
+                )
             )
         }
 
-        // 深靛板岩釉双耳
-        let bodyColor = isNight ? Color(hex: 0x334155) : Color(hex: 0x475569)
+        // 3. 深靛钴蓝窑釉陶色阶（对齐 AppIcon-Light / Dark 陶瓷质感）
+        let domeHi = isNight ? Color(hex: 0x87A7C9) : Color(hex: 0x94B0CE)
+        let domeMid = isNight ? Color(hex: 0x3A5579) : Color(hex: 0x476488)
+        let domeDeep = isNight ? Color(hex: 0x132135) : Color(hex: 0x1C2E47)
+        let rimBounce = isNight ? Color(hex: 0x7AD4C2) : Color(hex: 0xCBE8E0)
+
+        // 4. 立体釉陶双蹄（无黑边）
         for side in [-1.0, 1.0] {
-            let ex = cx + CGFloat(side) * s * 0.34
-            let ey = cy - s * 0.12
-            let earRect = CGRect(x: ex - s * 0.095, y: ey - s * 0.055, width: s * 0.19, height: s * 0.11)
-            ctx.fill(Path(ellipseIn: earRect), with: .color(bodyColor))
-            ctx.stroke(Path(ellipseIn: earRect), with: .color(inkContour), style: ceramicStroke)
+            let hx = cx + CGFloat(side) * s * 0.145
+            let hy = cy + s * 0.300
+            let hoofRect = CGRect(x: hx - s * 0.068, y: hy - s * 0.038, width: s * 0.136, height: s * 0.076)
+            ctx.fill(
+                Path(ellipseIn: hoofRect),
+                with: .radialGradient(
+                    Gradient(stops: [
+                        .init(color: isNight ? Color(hex: 0x4A5E7C) : Color(hex: 0x4E5B6E), location: 0.0),
+                        .init(color: isNight ? Color(hex: 0x222E45) : Color(hex: 0x263242), location: 0.56),
+                        .init(color: isNight ? Color(hex: 0x111828) : Color(hex: 0x131B26), location: 1.0)
+                    ]),
+                    center: CGPoint(x: hx - s * 0.022, y: hy - s * 0.016),
+                    startRadius: 0,
+                    endRadius: s * 0.095
+                )
+            )
         }
 
-        // 深靛釉陶身躯
-        let bodyRect = CGRect(x: cx - s * 0.33, y: cy - s * 0.25, width: s * 0.66, height: s * 0.57)
-        let bodyPath = RoundedRectangle(cornerRadius: s * 0.28, style: .continuous).path(in: bodyRect)
-        ctx.fill(bodyPath, with: .color(bodyColor))
-        ctx.stroke(bodyPath, with: .color(inkContour), style: ceramicStroke)
+        // 5. 深靛窑釉立体双耳
+        for side in [-1.0, 1.0] {
+            let sx = CGFloat(side)
+            let ex = cx + sx * s * 0.335
+            let ey = cy - s * 0.115
+            let xform = CGAffineTransform(translationX: ex, y: ey)
+                .rotated(by: sx * 0.30)
+                .translatedBy(x: -ex, y: -ey)
+            let earRect = CGRect(x: ex - s * 0.098, y: ey - s * 0.056, width: s * 0.196, height: s * 0.112)
+            let earPath = Path(ellipseIn: earRect).applying(xform)
+            ctx.fill(
+                earPath,
+                with: .radialGradient(
+                    Gradient(colors: [domeMid, domeDeep]),
+                    center: CGPoint(x: ex - s * 0.025, y: ey - s * 0.020),
+                    startRadius: 0,
+                    endRadius: s * 0.13
+                )
+            )
+        }
 
-        // 雾银新月弯角
-        let hornFill = isAwake ? (isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xE2E8F0)) : Color(hex: 0x94A3B8)
+        // 6. 温润象牙青白瓷新月弯角（日夜皆清晰可辨的斜切倒角立体渐变，零黑线）
+        let hornHi = isAwake ? (isNight ? Color(hex: 0xFFFFFF) : Color(hex: 0xF7FCFA)) : Color(hex: 0xD8E5E2)
+        let hornMid = isAwake ? (isNight ? Color(hex: 0xDCECE7) : Color(hex: 0xC6DDD6)) : Color(hex: 0xA4B9B7)
+        let hornShade = isAwake ? (isNight ? Color(hex: 0x95B0AA) : Color(hex: 0x7A9893)) : Color(hex: 0x738A89)
         for side in [-1.0, 1.0] {
             let sx = CGFloat(side)
             var horn = Path()
-            horn.move(to: CGPoint(x: cx + sx * s * 0.11, y: cy - s * 0.23))
-            horn.addQuadCurve(
-                to: CGPoint(x: cx + sx * s * 0.28, y: cy - s * 0.40),
-                control: CGPoint(x: cx + sx * s * 0.25, y: cy - s * 0.26)
+            horn.move(to: CGPoint(x: cx + sx * s * 0.115, y: cy - s * 0.235))
+            horn.addCurve(
+                to: CGPoint(x: cx + sx * s * 0.305, y: cy - s * 0.425),
+                control1: CGPoint(x: cx + sx * s * 0.235, y: cy - s * 0.255),
+                control2: CGPoint(x: cx + sx * s * 0.300, y: cy - s * 0.345)
             )
-            horn.addQuadCurve(
-                to: CGPoint(x: cx + sx * s * 0.17, y: cy - s * 0.21),
-                control: CGPoint(x: cx + sx * s * 0.20, y: cy - s * 0.32)
+            horn.addCurve(
+                to: CGPoint(x: cx + sx * s * 0.185, y: cy - s * 0.205),
+                control1: CGPoint(x: cx + sx * s * 0.255, y: cy - s * 0.340),
+                control2: CGPoint(x: cx + sx * s * 0.220, y: cy - s * 0.255)
             )
             horn.closeSubpath()
-            ctx.fill(horn, with: .color(hornFill))
-            ctx.stroke(horn, with: .color(inkContour), style: StrokeStyle(lineWidth: max(0.9, contourWidth * 0.8), lineCap: .round, lineJoin: .round))
+            ctx.fill(
+                horn,
+                with: .linearGradient(
+                    Gradient(stops: [
+                        .init(color: hornHi, location: 0.0),
+                        .init(color: hornMid, location: 0.52),
+                        .init(color: hornShade, location: 1.0)
+                    ]),
+                    startPoint: CGPoint(x: cx + sx * s * 0.28, y: cy - s * 0.42),
+                    endPoint: CGPoint(x: cx + sx * s * 0.14, y: cy - s * 0.20)
+                )
+            )
         }
 
-        // 素白瓷鼻吻椭圆与鼻点
-        let snoutFill = isNight ? Color(hex: 0xCBD5E1) : Color(hex: 0xF1F5F9)
-        let snoutRect = CGRect(x: cx - s * 0.22, y: cy + s * 0.01, width: s * 0.44, height: s * 0.23)
-        ctx.fill(Path(ellipseIn: snoutRect), with: .color(snoutFill))
-        ctx.stroke(
-            Path(ellipseIn: snoutRect),
-            with: .color(inkContour),
-            style: StrokeStyle(lineWidth: max(0.9, contourWidth * 0.78), lineCap: .round)
+        // 7. 3D 深靛钴蓝窑釉陶身躯（左上偏移球面渐变 + 瓷釉清漆高光月牙 + 右下冷青反光 + 鼻吻下 AO）
+        let bodyRect = CGRect(x: cx - s * 0.335, y: cy - s * 0.255, width: s * 0.670, height: s * 0.575)
+        let bodyPath = RoundedRectangle(cornerRadius: s * 0.285, style: .continuous).path(in: bodyRect)
+        ctx.fill(
+            bodyPath,
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: domeHi, location: 0.0),
+                    .init(color: domeMid, location: 0.48),
+                    .init(color: domeDeep, location: 1.0)
+                ]),
+                center: CGPoint(x: cx - s * 0.135, y: cy - s * 0.135),
+                startRadius: 0,
+                endRadius: s * 0.58
+            )
         )
-        let nostrilCol = Color(hex: 0x5A3D34)
+
+        var bodyClip = ctx
+        bodyClip.clip(to: bodyPath)
+        // 顶部左上清漆瓷釉高光弯月
+        fillEllipticalRadialBloom(
+            in: &bodyClip,
+            center: CGPoint(x: cx - s * 0.125, y: cy - s * 0.145),
+            rx: s * 0.165,
+            ry: s * 0.072,
+            angle: -0.34,
+            color: Color.white,
+            centerOpacity: isNight ? 0.36 : 0.50
+        )
+        // 右下柔和青瓷轮廓环境反光
+        fillEllipticalRadialBloom(
+            in: &bodyClip,
+            center: CGPoint(x: cx + s * 0.24, y: cy + s * 0.19),
+            rx: s * 0.21,
+            ry: s * 0.13,
+            angle: -0.45,
+            color: rimBounce,
+            centerOpacity: isNight ? 0.18 : 0.24
+        )
+        // 雕塑鼻吻下方柔和环境光遮蔽影
+        fillEllipticalRadialBloom(
+            in: &bodyClip,
+            center: CGPoint(x: cx + s * 0.01, y: cy + s * 0.175),
+            rx: s * 0.245,
+            ry: s * 0.105,
+            color: Color(hex: 0x091320),
+            centerOpacity: 0.46
+        )
+
+        // 8. 缎面青白瓷雕塑鼻吻 + 微凹立体鼻点
+        let snoutRect = CGRect(x: cx - s * 0.220, y: cy + s * 0.008, width: s * 0.440, height: s * 0.232)
+        let snoutPath = Path(ellipseIn: snoutRect)
+        ctx.fill(
+            snoutPath,
+            with: .radialGradient(
+                Gradient(stops: [
+                    .init(color: isNight ? Color(hex: 0xE8F3F0) : Color(hex: 0xFFFFFF), location: 0.0),
+                    .init(color: isNight ? Color(hex: 0xC6DDD7) : Color(hex: 0xEAF5F1), location: 0.56),
+                    .init(color: isNight ? Color(hex: 0x8FA9A4) : Color(hex: 0xBDD3CC), location: 1.0)
+                ]),
+                center: CGPoint(x: cx - s * 0.065, y: cy + s * 0.055),
+                startRadius: 0,
+                endRadius: s * 0.30
+            )
+        )
+        fillEllipticalRadialBloom(
+            in: &ctx,
+            center: CGPoint(x: cx - s * 0.070, y: cy + s * 0.062),
+            rx: s * 0.095,
+            ry: s * 0.036,
+            angle: -0.18,
+            color: Color.white,
+            centerOpacity: isNight ? 0.30 : 0.55
+        )
+        let nostrilCol = isNight ? Color(hex: 0x455D5B) : Color(hex: 0x5A7470)
         for side in [-1.0, 1.0] {
-            let nx = cx + CGFloat(side) * s * 0.085
-            let ny = cy + s * 0.115
-            let nr = max(1.0, s * 0.025)
-            ctx.fill(Path(ellipseIn: CGRect(x: nx - nr, y: ny - nr * 0.8, width: nr * 2, height: nr * 1.6)), with: .color(nostrilCol))
+            let nx = cx + CGFloat(side) * s * 0.084
+            let ny = cy + s * 0.118
+            let nr = max(1.0, s * 0.024)
+            ctx.fill(
+                Path(ellipseIn: CGRect(x: nx - nr, y: ny - nr * 0.78, width: nr * 2, height: nr * 1.56)),
+                with: .color(nostrilCol.opacity(0.68))
+            )
         }
 
-        // 眼睛（唤醒时温厚圆眼 / 错峰眨眼 / 伴奏关闭时静谧闭眼弧）
-        let eyeY = cy - s * 0.08
-        let eyeDX = s * 0.11
-        let inkColor = isNight ? Color(hex: 0xFFB84D) : Color(hex: 0x1C1D19)
-        let highlightColor = isNight ? Color(hex: 0xFFF7E8).opacity(0.88) : Color.white.opacity(0.94)
+        // 9. 眼睛（唤醒时温厚黑曜釉圆眼与双高光 / 错峰眨眼 / 小憩柔光闭眼弧）
+        let eyeY = cy - s * 0.082
+        let eyeDX = s * 0.110
         let gazeShiftX = kin.gazeOffsetX * s * 0.022
+        let eyeDeep = Color(hex: 0x0B1518)
+        let eyeMid = isNight ? Color(hex: 0x3A4F5A) : Color(hex: 0x223642)
         for side in [-1.0, 1.0] {
             let ex = cx + CGFloat(side) * eyeDX
             if !isAwake {
@@ -527,68 +855,84 @@ public struct ChimmoCowView: View {
                 )
                 ctx.stroke(
                     sleepArc,
-                    with: .color(Color(hex: 0xEFE7DC).opacity(0.95)),
-                    style: StrokeStyle(lineWidth: max(1.1, lw * 0.78), lineCap: .round)
+                    with: .color(Color(hex: 0xF2EFE9).opacity(0.92)),
+                    style: StrokeStyle(lineWidth: max(1.05, lw * 0.72), lineCap: .round)
                 )
             } else if kin.cowBlinkClosed {
-                var blinkLine = Path()
-                blinkLine.move(to: CGPoint(x: ex - s * 0.038, y: eyeY))
-                blinkLine.addLine(to: CGPoint(x: ex + s * 0.038, y: eyeY))
+                var blinkArc = Path()
+                blinkArc.move(to: CGPoint(x: ex - s * 0.038, y: eyeY))
+                blinkArc.addQuadCurve(
+                    to: CGPoint(x: ex + s * 0.038, y: eyeY),
+                    control: CGPoint(x: ex, y: eyeY + s * 0.012)
+                )
                 ctx.stroke(
-                    blinkLine,
-                    with: .color(inkColor),
-                    style: StrokeStyle(lineWidth: max(1.1, lw * 0.78), lineCap: .round)
+                    blinkArc,
+                    with: .color(isNight ? Color(hex: 0xF5D49B) : Color(hex: 0xE6F2EE)),
+                    style: StrokeStyle(lineWidth: max(1.05, lw * 0.70), lineCap: .round)
                 )
             } else {
-                let er = max(1.5, s * 0.043)
+                let er = max(1.5, s * 0.044)
                 let gx = ex + gazeShiftX
+                // 柔和浅瓷眼周柔光晕，确保深靛瓷面上眼神清晰灵动
+                fillEllipticalRadialBloom(
+                    in: &ctx,
+                    center: CGPoint(x: gx, y: eyeY),
+                    rx: er * 1.55,
+                    ry: er * 1.55,
+                    color: isNight ? Color(hex: 0xFCE0AC) : Color(hex: 0xE2F4EE),
+                    centerOpacity: isNight ? 0.56 : 0.30
+                )
                 ctx.fill(
                     Path(ellipseIn: CGRect(x: gx - er, y: eyeY - er, width: er * 2, height: er * 2)),
-                    with: .color(inkColor)
+                    with: .radialGradient(
+                        Gradient(colors: [eyeMid, eyeDeep]),
+                        center: CGPoint(x: gx - er * 0.25, y: eyeY - er * 0.25),
+                        startRadius: 0,
+                        endRadius: er * 1.25
+                    )
                 )
-                let hr = max(0.6, er * 0.34)
+                let hr1 = max(0.65, er * 0.36)
                 ctx.fill(
-                    Path(ellipseIn: CGRect(x: gx - er * 0.45, y: eyeY - er * 0.55, width: hr * 2, height: hr * 2)),
-                    with: .color(highlightColor)
+                    Path(ellipseIn: CGRect(x: gx - er * 0.34 - hr1, y: eyeY - er * 0.34 - hr1, width: hr1 * 2, height: hr1 * 2)),
+                    with: .color(isNight ? Color(hex: 0xFFF7E8).opacity(0.95) : Color.white.opacity(0.96))
+                )
+                let hr2 = max(0.42, er * 0.18)
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: gx + er * 0.30 - hr2, y: eyeY + er * 0.30 - hr2, width: hr2 * 2, height: hr2 * 2)),
+                    with: .color(Color(hex: 0xB8EAE0).opacity(0.70))
                 )
             }
         }
 
-        // 小憩纯矢量漂浮呼吸弧（避开右侧牛角描边）
+        // 10. 小憩半透明渐隐轻柔呼吸雾丝（羽化气雾光晕 + 细柔弧线）
         if !isAwake && kin.sleepArcProgress > 0.01 {
+            let wispColor = isNight ? Color(hex: 0xE8F3F0) : accentColor
             for arcIdx in 0..<2 {
                 let localProg = (kin.sleepArcProgress + Double(arcIdx) * 0.45).truncatingRemainder(dividingBy: 1.0)
                 let fade = sin(localProg * Double.pi)
-                let bx = cx + s * (0.33 + CGFloat(arcIdx) * 0.06)
-                let by = cy - s * (0.35 + CGFloat(localProg) * 0.14)
-                let arcHalfW = s * (0.042 + CGFloat(arcIdx) * 0.015)
+                let bx = cx + s * (0.33 + CGFloat(arcIdx) * 0.065)
+                let by = cy - s * (0.34 + CGFloat(localProg) * 0.15)
+                let arcHalfW = s * (0.044 + CGFloat(arcIdx) * 0.016)
+                fillEllipticalRadialBloom(
+                    in: &ctx,
+                    center: CGPoint(x: bx, y: by - s * 0.014),
+                    rx: arcHalfW * 1.35,
+                    ry: s * 0.030,
+                    color: wispColor,
+                    centerOpacity: 0.24 * fade
+                )
                 var breathArc = Path()
                 breathArc.move(to: CGPoint(x: bx - arcHalfW, y: by))
                 breathArc.addQuadCurve(
                     to: CGPoint(x: bx + arcHalfW, y: by),
-                    control: CGPoint(x: bx, y: by - s * 0.045)
+                    control: CGPoint(x: bx, y: by - s * 0.042)
                 )
-                let arcColor = isNight ? Color(hex: 0xEFE7DC) : accentColor
                 ctx.stroke(
                     breathArc,
-                    with: .color(arcColor.opacity(0.62 * fade)),
-                    style: StrokeStyle(lineWidth: max(0.95, lw * 0.58), lineCap: .round)
+                    with: .color(wispColor.opacity(0.56 * fade)),
+                    style: StrokeStyle(lineWidth: max(0.85, lw * 0.46), lineCap: .round)
                 )
             }
-        }
-
-        // 稳重双蹄（墨线轮廓）
-        let hoofColor = isNight ? Color(hex: 0x261E38) : Color(hex: 0x452B23)
-        for side in [-1.0, 1.0] {
-            let hx = cx + CGFloat(side) * s * 0.145
-            let hy = cy + s * 0.30
-            let hoofRect = CGRect(x: hx - s * 0.065, y: hy - s * 0.035, width: s * 0.13, height: s * 0.07)
-            ctx.fill(Path(ellipseIn: hoofRect), with: .color(hoofColor))
-            ctx.stroke(
-                Path(ellipseIn: hoofRect),
-                with: .color(inkContour),
-                style: StrokeStyle(lineWidth: max(0.9, contourWidth * 0.8), lineCap: .round)
-            )
         }
     }
 }
@@ -653,7 +997,7 @@ public struct ChimmoDuoBadgeView: View {
     }
 }
 
-/// 自带低功耗局域 `TimelineView` 的活体双子徽章（用于实时界面，不触发外层主画布整树重绘；离线截图仍保留静态 `ChimmoDuoBadgeView`）。
+/// 自带平滑局域 `TimelineView` 的活体双子徽章（唱响时 60fps、静息呼吸 30fps，严格响应减弱动态效果与离屏暂停）。
 public struct LivingChimmoDuoBadgeView: View {
     public let isNight: Bool
     public let accentColor: Color
@@ -682,7 +1026,7 @@ public struct LivingChimmoDuoBadgeView: View {
 
     public var body: some View {
         let shouldPause = reduceMotion || !isActiveOnScreen
-        let interval = melodyActive ? (1.0 / 24.0) : (1.0 / 12.0)
+        let interval = melodyActive ? (1.0 / 60.0) : (1.0 / 30.0)
         TimelineView(.animation(minimumInterval: interval, paused: shouldPause)) { timeline in
             ChimmoDuoBadgeView(
                 isNight: isNight,

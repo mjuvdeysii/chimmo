@@ -152,44 +152,33 @@ public struct TidestoneFullScreenView: View {
                     )
                 }
 
-                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !shouldTick)) { timeline in
-                    let phaseT = shouldTick ? timeline.date.timeIntervalSinceReferenceDate : 0.0
-                    let oledShiftX: CGFloat = (theme.isNight && !isFullBleedCanvas && shouldTick)
-                        ? CGFloat(sin(phaseT * 2.0 * .pi / 240.0) * 2.4)
-                        : 0.0
-                    let oledShiftY: CGFloat = (theme.isNight && !isFullBleedCanvas && shouldTick)
-                        ? CGFloat(cos(phaseT * 2.0 * .pi / 187.0) * 1.8)
-                        : 0.0
-
+                Group {
                     if isFullBleedCanvas {
-                        TidestonePlateCanvasView(
+                        MeadowHeroCanvasView(
                             ebbProgress: vm.tidestoneEbbProgress,
                             isNight: theme.isNight,
                             paletteStyle: layout.resolvedPaletteStyle,
-                            phaseTime: phaseT,
+                            phaseTime: 0.0,
                             wash: washDesc,
                             isPlaying: vm.isResonancePlaying,
+                            isAnimating: shouldTick,
                             compactDetail: false,
                             deckledClip: false,
                             audioEnergy: vm.liveAcousticEnergy
                         )
+                        .allowsHitTesting(false)
                         .ignoresSafeArea()
                         .animation(reduceMotion ? nil : .easeInOut(duration: 0.34), value: vm.washKind)
                     } else {
                         VStack(spacing: 0) {
                             Spacer(minLength: layout.topSpacerMin)
-                            TidestoneMountedPlateView(
-                                ebbProgress: vm.tidestoneEbbProgress,
-                                isNight: theme.isNight,
-                                paletteStyle: layout.resolvedPaletteStyle,
-                                phaseTime: phaseT,
-                                wash: washDesc,
-                                isPlaying: vm.isResonancePlaying,
-                                showSignature: layout.showSignature,
-                                compactDetail: false,
-                                audioEnergy: vm.liveAcousticEnergy
-                            )
-                            .offset(x: oledShiftX, y: oledShiftY)
+                            OLEDBurnInDriftContainer(isActive: theme.isNight && shouldTick) {
+                                mountedMetalPlateView(
+                                    theme: theme,
+                                    layout: layout,
+                                    shouldTick: shouldTick
+                                )
+                            }
                             .padding(.horizontal, layout.horizontalPadding)
                             .frame(maxWidth: layout.plateMaxWidth + layout.horizontalPadding * 2)
                             .animation(reduceMotion ? nil : .easeInOut(duration: 0.34), value: vm.washKind)
@@ -318,7 +307,7 @@ public struct TidestoneFullScreenView: View {
                             .padding(.top, 10)
                             .transition(.opacity.combined(with: .scale(scale: 0.96)))
                     } else if dragAxisLocked == .horizontalTide && !vm.isTidestoneRulerLocked {
-                        scrubStagePill(theme: theme, seaAccent: seaAccent)
+                        scrubStagePill(theme: theme, seaAccent: seaAccent, isOLEDAmber: layout.isOLEDAmberActive)
                             .padding(.top, 10)
                             .transition(.opacity)
                     }
@@ -326,7 +315,7 @@ public struct TidestoneFullScreenView: View {
                     Spacer(minLength: 12)
 
                     if vm.canUndoTidestoneReset {
-                        undoResetPill(theme: theme, seaAccent: seaAccent)
+                        undoResetPill(theme: theme, seaAccent: seaAccent, isOLEDAmber: layout.isOLEDAmberActive)
                             .padding(.bottom, 10)
                             .transition(.opacity.combined(with: .move(edge: .bottom)))
                     }
@@ -335,7 +324,8 @@ public struct TidestoneFullScreenView: View {
                         floatingBottomControlDock(
                             theme: theme,
                             seaAccent: seaAccent,
-                            dockMaxWidth: layout.dockMaxWidth
+                            dockMaxWidth: layout.dockMaxWidth,
+                            isOLEDAmber: layout.isOLEDAmberActive
                         )
                         .padding(.horizontal, layout.isLandscape ? 24 : 16)
                         .padding(.bottom, 10)
@@ -415,17 +405,206 @@ public struct TidestoneFullScreenView: View {
         .accessibilityHidden(true)
     }
 
+    // MARK: - Museum-Mounted Metal Prairie Plate with Porcelain Bevel Ring & Poetic Signature
+
+    private func mountedMetalPlateView(
+        theme: ChimmoPalette,
+        layout: TidestoneDeskLayoutMetrics,
+        shouldTick: Bool
+    ) -> some View {
+        let resolvedStyle = layout.resolvedPaletteStyle
+        let pal = TidestonePrintColors(style: resolvedStyle)
+        let dark = theme.isNight
+        let isAmber = layout.isOLEDAmberActive
+        let weatherAccent = theme.weatherAccent(for: vm.washKind)
+        let plateShape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+
+        let inkCol: Color = {
+            switch resolvedStyle {
+            case .dayPaper: return pal.color(0x3B5952)
+            case .nightBasalt: return pal.color(0xBDD8D1)
+            case .oledAmber: return pal.color(0xC89E64)
+            }
+        }()
+
+        return VStack(spacing: 0) {
+            MeadowHeroCanvasView(
+                ebbProgress: vm.tidestoneEbbProgress,
+                isNight: dark,
+                paletteStyle: resolvedStyle,
+                phaseTime: 0.0,
+                wash: washDesc,
+                isPlaying: vm.isResonancePlaying,
+                isAnimating: shouldTick,
+                compactDetail: false,
+                deckledClip: true,
+                audioEnergy: vm.liveAcousticEnergy
+            )
+            .allowsHitTesting(false)
+            .aspectRatio(1440.0 / 1000.0, contentMode: .fit)
+            .overlay {
+                plateBevelRingOverlay(
+                    plateShape: plateShape,
+                    theme: theme,
+                    weatherAccent: weatherAccent,
+                    isAmber: isAmber
+                )
+            }
+            .shadow(
+                color: isAmber ? Color.clear : Color.black.opacity(dark ? 0.42 : 0.09),
+                radius: dark ? 8 : 5,
+                x: 0,
+                y: 3
+            )
+            .shadow(
+                color: isAmber ? Color(hex: 0xE89B38).opacity(0.08) : weatherAccent.opacity(dark ? 0.26 : 0.16),
+                radius: dark ? 24 : 20,
+                x: 0,
+                y: 9
+            )
+            .overlay {
+                if !isAmber {
+                    RoundedRectangle(cornerRadius: 23.2, style: .continuous)
+                        .strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    theme.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.44),
+                                    Color.white.opacity(dark ? 0.08 : 0.72)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1.0
+                        )
+                        .padding(-1.1)
+                        .allowsHitTesting(false)
+                }
+            }
+
+            if layout.showSignature {
+                HStack(alignment: .center, spacing: 8) {
+                    Text("\(String(localized: "ts_plate_title", defaultValue: "山坡与天光")) · \(washDesc.poeticMoodTag)")
+                        .font(.system(size: 12, weight: .medium, design: .serif))
+                        .tracking(0.4)
+                        .foregroundStyle(inkCol)
+
+                    Spacer(minLength: 8)
+
+                    HStack(spacing: 6) {
+                        Text("Mie & Mou")
+                            .font(.system(size: 11.5, weight: .regular, design: .serif).italic())
+                            .foregroundStyle(inkCol.opacity(0.84))
+                        TidestoneArtistChopView(size: 16, isNight: dark)
+                    }
+                }
+                .padding(.horizontal, 6)
+                .padding(.top, 10)
+                .padding(.bottom, 2)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func plateBevelRingOverlay(
+        plateShape: RoundedRectangle,
+        theme: ChimmoPalette,
+        weatherAccent: Color,
+        isAmber: Bool
+    ) -> some View {
+        let dark = theme.isNight
+        let lowerRimBase = dark ? theme.celadonAccent : Color(hex: 0x216E61)
+        if isAmber {
+            plateShape
+                .strokeBorder(Color(hex: 0xE89B38).opacity(0.24), lineWidth: 1.0)
+                .allowsHitTesting(false)
+        } else {
+            ZStack {
+                plateShape
+                    .inset(by: 0.85)
+                    .strokeBorder(
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color.black.opacity(dark ? 0.34 : 0.10), location: 0.0),
+                                .init(color: Color.clear, location: 0.22),
+                                .init(color: Color.clear, location: 0.78),
+                                .init(color: Color.white.opacity(dark ? 0.12 : 0.48), location: 1.0)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1.35
+                    )
+
+                plateShape
+                    .strokeBorder(
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color.white.opacity(dark ? 0.24 : 0.88), location: 0.0),
+                                .init(color: weatherAccent.opacity(dark ? 0.22 : 0.16), location: 0.52),
+                                .init(color: lowerRimBase.opacity(dark ? 0.24 : 0.20), location: 1.0)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1.25
+                    )
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    private func frostedCapsuleSurface(theme: ChimmoPalette, accent: Color, isOLEDAmber: Bool) -> some View {
+        let increased = (contrast == .increased)
+        let dark = theme.isNight
+        return Group {
+            if isOLEDAmber {
+                Capsule()
+                    .fill(Color(hex: 0x0A0704).opacity(0.95))
+                    .overlay(
+                        Capsule().strokeBorder(Color(hex: 0xE89B38).opacity(0.30), lineWidth: 1.0)
+                    )
+            } else if reduceTransparency || increased {
+                Capsule()
+                    .fill(theme.cardSurface.opacity(0.96))
+                    .overlay(
+                        Capsule().strokeBorder(accent.opacity(increased ? 0.65 : 0.30), lineWidth: increased ? 1.4 : 1.0)
+                    )
+            } else {
+                Capsule()
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        Capsule().fill(theme.cardSurface.opacity(dark ? 0.44 : 0.56))
+                    )
+                    .overlay(
+                        Capsule().strokeBorder(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(dark ? 0.24 : 0.86),
+                                    accent.opacity(dark ? 0.28 : 0.24)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 0.95
+                        )
+                    )
+                    .shadow(color: Color.black.opacity(dark ? 0.32 : 0.08), radius: 8, y: 3)
+            }
+        }
+    }
+
     private func dimmerReadoutPill(theme: ChimmoPalette, isOLEDAmber: Bool) -> some View {
         let pct = Int64((vm.fullScreenLuminance * 100.0).rounded())
         let norm = max(0.0, min(1.0, (vm.fullScreenLuminance - 0.15) / 0.85))
+        let amberColor = Color(.sRGB, red: 228 / 255.0, green: 184 / 255.0, blue: 116 / 255.0, opacity: 1.0)
         return HStack(spacing: 8) {
             Image(systemName: vm.fullScreenLuminance < 0.55 ? "sun.min.fill" : "sun.max.fill")
                 .font(.caption2.weight(.semibold))
-                .foregroundStyle(isOLEDAmber ? Color(.sRGB, red: 228 / 255.0, green: 184 / 255.0, blue: 116 / 255.0, opacity: 1.0) : theme.nightLampGold)
+                .foregroundStyle(isOLEDAmber ? amberColor : theme.nightLampGold)
 
             Text(String(format: String(localized: "ts_dimmer_pct_fmt", defaultValue: "静观亮度 %lld%%"), pct))
                 .font(ChimmoTypography.metric(.caption2, weight: .semibold))
-                .foregroundStyle(theme.primaryInk)
+                .foregroundStyle(isOLEDAmber ? amberColor : theme.primaryInk)
 
             Canvas { ctx, size in
                 let tickCount = 12
@@ -439,7 +618,7 @@ public struct TidestoneFullScreenView: View {
                     p.addLine(to: CGPoint(x: x, y: (size.height + h) * 0.5))
                     ctx.stroke(
                         p,
-                        with: .color(lit ? theme.celadonAccent : theme.secondaryInk.opacity(0.30)),
+                        with: .color(lit ? (isOLEDAmber ? amberColor : theme.celadonAccent) : theme.secondaryInk.opacity(0.30)),
                         style: StrokeStyle(lineWidth: lit ? 1.8 : 1.1, lineCap: .round)
                     )
                 }
@@ -448,33 +627,33 @@ public struct TidestoneFullScreenView: View {
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 7)
-        .background(Capsule().fill(theme.cardSurface.opacity(0.92)))
+        .background(frostedCapsuleSurface(theme: theme, accent: theme.nightLampGold, isOLEDAmber: isOLEDAmber))
         .allowsHitTesting(false)
     }
 
-    private func scrubStagePill(theme: ChimmoPalette, seaAccent: Color) -> some View {
+    private func scrubStagePill(theme: ChimmoPalette, seaAccent: Color, isOLEDAmber: Bool) -> some View {
         HStack(spacing: 7) {
             TidestoneThreeStonesGlyph(
                 exposedCount: vm.currentTidestoneStage.exposedStoneCount,
-                accent: seaAccent,
+                accent: isOLEDAmber ? Color(hex: 0xE89B38) : seaAccent,
                 submergedColor: theme.divider
             )
             .frame(width: 20, height: 14)
             Text("\(vm.tidestoneStageHeadline) · \(vm.currentTidestoneStage.compactReading)")
                 .font(ChimmoTypography.poetic(.caption2, weight: .semibold))
-                .foregroundStyle(theme.primaryInk)
+                .foregroundStyle(isOLEDAmber ? Color(hex: 0xE8C894) : theme.primaryInk)
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 7)
-        .background(Capsule().fill(theme.cardSurface.opacity(0.92)))
+        .background(frostedCapsuleSurface(theme: theme, accent: seaAccent, isOLEDAmber: isOLEDAmber))
         .allowsHitTesting(false)
     }
 
-    private func undoResetPill(theme: ChimmoPalette, seaAccent: Color) -> some View {
+    private func undoResetPill(theme: ChimmoPalette, seaAccent: Color, isOLEDAmber: Bool) -> some View {
         HStack(spacing: 10) {
             Text(String(localized: "ts_undo_reset_msg", defaultValue: "已回到初晴晨光"))
                 .font(ChimmoTypography.body(.caption))
-                .foregroundStyle(theme.primaryInk)
+                .foregroundStyle(isOLEDAmber ? Color(hex: 0xE8C894) : theme.primaryInk)
 
             Button {
                 vm.undoResetTidestone()
@@ -485,14 +664,14 @@ public struct TidestoneFullScreenView: View {
                     .foregroundStyle(theme.contrastInkOnAccent)
                     .padding(.horizontal, 11)
                     .padding(.vertical, 5)
-                    .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: true, isCapsule: true)
+                    .chimmoTactileKeycap(palette: theme, tint: isOLEDAmber ? Color(hex: 0xE89B38) : seaAccent, isSelected: true, isCapsule: true)
             }
             .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
         }
         .padding(.leading, 14)
         .padding(.trailing, 8)
         .frame(minHeight: 38)
-        .background(Capsule().fill(theme.cardSurface.opacity(0.94)))
+        .background(frostedCapsuleSurface(theme: theme, accent: seaAccent, isOLEDAmber: isOLEDAmber))
     }
 
     // MARK: - Tactile 2.5D Porcelain Top Control Strip
@@ -601,10 +780,16 @@ public struct TidestoneFullScreenView: View {
 
     // MARK: - Tactile Mint-Celadon Bottom Control Dock (With Symmetric Weather & Music On/Off Toggles)
 
-    private func floatingBottomControlDock(theme: ChimmoPalette, seaAccent: Color, dockMaxWidth: CGFloat) -> some View {
+    private func floatingBottomControlDock(
+        theme: ChimmoPalette,
+        seaAccent: Color,
+        dockMaxWidth: CGFloat,
+        isOLEDAmber: Bool
+    ) -> some View {
         let increased = (contrast == .increased)
         let stackedAX = TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: type)
-        let dockBg = theme.cardSurface.opacity(reduceTransparency || increased ? 0.98 : 0.90)
+        let dockShape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let dark = theme.isNight
 
         let row1Items = Group {
             ForEach(TidestoneMode.allCases) { mode in
@@ -797,15 +982,64 @@ public struct TidestoneFullScreenView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 11)
         .frame(maxWidth: dockMaxWidth)
-        .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(dockBg)
-                .shadow(color: Color.black.opacity(theme.isNight ? 0.36 : 0.10), radius: 14, y: 4)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .strokeBorder(increased ? theme.primaryInk.opacity(0.45) : seaAccent.opacity(0.24), lineWidth: increased ? 1.2 : 0.9)
-        )
+        .background {
+            if isOLEDAmber {
+                dockShape
+                    .fill(Color(hex: 0x090603).opacity(0.95))
+                    .overlay(
+                        dockShape.strokeBorder(Color(hex: 0xE89B38).opacity(0.28), lineWidth: 1.0)
+                    )
+            } else if reduceTransparency || increased {
+                dockShape
+                    .fill(theme.cardSurface.opacity(0.98))
+                    .shadow(color: Color.black.opacity(dark ? 0.36 : 0.10), radius: 14, y: 4)
+                    .overlay(
+                        dockShape.strokeBorder(
+                            increased ? theme.primaryInk.opacity(0.50) : seaAccent.opacity(0.28),
+                            lineWidth: increased ? 1.4 : 1.0
+                        )
+                    )
+            } else {
+                dockShape
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        dockShape.fill(
+                            LinearGradient(
+                                stops: [
+                                    .init(color: theme.cardSurface.opacity(dark ? 0.56 : 0.68), location: 0.0),
+                                    .init(color: theme.cardSurface.opacity(dark ? 0.44 : 0.54), location: 1.0)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                    )
+                    .shadow(color: Color.black.opacity(dark ? 0.40 : 0.08), radius: 4, x: 0, y: 2)
+                    .shadow(color: Color.black.opacity(dark ? 0.36 : 0.11), radius: 18, x: 0, y: 8)
+                    .overlay(
+                        dockShape
+                            .inset(by: 0.7)
+                            .strokeBorder(
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: Color.white.opacity(dark ? 0.24 : 0.88), location: 0.0),
+                                        .init(color: Color.white.opacity(dark ? 0.06 : 0.24), location: 0.38),
+                                        .init(color: Color.clear, location: 0.72)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                ),
+                                lineWidth: 1.0
+                            )
+                    )
+                    .overlay(
+                        dockShape.strokeBorder(
+                            seaAccent.opacity(dark ? 0.28 : 0.22),
+                            lineWidth: 0.9
+                        )
+                    )
+            }
+        }
     }
 
     // MARK: - Whisper-Quiet Peripheral Footer (Static Poetic Headline + Explicit Tactile `看余时` Pill)
@@ -917,6 +1151,28 @@ public struct TidestoneFullScreenView: View {
             withAnimation(hudSpring) {
                 isHUDVisible = false
             }
+        }
+    }
+}
+
+/// Ultra-low-power OLED burn-in drift container (2.0s periodic tick) that gently translates
+/// the framed museum plate without forcing high-FPS SwiftUI rebuilds of the internal 60fps Metal view.
+private struct OLEDBurnInDriftContainer<Content: View>: View {
+    let isActive: Bool
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if isActive {
+            TimelineView(.periodic(from: .now, by: 2.0)) { timeline in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                let dx = CGFloat(sin(t * 2.0 * .pi / 240.0) * 2.4)
+                let dy = CGFloat(cos(t * 2.0 * .pi / 187.0) * 1.8)
+                content()
+                    .offset(x: dx, y: dy)
+                    .animation(.linear(duration: 2.0), value: t)
+            }
+        } else {
+            content()
         }
     }
 }

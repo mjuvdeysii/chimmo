@@ -131,9 +131,7 @@ public struct AcousticLibraryView: View {
         return HStack(alignment: .center, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 7) {
-                    Circle()
-                        .fill(accent)
-                        .frame(width: 6, height: 6)
+                    ChimmoResonanceBead(size: 9, isNight: palette.isNight, tint: accent)
                     Text(banner.title)
                         .font(ChimmoTypography.control(.caption, weight: .semibold))
                         .foregroundStyle(palette.secondaryInk)
@@ -271,7 +269,37 @@ public struct AcousticLibraryView: View {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle()
-                            .fill(active ? rowAccent : rowAccent.opacity(palette.isNight ? 0.22 : 0.12))
+                            .fill(
+                                active
+                                    ? LinearGradient(
+                                        colors: [rowAccent.opacity(0.88), rowAccent],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                    : LinearGradient(
+                                        colors: [
+                                            rowAccent.opacity(palette.isNight ? 0.26 : 0.16),
+                                            rowAccent.opacity(palette.isNight ? 0.14 : 0.08)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                            )
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(
+                                        LinearGradient(
+                                            colors: [
+                                                Color.white.opacity(active ? 0.45 : (palette.isNight ? 0.18 : 0.72)),
+                                                rowAccent.opacity(active ? 0.22 : 0.24)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        ),
+                                        lineWidth: 0.9
+                                    )
+                            )
+                            .shadow(color: active ? rowAccent.opacity(palette.isNight ? 0.36 : 0.24) : .clear, radius: 5, y: 2)
                             .frame(width: 38, height: 38)
                         Image(systemName: active ? "pause.fill" : preset.washKind.iconName)
                             .font(.caption.weight(.bold))
@@ -353,7 +381,30 @@ public struct AcousticLibraryView: View {
                 HStack(spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(accent.opacity(palette.isNight ? 0.22 : 0.12))
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        accent.opacity(palette.isNight ? 0.26 : 0.16),
+                                        accent.opacity(palette.isNight ? 0.14 : 0.08)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    .strokeBorder(
+                                        LinearGradient(
+                                            colors: [
+                                                Color.white.opacity(palette.isNight ? 0.18 : 0.75),
+                                                accent.opacity(0.24)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        ),
+                                        lineWidth: 0.85
+                                    )
+                            )
                             .frame(width: 42, height: 42)
                         ChimmoCraftMark(.soundLibrary, color: accent)
                             .frame(width: 20, height: 20)
@@ -403,7 +454,30 @@ public struct AcousticLibraryView: View {
                 HStack(spacing: 14) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(palette.nightLampGold.opacity(palette.isNight ? 0.20 : 0.12))
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        palette.nightLampGold.opacity(palette.isNight ? 0.24 : 0.16),
+                                        palette.nightLampGold.opacity(palette.isNight ? 0.12 : 0.07)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                                    .strokeBorder(
+                                        LinearGradient(
+                                            colors: [
+                                                Color.white.opacity(palette.isNight ? 0.18 : 0.75),
+                                                palette.nightLampGold.opacity(0.26)
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        ),
+                                        lineWidth: 0.85
+                                    )
+                            )
                             .frame(width: 42, height: 42)
                         ChimmoCraftMark(.frissonSeed, color: palette.nightLampGold)
                             .frame(width: 20, height: 20)
@@ -467,7 +541,37 @@ public struct AcousticLibraryView: View {
                                 HStack(spacing: 12) {
                                     ZStack {
                                         Circle()
-                                            .fill(playing ? accent : accent.opacity(palette.isNight ? 0.20 : 0.11))
+                                            .fill(
+                                                playing
+                                                    ? LinearGradient(
+                                                        colors: [accent.opacity(0.88), accent],
+                                                        startPoint: .top,
+                                                        endPoint: .bottom
+                                                    )
+                                                    : LinearGradient(
+                                                        colors: [
+                                                            accent.opacity(palette.isNight ? 0.24 : 0.15),
+                                                            accent.opacity(palette.isNight ? 0.13 : 0.07)
+                                                        ],
+                                                        startPoint: .top,
+                                                        endPoint: .bottom
+                                                    )
+                                            )
+                                            .overlay(
+                                                Circle()
+                                                    .strokeBorder(
+                                                        LinearGradient(
+                                                            colors: [
+                                                                Color.white.opacity(playing ? 0.44 : (palette.isNight ? 0.18 : 0.72)),
+                                                                accent.opacity(0.24)
+                                                            ],
+                                                            startPoint: .top,
+                                                            endPoint: .bottom
+                                                        ),
+                                                        lineWidth: 0.85
+                                                    )
+                                            )
+                                            .shadow(color: playing ? accent.opacity(palette.isNight ? 0.36 : 0.24) : .clear, radius: 5, y: 2)
                                             .frame(width: 36, height: 36)
                                         Image(systemName: playing ? "pause.fill" : "play.fill")
                                             .font(.caption2.weight(.bold))
@@ -544,7 +648,7 @@ public struct AcousticLibraryView: View {
     }
 }
 
-/// Smooth calligraphic Bezier melody pitch-contour sparkline with soft translucent Mint-Celadon wash.
+/// Silky glowing harmonic melody pitch-contour sparkline with multi-stop porcelain glaze wash and 3D pearl pulse.
 public struct MiniMelodySparkline: View {
     public let points: [Double]
     public let color: Color
@@ -561,11 +665,11 @@ public struct MiniMelodySparkline: View {
             guard points.count >= 2 else { return }
             let w = size.width
             let h = size.height
-            let padX: CGFloat = 3.0
-            let padY: CGFloat = 3.0
+            let padX: CGFloat = 3.5
+            let padY: CGFloat = 3.5
             let coords: [CGPoint] = points.enumerated().map { idx, val in
                 let x = CGFloat(idx) / CGFloat(points.count - 1) * (w - padX * 2) + padX
-                let y = h - (CGFloat(max(0.06, min(0.94, val))) * (h - padY * 2) + padY)
+                let y = h - (CGFloat(max(0.08, min(0.92, val))) * (h - padY * 2) + padY)
                 return CGPoint(x: x, y: y)
             }
 
@@ -586,6 +690,7 @@ public struct MiniMelodySparkline: View {
                 }
             }
 
+            // Soft multi-stop translucent harmonic wash beneath melody ribbon
             var area = curve
             if let last = coords.last, let first = coords.first {
                 area.addLine(to: CGPoint(x: last.x, y: h))
@@ -594,24 +699,67 @@ public struct MiniMelodySparkline: View {
                 ctx.fill(
                     area,
                     with: .linearGradient(
-                        Gradient(colors: [color.opacity(isPlaying ? 0.28 : 0.14), color.opacity(0.0)]),
+                        Gradient(stops: [
+                            .init(color: color.opacity(isPlaying ? 0.34 : 0.16), location: 0.0),
+                            .init(color: color.opacity(isPlaying ? 0.11 : 0.045), location: 0.62),
+                            .init(color: color.opacity(0.0), location: 1.0)
+                        ]),
                         startPoint: CGPoint(x: w * 0.5, y: 0),
                         endPoint: CGPoint(x: w * 0.5, y: h)
                     )
                 )
             }
 
+            // Silky outer harmonic glow when actively playing
+            if isPlaying {
+                ctx.stroke(
+                    curve,
+                    with: .color(color.opacity(0.26)),
+                    style: StrokeStyle(lineWidth: 4.6, lineCap: .round, lineJoin: .round)
+                )
+            }
+
+            // Luminous tapered harmonic curve stroke
             ctx.stroke(
                 curve,
-                with: .color(color),
-                style: StrokeStyle(lineWidth: isPlaying ? 2.0 : 1.65, lineCap: .round, lineJoin: .round)
+                with: .linearGradient(
+                    Gradient(stops: [
+                        .init(color: color.opacity(isPlaying ? 0.62 : 0.55), location: 0.0),
+                        .init(color: color, location: 0.58),
+                        .init(color: isPlaying ? color : color.opacity(0.84), location: 1.0)
+                    ]),
+                    startPoint: CGPoint(x: padX, y: h * 0.5),
+                    endPoint: CGPoint(x: w - padX, y: h * 0.5)
+                ),
+                style: StrokeStyle(lineWidth: isPlaying ? 2.05 : 1.55, lineCap: .round, lineJoin: .round)
             )
 
+            // Luminous 3D porcelain pearl pulse at the active phrase crest
             if isPlaying, let last = coords.last {
-                let haloR: CGFloat = 4.2
-                let beadR: CGFloat = 2.2
-                ctx.fill(Path(ellipseIn: CGRect(x: last.x - haloR, y: last.y - haloR, width: haloR * 2, height: haloR * 2)), with: .color(color.opacity(0.28)))
-                ctx.fill(Path(ellipseIn: CGRect(x: last.x - beadR, y: last.y - beadR, width: beadR * 2, height: beadR * 2)), with: .color(color))
+                let outerHaloR: CGFloat = 5.6
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: last.x - outerHaloR, y: last.y - outerHaloR, width: outerHaloR * 2, height: outerHaloR * 2)),
+                    with: .radialGradient(
+                        Gradient(colors: [color.opacity(0.42), color.opacity(0.0)]),
+                        center: last,
+                        startRadius: 1.0,
+                        endRadius: outerHaloR
+                    )
+                )
+                let beadR: CGFloat = 2.45
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: last.x - beadR, y: last.y - beadR, width: beadR * 2, height: beadR * 2)),
+                    with: .radialGradient(
+                        Gradient(stops: [
+                            .init(color: Color.white, location: 0.0),
+                            .init(color: color, location: 0.58),
+                            .init(color: color.opacity(0.85), location: 1.0)
+                        ]),
+                        center: CGPoint(x: last.x - beadR * 0.32, y: last.y - beadR * 0.32),
+                        startRadius: 0.2,
+                        endRadius: beadR * 1.3
+                    )
+                )
             }
         }
         .accessibilityHidden(true)

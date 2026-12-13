@@ -1148,32 +1148,57 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let nc = NotificationCenter.default
 
         #if os(iOS)
-        let inactiveToken = nc.addObserver(
-            forName: AVAudioSession.didBecomeInactiveNotification,
-            object: nil,
-            queue: nil
-        ) { [weak self] note in
-            guard let self else { return }
-            let ctx = note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
-            // App-initiated deactivation (.app) must NOT poison playback on future launches.
-            guard ctx?.source != .app else { return }
-            self.audioQueue.async {
-                self.handleInterruptionBeganOnQueue()
+        if #available(iOS 27.0, *) {
+            let inactiveToken = nc.addObserver(
+                forName: AVAudioSession.didBecomeInactiveNotification,
+                object: nil,
+                queue: nil
+            ) { [weak self] note in
+                guard let self else { return }
+                let ctx = note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
+                // App-initiated deactivation (.app) must NOT poison playback on future launches.
+                guard ctx?.source != .app else { return }
+                self.audioQueue.async {
+                    self.handleInterruptionBeganOnQueue()
+                }
             }
-        }
-        observerTokens.append(inactiveToken)
+            observerTokens.append(inactiveToken)
 
-        let resumeToken = nc.addObserver(
-            forName: AVAudioSession.resumptionRecommendationNotification,
-            object: nil,
-            queue: nil
-        ) { [weak self] note in
-            let recommendation = (note.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext)?.recommendation
-            self?.audioQueue.async {
-                self?.handleInterruptionEndedOnQueue(shouldResume: recommendation == .shouldResume)
+            let resumeToken = nc.addObserver(
+                forName: AVAudioSession.resumptionRecommendationNotification,
+                object: nil,
+                queue: nil
+            ) { [weak self] note in
+                let recommendation = (note.userInfo?[AVAudioSession.resumptionContextKey] as? AVAudioSession.ResumptionContext)?.recommendation
+                self?.audioQueue.async {
+                    self?.handleInterruptionEndedOnQueue(shouldResume: recommendation == .shouldResume)
+                }
             }
+            observerTokens.append(resumeToken)
+        } else {
+            let interruptionToken = nc.addObserver(
+                forName: AVAudioSession.interruptionNotification,
+                object: nil,
+                queue: nil
+            ) { [weak self] note in
+                guard let self else { return }
+                let typeVal = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue
+                let optVal = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? NSNumber)?.uintValue ?? 0
+                guard let typeVal, let type = AVAudioSession.InterruptionType(rawValue: typeVal) else { return }
+                self.audioQueue.async {
+                    switch type {
+                    case .began:
+                        self.handleInterruptionBeganOnQueue()
+                    case .ended:
+                        let opts = AVAudioSession.InterruptionOptions(rawValue: optVal)
+                        self.handleInterruptionEndedOnQueue(shouldResume: opts.contains(.shouldResume))
+                    @unknown default:
+                        break
+                    }
+                }
+            }
+            observerTokens.append(interruptionToken)
         }
-        observerTokens.append(resumeToken)
 
         let mediaResetToken = nc.addObserver(
             forName: AVAudioSession.mediaServicesWereResetNotification,
@@ -2143,9 +2168,9 @@ public final class FeltPianoSynth: @unchecked Sendable {
             eng.attach(dryNode)
             eng.attach(wetNode)
             eng.attach(rev)
-            try eng.connectNode(dryNode, to: mixer, format: format)
-            try eng.connectNode(wetNode, to: rev, format: format)
-            try eng.connectNode(rev, to: mixer, format: format)
+            try connectAudioNode(eng, from: dryNode, to: mixer, format: format)
+            try connectAudioNode(eng, from: wetNode, to: rev, format: format)
+            try connectAudioNode(eng, from: rev, to: mixer, format: format)
 
             eng.prepare()
             try eng.start()
@@ -2166,8 +2191,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
 
             eng.attach(dryNode)
             eng.attach(wetNode)
-            try eng.connectNode(dryNode, to: mixer, format: format)
-            try eng.connectNode(wetNode, to: mixer, format: format)
+            try connectAudioNode(eng, from: dryNode, to: mixer, format: format)
+            try connectAudioNode(eng, from: wetNode, to: mixer, format: format)
 
             eng.prepare()
             try eng.start()
@@ -2179,6 +2204,19 @@ public final class FeltPianoSynth: @unchecked Sendable {
             self.binauralSourceNode = dryNode
             self.chamberSourceNode = wetNode
             self.configuredSampleRate = sampleRate
+        }
+    }
+
+    private func connectAudioNode(
+        _ engine: AVAudioEngine,
+        from node1: AVAudioNode,
+        to node2: AVAudioNode,
+        format: AVAudioFormat?
+    ) throws {
+        if #available(iOS 27.0, *) {
+            try engine.connectNode(node1, to: node2, format: format)
+        } else {
+            engine.connect(node1, to: node2, format: format)
         }
     }
 
@@ -2657,9 +2695,9 @@ public final class FeltPianoSynth: @unchecked Sendable {
         eng.attach(dryNode)
         eng.attach(wetNode)
         eng.attach(rev)
-        try eng.connectNode(dryNode, to: mixer, format: format)
-        try eng.connectNode(wetNode, to: rev, format: format)
-        try eng.connectNode(rev, to: mixer, format: format)
+        try connectAudioNode(eng, from: dryNode, to: mixer, format: format)
+        try connectAudioNode(eng, from: wetNode, to: rev, format: format)
+        try connectAudioNode(eng, from: rev, to: mixer, format: format)
 
         try eng.enableManualRenderingMode(.offline, format: format, maximumFrameCount: AVAudioFrameCount(blockSize))
         try eng.start()

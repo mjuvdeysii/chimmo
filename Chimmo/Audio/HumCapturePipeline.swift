@@ -53,19 +53,35 @@ public final class HumCapturePipeline: ObservableObject {
     private func installSessionObservers() {
         let nc = NotificationCenter.default
         #if os(iOS)
-        let inactiveToken = nc.addObserver(
-            forName: AVAudioSession.didBecomeInactiveNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] note in
-            let ctx = note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
-            guard ctx?.source != .app else { return }
-            Task { @MainActor [weak self] in
-                guard let self, self.isRecording || self.isStartingCapture else { return }
-                self.cancelRecording()
+        if #available(iOS 27.0, *) {
+            let inactiveToken = nc.addObserver(
+                forName: AVAudioSession.didBecomeInactiveNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] note in
+                let ctx = note.userInfo?[AVAudioSession.deactivationContextKey] as? AVAudioSession.DeactivationContext
+                guard ctx?.source != .app else { return }
+                Task { @MainActor [weak self] in
+                    guard let self, self.isRecording || self.isStartingCapture else { return }
+                    self.cancelRecording()
+                }
             }
+            observerTokens.append(inactiveToken)
+        } else {
+            let interruptionToken = nc.addObserver(
+                forName: AVAudioSession.interruptionNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] note in
+                let typeVal = (note.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue
+                guard let typeVal, AVAudioSession.InterruptionType(rawValue: typeVal) == .began else { return }
+                Task { @MainActor [weak self] in
+                    guard let self, self.isRecording || self.isStartingCapture else { return }
+                    self.cancelRecording()
+                }
+            }
+            observerTokens.append(interruptionToken)
         }
-        observerTokens.append(inactiveToken)
 
         let mediaResetToken = nc.addObserver(
             forName: AVAudioSession.mediaServicesWereResetNotification,
@@ -172,27 +188,14 @@ public final class HumCapturePipeline: ObservableObject {
                 }
                 let maxSampleCap = Int(sr * 12.0)
 
-                try input.installAudioTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
-                    guard case let .float(span) = buffer.channelData(0) else { return }
-                    let count = min(buffer.frameLength, span.count)
-                    guard count > 0 else { return }
-
-                    var sumSq: Float = 0.0
-                    var frozenChunk = [Float]()
-                    frozenChunk.reserveCapacity(count)
-                    for idx in 0..<count {
-                        let s = span[idx]
-                        let safe = s.isFinite ? s : Float(0.0)
-                        sumSq += safe * safe
-                        frozenChunk.append(safe)
-                    }
-                    let chunk = frozenChunk
+                let ingestChunk: @Sendable ([Float], Float) -> Void = { [weak self] chunk, sumSq in
+                    guard !chunk.isEmpty else { return }
                     bufferLock.withLock { buf in
                         if buf.count < maxSampleCap {
                             buf.append(contentsOf: chunk)
                         }
                     }
-                    let rms = sqrt(Double(sumSq) / Double(count))
+                    let rms = sqrt(Double(sumSq) / Double(chunk.count))
                     let normalized = min(1.0, rms * 6.5)
                     Task { @MainActor [weak self] in
                         guard let self, self.captureGeneration == generation, self.isRecording else { return }
@@ -201,6 +204,42 @@ public final class HumCapturePipeline: ObservableObject {
                             self.lastLevelTick = now
                             self.inputLevel = normalized
                         }
+                    }
+                }
+
+                if #available(iOS 27.0, *) {
+                    try input.installAudioTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+                        guard case let .float(span) = buffer.channelData(0) else { return }
+                        let count = min(buffer.frameLength, span.count)
+                        guard count > 0 else { return }
+
+                        var sumSq: Float = 0.0
+                        var frozenChunk = [Float]()
+                        frozenChunk.reserveCapacity(count)
+                        for idx in 0..<count {
+                            let s = span[idx]
+                            let safe = s.isFinite ? s : Float(0.0)
+                            sumSq += safe * safe
+                            frozenChunk.append(safe)
+                        }
+                        ingestChunk(frozenChunk, sumSq)
+                    }
+                } else {
+                    input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+                        guard let channelPtr = buffer.floatChannelData?[0] else { return }
+                        let count = Int(buffer.frameLength)
+                        guard count > 0 else { return }
+
+                        var sumSq: Float = 0.0
+                        var frozenChunk = [Float]()
+                        frozenChunk.reserveCapacity(count)
+                        for idx in 0..<count {
+                            let s = channelPtr[idx]
+                            let safe = s.isFinite ? s : Float(0.0)
+                            sumSq += safe * safe
+                            frozenChunk.append(safe)
+                        }
+                        ingestChunk(frozenChunk, sumSq)
                     }
                 }
 

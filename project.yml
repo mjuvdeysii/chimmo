@@ -4,7 +4,7 @@ options:
   developmentLanguage: zh-Hans
   knownRegions: [zh-Hans, en]
   deploymentTarget:
-    iOS: "27.0"
+    iOS: "18.0"
   createIntermediateGroups: true
 settings:
   base:
