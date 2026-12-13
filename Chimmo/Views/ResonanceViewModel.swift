@@ -1200,6 +1200,24 @@ public final class ResonanceViewModel: ObservableObject {
         stats.isFavoriteSpecimen(activeTrackDocument.specimenKey)
     }
 
+    public var recentTrackDocuments: [MelodyDocument] {
+        stats.snapshot.recentSpecimenKeys.compactMap { SpecimenLibrary.specimen(forKey: $0) }
+    }
+
+    public var favoriteTrackDocuments: [MelodyDocument] {
+        SpecimenLibrary.all.filter { stats.isFavoriteSpecimen($0.specimenKey) }
+    }
+
+    public var nextUpTrackDocument: MelodyDocument? {
+        let all = SpecimenLibrary.all
+        guard !all.isEmpty else { return nil }
+        if playMode == .repeatOne {
+            return activeTrackDocument
+        }
+        let currentIdx = all.firstIndex(where: { $0.specimenKey == activeTrackDocument.specimenKey }) ?? 0
+        return all[(currentIdx + 1) % all.count]
+    }
+
     public var isTimedFocusActive: Bool {
         tidestoneMode != .whiteNoise && (tidestonePhase.isRunning || tidestonePhase.isPaused)
     }
@@ -1247,6 +1265,7 @@ public final class ResonanceViewModel: ObservableObject {
         if let key = document.specimenKey, !key.isEmpty {
             selectedSpecimenKey = key
         }
+        stats.recordRecentSpecimen(document.specimenKey)
         if let capIdx = FrissonCapsule.all.firstIndex(where: { $0.specimen.specimenKey == document.specimenKey }) {
             selectedMusicIndex = capIdx
         }
@@ -1401,6 +1420,34 @@ public final class ResonanceViewModel: ObservableObject {
         playMode = .repeatAll
         let first = SpecimenLibrary.all.first ?? currentAmbientSpecimen
         playTrack(first, keepNatureLayer: true)
+    }
+
+    public func playFavoriteTracks(shuffled: Bool = false) {
+        let favs = favoriteTrackDocuments
+        if favs.isEmpty {
+            if shuffled {
+                shufflePlayAllMusic()
+            } else {
+                playAllMusicInOrder()
+            }
+            return
+        }
+        playMode = shuffled ? .shuffle : .repeatAll
+        let target = shuffled ? (favs.randomElement() ?? favs[0]) : favs[0]
+        playTrack(target, keepNatureLayer: true)
+    }
+
+    public func playVoiceCollection(_ voice: MelodyVoice) {
+        let matches = SpecimenLibrary.all.filter { $0.preferredVoice == voice }
+        guard !matches.isEmpty else { return }
+        let currentKey = activeTrackDocument.specimenKey
+        let target: MelodyDocument
+        if let currentIdx = matches.firstIndex(where: { $0.specimenKey == currentKey }), matches.count > 1 {
+            target = matches[(currentIdx + 1) % matches.count]
+        } else {
+            target = matches[0]
+        }
+        playTrack(target, keepNatureLayer: true)
     }
 
     public var isochronicDepthForCurrentRoute: Double {
@@ -2001,6 +2048,7 @@ public final class ResonanceViewModel: ObservableObject {
         if let key = doc.specimenKey, !key.isEmpty {
             selectedSpecimenKey = key
         }
+        stats.recordRecentSpecimen(doc.specimenKey)
         if let capIdx = FrissonCapsule.all.firstIndex(where: { $0.specimen.specimenKey == doc.specimenKey }) {
             selectedMusicIndex = capIdx
         }
@@ -2129,8 +2177,8 @@ public final class ResonanceViewModel: ObservableObject {
             waveLevel = 0.32
             musicLevel = 0.50
             selectedSpecimenKey = "orig_celadon_mist"
-            selectTidestoneMode(.focus, autoStart: false)
-            startTidestoneSession()
+            selectTidestoneMode(.whiteNoise, autoStart: false)
+            startResonancePlayback()
         case .focus:
             selectBand(.alpha, startPlayingIfIdle: false)
             pureAmbientWashOnly = false
@@ -2536,6 +2584,7 @@ public final class ResonanceViewModel: ObservableObject {
         let totalDuration = max(2.0, document.totalDuration)
         let startOffset = startOffsetSeconds.isFinite ? max(0.0, min(totalDuration - 0.25, startOffsetSeconds)) : 0.0
         activeSpecimen = document
+        stats.recordRecentSpecimen(document.specimenKey)
         specimenElapsedSeconds = startOffset
         playbackClock.update(elapsed: startOffset, duration: totalDuration)
         isSpecimenPlaying = true

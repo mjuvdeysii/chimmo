@@ -21,6 +21,7 @@ public struct ResonanceFieldView: View {
 
     @State private var isTunerSheetPresented: Bool = false
     @State private var isTimerSheetPresented: Bool = false
+    @State private var isLinerNotesPresented: Bool = false
     @State private var customMinutesDraft: Int = 35
     @State private var canvasDragStartProgress: Double? = nil
     @State private var lastCanvasStageMilestone: Int = -1
@@ -53,6 +54,7 @@ public struct ResonanceFieldView: View {
             && !vm.isMusicPickerPresented
             && !isTunerSheetPresented
             && !isTimerSheetPresented
+            && !isLinerNotesPresented
     }
 
     private var shouldAnimatePlate: Bool {
@@ -135,6 +137,11 @@ public struct ResonanceFieldView: View {
         }
         .sheet(isPresented: $isTimerSheetPresented) {
             focusAndTimerSheet
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $isLinerNotesPresented) {
+            trackProgramNotesSheet
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
@@ -531,60 +538,89 @@ public struct ResonanceFieldView: View {
             return vm.tidestoneReadingDescription
         }()
 
-        return HStack(alignment: .center, spacing: 10) {
-            Button {
-                vm.isMusicPickerPresented = true
-            } label: {
-                VStack(alignment: .leading, spacing: 3.5) {
-                    Text(titleText)
-                        .font(ChimmoTypography.poeticFixed(size: 19, weight: .bold))
-                        .tracking(0.35)
-                        .foregroundStyle(palette.primaryInk)
-                        .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                        .minimumScaleFactor(0.84)
-                        .multilineTextAlignment(.leading)
+        let trackIdentityButton = Button {
+            vm.isMusicPickerPresented = true
+        } label: {
+            VStack(alignment: .leading, spacing: 3.5) {
+                Text(titleText)
+                    .font(ChimmoTypography.poeticFixed(size: 19, weight: .bold))
+                    .tracking(0.35)
+                    .foregroundStyle(palette.primaryInk)
+                    .lineLimit(type.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.84)
+                    .multilineTextAlignment(.leading)
 
-                    Text(subtitleText)
-                        .font(ChimmoTypography.controlFixed(size: 12.5, weight: .medium))
-                        .foregroundStyle(palette.secondaryInk)
-                        .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                        .minimumScaleFactor(0.85)
-                        .multilineTextAlignment(.leading)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(minHeight: ChimmoAffordance.minHitTarget)
-                .contentShape(Rectangle())
+                Text(subtitleText)
+                    .font(ChimmoTypography.controlFixed(size: 12.5, weight: .medium))
+                    .foregroundStyle(palette.secondaryInk)
+                    .lineLimit(type.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.leading)
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
-            .accessibilityLabel(String(localized: "player_queue_vo", defaultValue: "打开播放列表与 40 首完整室内乐"))
-            .accessibilityValue("\(titleText)，\(subtitleText)")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.6))
+        .accessibilityLabel(String(localized: "player_queue_vo", defaultValue: "打开播放列表与 40 首完整室内乐"))
+        .accessibilityValue("\(titleText)，\(subtitleText)")
 
-            HStack(spacing: 7) {
-                if musicOn {
-                    let isFav = vm.isCurrentTrackFavorite
-                    Button {
-                        withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.78)) {
-                            vm.toggleCurrentTrackFavorite()
-                        }
-                    } label: {
-                        Image(systemName: isFav ? "heart.fill" : "heart")
-                            .font(.system(size: 15, weight: .bold))
-                            .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk)
-                            .frame(width: 40, height: 40)
-                            .chimmoTactileKeycap(
-                                palette: palette,
-                                tint: isFav ? palette.homeAnchor : seaAccent,
-                                isSelected: false,
-                                isCapsule: true
-                            )
-                    }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                    .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
-                    .accessibilityLabel(String(localized: "player_toggle_fav_vo", defaultValue: "收藏或取消收藏当前曲目"))
-                    .accessibilityAddTraits(isFav ? .isSelected : [])
+        let trailingActions = HStack(spacing: 5) {
+            if musicOn {
+                Button {
+                    isLinerNotesPresented = true
+                } label: {
+                    ChimmoCraftMark(.readingGuide, color: seaAccent)
+                        .frame(width: 15.5, height: 15.5)
+                        .frame(width: 38, height: 38)
+                        .chimmoTactileKeycap(
+                            palette: palette,
+                            tint: seaAccent,
+                            isSelected: false,
+                            isCapsule: true
+                        )
                 }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+                .accessibilityLabel(String(localized: "player_liner_note_title", defaultValue: "曲目赏析"))
 
-                tunerCircleButton
+                let isFav = vm.isCurrentTrackFavorite
+                Button {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.78)) {
+                        vm.toggleCurrentTrackFavorite()
+                    }
+                } label: {
+                    Image(systemName: isFav ? "heart.fill" : "heart")
+                        .font(.system(size: 14.5, weight: .bold))
+                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk)
+                        .frame(width: 38, height: 38)
+                        .chimmoTactileKeycap(
+                            palette: palette,
+                            tint: isFav ? palette.homeAnchor : seaAccent,
+                            isSelected: false,
+                            isCapsule: true
+                        )
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+                .accessibilityLabel(String(localized: "player_toggle_fav_vo", defaultValue: "收藏或取消收藏当前曲目"))
+                .accessibilityAddTraits(isFav ? .isSelected : [])
+            }
+
+            tunerCircleButton
+        }
+
+        return Group {
+            if type.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    trackIdentityButton
+                    trailingActions
+                }
+            } else {
+                HStack(alignment: .center, spacing: 8) {
+                    trackIdentityButton
+                    trailingActions
+                }
             }
         }
     }
@@ -600,6 +636,7 @@ public struct ResonanceFieldView: View {
                 palette: palette,
                 stageCaption: "\(vm.tidestoneStageHeadline) · \(washDesc.poeticMoodTag)",
                 timerBadge: vm.activeTimerBadgeText,
+                hapticsEnabled: vm.hapticsEnabled,
                 onSeek: { target in
                     vm.seekCurrentTrack(to: target)
                 }
@@ -1463,9 +1500,226 @@ public struct ResonanceFieldView: View {
             }
         }
     }
+
+    // MARK: - Apple-Music-Classical Program Notes Half-Sheet (`曲目赏析`)
+
+    private var trackProgramNotesSheet: some View {
+        let track = vm.activeTrackDocument
+        let voice = track.preferredVoice ?? .concertPiano
+        let isPlaying = vm.isAnyAudioPlaying
+        let isFav = vm.isCurrentTrackFavorite
+        let eraLabel: String = {
+            switch track.specimenEra {
+            case .classical:
+                return String(localized: "era_badge_classical", defaultValue: "巴洛克与古典")
+            case .original:
+                return String(localized: "era_badge_original", defaultValue: "原创室内乐")
+            case .romantic, .none:
+                return String(localized: "era_badge_romantic", defaultValue: "浪漫与印象")
+            }
+        }()
+        let composerEraLine: String = (track.composerBadgeLabel == eraLabel)
+            ? eraLabel
+            : "\(track.composerBadgeLabel) · \(eraLabel)"
+
+        return NavigationStack {
+            ZStack {
+                AmbientPaperBackdrop(palette: palette, tint: seaAccent, weatherWash: vm.washKind)
+
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        // Editorial Liner Note Card
+                        VStack(alignment: .leading, spacing: 14) {
+                            HStack(alignment: .center, spacing: 8) {
+                                HStack(spacing: 5) {
+                                    Image(systemName: voice.iconName)
+                                        .font(.system(size: 11, weight: .bold))
+                                        .foregroundStyle(seaAccent)
+                                    Text(voice.label)
+                                        .font(ChimmoTypography.controlFixed(size: 11.5, weight: .bold))
+                                        .foregroundStyle(seaAccent)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background(
+                                    Capsule()
+                                        .fill(palette.mintMist.opacity(palette.isNight ? 0.56 : 0.80))
+                                )
+
+                                Text(track.formattedDurationLabel)
+                                    .font(ChimmoTypography.metricFixed(size: 11.5, weight: .semibold))
+                                    .foregroundStyle(palette.secondaryInk)
+                                    .padding(.horizontal, 9)
+                                    .padding(.vertical, 5)
+                                    .background(
+                                        Capsule()
+                                            .fill(palette.insetStageSurface)
+                                    )
+
+                                if isPlaying {
+                                    ChimmoLiveEqualizerBars(
+                                        isPlaying: true,
+                                        color: seaAccent,
+                                        barWidth: 2.4,
+                                        maxHeight: 12
+                                    )
+                                    .padding(.leading, 2)
+                                }
+
+                                Spacer(minLength: 4)
+
+                                Button {
+                                    withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.78)) {
+                                        vm.toggleCurrentTrackFavorite()
+                                    }
+                                } label: {
+                                    Image(systemName: isFav ? "heart.fill" : "heart")
+                                        .font(.system(size: 14, weight: .bold))
+                                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk)
+                                        .frame(width: 36, height: 36)
+                                        .chimmoTactileKeycap(
+                                            palette: palette,
+                                            tint: isFav ? palette.homeAnchor : seaAccent,
+                                            isSelected: false,
+                                            isCapsule: true
+                                        )
+                                }
+                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+                                .accessibilityLabel(String(localized: "player_toggle_fav_vo", defaultValue: "收藏或取消收藏当前曲目"))
+                                .accessibilityAddTraits(isFav ? .isSelected : [])
+                            }
+
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(track.shortDisplayTitle)
+                                    .font(ChimmoTypography.poetic(.title2, weight: .bold))
+                                    .tracking(0.45)
+                                    .foregroundStyle(palette.primaryInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+
+                                Text(composerEraLine)
+                                    .font(ChimmoTypography.control(.subheadline, weight: .semibold))
+                                    .foregroundStyle(seaAccent)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            MiniMelodySparkline(
+                                points: track.sparklinePoints,
+                                color: seaAccent,
+                                isPlaying: isPlaying
+                            )
+                            .frame(height: 36)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: ChimmoRadius.inner, style: .continuous)
+                                    .fill(palette.insetStageSurface.opacity(0.75))
+                            )
+                            .accessibilityHidden(true)
+
+                            if !track.subtitle.isEmpty {
+                                Text(track.subtitle)
+                                    .font(ChimmoTypography.control(.footnote, weight: .semibold))
+                                    .foregroundStyle(palette.primaryInk.opacity(0.88))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            if let insight = track.composerInsight, !insight.isEmpty {
+                                Text(insight)
+                                    .font(ChimmoTypography.body(.subheadline))
+                                    .lineSpacing(ChimmoTypography.bodyLineSpacing)
+                                    .foregroundStyle(palette.secondaryInk)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(18)
+                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: seaAccent)
+
+                        // Up Next Preview Row with 1-Tap Play
+                        if let nextTrack = vm.nextUpTrackDocument {
+                            let nextVoice = nextTrack.preferredVoice ?? .concertPiano
+                            VStack(alignment: .leading, spacing: 10) {
+                                ChimmoSectionTitle(
+                                    title: String(localized: "player_up_next_label", defaultValue: "下一首"),
+                                    detail: nextTrack.formattedDurationLabel,
+                                    isNight: palette.isNight,
+                                    tint: seaAccent
+                                )
+
+                                Button {
+                                    vm.toggleTrackPlayPause(nextTrack)
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        ZStack {
+                                            Circle()
+                                                .fill(seaAccent.opacity(palette.isNight ? 0.24 : 0.14))
+                                                .frame(width: 40, height: 40)
+                                            Image(systemName: nextVoice.iconName)
+                                                .font(.subheadline.weight(.semibold))
+                                                .foregroundStyle(seaAccent)
+                                        }
+
+                                        VStack(alignment: .leading, spacing: 3.5) {
+                                            Text(nextTrack.title)
+                                                .font(ChimmoTypography.title(.subheadline, weight: .bold))
+                                                .foregroundStyle(palette.primaryInk)
+                                                .lineLimit(type.isAccessibilitySize ? 2 : 1)
+                                                .multilineTextAlignment(.leading)
+
+                                            Text("\(nextVoice.label) · \(nextTrack.composerBadgeLabel)")
+                                                .font(ChimmoTypography.caption(.caption))
+                                                .foregroundStyle(palette.secondaryInk)
+                                                .lineLimit(1)
+                                        }
+
+                                        Spacer(minLength: 6)
+
+                                        Image(systemName: "play.fill")
+                                            .font(.caption.weight(.bold))
+                                            .foregroundStyle(palette.contrastInkOnAccent)
+                                            .offset(x: 0.7)
+                                            .frame(width: 34, height: 34)
+                                            .chimmoTactileKeycap(
+                                                palette: palette,
+                                                tint: seaAccent,
+                                                isSelected: true,
+                                                isCapsule: true
+                                            )
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 12)
+                                    .frame(minHeight: 62)
+                                    .chimmoTactileKeycap(
+                                        palette: palette,
+                                        tint: seaAccent,
+                                        isSelected: false,
+                                        cornerRadius: 16
+                                    )
+                                }
+                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+                                .accessibilityLabel("\(String(localized: "player_up_next_label", defaultValue: "下一首"))：\(nextTrack.title)，\(nextVoice.label)，\(nextTrack.formattedDurationLabel)")
+                            }
+                        }
+                    }
+                    .padding(20)
+                }
+            }
+            .navigationTitle(String(localized: "player_liner_note_title", defaultValue: "曲目赏析"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(String(localized: "action_done", defaultValue: "完成")) {
+                        isLinerNotesPresented = false
+                    }
+                    .font(ChimmoTypography.control(.subheadline, weight: .semibold))
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+            }
+        }
+    }
 }
 
-// MARK: - Isolated 1Hz Music Track Progress Scrubber (Zero Redraw Impact on Parent View)
+// MARK: - Isolated 1Hz Apple-Music Tactile Porcelain Track Scrubber (Zero Redraw Impact on Parent View)
 
 private struct MusicTrackScrubberView: View {
     @ObservedObject var clock: TrackPlaybackClock
@@ -1473,7 +1727,11 @@ private struct MusicTrackScrubberView: View {
     let palette: ChimmoPalette
     let stageCaption: String
     let timerBadge: String?
+    var hapticsEnabled: Bool = true
     let onSeek: (Double) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
 
     @State private var isDragging: Bool = false
     @State private var draftSeconds: Double = 0.0
@@ -1488,34 +1746,141 @@ private struct MusicTrackScrubberView: View {
         let displayed = isDragging
             ? max(0.0, min(duration, draftSeconds))
             : max(0.0, min(duration, clock.elapsedSeconds))
+        let fraction = max(0.0, min(1.0, displayed / duration))
+        let dark = palette.isNight
+        let increased = (contrast == .increased)
+        let grooveHeight: CGFloat = isDragging ? 7.5 : (increased ? 5.6 : 4.5)
+        let showBead = isDragging || increased
 
-        VStack(spacing: 3) {
-            Slider(
-                value: Binding(
-                    get: { displayed },
-                    set: { newVal in
-                        draftSeconds = newVal
+        VStack(spacing: 1) {
+            GeometryReader { geo in
+                let trackW = max(1.0, geo.size.width)
+                let fillW = max(grooveHeight, trackW * CGFloat(fraction))
+                let beadRadius: CGFloat = 7.2
+                let beadX = max(beadRadius, min(trackW - beadRadius, trackW * CGFloat(fraction)))
+
+                ZStack(alignment: .leading) {
+                    // Recessed translucent porcelain groove
+                    Capsule()
+                        .fill(palette.insetStageSurface.opacity(dark ? 0.88 : 0.94))
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(
+                                    LinearGradient(
+                                        colors: [
+                                            Color.black.opacity(dark ? 0.36 : 0.11),
+                                            Color.white.opacity(dark ? 0.12 : 0.74)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    ),
+                                    lineWidth: increased ? 1.2 : 0.75
+                                )
+                        )
+                        .frame(height: grooveHeight)
+
+                    // Luminous Mint-Celadon filled progress capsule with subtle top specular sheen
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    accent.opacity(0.76),
+                                    accent,
+                                    dark ? Color(hex: 0xA8E7D8) : accent.opacity(0.95)
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .overlay(
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        stops: [
+                                            .init(color: Color.white.opacity(dark ? 0.36 : 0.44), location: 0.0),
+                                            .init(color: Color.clear, location: 0.56)
+                                        ],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                        )
+                        .shadow(
+                            color: accent.opacity(isDragging ? (dark ? 0.48 : 0.32) : 0.0),
+                            radius: isDragging ? 6 : 0,
+                            y: 1
+                        )
+                        .frame(width: min(trackW, fillW), height: grooveHeight)
+
+                    // Crisp glowing porcelain bead thumb appearing smoothly on drag
+                    ZStack {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    stops: [
+                                        .init(color: Color.white, location: 0.0),
+                                        .init(color: dark ? Color(hex: 0xD8F1E9) : Color(hex: 0xF5FBF8), location: 0.54),
+                                        .init(color: dark ? Color(hex: 0x6DBCAE) : Color(hex: 0xBCE0D6), location: 1.0)
+                                    ],
+                                    center: UnitPoint(x: 0.32, y: 0.28),
+                                    startRadius: 0.5,
+                                    endRadius: beadRadius * 1.4
+                                )
+                            )
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(accent.opacity(increased ? 1.0 : 0.90), lineWidth: increased ? 2.0 : 1.4)
+                            )
+                            .shadow(color: Color.black.opacity(dark ? 0.44 : 0.18), radius: 2.2, y: 1.2)
+                            .shadow(color: accent.opacity(dark ? 0.42 : 0.28), radius: 6, y: 2)
+                            .frame(width: beadRadius * 2, height: beadRadius * 2)
                     }
-                ),
-                in: 0.0...duration,
-                onEditingChanged: { editing in
-                    if editing {
-                        draftSeconds = clock.elapsedSeconds
-                        isDragging = true
-                    } else {
-                        let target = draftSeconds
-                        isDragging = false
-                        onSeek(target)
-                    }
+                    .scaleEffect(isDragging ? 1.0 : (increased ? 0.78 : 0.01))
+                    .opacity(showBead ? 1.0 : 0.0)
+                    .position(x: beadX, y: geo.size.height * 0.5)
+                    .allowsHitTesting(false)
                 }
-            )
-            .tint(accent)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .animation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.78), value: isDragging)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { drag in
+                            if !isDragging {
+                                isDragging = true
+                                if hapticsEnabled {
+                                    AcousticHapticsEngine.shared.playScrubTick()
+                                }
+                            }
+                            let frac = max(0.0, min(1.0, Double(drag.location.x / trackW)))
+                            draftSeconds = frac * duration
+                        }
+                        .onEnded { drag in
+                            let frac = max(0.0, min(1.0, Double(drag.location.x / trackW)))
+                            let target = frac * duration
+                            draftSeconds = target
+                            isDragging = false
+                            if hapticsEnabled {
+                                AcousticHapticsEngine.shared.playScrubTick()
+                            }
+                            onSeek(target)
+                        }
+                )
+            }
+            .frame(height: 36)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel(String(localized: "np_scrub_progress_vo", defaultValue: "乐曲播放进度"))
             .accessibilityValue("\(formatMMSS(displayed)) / \(formatMMSS(duration))")
+            .accessibilityAdjustableAction { direction in
+                let step: Double = (direction == .increment) ? 10.0 : -10.0
+                let base = isDragging ? draftSeconds : clock.elapsedSeconds
+                let target = max(0.0, min(duration, base + step))
+                onSeek(target)
+            }
 
             HStack(spacing: 6) {
                 Text(formatMMSS(displayed))
-                    .font(ChimmoTypography.metricFixed(size: 11, weight: .semibold))
+                    .font(ChimmoTypography.metricFixed(size: 11, weight: isDragging ? .bold : .semibold))
                     .foregroundStyle(isDragging ? accent : palette.secondaryInk)
 
                 Spacer(minLength: 4)

@@ -30,6 +30,8 @@ public struct AtelierSettingsView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 26) {
+                        myMusicCollectionSection(accent: accent)
+
                         listeningSummaryCard(accent: accent)
 
                         if !vm.stats.snapshot.savedPostcards.isEmpty {
@@ -44,7 +46,7 @@ public struct AtelierSettingsView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
-                    .padding(.bottom, (vm.isResonancePlaying || vm.isSpecimenPlaying || vm.tidestonePhase.isRunning) ? 54 : 36)
+                    .padding(.bottom, 98)
                 }
             }
             .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
@@ -68,6 +70,194 @@ public struct AtelierSettingsView: View {
                 .presentationDragIndicator(.visible)
             }
         }
+    }
+
+    // MARK: - My Music Collection Hub (`我的音乐藏馆`)
+
+    private func myMusicCollectionSection(accent: Color) -> some View {
+        let favTracks = vm.favoriteTrackDocuments
+        let favPresetsCount = vm.stats.snapshot.favoritePresetIDs.count
+
+        let headerTitle = HStack(alignment: .center, spacing: 9) {
+            ChimmoResonanceBead(size: 10, isNight: palette.isNight, tint: accent)
+            Text(String(localized: "atelier_my_music_title", defaultValue: "我的音乐藏馆"))
+                .font(ChimmoTypography.title(.headline, weight: .bold))
+                .tracking(ChimmoTypography.sectionTracking)
+                .foregroundStyle(palette.primaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+
+        let catalogBadge = HStack(spacing: 5) {
+            ChimmoCraftMark(.soundLibrary, color: accent)
+                .frame(width: 12, height: 12)
+            Text(String(localized: "archive_nav_title", defaultValue: "40 首完整室内乐"))
+                .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
+                .foregroundStyle(accent)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background(
+            Capsule()
+                .fill(palette.mintMist.opacity(palette.isNight ? 0.56 : 0.80))
+        )
+
+        return VStack(alignment: .leading, spacing: 14) {
+            if type.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    headerTitle
+                    catalogBadge
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 8) {
+                        headerTitle
+                        Spacer(minLength: 4)
+                        catalogBadge
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        headerTitle
+                        catalogBadge
+                    }
+                }
+            }
+
+            let favTracksPill = HStack(spacing: 8) {
+                Image(systemName: "heart.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(palette.homeAnchor)
+                Text(
+                    String(
+                        format: String(localized: "atelier_fav_tracks_count_fmt", defaultValue: "%lld 首收藏乐曲"),
+                        Int64(favTracks.count)
+                    )
+                )
+                .font(ChimmoTypography.control(.caption, weight: .semibold))
+                .foregroundStyle(palette.primaryInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.84)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(palette.insetStageSurface)
+            )
+
+            let favPresetsPill = HStack(spacing: 8) {
+                ChimmoCraftMark(.washDroplet, color: accent)
+                    .frame(width: 13, height: 13)
+                Text(
+                    String(
+                        format: String(localized: "atelier_fav_presets_count_fmt", defaultValue: "%lld 组收藏声景"),
+                        Int64(favPresetsCount)
+                    )
+                )
+                .font(ChimmoTypography.control(.caption, weight: .semibold))
+                .foregroundStyle(palette.primaryInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.84)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 11)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(palette.insetStageSurface)
+            )
+
+            if type >= .xxLarge {
+                VStack(spacing: 8) {
+                    favTracksPill
+                    favPresetsPill
+                }
+            } else {
+                HStack(spacing: 10) {
+                    favTracksPill
+                    favPresetsPill
+                }
+            }
+
+            if !favTracks.isEmpty {
+                let playFavsBtn = Button {
+                    vm.playFavoriteTracks(shuffled: false)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill")
+                            .font(.caption.weight(.bold))
+                        Text(String(localized: "atelier_play_favorites", defaultValue: "播放我的收藏"))
+                            .font(ChimmoTypography.control(.subheadline, weight: .bold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                    }
+                    .foregroundStyle(palette.contrastInkOnAccent)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: ChimmoAffordance.minHitTarget)
+                    .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: true, isCapsule: true)
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
+
+                let openFavsLink = NavigationLink {
+                    SpecimenArchiveSheet(vm: vm, palette: palette, initialEra: .favorites)
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "heart.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(palette.homeAnchor)
+                        Text(String(localized: "archive_cat_favorites", defaultValue: "收藏曲目"))
+                            .font(ChimmoTypography.control(.caption, weight: .bold))
+                            .foregroundStyle(palette.primaryInk)
+                            .lineLimit(1)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(palette.homeAnchor)
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(maxWidth: type.isAccessibilitySize ? .infinity : nil)
+                    .frame(minHeight: ChimmoAffordance.minHitTarget)
+                    .chimmoTactileKeycap(palette: palette, tint: palette.homeAnchor, isSelected: false, isCapsule: true)
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+
+                if type.isAccessibilitySize {
+                    VStack(spacing: 10) {
+                        playFavsBtn
+                        openFavsLink
+                    }
+                } else {
+                    HStack(spacing: 10) {
+                        playFavsBtn
+                        openFavsLink
+                    }
+                }
+            } else {
+                NavigationLink {
+                    SpecimenArchiveSheet(vm: vm, palette: palette)
+                } label: {
+                    HStack(spacing: 10) {
+                        ChimmoCraftMark(.soundLibrary, color: accent)
+                            .frame(width: 17, height: 17)
+                        Text(String(localized: "lib_archive_link_title", defaultValue: "全部 40 首完整室内乐"))
+                            .font(ChimmoTypography.control(.subheadline, weight: .bold))
+                            .foregroundStyle(palette.primaryInk)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(accent)
+                    }
+                    .padding(.horizontal, 14)
+                    .frame(minHeight: 46)
+                    .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: false, cornerRadius: 14)
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+            }
+        }
+        .padding(16)
+        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
     }
 
     // MARK: - Listening Summary Card

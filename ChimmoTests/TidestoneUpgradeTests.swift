@@ -1143,4 +1143,189 @@ final class TidestoneUpgradeTests: XCTestCase {
         XCTAssertNil(vm.sleepTimerMinutes)
         vm.pauseResonancePlayback()
     }
+
+    func testPhaseVIIMusicPlayerTransportPlayModePositionPreservationAndRecentHistory() throws {
+        let suiteName = "app.chimmo.tests.phase7.\(UUID().uuidString)"
+        let defs = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defs.removePersistentDomain(forName: suiteName) }
+
+        let vm = ResonanceViewModel(preferences: defs, enableSystemNowPlaying: false)
+        let catalog = SpecimenLibrary.all
+        XCTAssertEqual(catalog.count, 40)
+
+        // 1. playTrack + seekCurrentTrack (playing, paused, NaN, overflow) + toggleTrackPlayPause position preservation
+        let trackA = catalog[2]
+        vm.playTrack(trackA, keepNatureLayer: true)
+        XCTAssertTrue(vm.isResonancePlaying)
+        XCTAssertTrue(vm.isAnyAudioPlaying)
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, trackA.specimenKey)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 0.0, accuracy: 0.5)
+        XCTAssertEqual(vm.playbackClock.totalDuration, trackA.totalDuration, accuracy: 0.1)
+
+        // Seek while playing
+        vm.seekCurrentTrack(to: 18.5)
+        XCTAssertTrue(vm.isResonancePlaying)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 18.5, accuracy: 0.6)
+
+        // Pause via toggleTrackPlayPause preserves elapsedSeconds
+        vm.toggleTrackPlayPause(trackA)
+        XCTAssertFalse(vm.isResonancePlaying)
+        XCTAssertFalse(vm.isAnyAudioPlaying)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 18.5, accuracy: 0.6)
+
+        // Resume via toggleTrackPlayPause continues seamlessly from preserved offset
+        vm.toggleTrackPlayPause(trackA)
+        XCTAssertTrue(vm.isResonancePlaying)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 18.5, accuracy: 0.6)
+
+        // Seek while paused, NaN clamp, and overflow clamp
+        vm.toggleTrackPlayPause(trackA)
+        XCTAssertFalse(vm.isResonancePlaying)
+        vm.seekCurrentTrack(to: 27.0)
+        XCTAssertFalse(vm.isResonancePlaying)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 27.0, accuracy: 0.2)
+
+        vm.seekCurrentTrack(to: .nan)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 0.0, accuracy: 0.2)
+
+        vm.seekCurrentTrack(to: 99_999.0)
+        XCTAssertLessThanOrEqual(vm.playbackClock.elapsedSeconds, trackA.totalDuration)
+        XCTAssertGreaterThan(vm.playbackClock.elapsedSeconds, trackA.totalDuration - 1.5)
+
+        // Resume after paused seek preserves seek position
+        vm.seekCurrentTrack(to: 14.0)
+        vm.toggleTrackPlayPause(trackA)
+        XCTAssertTrue(vm.isResonancePlaying)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 14.0, accuracy: 0.6)
+
+        // 2. playPreviousTrack (> 4.0s restarts current piece to 0:00; <= 4.0s switches to previous piece)
+        vm.seekCurrentTrack(to: 12.0)
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, trackA.specimenKey)
+        vm.playPreviousTrack()
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, trackA.specimenKey)
+        XCTAssertEqual(vm.playbackClock.elapsedSeconds, 0.0, accuracy: 0.5)
+
+        vm.playPreviousTrack()
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, catalog[1].specimenKey)
+
+        // 3. cyclePlayMode cycling .repeatAll -> .repeatOne -> .shuffle -> .repeatAll + nextUpTrackDocument
+        XCTAssertEqual(vm.playMode, .repeatAll)
+        XCTAssertEqual(vm.nextUpTrackDocument?.specimenKey, catalog[2].specimenKey)
+
+        vm.cyclePlayMode()
+        XCTAssertEqual(vm.playMode, .repeatOne)
+        XCTAssertEqual(vm.nextUpTrackDocument?.specimenKey, catalog[1].specimenKey)
+
+        vm.cyclePlayMode()
+        XCTAssertEqual(vm.playMode, .shuffle)
+
+        vm.cyclePlayMode()
+        XCTAssertEqual(vm.playMode, .repeatAll)
+
+        // 4. playNextTrack advancing across the 40-piece catalog (including wrap-around)
+        vm.playTrack(catalog[38], keepNatureLayer: true)
+        vm.playNextTrack(autoPlay: true)
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, catalog[39].specimenKey)
+        vm.playNextTrack(autoPlay: true)
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, catalog[0].specimenKey)
+        vm.pauseResonancePlayback()
+
+        // 5. recentSpecimenKeys deduplication, ordering, 8-item cap, persistence reload, resetAllStats() preservation, and legacy JSON decoding
+        let histSuite = "app.chimmo.tests.phase7.history.\(UUID().uuidString)"
+        let histDefs = try XCTUnwrap(UserDefaults(suiteName: histSuite))
+        defer { histDefs.removePersistentDomain(forName: histSuite) }
+
+        let histVM = ResonanceViewModel(preferences: histDefs, enableSystemNowPlaying: false)
+        XCTAssertTrue(histVM.recentTrackDocuments.isEmpty)
+
+        // Record across playTrack, selectAmbientMusicSpecimen, and startSpecimenAudition
+        for idx in 0..<8 {
+            histVM.playTrack(catalog[idx], keepNatureLayer: true)
+        }
+        histVM.selectAmbientMusicSpecimen(catalog[8], autoStart: false)
+        histVM.startSpecimenAudition(catalog[9], startOffsetSeconds: 0.0)
+        histVM.stopSpecimenPlayback()
+        histVM.pauseResonancePlayback()
+
+        let expectedCap = (2..<10).reversed().compactMap { catalog[$0].specimenKey }
+        XCTAssertEqual(histVM.stats.snapshot.recentSpecimenKeys.count, 8)
+        XCTAssertEqual(histVM.stats.snapshot.recentSpecimenKeys, expectedCap)
+        XCTAssertEqual(histVM.recentTrackDocuments.compactMap(\.specimenKey), expectedCap)
+
+        // Re-playing an existing entry moves it to front without duplicating
+        let replayDoc = catalog[5]
+        let replayKey = try XCTUnwrap(replayDoc.specimenKey)
+        histVM.playTrack(replayDoc, keepNatureLayer: true)
+        histVM.pauseResonancePlayback()
+        XCTAssertEqual(histVM.stats.snapshot.recentSpecimenKeys.count, 8)
+        XCTAssertEqual(histVM.stats.snapshot.recentSpecimenKeys.first, replayKey)
+        XCTAssertEqual(Set(histVM.stats.snapshot.recentSpecimenKeys).count, 8)
+
+        let expectedAfterReplay = histVM.stats.snapshot.recentSpecimenKeys
+
+        // Persistence reload preserves recentSpecimenKeys
+        let reloadedStore = ResonanceStatsStore(preferences: histDefs)
+        XCTAssertEqual(reloadedStore.snapshot.recentSpecimenKeys, expectedAfterReplay)
+
+        // resetAllStats() clears listening counters while preserving recentSpecimenKeys on disk
+        reloadedStore.recordResonanceSeconds(180, band: .alpha)
+        XCTAssertGreaterThan(reloadedStore.snapshot.totalMinutes, 0)
+        reloadedStore.resetAllStats()
+        XCTAssertEqual(reloadedStore.snapshot.totalMinutes, 0)
+        XCTAssertEqual(reloadedStore.snapshot.recentSpecimenKeys, expectedAfterReplay)
+
+        let postResetReload = ResonanceStatsStore(preferences: histDefs)
+        XCTAssertEqual(postResetReload.snapshot.recentSpecimenKeys, expectedAfterReplay)
+
+        // Legacy persisted JSON without `recentSpecimenKeys` decodes seamlessly with []
+        let legacyJSON = Data("""
+        {"totalMinutes":42,"sessionsCompleted":3,"frissonReleasesCount":2,"bandMinutes":{"alpha":42},"recentPresetIDs":["alpha_morning_dew"],"favoritePresetIDs":["alpha_morning_dew"],"favoriteSpecimenKeys":["debussy_clair"],"dailyMinutes":{},"dailyDominantBand":{},"savedPostcards":[]}
+        """.utf8)
+        let decodedLegacy = try JSONDecoder().decode(ResonanceStatsStore.Snapshot.self, from: legacyJSON)
+        XCTAssertEqual(decodedLegacy.totalMinutes, 42)
+        XCTAssertEqual(decodedLegacy.favoriteSpecimenKeys, ["debussy_clair"])
+        XCTAssertEqual(decodedLegacy.recentSpecimenKeys, [])
+
+        // 6. playFavoriteTracks (empty fallback + ordered + shuffled) & playVoiceCollection
+        XCTAssertTrue(vm.favoriteTrackDocuments.isEmpty)
+        vm.playFavoriteTracks(shuffled: false)
+        XCTAssertEqual(vm.playMode, .repeatAll)
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, catalog[0].specimenKey)
+
+        vm.playFavoriteTracks(shuffled: true)
+        XCTAssertEqual(vm.playMode, .shuffle)
+        XCTAssertTrue(vm.isResonancePlaying)
+
+        let fav1 = try XCTUnwrap(SpecimenLibrary.specimen(forKey: "debussy_clair"))
+        let fav2 = try XCTUnwrap(SpecimenLibrary.specimen(forKey: "chopin_raindrop"))
+        vm.stats.toggleFavoriteSpecimen(try XCTUnwrap(fav2.specimenKey))
+        vm.stats.toggleFavoriteSpecimen(try XCTUnwrap(fav1.specimenKey))
+        XCTAssertEqual(vm.favoriteTrackDocuments.count, 2)
+
+        vm.playFavoriteTracks(shuffled: false)
+        XCTAssertEqual(vm.playMode, .repeatAll)
+        XCTAssertEqual(vm.activeTrackDocument.specimenKey, vm.favoriteTrackDocuments[0].specimenKey)
+
+        vm.playFavoriteTracks(shuffled: true)
+        XCTAssertEqual(vm.playMode, .shuffle)
+        let favKeys = Set(vm.favoriteTrackDocuments.compactMap(\.specimenKey))
+        XCTAssertTrue(favKeys.contains(try XCTUnwrap(vm.activeTrackDocument.specimenKey)))
+
+        for voice in MelodyVoice.allCases {
+            vm.playVoiceCollection(voice)
+            XCTAssertTrue(vm.isResonancePlaying)
+            XCTAssertEqual(vm.activeTrackDocument.preferredVoice, voice)
+            let firstVoiceKey = vm.activeTrackDocument.specimenKey
+            vm.playVoiceCollection(voice)
+            XCTAssertEqual(vm.activeTrackDocument.preferredVoice, voice)
+            XCTAssertNotEqual(vm.activeTrackDocument.specimenKey, firstVoiceKey)
+        }
+
+        // 7. Onboarding .unwind uses untimed whiteNoise listening mode instead of forcing a 25-min Focus countdown
+        vm.applyOnboardingIntent(.unwind)
+        XCTAssertEqual(vm.tidestoneMode, .whiteNoise)
+        XCTAssertFalse(vm.isTimedFocusActive)
+        XCTAssertTrue(vm.isResonancePlaying)
+        vm.pauseResonancePlayback()
+    }
 }

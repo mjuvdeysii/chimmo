@@ -166,7 +166,7 @@ private struct ResonanceMiniBar: View {
                             .fill(
                                 LinearGradient(
                                     colors: [
-                                        seaAccent.opacity(palette.isNight ? 0.28 : 0.16),
+                                        seaAccent.opacity(palette.isNight ? (isPlaying ? 0.34 : 0.28) : (isPlaying ? 0.20 : 0.16)),
                                         seaAccent.opacity(palette.isNight ? 0.14 : 0.08)
                                     ],
                                     startPoint: .top,
@@ -178,20 +178,29 @@ private struct ResonanceMiniBar: View {
                                     .strokeBorder(
                                         LinearGradient(
                                             colors: [
-                                                Color.white.opacity(palette.isNight ? 0.22 : 0.78),
-                                                seaAccent.opacity(0.24)
+                                                Color.white.opacity(palette.isNight ? 0.26 : 0.82),
+                                                seaAccent.opacity(isPlaying ? 0.44 : 0.24)
                                             ],
                                             startPoint: .top,
                                             endPoint: .bottom
                                         ),
-                                        lineWidth: 0.85
+                                        lineWidth: isPlaying ? 1.0 : 0.85
                                     )
                             )
                             .frame(width: 38, height: 38)
 
-                        Image(systemName: artworkIcon)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(seaAccent)
+                        if isPlaying {
+                            ChimmoLiveEqualizerBars(
+                                isPlaying: true,
+                                color: seaAccent,
+                                barWidth: 2.7,
+                                maxHeight: 15
+                            )
+                        } else {
+                            Image(systemName: artworkIcon)
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(seaAccent)
+                        }
                     }
 
                     VStack(alignment: .leading, spacing: 2.5) {
@@ -297,5 +306,97 @@ private struct MiniBarProgressLine: View {
             .offset(x: 24, y: geo.size.height - 3.5)
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Lightweight reusable 3-bar porcelain equalizer driven purely by implicit SwiftUI scale animations
+/// (zero Timer, zero ViewModel redraws, flat calm silhouette when paused or Reduce Motion is enabled).
+public struct ChimmoLiveEqualizerBars: View {
+    public let isPlaying: Bool
+    public let color: Color
+    public var barWidth: CGFloat
+    public var maxHeight: CGFloat
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isPulsing: Bool = false
+
+    public init(
+        isPlaying: Bool,
+        color: Color,
+        barWidth: CGFloat = 2.6,
+        maxHeight: CGFloat = 13
+    ) {
+        self.isPlaying = isPlaying
+        self.color = color
+        self.barWidth = barWidth
+        self.maxHeight = maxHeight
+    }
+
+    private var shouldAnimate: Bool {
+        isPlaying && !reduceMotion
+    }
+
+    private func scaleFraction(for index: Int) -> CGFloat {
+        if shouldAnimate {
+            switch index {
+            case 0: return isPulsing ? 0.94 : 0.28
+            case 1: return isPulsing ? 0.34 : 0.98
+            default: return isPulsing ? 0.86 : 0.32
+            }
+        }
+        if isPlaying {
+            switch index {
+            case 0: return 0.56
+            case 1: return 0.92
+            default: return 0.68
+            }
+        }
+        switch index {
+        case 0: return 0.36
+        case 1: return 0.58
+        default: return 0.44
+        }
+    }
+
+    private func barAnimation(for index: Int) -> Animation {
+        guard shouldAnimate else {
+            return .easeOut(duration: 0.18)
+        }
+        switch index {
+        case 0:
+            return .easeInOut(duration: 0.50).repeatForever(autoreverses: true)
+        case 1:
+            return .easeInOut(duration: 0.62).delay(0.08).repeatForever(autoreverses: true)
+        default:
+            return .easeInOut(duration: 0.44).delay(0.16).repeatForever(autoreverses: true)
+        }
+    }
+
+    public var body: some View {
+        let spacing = max(1.6, barWidth * 0.65)
+        HStack(alignment: .bottom, spacing: spacing) {
+            ForEach(0..<3, id: \.self) { idx in
+                Capsule()
+                    .fill(color)
+                    .frame(width: barWidth, height: maxHeight)
+                    .scaleEffect(x: 1.0, y: scaleFraction(for: idx), anchor: .bottom)
+                    .animation(barAnimation(for: idx), value: isPulsing)
+            }
+        }
+        .frame(height: maxHeight, alignment: .bottom)
+        .task(id: shouldAnimate) {
+            if shouldAnimate {
+                isPulsing = false
+                await Task.yield()
+                guard !Task.isCancelled else { return }
+                isPulsing = true
+            } else {
+                isPulsing = false
+            }
+        }
+        .onDisappear {
+            isPulsing = false
+        }
+        .accessibilityHidden(true)
     }
 }

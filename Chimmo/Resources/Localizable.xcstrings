@@ -307,6 +307,23 @@
         }
       }
     },
+    "archive_all_instruments": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Instruments"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部乐器"
+          }
+        }
+      }
+    },
     "archive_cat_classical": {
       "extractionState": "manual",
       "localizations": {
@@ -545,6 +562,40 @@
         }
       }
     },
+    "atelier_fav_presets_count_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Saved Soundscapes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 组收藏声景"
+          }
+        }
+      }
+    },
+    "atelier_fav_tracks_count_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Favorite Works"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 首收藏乐曲"
+          }
+        }
+      }
+    },
     "atelier_footprint_empty": {
       "extractionState": "manual",
       "localizations": {
@@ -715,6 +766,23 @@
         }
       }
     },
+    "atelier_my_music_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Music Library"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的音乐藏馆"
+          }
+        }
+      }
+    },
     "atelier_open_lamp": {
       "extractionState": "manual",
       "localizations": {
@@ -728,6 +796,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "琥珀夜灯"
+          }
+        }
+      }
+    },
+    "atelier_play_favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play Favorites"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放我的收藏"
           }
         }
       }
@@ -3741,6 +3826,23 @@
         }
       }
     },
+    "lib_fav_tracks_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite Works"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我喜欢的乐曲"
+          }
+        }
+      }
+    },
     "lib_fav_vo": {
       "extractionState": "manual",
       "localizations": {
@@ -3894,6 +3996,40 @@
         }
       }
     },
+    "lib_instrument_count_fmt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld works"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 首"
+          }
+        }
+      }
+    },
+    "lib_instruments_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse by Instrument"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按乐器漫游"
+          }
+        }
+      }
+    },
     "lib_mins_hint_fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -3941,6 +4077,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "一键开启此刻建议：%@"
+          }
+        }
+      }
+    },
+    "lib_recent_tracks_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recently Played"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近播放"
           }
         }
       }
@@ -5152,6 +5305,23 @@
         }
       }
     },
+    "player_liner_note_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Program Notes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲目赏析"
+          }
+        }
+      }
+    },
     "player_mode_repeat_all": {
       "extractionState": "manual",
       "localizations": {
@@ -5454,6 +5624,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "收藏或取消收藏当前曲目"
+          }
+        }
+      }
+    },
+    "player_up_next_label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up Next"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一首"
           }
         }
       }

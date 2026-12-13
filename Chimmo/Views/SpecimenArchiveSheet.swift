@@ -9,7 +9,8 @@ public struct SpecimenArchiveSheet: View {
     public let palette: ChimmoPalette
 
     @State private var searchText: String = ""
-    @State private var selectedEra: EraFilter = .all
+    @State private var selectedEra: EraFilter
+    @State private var selectedVoice: MelodyVoice?
     @Environment(\.dynamicTypeSize) private var type
 
     public enum EraFilter: String, CaseIterable, Identifiable {
@@ -22,9 +23,16 @@ public struct SpecimenArchiveSheet: View {
         public var id: String { rawValue }
     }
 
-    public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
+    public init(
+        vm: ResonanceViewModel,
+        palette: ChimmoPalette,
+        initialEra: EraFilter = .all,
+        initialVoice: MelodyVoice? = nil
+    ) {
         self.vm = vm
         self.palette = palette
+        _selectedEra = State(initialValue: initialEra)
+        _selectedVoice = State(initialValue: initialVoice)
     }
 
     private var filteredSpecimens: [MelodyDocument] {
@@ -39,6 +47,9 @@ public struct SpecimenArchiveSheet: View {
                 if doc.specimenEra != .romantic { return false }
             case .original:
                 if doc.specimenEra != .original { return false }
+            }
+            if let voice = selectedVoice {
+                if (doc.preferredVoice ?? .concertPiano) != voice { return false }
             }
             let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
             if !query.isEmpty {
@@ -63,7 +74,10 @@ public struct SpecimenArchiveSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     repertoireActionBar(accent: accent)
 
-                    categoryFilterRibbon(accent: accent)
+                    VStack(alignment: .leading, spacing: 6) {
+                        categoryFilterRibbon(accent: accent)
+                        instrumentFilterRibbon(accent: accent)
+                    }
 
                     if filteredSpecimens.isEmpty {
                         Text(selectedEra == .favorites
@@ -103,7 +117,13 @@ public struct SpecimenArchiveSheet: View {
         let modeHighlighted = (vm.playMode == .repeatOne || vm.playMode == .shuffle)
 
         let playAllBtn = Button {
-            vm.playAllMusicInOrder()
+            if let voice = selectedVoice {
+                vm.playVoiceCollection(voice)
+            } else if selectedEra == .favorites && !vm.favoriteTrackDocuments.isEmpty {
+                vm.playFavoriteTracks(shuffled: false)
+            } else {
+                vm.playAllMusicInOrder()
+            }
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "play.fill")
@@ -122,7 +142,11 @@ public struct SpecimenArchiveSheet: View {
         .frame(minHeight: ChimmoAffordance.minHitTarget)
 
         let shuffleBtn = Button {
-            vm.shufflePlayAllMusic()
+            if selectedEra == .favorites && !vm.favoriteTrackDocuments.isEmpty {
+                vm.playFavoriteTracks(shuffled: true)
+            } else {
+                vm.shufflePlayAllMusic()
+            }
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "shuffle")
@@ -235,6 +259,77 @@ public struct SpecimenArchiveSheet: View {
         }
     }
 
+    private func voiceCount(for voice: MelodyVoice) -> Int {
+        SpecimenLibrary.all.filter { doc in
+            switch selectedEra {
+            case .all: break
+            case .favorites:
+                if !vm.stats.isFavoriteSpecimen(doc.specimenKey) { return false }
+            case .classical:
+                if doc.specimenEra != .classical { return false }
+            case .romantic:
+                if doc.specimenEra != .romantic { return false }
+            case .original:
+                if doc.specimenEra != .original { return false }
+            }
+            return (doc.preferredVoice ?? .concertPiano) == voice
+        }.count
+    }
+
+    private func instrumentFilterRibbon(accent: Color) -> some View {
+        let allSelected = (selectedVoice == nil)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                Button {
+                    withAnimation(.easeInOut(duration: 0.18)) {
+                        selectedVoice = nil
+                    }
+                } label: {
+                    Text(String(localized: "archive_all_instruments", defaultValue: "全部乐器"))
+                        .font(ChimmoTypography.controlFixed(size: 12, weight: allSelected ? .bold : .semibold))
+                        .foregroundStyle(allSelected ? palette.contrastInkOnAccent : palette.primaryInk)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 33)
+                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: allSelected, isCapsule: true)
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.85))
+                .frame(minHeight: ChimmoAffordance.minHitTarget)
+                .accessibilityAddTraits(allSelected ? .isSelected : [])
+
+                ForEach(MelodyVoice.allCases) { voice in
+                    let active = (selectedVoice == voice)
+                    let count = voiceCount(for: voice)
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            selectedVoice = active ? nil : voice
+                        }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: voice.iconName)
+                                .font(.system(size: 11, weight: .bold))
+                            Text(voice.label)
+                                .font(ChimmoTypography.controlFixed(size: 12, weight: active ? .bold : .semibold))
+                            if count > 0 {
+                                Text("\(count)")
+                                    .font(ChimmoTypography.metricFixed(size: 10.5, weight: .bold))
+                                    .opacity(active ? 0.92 : 0.65)
+                            }
+                        }
+                        .foregroundStyle(active ? palette.contrastInkOnAccent : palette.primaryInk)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 33)
+                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: active, isCapsule: true)
+                    }
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.85))
+                    .frame(minHeight: ChimmoAffordance.minHitTarget)
+                    .accessibilityAddTraits(active ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 2)
+            .padding(.vertical, 1)
+        }
+    }
+
     private func specimenRow(_ doc: MelodyDocument, accent: Color) -> some View {
         let isCurrent = vm.isMusicLayerActive && vm.activeTrackDocument.specimenKey == doc.specimenKey
         let isPlayingThis = isCurrent && vm.isAnyAudioPlaying
@@ -258,11 +353,21 @@ public struct SpecimenArchiveSheet: View {
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(doc.title)
-                            .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
-                            .foregroundStyle(isCurrent ? accent : palette.primaryInk)
-                            .lineLimit(type.isAccessibilitySize ? 3 : 1)
-                            .multilineTextAlignment(.leading)
+                        HStack(alignment: .center, spacing: 6) {
+                            if isPlayingThis {
+                                ChimmoLiveEqualizerBars(
+                                    isPlaying: true,
+                                    color: accent,
+                                    barWidth: 2.3,
+                                    maxHeight: 11.5
+                                )
+                            }
+                            Text(doc.title)
+                                .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
+                                .foregroundStyle(isCurrent ? accent : palette.primaryInk)
+                                .lineLimit(type.isAccessibilitySize ? 3 : 1)
+                                .multilineTextAlignment(.leading)
+                        }
 
                         HStack(spacing: 5) {
                             Text("\(voiceLabel) · \(doc.formattedDurationLabel)")
@@ -404,9 +509,19 @@ public struct ChamberMusicPickerSheet: View {
                                 }
 
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(statusEyebrow)
-                                        .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
-                                        .foregroundStyle(musicActive && isPlaying ? accent : palette.secondaryInk)
+                                    HStack(alignment: .center, spacing: 6) {
+                                        if musicActive && isPlaying {
+                                            ChimmoLiveEqualizerBars(
+                                                isPlaying: true,
+                                                color: accent,
+                                                barWidth: 2.2,
+                                                maxHeight: 10.5
+                                            )
+                                        }
+                                        Text(statusEyebrow)
+                                            .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
+                                            .foregroundStyle(musicActive && isPlaying ? accent : palette.secondaryInk)
+                                    }
                                     Text(musicActive
                                          ? currentDoc.title
                                          : String(localized: "picker_mute_music", defaultValue: "仅听自然白噪音（关闭琴音）"))
@@ -667,11 +782,21 @@ public struct ChamberMusicPickerSheet: View {
                     }
 
                     VStack(alignment: .leading, spacing: 3.5) {
-                        Text(doc.title)
-                            .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
-                            .foregroundStyle(isCurrent ? accent : palette.primaryInk)
-                            .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                            .multilineTextAlignment(.leading)
+                        HStack(alignment: .center, spacing: 6) {
+                            if isPlayingThis {
+                                ChimmoLiveEqualizerBars(
+                                    isPlaying: true,
+                                    color: accent,
+                                    barWidth: 2.3,
+                                    maxHeight: 11.5
+                                )
+                            }
+                            Text(doc.title)
+                                .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
+                                .foregroundStyle(isCurrent ? accent : palette.primaryInk)
+                                .lineLimit(type.isAccessibilitySize ? 2 : 1)
+                                .multilineTextAlignment(.leading)
+                        }
 
                         Text("\(voiceLabel) · \(doc.formattedDurationLabel) · \(doc.subtitle)")
                             .font(ChimmoTypography.caption(.caption))
