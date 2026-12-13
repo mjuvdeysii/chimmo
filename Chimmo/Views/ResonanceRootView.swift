@@ -94,24 +94,32 @@ public struct ResonanceRootView: View {
     }
 }
 
-/// Dock wrapper that feathers scrolling content cleanly behind the floating Mint-Celadon pill mini-bar.
+/// Dock wrapper that feathers scrolling content gently behind the floating frosted porcelain glass mini-bar.
 private struct ResonanceMiniBarDock: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
 
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
     var body: some View {
         ResonanceMiniBar(vm: vm, palette: palette)
             .padding(.horizontal, 16)
-            .padding(.top, 10)
+            .padding(.top, 8)
             .padding(.bottom, 10)
             .background {
                 LinearGradient(
-                    stops: [
-                        .init(color: palette.paper.opacity(0.0), location: 0.0),
-                        .init(color: palette.paper.opacity(0.92), location: 0.24),
-                        .init(color: palette.paper, location: 0.45),
-                        .init(color: palette.paper, location: 1.0)
-                    ],
+                    stops: reduceTransparency
+                        ? [
+                            .init(color: palette.paper.opacity(0.0), location: 0.0),
+                            .init(color: palette.paper.opacity(0.95), location: 0.28),
+                            .init(color: palette.paper, location: 1.0)
+                        ]
+                        : [
+                            .init(color: palette.paper.opacity(0.0), location: 0.0),
+                            .init(color: palette.paper.opacity(0.42), location: 0.36),
+                            .init(color: palette.paper.opacity(0.78), location: 0.72),
+                            .init(color: palette.paper.opacity(0.92), location: 1.0)
+                        ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -120,12 +128,17 @@ private struct ResonanceMiniBarDock: View {
     }
 }
 
-/// Persistent Apple-Music style Mint-Celadon porcelain mini-player shown on Library and Atelier tabs.
+/// Persistent Apple-Music iOS 18 frosted porcelain glass mini-player shown on Library and Atelier tabs.
 private struct ResonanceMiniBar: View {
     @ObservedObject var vm: ResonanceViewModel
     let palette: ChimmoPalette
 
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
     var body: some View {
+        let dark = palette.isNight
+        let increased = (contrast == .increased)
         let seaAccent = vm.isMusicLayerActive ? palette.celadonAccent : palette.weatherAccent(for: vm.washKind)
         let isPlaying = vm.isAnyAudioPlaying
         let musicActive = vm.isMusicLayerActive
@@ -156,45 +169,29 @@ private struct ResonanceMiniBar: View {
             return "\(String(localized: "player_pure_nature_badge", defaultValue: "纯自然白噪音")) · \(vm.washKind.title)"
         }()
 
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             Button {
                 vm.selectedTab = .field
             } label: {
                 HStack(spacing: 11) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 11, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        seaAccent.opacity(palette.isNight ? (isPlaying ? 0.34 : 0.28) : (isPlaying ? 0.20 : 0.16)),
-                                        seaAccent.opacity(palette.isNight ? 0.14 : 0.08)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                )
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                        RoundedRectangle(cornerRadius: 10.5, style: .continuous)
+                            .fill(seaAccent.opacity(dark ? (isPlaying ? 0.26 : 0.20) : (isPlaying ? 0.16 : 0.12)))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 10.5, style: .continuous)
                                     .strokeBorder(
-                                        LinearGradient(
-                                            colors: [
-                                                Color.white.opacity(palette.isNight ? 0.26 : 0.82),
-                                                seaAccent.opacity(isPlaying ? 0.44 : 0.24)
-                                            ],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        ),
-                                        lineWidth: isPlaying ? 1.0 : 0.85
+                                        Color.white.opacity(dark ? 0.18 : 0.65),
+                                        lineWidth: 0.65
                                     )
-                            )
+                            }
                             .frame(width: 38, height: 38)
 
                         if isPlaying {
                             ChimmoLiveEqualizerBars(
                                 isPlaying: true,
                                 color: seaAccent,
-                                barWidth: 2.7,
-                                maxHeight: 15
+                                barWidth: 2.6,
+                                maxHeight: 14
                             )
                         } else {
                             Image(systemName: artworkIcon)
@@ -203,7 +200,7 @@ private struct ResonanceMiniBar: View {
                         }
                     }
 
-                    VStack(alignment: .leading, spacing: 2.5) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(titleText)
                             .font(ChimmoTypography.title(.subheadline, weight: .bold))
                             .foregroundStyle(palette.primaryInk)
@@ -215,56 +212,100 @@ private struct ResonanceMiniBar: View {
                             .foregroundStyle(isPlaying ? seaAccent : palette.secondaryInk)
                             .lineLimit(1)
                     }
+
                     Spacer(minLength: 2)
                 }
                 .frame(minHeight: ChimmoAffordance.minHitTarget)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
             .accessibilityLabel(String(localized: "minibar_jump_vo", defaultValue: "返回聆听页"))
             .accessibilityValue("\(titleText)，\(subtitleText)")
 
-            Button {
-                vm.togglePrimaryPlayback()
-            } label: {
-                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(palette.contrastInkOnAccent)
-                    .offset(x: isPlaying ? 0 : 0.8)
-                    .frame(width: 38, height: 38)
-                    .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: true, isCapsule: true)
-            }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.2))
-            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
-            .accessibilityLabel(isPlaying
-                                ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
-                                : String(localized: "action_play_sound", defaultValue: "开始播放"))
+            HStack(spacing: 0) {
+                Button {
+                    vm.togglePrimaryPlayback()
+                } label: {
+                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(palette.primaryInk)
+                        .offset(x: isPlaying ? 0 : 0.8)
+                        .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                .accessibilityLabel(isPlaying
+                                    ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
+                                    : String(localized: "action_play_sound", defaultValue: "开始播放"))
 
-            Button {
-                vm.playNextTrack(autoPlay: true)
-            } label: {
-                Image(systemName: "forward.fill")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(palette.primaryInk)
-                    .frame(width: 36, height: 36)
-                    .chimmoTactileKeycap(palette: palette, tint: seaAccent, isSelected: false, isCapsule: true)
+                Button {
+                    vm.playNextTrack(autoPlay: true)
+                } label: {
+                    Image(systemName: "forward.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(palette.primaryInk.opacity(0.86))
+                        .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
-            .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
         }
         .padding(.leading, 10)
-        .padding(.trailing, 8)
+        .padding(.trailing, 6)
         .padding(.vertical, 6)
         .background {
             ZStack(alignment: .bottom) {
-                Capsule()
-                    .fill(palette.cardSurface)
-                    .shadow(color: palette.elevationShadow(dayOpacity: 0.12, nightOpacity: 0.38), radius: 14, y: 5)
-                    .overlay(
+                Group {
+                    if reduceTransparency {
                         Capsule()
-                            .strokeBorder(seaAccent.opacity(palette.isNight ? 0.32 : 0.24), lineWidth: 1.1)
-                    )
+                            .fill(palette.cardSurface)
+                            .overlay {
+                                Capsule()
+                                    .strokeBorder(
+                                        increased
+                                            ? seaAccent.opacity(0.75)
+                                            : seaAccent.opacity(dark ? 0.34 : 0.22),
+                                        lineWidth: increased ? 1.6 : 1.0
+                                    )
+                            }
+                    } else {
+                        Capsule()
+                            .fill(.ultraThinMaterial)
+                            .overlay {
+                                Capsule()
+                                    .fill(palette.cardSurface.opacity(dark ? 0.56 : 0.72))
+                            }
+                            .overlay {
+                                Capsule()
+                                    .strokeBorder(
+                                        LinearGradient(
+                                            stops: [
+                                                .init(
+                                                    color: increased
+                                                        ? seaAccent.opacity(0.72)
+                                                        : Color.white.opacity(dark ? 0.24 : 0.88),
+                                                    location: 0.0
+                                                ),
+                                                .init(
+                                                    color: seaAccent.opacity(increased ? 0.56 : (dark ? 0.26 : 0.18)),
+                                                    location: 0.55
+                                                ),
+                                                .init(
+                                                    color: seaAccent.opacity(increased ? 0.48 : (dark ? 0.18 : 0.12)),
+                                                    location: 1.0
+                                                )
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        ),
+                                        lineWidth: increased ? 1.5 : 0.75
+                                    )
+                            }
+                    }
+                }
+                .shadow(color: palette.elevationShadow(dayOpacity: 0.055, nightOpacity: 0.28), radius: 3, y: 1)
+                .shadow(color: palette.elevationShadow(dayOpacity: 0.11, nightOpacity: 0.42), radius: 16, y: 6)
 
                 if musicActive {
                     MiniBarProgressLine(clock: vm.playbackClock, accent: seaAccent)
@@ -273,9 +314,9 @@ private struct ResonanceMiniBar: View {
                         let innerW = max(12, geo.size.width - 48)
                         let frac = max(0.0, min(1.0, vm.tidestoneEbbProgress))
                         Capsule()
-                            .fill(seaAccent.opacity(0.80))
-                            .frame(width: max(8, innerW * CGFloat(frac)), height: 2.5)
-                            .offset(x: 24, y: geo.size.height - 3.5)
+                            .fill(seaAccent.opacity(0.84))
+                            .frame(width: max(8, innerW * CGFloat(frac)), height: 2.0)
+                            .offset(x: 24, y: geo.size.height - 3.0)
                     }
                     .allowsHitTesting(false)
                 }
@@ -284,7 +325,7 @@ private struct ResonanceMiniBar: View {
     }
 }
 
-/// Isolated 1Hz progress bar observer so only this 2.5pt hairline ticks every second without redrawing ResonanceRootView.
+/// Isolated 1Hz progress bar observer so only this 2pt celadon hairline ticks every second without redrawing ResonanceRootView.
 private struct MiniBarProgressLine: View {
     @ObservedObject var clock: TrackPlaybackClock
     let accent: Color
@@ -298,12 +339,12 @@ private struct MiniBarProgressLine: View {
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(accent.opacity(0.14))
-                    .frame(width: innerW, height: 2.5)
+                    .frame(width: innerW, height: 2.0)
                 Capsule()
-                    .fill(accent.opacity(0.86))
-                    .frame(width: max(6, innerW * CGFloat(frac)), height: 2.5)
+                    .fill(accent.opacity(0.88))
+                    .frame(width: max(6, innerW * CGFloat(frac)), height: 2.0)
             }
-            .offset(x: 24, y: geo.size.height - 3.5)
+            .offset(x: 24, y: geo.size.height - 3.0)
         }
         .allowsHitTesting(false)
     }

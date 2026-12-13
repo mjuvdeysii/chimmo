@@ -101,6 +101,7 @@ public struct TidestoneFullScreenView: View {
     @State private var dragStartProgress: Double? = nil
     @State private var dragStartLuminance: Double? = nil
     @State private var lastDimmerDetentIndex: Int = -1
+    @Namespace private var fsWeatherNamespace
 
     private enum DragAxis {
         case horizontalTide
@@ -298,10 +299,15 @@ public struct TidestoneFullScreenView: View {
                 // Top & Bottom Auto-Dissolving Tactile Controls
                 VStack(spacing: 0) {
                     if isHUDVisible {
-                        topControlBar(theme: theme, seaAccent: seaAccent, isCompactWidth: layout.isCompactWidth)
-                            .padding(.horizontal, layout.isCompactWidth ? 14 : 20)
-                            .padding(.top, layout.isLandscape ? 12 : 10)
-                            .transition(.opacity.combined(with: .move(edge: .top)))
+                        topControlBar(
+                            theme: theme,
+                            seaAccent: seaAccent,
+                            isCompactWidth: layout.isCompactWidth,
+                            isOLEDAmber: layout.isOLEDAmberActive
+                        )
+                        .padding(.horizontal, layout.isCompactWidth ? 14 : 20)
+                        .padding(.top, layout.isLandscape ? 12 : 10)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
                     }
 
                     if isShowingDimmerReadout {
@@ -464,35 +470,17 @@ public struct TidestoneFullScreenView: View {
                 )
             }
             .shadow(
-                color: isAmber ? Color.clear : Color.black.opacity(dark ? 0.42 : 0.09),
+                color: isAmber ? Color.clear : Color.black.opacity(dark ? 0.40 : 0.08),
                 radius: dark ? 8 : 5,
                 x: 0,
-                y: 3
+                y: 2.5
             )
             .shadow(
                 color: isAmber ? Color(hex: 0xE89B38).opacity(0.08) : weatherAccent.opacity(dark ? 0.26 : 0.16),
-                radius: dark ? 24 : 20,
+                radius: dark ? 26 : 24,
                 x: 0,
-                y: 9
+                y: 11
             )
-            .overlay {
-                if !isAmber {
-                    RoundedRectangle(cornerRadius: 23.2, style: .continuous)
-                        .strokeBorder(
-                            LinearGradient(
-                                colors: [
-                                    theme.elevationShadow(dayOpacity: 0.08, nightOpacity: 0.44),
-                                    Color.white.opacity(dark ? 0.08 : 0.72)
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            ),
-                            lineWidth: 1.0
-                        )
-                        .padding(-1.1)
-                        .allowsHitTesting(false)
-                }
-            }
 
             if layout.showSignature {
                 HStack(alignment: .center, spacing: 8) {
@@ -525,44 +513,27 @@ public struct TidestoneFullScreenView: View {
         isAmber: Bool
     ) -> some View {
         let dark = theme.isNight
+        let highClarity = reduceTransparency || contrast == .increased
         let lowerRimBase = dark ? theme.celadonAccent : Color(hex: 0x216E61)
         if isAmber {
             plateShape
-                .strokeBorder(Color(hex: 0xE89B38).opacity(0.24), lineWidth: 1.0)
+                .strokeBorder(Color(hex: 0xE89B38).opacity(0.24), lineWidth: 0.9)
                 .allowsHitTesting(false)
         } else {
-            ZStack {
-                plateShape
-                    .inset(by: 0.85)
-                    .strokeBorder(
-                        LinearGradient(
-                            stops: [
-                                .init(color: Color.black.opacity(dark ? 0.34 : 0.10), location: 0.0),
-                                .init(color: Color.clear, location: 0.22),
-                                .init(color: Color.clear, location: 0.78),
-                                .init(color: Color.white.opacity(dark ? 0.12 : 0.48), location: 1.0)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1.35
-                    )
-
-                plateShape
-                    .strokeBorder(
-                        LinearGradient(
-                            stops: [
-                                .init(color: Color.white.opacity(dark ? 0.24 : 0.88), location: 0.0),
-                                .init(color: weatherAccent.opacity(dark ? 0.22 : 0.16), location: 0.52),
-                                .init(color: lowerRimBase.opacity(dark ? 0.24 : 0.20), location: 1.0)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1.25
-                    )
-            }
-            .allowsHitTesting(false)
+            plateShape
+                .strokeBorder(
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color.white.opacity(dark ? 0.22 : 0.84), location: 0.0),
+                            .init(color: weatherAccent.opacity(dark ? 0.18 : 0.14), location: 0.54),
+                            .init(color: lowerRimBase.opacity(dark ? 0.20 : 0.16), location: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    ),
+                    lineWidth: highClarity ? 1.4 : 0.85
+                )
+                .allowsHitTesting(false)
         }
     }
 
@@ -687,27 +658,39 @@ public struct TidestoneFullScreenView: View {
         .background(frostedCapsuleSurface(theme: theme, accent: seaAccent, isOLEDAmber: isOLEDAmber))
     }
 
-    // MARK: - Tactile 2.5D Porcelain Top Control Strip
+    // MARK: - Unified Floating Frosted-Glass Top Control Capsule
 
-    private func topControlBar(theme: ChimmoPalette, seaAccent: Color, isCompactWidth: Bool) -> some View {
+    private func topControlBar(
+        theme: ChimmoPalette,
+        seaAccent: Color,
+        isCompactWidth: Bool,
+        isOLEDAmber: Bool
+    ) -> some View {
         let stackedAX = TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: type)
+        let amberInk = Color(hex: 0xE8C894)
+        let amberAccent = Color(hex: 0xE89B38)
+        let inkColor = isOLEDAmber ? amberInk : theme.primaryInk
+        let accentColor = isOLEDAmber ? amberAccent : seaAccent
+        let goldColor = isOLEDAmber ? amberAccent : theme.nightLampGold
+        let dividerColor = isOLEDAmber ? amberAccent.opacity(0.24) : theme.divider.opacity(0.75)
 
         let exitBtn = Button {
             dismiss()
         } label: {
-            HStack(spacing: 5) {
+            HStack(spacing: 4.5) {
                 Image(systemName: "chevron.down")
-                    .font(.caption.weight(.bold))
+                    .font(.system(size: 12, weight: .bold))
                 Text(String(localized: "ts_ambient_exit", defaultValue: "返回操作"))
                     .font(ChimmoTypography.control(.caption, weight: .semibold))
                     .lineLimit(1)
             }
-            .foregroundStyle(theme.primaryInk)
-            .padding(.horizontal, 13)
-            .frame(minHeight: 40)
-            .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: false, isCapsule: true)
+            .foregroundStyle(inkColor)
+            .padding(.leading, 12)
+            .padding(.trailing, 8)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
 
         let frameBtn = Button {
             withAnimation(hudSpring) {
@@ -716,15 +699,16 @@ public struct TidestoneFullScreenView: View {
             scheduleHUDAutoHide()
         } label: {
             Image(systemName: isFullBleedCanvas ? "rectangle.inset.filled" : "arrow.up.left.and.arrow.down.right")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(isFullBleedCanvas ? theme.contrastInkOnAccent : theme.primaryInk)
-                .frame(width: 40, height: 40)
-                .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: isFullBleedCanvas, isCapsule: true)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(isFullBleedCanvas ? accentColor : inkColor.opacity(0.86))
+                .frame(width: 40, height: ChimmoAffordance.minHitTarget)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
         .accessibilityLabel(isFullBleedCanvas
                             ? String(localized: "ts_frame_mounted", defaultValue: "绘本视窗")
                             : String(localized: "ts_frame_bleed", defaultValue: "无界满屏"))
+        .accessibilityAddTraits(isFullBleedCanvas ? .isSelected : [])
 
         let dimmerBtn = Button {
             vm.cycleFullScreenLuminancePreset()
@@ -732,12 +716,12 @@ public struct TidestoneFullScreenView: View {
             scheduleHUDAutoHide()
         } label: {
             Image(systemName: vm.fullScreenLuminance < 0.75 ? "sun.min.fill" : "sun.min")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(vm.fullScreenLuminance < 0.75 ? theme.nightLampGold : theme.primaryInk)
-                .frame(width: 40, height: 40)
-                .chimmoTactileKeycap(palette: theme, tint: theme.nightLampGold, isSelected: false, isCapsule: true)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(vm.fullScreenLuminance < 0.75 ? goldColor : inkColor.opacity(0.86))
+                .frame(width: 40, height: ChimmoAffordance.minHitTarget)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
         .accessibilityLabel(String(localized: "ts_dimmer_vo", defaultValue: "切换满屏静观光学亮度（亦可上下轻滑画面无级调暗）"))
 
         let themeBtn = Button {
@@ -745,12 +729,12 @@ public struct TidestoneFullScreenView: View {
             scheduleHUDAutoHide()
         } label: {
             Image(systemName: theme.isNight ? "sun.max.fill" : "moon.stars.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(theme.isNight ? theme.nightLampGold : theme.primaryInk)
-                .frame(width: 40, height: 40)
-                .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: false, isCapsule: true)
+                .font(.system(size: 14.5, weight: .semibold))
+                .foregroundStyle(theme.isNight ? goldColor : inkColor.opacity(0.86))
+                .frame(width: 40, height: ChimmoAffordance.minHitTarget)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
         .accessibilityLabel(String(localized: "atelier_theme_label", defaultValue: "昼夜外观主题"))
 
         let imprintBtn = Button {
@@ -760,38 +744,66 @@ public struct TidestoneFullScreenView: View {
                 vm.isCardSharePresented = true
             }
         } label: {
-            ChimmoCraftMark(.cardSeal, color: seaAccent)
-                .frame(width: 17, height: 17)
-                .frame(width: 40, height: 40)
-                .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: false, isCapsule: true)
+            ChimmoCraftMark(.cardSeal, color: accentColor)
+                .frame(width: 16, height: 16)
+                .frame(width: 40, height: ChimmoAffordance.minHitTarget)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
         .accessibilityLabel(String(localized: "ts_imprint_now", defaultValue: "留影"))
 
         return Group {
             if stackedAX {
-                ChimmoFlowRow(spacing: 8, lineSpacing: 8) {
+                let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+                ChimmoFlowRow(spacing: 4, lineSpacing: 4) {
                     exitBtn
                     frameBtn
                     dimmerBtn
                     themeBtn
                     imprintBtn
                 }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background {
+                    if isOLEDAmber {
+                        shape
+                            .fill(Color(hex: 0x0A0704).opacity(0.95))
+                            .overlay(shape.strokeBorder(amberAccent.opacity(0.28), lineWidth: 0.9))
+                    } else if reduceTransparency || contrast == .increased {
+                        shape
+                            .fill(theme.cardSurface.opacity(0.96))
+                            .overlay(shape.strokeBorder(seaAccent.opacity(0.32), lineWidth: 1.0))
+                    } else {
+                        shape
+                            .fill(.ultraThinMaterial)
+                            .overlay(shape.fill(theme.cardSurface.opacity(theme.isNight ? 0.44 : 0.56)))
+                            .overlay(shape.strokeBorder(Color.white.opacity(theme.isNight ? 0.18 : 0.78), lineWidth: 0.75))
+                    }
+                }
             } else {
-                HStack(spacing: isCompactWidth ? 6 : 8) {
+                HStack(spacing: isCompactWidth ? 1 : 3) {
                     exitBtn
-                    Spacer(minLength: 4)
+
+                    Rectangle()
+                        .fill(dividerColor)
+                        .frame(width: 0.65, height: 18)
+                        .padding(.horizontal, 2)
+
                     frameBtn
                     dimmerBtn
                     themeBtn
                     imprintBtn
                 }
+                .padding(.trailing, 5)
+                .frame(minHeight: ChimmoAffordance.minHitTarget)
+                .background(frostedCapsuleSurface(theme: theme, accent: seaAccent, isOLEDAmber: isOLEDAmber))
+                .frame(maxWidth: .infinity, alignment: .center)
             }
         }
     }
 
-    // MARK: - Auto-Hiding Mint-Celadon Music-Player & Soundscape Bottom Control Dock
+    // MARK: - Auto-Hiding Denoised Frosted-Glass Music & Weather Control Dock
 
     private func floatingBottomControlDock(
         theme: ChimmoPalette,
@@ -800,67 +812,79 @@ public struct TidestoneFullScreenView: View {
         isOLEDAmber: Bool
     ) -> some View {
         let increased = (contrast == .increased)
+        let highClarity = reduceTransparency || increased
         let stackedAX = TidestoneAccessibilityDescriptor.usesStackedAccessibilityLayout(for: type)
         let dockShape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let trayShape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         let dark = theme.isNight
         let musicOn = vm.isMusicLayerActive
         let isPlaying = vm.isAnyAudioPlaying
         let modeHighlighted = (vm.playMode == .repeatOne || vm.playMode == .shuffle)
         let track = vm.activeTrackDocument
 
-        let trackTitlePill = Button {
+        let amberInk = Color(hex: 0xE8C894)
+        let amberAccent = Color(hex: 0xE89B38)
+        let inkColor = isOLEDAmber ? amberInk : theme.primaryInk
+        let subInkColor = isOLEDAmber ? amberInk.opacity(0.68) : theme.secondaryInk
+        let accentColor = isOLEDAmber ? amberAccent : seaAccent
+
+        let trackTitleButton = Button {
             isFullScreenMusicPickerPresented = true
             scheduleHUDAutoHide()
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: musicOn ? (track.preferredVoice?.iconName ?? "music.note") : vm.washKind.iconName)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(seaAccent)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(accentColor)
                 Text(musicOn ? track.title : vm.washKind.title)
-                    .font(ChimmoTypography.poeticFixed(size: 13.5, weight: .bold))
-                    .foregroundStyle(theme.primaryInk)
+                    .font(ChimmoTypography.poeticFixed(size: 14.5, weight: .bold))
+                    .foregroundStyle(inkColor)
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 8.5, weight: .bold))
-                    .foregroundStyle(theme.secondaryInk)
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(subInkColor.opacity(0.75))
             }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 38)
-            .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: false, isCapsule: true)
+            .padding(.leading, 4)
+            .frame(minHeight: ChimmoAffordance.minHitTarget)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-        .frame(minHeight: ChimmoAffordance.minHitTarget)
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
         .accessibilityLabel(String(localized: "player_queue_vo", defaultValue: "打开播放列表与 40 首完整室内乐"))
         .accessibilityValue(musicOn ? track.title : vm.washKind.title)
 
-        let transportCluster = HStack(spacing: 6) {
+        let transportCluster = HStack(spacing: 2) {
             Button {
                 vm.cyclePlayMode()
                 scheduleHUDAutoHide()
             } label: {
-                Image(systemName: vm.playMode.iconName)
-                    .font(.system(size: 11.5, weight: .bold))
-                    .foregroundStyle(modeHighlighted ? theme.contrastInkOnAccent : theme.primaryInk)
-                    .frame(width: 34, height: 34)
-                    .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: modeHighlighted, isCapsule: true)
+                VStack(spacing: 2.5) {
+                    Image(systemName: vm.playMode.iconName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(modeHighlighted ? accentColor : subInkColor)
+                    Circle()
+                        .fill(accentColor)
+                        .frame(width: 3, height: 3)
+                        .opacity(modeHighlighted ? 1.0 : 0.0)
+                }
+                .frame(width: 36, height: ChimmoAffordance.minHitTarget)
+                .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-            .frame(minWidth: 38, minHeight: ChimmoAffordance.minHitTarget)
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
             .accessibilityLabel(String(localized: "player_cycle_mode_vo", defaultValue: "切换播放模式"))
             .accessibilityValue(vm.playMode.title)
+            .accessibilityAddTraits(modeHighlighted ? .isSelected : [])
 
             Button {
                 vm.playPreviousTrack()
                 scheduleHUDAutoHide()
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(theme.primaryInk)
-                    .frame(width: 36, height: 36)
-                    .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: false, isCapsule: true)
+                    .font(.system(size: 16.5, weight: .semibold))
+                    .foregroundStyle(inkColor)
+                    .frame(width: 40, height: ChimmoAffordance.minHitTarget)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-            .frame(minWidth: 40, minHeight: ChimmoAffordance.minHitTarget)
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
             .accessibilityLabel(String(localized: "action_prev_track", defaultValue: "上一首"))
 
             Button {
@@ -868,14 +892,13 @@ public struct TidestoneFullScreenView: View {
                 scheduleHUDAutoHide()
             } label: {
                 Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(theme.contrastInkOnAccent)
-                    .offset(x: isPlaying ? 0 : 0.8)
-                    .frame(width: 40, height: 40)
-                    .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: true, isCapsule: true)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(accentColor)
+                    .offset(x: isPlaying ? 0 : 1.0)
+                    .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.1))
-            .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
             .accessibilityLabel(isPlaying
                                 ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
                                 : String(localized: "action_play_sound", defaultValue: "开始播放"))
@@ -885,102 +908,165 @@ public struct TidestoneFullScreenView: View {
                 scheduleHUDAutoHide()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(theme.primaryInk)
-                    .frame(width: 36, height: 36)
-                    .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: false, isCapsule: true)
+                    .font(.system(size: 16.5, weight: .semibold))
+                    .foregroundStyle(inkColor)
+                    .frame(width: 40, height: ChimmoAffordance.minHitTarget)
+                    .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-            .frame(minWidth: 40, minHeight: ChimmoAffordance.minHitTarget)
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
             .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
         }
 
-        return VStack(spacing: 10) {
+        let weatherStripItems = ForEach(AcousticWashKind.allCases) { kind in
+            let isLive = vm.isWeatherWashActivelyPlaying(kind)
+            let weatherTint = isOLEDAmber ? amberAccent : theme.weatherAccent(for: kind)
+
+            Button {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.82)) {
+                    vm.toggleWashKind(kind)
+                }
+                scheduleHUDAutoHide()
+            } label: {
+                VStack(spacing: 2.5) {
+                    Image(systemName: kind.iconName)
+                        .font(.system(size: 12.5, weight: isLive ? .semibold : .medium))
+                        .foregroundStyle(isLive ? (isOLEDAmber ? Color(hex: 0x0A0704) : theme.contrastInkOnAccent) : subInkColor)
+                        .frame(height: 15)
+
+                    Text(kind.title)
+                        .font(ChimmoTypography.controlFixed(size: 10.5, weight: isLive ? .bold : .medium))
+                        .foregroundStyle(isLive ? (isOLEDAmber ? Color(hex: 0x0A0704) : theme.contrastInkOnAccent) : subInkColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                .padding(.horizontal, stackedAX ? 10 : 2)
+                .frame(maxWidth: stackedAX ? nil : .infinity)
+                .frame(minHeight: 38)
+                .background {
+                    if isLive {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(weatherTint)
+                            .shadow(color: weatherTint.opacity(dark ? 0.30 : 0.22), radius: 5, y: 2)
+                            .matchedGeometryEffect(id: "fsActiveWeather", in: fsWeatherNamespace)
+                    }
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            }
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
+            .accessibilityLabel("\(String(localized: "player_ambient_layer_label", defaultValue: "自然声景"))：\(kind.title)")
+            .accessibilityValue(isLive
+                                ? String(localized: "state_playing", defaultValue: "正在播放")
+                                : String(localized: "state_off", defaultValue: "已关闭"))
+            .accessibilityAddTraits(isLive ? .isSelected : [])
+        }
+
+        let recessedWeatherTray = Group {
             if stackedAX {
-                VStack(alignment: .leading, spacing: 8) {
-                    trackTitlePill
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 4) {
+                        weatherStripItems
+                    }
+                }
+            } else {
+                HStack(spacing: 2) {
+                    weatherStripItems
+                }
+            }
+        }
+        .padding(3)
+        .background {
+            trayShape
+                .fill(
+                    isOLEDAmber
+                        ? Color(hex: 0x160F08)
+                        : theme.insetStageSurface.opacity(highClarity ? 0.90 : (dark ? 0.56 : 0.64))
+                )
+                .overlay(
+                    trayShape.strokeBorder(
+                        isOLEDAmber
+                            ? amberAccent.opacity(0.22)
+                            : (dark ? Color.white.opacity(0.08) : Color(hex: 0x216E61).opacity(0.10)),
+                        lineWidth: 0.65
+                    )
+                )
+        }
+
+        let musicLayerToggleButton = Button {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.24, dampingFraction: 0.82)) {
+                vm.toggleMusicTrack()
+            }
+            scheduleHUDAutoHide()
+        } label: {
+            Image(systemName: musicOn ? "music.note" : "speaker.slash")
+                .font(.system(size: 13.5, weight: .semibold))
+                .foregroundStyle(musicOn ? accentColor : subInkColor.opacity(0.80))
+                .frame(width: 40, height: 44)
+                .background {
+                    trayShape
+                        .fill(
+                            isOLEDAmber
+                                ? Color(hex: 0x160F08)
+                                : theme.insetStageSurface.opacity(highClarity ? 0.90 : (dark ? 0.56 : 0.64))
+                        )
+                        .overlay(
+                            trayShape.strokeBorder(
+                                musicOn
+                                    ? accentColor.opacity(0.38)
+                                    : (isOLEDAmber ? amberAccent.opacity(0.20) : theme.divider.opacity(0.55)),
+                                lineWidth: 0.7
+                            )
+                        )
+                }
+        }
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
+        .accessibilityLabel(String(localized: "trio_music_toggle_vo", defaultValue: "开启或关闭轻音乐声道"))
+        .accessibilityValue(musicOn
+                            ? String(localized: "player_music_layer_on", defaultValue: "轻音乐已开")
+                            : String(localized: "player_music_layer_off", defaultValue: "轻音乐已关"))
+        .accessibilityAddTraits(musicOn ? .isSelected : [])
+
+        return VStack(spacing: 8) {
+            if stackedAX {
+                VStack(alignment: .leading, spacing: 6) {
+                    trackTitleButton
                     transportCluster
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                HStack(spacing: 8) {
-                    trackTitlePill
+                HStack(spacing: 6) {
+                    trackTitleButton
                     Spacer(minLength: 4)
                     transportCluster
                 }
             }
 
             Rectangle()
-                .fill(theme.divider.opacity(0.55))
+                .fill(isOLEDAmber ? amberAccent.opacity(0.18) : theme.divider.opacity(0.45))
                 .frame(height: 0.5)
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 7) {
-                    ForEach(AcousticWashKind.allCases) { kind in
-                        let isLive = vm.isWeatherWashActivelyPlaying(kind)
-                        let weatherTint = theme.weatherAccent(for: kind)
-                        Button {
-                            vm.toggleWashKind(kind)
-                            scheduleHUDAutoHide()
-                        } label: {
-                            HStack(spacing: 4) {
-                                Image(systemName: kind.iconName)
-                                    .font(.caption2.weight(.semibold))
-                                Text(kind.title)
-                                    .font(ChimmoTypography.controlFixed(size: 11.5, weight: isLive ? .bold : .semibold))
-                            }
-                            .foregroundStyle(isLive ? theme.contrastInkOnAccent : theme.primaryInk)
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 32)
-                            .chimmoTactileKeycap(palette: theme, tint: weatherTint, isSelected: isLive, isCapsule: true)
-                        }
-                        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                        .accessibilityAddTraits(isLive ? .isSelected : [])
-                    }
-
-                    Button {
-                        vm.toggleMusicTrack()
-                        scheduleHUDAutoHide()
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: musicOn ? "music.note" : "speaker.slash.fill")
-                                .font(.caption2.weight(.bold))
-                            Text(musicOn
-                                 ? String(localized: "player_music_layer_on", defaultValue: "轻音乐已开")
-                                 : String(localized: "player_music_layer_off", defaultValue: "轻音乐已关"))
-                                .font(ChimmoTypography.controlFixed(size: 11.5, weight: .semibold))
-                        }
-                        .foregroundStyle(musicOn ? theme.contrastInkOnAccent : theme.primaryInk)
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 32)
-                        .chimmoTactileKeycap(palette: theme, tint: seaAccent, isSelected: musicOn, isCapsule: true)
-                    }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                    .accessibilityLabel(String(localized: "trio_music_toggle_vo", defaultValue: "开启或关闭轻音乐声道"))
-                    .accessibilityAddTraits(musicOn ? .isSelected : [])
-                }
-                .padding(.horizontal, 2)
-                .padding(.vertical, 2)
+            HStack(spacing: 6) {
+                recessedWeatherTray
+                musicLayerToggleButton
             }
         }
         .padding(.horizontal, 14)
-        .padding(.vertical, 11)
+        .padding(.vertical, 10)
         .frame(maxWidth: dockMaxWidth)
         .background {
             if isOLEDAmber {
                 dockShape
                     .fill(Color(hex: 0x090603).opacity(0.95))
                     .overlay(
-                        dockShape.strokeBorder(Color(hex: 0xE89B38).opacity(0.28), lineWidth: 1.0)
+                        dockShape.strokeBorder(amberAccent.opacity(0.26), lineWidth: 0.9)
                     )
-            } else if reduceTransparency || increased {
+            } else if highClarity {
                 dockShape
                     .fill(theme.cardSurface.opacity(0.98))
                     .shadow(color: Color.black.opacity(dark ? 0.36 : 0.10), radius: 14, y: 4)
                     .overlay(
                         dockShape.strokeBorder(
-                            increased ? theme.primaryInk.opacity(0.50) : seaAccent.opacity(0.28),
-                            lineWidth: increased ? 1.4 : 1.0
+                            increased ? theme.primaryInk.opacity(0.50) : seaAccent.opacity(0.26),
+                            lineWidth: increased ? 1.4 : 0.9
                         )
                     )
             } else {
@@ -990,36 +1076,26 @@ public struct TidestoneFullScreenView: View {
                         dockShape.fill(
                             LinearGradient(
                                 stops: [
-                                    .init(color: theme.cardSurface.opacity(dark ? 0.56 : 0.68), location: 0.0),
-                                    .init(color: theme.cardSurface.opacity(dark ? 0.44 : 0.54), location: 1.0)
+                                    .init(color: theme.cardSurface.opacity(dark ? 0.52 : 0.66), location: 0.0),
+                                    .init(color: theme.cardSurface.opacity(dark ? 0.42 : 0.52), location: 1.0)
                                 ],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
                         )
                     )
-                    .shadow(color: Color.black.opacity(dark ? 0.40 : 0.08), radius: 4, x: 0, y: 2)
-                    .shadow(color: Color.black.opacity(dark ? 0.36 : 0.11), radius: 18, x: 0, y: 8)
-                    .overlay(
-                        dockShape
-                            .inset(by: 0.7)
-                            .strokeBorder(
-                                LinearGradient(
-                                    stops: [
-                                        .init(color: Color.white.opacity(dark ? 0.24 : 0.88), location: 0.0),
-                                        .init(color: Color.white.opacity(dark ? 0.06 : 0.24), location: 0.38),
-                                        .init(color: Color.clear, location: 0.72)
-                                    ],
-                                    startPoint: .top,
-                                    endPoint: .bottom
-                                ),
-                                lineWidth: 1.0
-                            )
-                    )
+                    .shadow(color: Color.black.opacity(dark ? 0.36 : 0.09), radius: 16, x: 0, y: 7)
                     .overlay(
                         dockShape.strokeBorder(
-                            seaAccent.opacity(dark ? 0.28 : 0.22),
-                            lineWidth: 0.9
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(dark ? 0.22 : 0.84),
+                                    seaAccent.opacity(dark ? 0.24 : 0.18)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 0.8
                         )
                     )
             }

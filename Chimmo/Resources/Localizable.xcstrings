@@ -4047,6 +4047,23 @@
         }
       }
     },
+    "lib_personal_shelf_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorites & Recent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "常听与收藏"
+          }
+        }
+      }
+    },
     "lib_playing_preset_fmt": {
       "extractionState": "manual",
       "localizations": {
@@ -5373,6 +5390,23 @@
         }
       }
     },
+    "player_more_menu_vo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More Sanctuary Tools"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多静观工具"
+          }
+        }
+      }
+    },
     "player_music_layer_off": {
       "extractionState": "manual",
       "localizations": {
@@ -5403,6 +5437,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "轻音乐已开"
+          }
+        }
+      }
+    },
+    "player_night_lamp_menu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night Lamp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜间暗屏"
           }
         }
       }

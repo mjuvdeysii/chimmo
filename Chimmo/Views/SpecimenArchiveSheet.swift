@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// Full 40-piece Complete Chamber Repertoire View (Tab 2 Navigation Destination):
-/// Benchmarked to Apple Music Classical x (Not Boring) Weather x Things 3 —
-/// Mint-Celadon porcelain layout, Dual-Voice humanist typography, 2.5D tactile action & filter keycaps,
-/// and unified 1-tap play/pause preserving the listener's active natural soundscape.
+/// Editorial Apple Music Classical porcelain gallery with whisper-clean filter ribbons,
+/// one unified grouped tracklist container with 0.5pt inset hairline dividers,
+/// luminous active row tint + live equalizer bars, and borderless favorite controls.
 public struct SpecimenArchiveSheet: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
@@ -12,6 +12,8 @@ public struct SpecimenArchiveSheet: View {
     @State private var selectedEra: EraFilter
     @State private var selectedVoice: MelodyVoice?
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
 
     public enum EraFilter: String, CaseIterable, Identifiable {
         case all
@@ -33,6 +35,23 @@ public struct SpecimenArchiveSheet: View {
         self.palette = palette
         _selectedEra = State(initialValue: initialEra)
         _selectedVoice = State(initialValue: initialVoice)
+    }
+
+    private var isIncreasedContrast: Bool {
+        contrast == .increased
+    }
+
+    private var containerRimColor: Color {
+        if isIncreasedContrast {
+            return palette.celadonAccent.opacity(palette.isNight ? 0.56 : 0.44)
+        }
+        return palette.isNight
+            ? palette.celadonAccent.opacity(0.18)
+            : Color(hex: 0x216E61).opacity(0.11)
+    }
+
+    private var containerRimWidth: CGFloat {
+        isIncreasedContrast ? 1.5 : (reduceTransparency ? 1.0 : 0.65)
     }
 
     private var filteredSpecimens: [MelodyDocument] {
@@ -66,20 +85,21 @@ public struct SpecimenArchiveSheet: View {
 
     public var body: some View {
         let accent = palette.celadonAccent
+        let specimens = filteredSpecimens
 
         ZStack {
             AmbientPaperBackdrop(palette: palette, tint: accent, weatherWash: vm.washKind)
 
             ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 14) {
                     repertoireActionBar(accent: accent)
 
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 2) {
                         categoryFilterRibbon(accent: accent)
                         instrumentFilterRibbon(accent: accent)
                     }
 
-                    if filteredSpecimens.isEmpty {
+                    if specimens.isEmpty {
                         Text(selectedEra == .favorites
                              ? String(localized: "picker_fav_empty", defaultValue: "轻点曲目右侧心形按钮，即可将常听曲目收入此处。")
                              : String(localized: "archive_empty_search", defaultValue: "没有匹配该关键词的曲目范例"))
@@ -87,12 +107,27 @@ public struct SpecimenArchiveSheet: View {
                             .lineSpacing(ChimmoTypography.bodyLineSpacing)
                             .foregroundStyle(palette.secondaryInk)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 24)
-                    } else {
-                        LazyVStack(spacing: 9) {
-                            ForEach(filteredSpecimens) { doc in
-                                specimenRow(doc, accent: accent)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 22)
+                            .background {
+                                editorialGalleryContainer(cornerRadius: 20)
                             }
+                    } else {
+                        let groupShape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        LazyVStack(spacing: 0) {
+                            ForEach(Array(specimens.enumerated()), id: \.element.id) { index, doc in
+                                specimenRow(doc, accent: accent)
+                                if index < specimens.count - 1 {
+                                    Rectangle()
+                                        .fill(palette.divider)
+                                        .frame(height: 0.5)
+                                        .padding(.leading, 62)
+                                }
+                            }
+                        }
+                        .clipShape(groupShape)
+                        .background {
+                            editorialGalleryContainer(cornerRadius: 20)
                         }
                     }
                 }
@@ -136,9 +171,14 @@ public struct SpecimenArchiveSheet: View {
             .padding(.horizontal, 14)
             .frame(maxWidth: type.isAccessibilitySize ? nil : .infinity)
             .frame(minHeight: 42)
-            .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: true, isCapsule: true)
+            .background {
+                Capsule()
+                    .fill(accent)
+                    .shadow(color: accent.opacity(palette.isNight ? 0.28 : 0.18), radius: 7, y: 2.5)
+            }
+            .contentShape(Capsule())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.1))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
         .frame(minHeight: ChimmoAffordance.minHitTarget)
 
         let shuffleBtn = Button {
@@ -150,19 +190,22 @@ public struct SpecimenArchiveSheet: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "shuffle")
-                    .font(.caption.weight(.bold))
+                    .font(.caption.weight(.semibold))
                     .foregroundStyle(accent)
                 Text(String(localized: "player_shuffle_all", defaultValue: "随机播放"))
-                    .font(ChimmoTypography.control(.caption, weight: .bold))
+                    .font(ChimmoTypography.control(.caption, weight: .semibold))
                     .foregroundStyle(palette.primaryInk)
                     .lineLimit(1)
             }
             .padding(.horizontal, 14)
             .frame(maxWidth: type.isAccessibilitySize ? nil : .infinity)
             .frame(minHeight: 42)
-            .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: false, isCapsule: true)
+            .background {
+                whisperTranslucentCapsule
+            }
+            .contentShape(Capsule())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.1))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
         .frame(minHeight: ChimmoAffordance.minHitTarget)
 
         let modePill = Button {
@@ -172,17 +215,24 @@ public struct SpecimenArchiveSheet: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: vm.playMode.iconName)
-                    .font(.caption.weight(.bold))
+                    .font(.caption.weight(.semibold))
                 Text(vm.playMode.title)
-                    .font(ChimmoTypography.controlFixed(size: 11.5, weight: .bold))
+                    .font(ChimmoTypography.controlFixed(size: 11.5, weight: .semibold))
                     .lineLimit(1)
             }
             .foregroundStyle(modeHighlighted ? palette.contrastInkOnAccent : palette.primaryInk)
             .padding(.horizontal, 12)
             .frame(minHeight: 42)
-            .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: modeHighlighted, isCapsule: true)
+            .background {
+                if modeHighlighted {
+                    Capsule().fill(accent)
+                } else {
+                    whisperTranslucentCapsule
+                }
+            }
+            .contentShape(Capsule())
         }
-        .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
+        .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
         .frame(minHeight: ChimmoAffordance.minHitTarget)
         .accessibilityLabel(String(localized: "player_cycle_mode_vo", defaultValue: "切换播放模式"))
         .accessibilityValue(vm.playMode.title)
@@ -222,7 +272,7 @@ public struct SpecimenArchiveSheet: View {
             (.original, String(localized: "archive_cat_original", defaultValue: "原创青瓷"))
         ]
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 ForEach(categories, id: \.filter) { cat in
                     let active = (selectedEra == cat.filter)
                     let count = eraCount(for: cat.filter)
@@ -237,25 +287,31 @@ public struct SpecimenArchiveSheet: View {
                     } label: {
                         HStack(spacing: 4) {
                             Text(cat.title)
-                                .font(ChimmoTypography.controlFixed(size: 12.5, weight: active ? .bold : .semibold))
+                                .font(ChimmoTypography.controlFixed(size: 12.5, weight: active ? .bold : .medium))
                             if cat.filter != .all && count > 0 {
                                 Text("\(count)")
-                                    .font(ChimmoTypography.metricFixed(size: 11, weight: .bold))
-                                    .opacity(active ? 0.92 : 0.65)
+                                    .font(ChimmoTypography.metricFixed(size: 11, weight: .semibold))
+                                    .opacity(active ? 0.90 : 0.62)
                             }
                         }
-                        .foregroundStyle(active ? palette.contrastInkOnAccent : palette.primaryInk)
-                        .padding(.horizontal, 13)
-                        .frame(minHeight: 36)
-                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: active, isCapsule: true)
+                        .foregroundStyle(
+                            active
+                                ? palette.contrastInkOnAccent
+                                : (isIncreasedContrast ? palette.primaryInk : palette.secondaryInk)
+                        )
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background {
+                            whisperFilterCapsule(isActive: active, accent: accent)
+                        }
+                        .contentShape(Capsule())
                     }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                     .frame(minHeight: ChimmoAffordance.minHitTarget)
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-            .padding(.horizontal, 2)
-            .padding(.vertical, 2)
+            .padding(.horizontal, 1)
         }
     }
 
@@ -279,20 +335,27 @@ public struct SpecimenArchiveSheet: View {
     private func instrumentFilterRibbon(accent: Color) -> some View {
         let allSelected = (selectedVoice == nil)
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 Button {
                     withAnimation(.easeInOut(duration: 0.18)) {
                         selectedVoice = nil
                     }
                 } label: {
                     Text(String(localized: "archive_all_instruments", defaultValue: "全部乐器"))
-                        .font(ChimmoTypography.controlFixed(size: 12, weight: allSelected ? .bold : .semibold))
-                        .foregroundStyle(allSelected ? palette.contrastInkOnAccent : palette.primaryInk)
+                        .font(ChimmoTypography.controlFixed(size: 12, weight: allSelected ? .bold : .medium))
+                        .foregroundStyle(
+                            allSelected
+                                ? palette.contrastInkOnAccent
+                                : (isIncreasedContrast ? palette.primaryInk : palette.secondaryInk)
+                        )
                         .padding(.horizontal, 12)
-                        .frame(minHeight: 33)
-                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: allSelected, isCapsule: true)
+                        .frame(minHeight: 32)
+                        .background {
+                            whisperFilterCapsule(isActive: allSelected, accent: accent)
+                        }
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.85))
+                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                 .frame(minHeight: ChimmoAffordance.minHitTarget)
                 .accessibilityAddTraits(allSelected ? .isSelected : [])
 
@@ -306,27 +369,33 @@ public struct SpecimenArchiveSheet: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: voice.iconName)
-                                .font(.system(size: 11, weight: .bold))
+                                .font(.system(size: 11, weight: .semibold))
                             Text(voice.label)
-                                .font(ChimmoTypography.controlFixed(size: 12, weight: active ? .bold : .semibold))
+                                .font(ChimmoTypography.controlFixed(size: 12, weight: active ? .bold : .medium))
                             if count > 0 {
                                 Text("\(count)")
-                                    .font(ChimmoTypography.metricFixed(size: 10.5, weight: .bold))
-                                    .opacity(active ? 0.92 : 0.65)
+                                    .font(ChimmoTypography.metricFixed(size: 10.5, weight: .semibold))
+                                    .opacity(active ? 0.90 : 0.62)
                             }
                         }
-                        .foregroundStyle(active ? palette.contrastInkOnAccent : palette.primaryInk)
+                        .foregroundStyle(
+                            active
+                                ? palette.contrastInkOnAccent
+                                : (isIncreasedContrast ? palette.primaryInk : palette.secondaryInk)
+                        )
                         .padding(.horizontal, 12)
-                        .frame(minHeight: 33)
-                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: active, isCapsule: true)
+                        .frame(minHeight: 32)
+                        .background {
+                            whisperFilterCapsule(isActive: active, accent: accent)
+                        }
+                        .contentShape(Capsule())
                     }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.85))
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                     .frame(minHeight: ChimmoAffordance.minHitTarget)
                     .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-            .padding(.horizontal, 2)
-            .padding(.vertical, 1)
+            .padding(.horizontal, 1)
         }
     }
 
@@ -337,48 +406,47 @@ public struct SpecimenArchiveSheet: View {
         let modeColor = doc.scaleMode.skyAuroraColor(isNight: palette.isNight)
         let voiceLabel = doc.preferredVoice?.label ?? String(localized: "voice_piano", defaultValue: "毛毡钢琴")
 
-        return HStack(alignment: .center, spacing: 8) {
+        return HStack(alignment: .center, spacing: 4) {
             Button {
                 vm.toggleTrackPlayPause(doc)
             } label: {
                 HStack(alignment: .center, spacing: 12) {
                     ZStack {
                         Circle()
-                            .fill(isCurrent ? accent : modeColor.opacity(palette.isNight ? 0.22 : 0.12))
+                            .fill(isCurrent ? accent : modeColor.opacity(palette.isNight ? 0.18 : 0.10))
                             .frame(width: 36, height: 36)
-                        Image(systemName: isPlayingThis ? "pause.fill" : "play.fill")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(isCurrent ? palette.contrastInkOnAccent : modeColor)
-                            .offset(x: isPlayingThis ? 0 : 0.6)
+                        if isPlayingThis {
+                            ChimmoLiveEqualizerBars(
+                                isPlaying: true,
+                                color: palette.contrastInkOnAccent,
+                                barWidth: 2.3,
+                                maxHeight: 12
+                            )
+                        } else {
+                            Image(systemName: "play.fill")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(isCurrent ? palette.contrastInkOnAccent : modeColor)
+                                .offset(x: 0.7)
+                        }
                     }
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .center, spacing: 6) {
-                            if isPlayingThis {
-                                ChimmoLiveEqualizerBars(
-                                    isPlaying: true,
-                                    color: accent,
-                                    barWidth: 2.3,
-                                    maxHeight: 11.5
-                                )
-                            }
-                            Text(doc.title)
-                                .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
-                                .foregroundStyle(isCurrent ? accent : palette.primaryInk)
-                                .lineLimit(type.isAccessibilitySize ? 3 : 1)
-                                .multilineTextAlignment(.leading)
-                        }
+                    VStack(alignment: .leading, spacing: 3.5) {
+                        Text(doc.title)
+                            .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
+                            .foregroundStyle(isCurrent ? accent : palette.primaryInk)
+                            .lineLimit(type.isAccessibilitySize ? 3 : 1)
+                            .multilineTextAlignment(.leading)
 
                         HStack(spacing: 5) {
                             Text("\(voiceLabel) · \(doc.formattedDurationLabel)")
                                 .font(ChimmoTypography.metricFixed(size: 11, weight: .semibold))
-                                .foregroundStyle(accent)
+                                .foregroundStyle(isCurrent ? accent : palette.secondaryInk)
                             Text("·")
                                 .font(.caption2)
-                                .foregroundStyle(palette.secondaryInk.opacity(0.5))
+                                .foregroundStyle(palette.secondaryInk.opacity(0.45))
                             Text(doc.composerInsight?.isEmpty == false ? (doc.composerInsight ?? doc.subtitle) : doc.subtitle)
                                 .font(ChimmoTypography.caption(.caption))
-                                .foregroundStyle(palette.secondaryInk)
+                                .foregroundStyle(palette.secondaryInk.opacity(0.86))
                                 .lineLimit(type.isAccessibilitySize ? 3 : 1)
                                 .multilineTextAlignment(.leading)
                         }
@@ -389,18 +457,19 @@ public struct SpecimenArchiveSheet: View {
                     if !type.isAccessibilitySize {
                         MiniMelodySparkline(
                             points: doc.sparklinePoints,
-                            color: isCurrent ? accent : palette.secondaryInk.opacity(0.42),
+                            color: isCurrent ? accent : palette.secondaryInk.opacity(0.36),
                             isPlaying: isPlayingThis
                         )
-                        .frame(width: 34, height: 18)
+                        .frame(width: 30, height: 16)
                     }
                 }
-                .padding(.leading, 12)
+                .padding(.leading, 14)
+                .padding(.trailing, 4)
                 .padding(.vertical, 12)
                 .frame(minHeight: 58)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
             .accessibilityLabel("\(doc.title)，\(voiceLabel)，\(doc.formattedDurationLabel)")
             .accessibilityValue(
                 isPlayingThis
@@ -415,20 +484,88 @@ public struct SpecimenArchiveSheet: View {
                     if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
                 } label: {
                     Image(systemName: isFav ? "heart.fill" : "heart")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk)
-                        .frame(width: 36, height: 36)
-                        .chimmoTactileKeycap(palette: palette, tint: isFav ? palette.homeAnchor : accent, isSelected: false, isCapsule: true)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk.opacity(0.52))
+                        .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-                .padding(.trailing, 10)
-                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+                .padding(.trailing, 4)
                 .accessibilityLabel(isFav
                                     ? String(localized: "archive_unfav_vo", defaultValue: "取消收藏该乐曲")
                                     : String(localized: "archive_fav_vo", defaultValue: "收藏该乐曲"))
+                .accessibilityAddTraits(isFav ? .isSelected : [])
             }
         }
-        .chimmoAtelierCard(palette: palette, radius: 16, tint: isCurrent ? accent : nil)
+        .background(
+            isCurrent
+                ? accent.opacity(palette.isNight ? 0.14 : 0.065)
+                : Color.clear
+        )
+    }
+
+    // MARK: - Editorial Porcelain & Whisper Pill Helpers
+
+    private var whisperTranslucentCapsule: some View {
+        Capsule()
+            .fill(
+                reduceTransparency
+                    ? palette.cardSurface
+                    : palette.cardSurface.opacity(palette.isNight ? 0.72 : 0.82)
+            )
+            .overlay {
+                Capsule()
+                    .strokeBorder(containerRimColor, lineWidth: containerRimWidth)
+            }
+    }
+
+    @ViewBuilder
+    private func whisperFilterCapsule(isActive: Bool, accent: Color) -> some View {
+        if isActive {
+            Capsule()
+                .fill(accent)
+        } else {
+            Capsule()
+                .fill(
+                    reduceTransparency
+                        ? palette.insetStageSurface
+                        : palette.insetStageSurface.opacity(palette.isNight ? 0.50 : 0.60)
+                )
+                .overlay {
+                    if isIncreasedContrast {
+                        Capsule()
+                            .strokeBorder(palette.primaryInk.opacity(0.32), lineWidth: 1.0)
+                    }
+                }
+        }
+    }
+
+    private func editorialGalleryContainer(cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return shape
+            .fill(palette.cardSurface)
+            .overlay {
+                if !reduceTransparency {
+                    shape.fill(
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color.white.opacity(palette.isNight ? 0.04 : 0.52), location: 0.0),
+                                .init(color: Color.clear, location: 0.36)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                }
+            }
+            .overlay {
+                shape.strokeBorder(containerRimColor, lineWidth: containerRimWidth)
+            }
+            .shadow(
+                color: palette.elevationShadow(dayOpacity: 0.045, nightOpacity: 0.26),
+                radius: 10,
+                y: 3.5
+            )
     }
 }
 
@@ -440,12 +577,31 @@ public struct ChamberMusicPickerSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
     @State private var searchText: String = ""
     @State private var selectedEra: SpecimenArchiveSheet.EraFilter = .all
 
     public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
         self.vm = vm
         self.palette = palette
+    }
+
+    private var isIncreasedContrast: Bool {
+        contrast == .increased
+    }
+
+    private var containerRimColor: Color {
+        if isIncreasedContrast {
+            return palette.celadonAccent.opacity(palette.isNight ? 0.56 : 0.44)
+        }
+        return palette.isNight
+            ? palette.celadonAccent.opacity(0.18)
+            : Color(hex: 0x216E61).opacity(0.11)
+    }
+
+    private var containerRimWidth: CGFloat {
+        isIncreasedContrast ? 1.5 : (reduceTransparency ? 1.0 : 0.65)
     }
 
     private var filteredWorks: [MelodyDocument] {
@@ -480,6 +636,7 @@ public struct ChamberMusicPickerSheet: View {
         let isPlaying = vm.isAnyAudioPlaying
         let modeHighlighted = (vm.playMode == .repeatOne || vm.playMode == .shuffle)
         let voiceLabel = currentDoc.preferredVoice?.label ?? String(localized: "voice_piano", defaultValue: "毛毡钢琴")
+        let works = filteredWorks
 
         let statusEyebrow: String = {
             if !musicActive {
@@ -495,33 +652,32 @@ public struct ChamberMusicPickerSheet: View {
                 AmbientPaperBackdrop(palette: palette, tint: accent, weatherWash: vm.washKind)
 
                 ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        // Top Now-Playing Console (Track Info + Symmetric Music On/Off + Transport + Volume)
-                        VStack(alignment: .leading, spacing: 13) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        // Top Now-Playing Console (Track Info + Symmetric Music On/Off + Borderless Transport + Volume)
+                        VStack(alignment: .leading, spacing: 14) {
                             HStack(alignment: .center, spacing: 12) {
                                 ZStack {
                                     Circle()
-                                        .fill(musicActive ? accent.opacity(palette.isNight ? 0.24 : 0.14) : palette.insetStageSurface)
-                                        .frame(width: 42, height: 42)
-                                    Image(systemName: musicActive ? (currentDoc.preferredVoice?.iconName ?? "pianokeys") : "speaker.slash")
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(musicActive ? accent : palette.secondaryInk)
+                                        .fill(musicActive ? accent.opacity(palette.isNight ? 0.22 : 0.12) : palette.insetStageSurface)
+                                        .frame(width: 40, height: 40)
+                                    if musicActive && isPlaying {
+                                        ChimmoLiveEqualizerBars(
+                                            isPlaying: true,
+                                            color: accent,
+                                            barWidth: 2.3,
+                                            maxHeight: 13
+                                        )
+                                    } else {
+                                        Image(systemName: musicActive ? (currentDoc.preferredVoice?.iconName ?? "pianokeys") : "speaker.slash")
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(musicActive ? accent : palette.secondaryInk)
+                                    }
                                 }
 
                                 VStack(alignment: .leading, spacing: 3) {
-                                    HStack(alignment: .center, spacing: 6) {
-                                        if musicActive && isPlaying {
-                                            ChimmoLiveEqualizerBars(
-                                                isPlaying: true,
-                                                color: accent,
-                                                barWidth: 2.2,
-                                                maxHeight: 10.5
-                                            )
-                                        }
-                                        Text(statusEyebrow)
-                                            .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
-                                            .foregroundStyle(musicActive && isPlaying ? accent : palette.secondaryInk)
-                                    }
+                                    Text(statusEyebrow)
+                                        .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
+                                        .foregroundStyle(musicActive && isPlaying ? accent : palette.secondaryInk)
                                     Text(musicActive
                                          ? currentDoc.title
                                          : String(localized: "picker_mute_music", defaultValue: "仅听自然白噪音（关闭琴音）"))
@@ -546,39 +702,52 @@ public struct ChamberMusicPickerSheet: View {
                                 } label: {
                                     HStack(spacing: 4) {
                                         Image(systemName: musicActive ? "music.note" : "speaker.slash.fill")
-                                            .font(.system(size: 10.5, weight: .bold))
+                                            .font(.system(size: 10.5, weight: .semibold))
                                         Text(musicActive
                                              ? String(localized: "player_music_layer_on", defaultValue: "轻音乐已开")
                                              : String(localized: "player_music_layer_off", defaultValue: "轻音乐已关"))
-                                            .font(ChimmoTypography.controlFixed(size: 11, weight: .bold))
+                                            .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
                                             .lineLimit(1)
                                     }
-                                    .foregroundStyle(musicActive ? palette.contrastInkOnAccent : palette.primaryInk)
+                                    .foregroundStyle(musicActive ? palette.contrastInkOnAccent : palette.secondaryInk)
                                     .padding(.horizontal, 10)
-                                    .frame(minHeight: 34)
-                                    .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: musicActive, isCapsule: true)
+                                    .frame(minHeight: 32)
+                                    .background {
+                                        if musicActive {
+                                            Capsule().fill(accent)
+                                        } else {
+                                            Capsule()
+                                                .fill(palette.insetStageSurface.opacity(palette.isNight ? 0.65 : 0.80))
+                                        }
+                                    }
+                                    .contentShape(Capsule())
                                 }
-                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                                 .frame(minHeight: ChimmoAffordance.minHitTarget)
                                 .accessibilityLabel(String(localized: "trio_music_toggle_vo", defaultValue: "开启或关闭轻音乐声道"))
                                 .accessibilityAddTraits(musicActive ? .isSelected : [])
                             }
 
-                            // Unified Music Transport Bar
-                            HStack(spacing: 8) {
+                            // Calm Borderless Apple-Music Transport Bar (`PlayMode / Prev / Play-Pause / Next / Favorite`)
+                            HStack(spacing: 6) {
                                 Button {
                                     vm.cyclePlayMode()
                                 } label: {
-                                    Image(systemName: vm.playMode.iconName)
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(modeHighlighted ? palette.contrastInkOnAccent : palette.primaryInk)
-                                        .frame(width: 36, height: 36)
-                                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: modeHighlighted, isCapsule: true)
+                                    VStack(spacing: 3) {
+                                        Image(systemName: vm.playMode.iconName)
+                                            .font(.system(size: 15, weight: .semibold))
+                                            .foregroundStyle(modeHighlighted ? accent : palette.secondaryInk)
+                                        Circle()
+                                            .fill(modeHighlighted ? accent : Color.clear)
+                                            .frame(width: 3.5, height: 3.5)
+                                    }
+                                    .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                                    .contentShape(Rectangle())
                                 }
                                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-                                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                                 .accessibilityLabel(String(localized: "player_cycle_mode_vo", defaultValue: "切换播放模式"))
                                 .accessibilityValue(vm.playMode.title)
+                                .accessibilityAddTraits(modeHighlighted ? .isSelected : [])
 
                                 Spacer(minLength: 2)
 
@@ -586,26 +755,30 @@ public struct ChamberMusicPickerSheet: View {
                                     vm.playPreviousTrack()
                                 } label: {
                                     Image(systemName: "backward.fill")
-                                        .font(.caption.weight(.bold))
+                                        .font(.system(size: 18, weight: .semibold))
                                         .foregroundStyle(palette.primaryInk)
-                                        .frame(width: 38, height: 38)
-                                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: false, isCapsule: true)
+                                        .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                                 .accessibilityLabel(String(localized: "action_prev_track", defaultValue: "上一首"))
 
                                 Button {
                                     vm.togglePrimaryPlayback()
                                 } label: {
                                     Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                                        .font(.subheadline.weight(.bold))
+                                        .font(.system(size: 18, weight: .bold))
                                         .foregroundStyle(palette.contrastInkOnAccent)
-                                        .offset(x: isPlaying ? 0 : 0.8)
-                                        .frame(width: 44, height: 44)
-                                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: true, isCapsule: true)
+                                        .offset(x: isPlaying ? 0 : 1.0)
+                                        .frame(width: 48, height: 48)
+                                        .background {
+                                            Circle()
+                                                .fill(accent)
+                                                .shadow(color: accent.opacity(palette.isNight ? 0.34 : 0.24), radius: 8, y: 3)
+                                        }
+                                        .contentShape(Circle())
                                 }
-                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.1))
+                                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
                                 .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                                 .accessibilityLabel(isPlaying
                                                     ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
@@ -615,13 +788,12 @@ public struct ChamberMusicPickerSheet: View {
                                     vm.playNextTrack(autoPlay: true)
                                 } label: {
                                     Image(systemName: "forward.fill")
-                                        .font(.caption.weight(.bold))
+                                        .font(.system(size: 18, weight: .semibold))
                                         .foregroundStyle(palette.primaryInk)
-                                        .frame(width: 38, height: 38)
-                                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: false, isCapsule: true)
+                                        .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                                 .accessibilityLabel(String(localized: "action_next_track", defaultValue: "下一首"))
 
                                 Spacer(minLength: 2)
@@ -631,13 +803,12 @@ public struct ChamberMusicPickerSheet: View {
                                     vm.toggleCurrentTrackFavorite()
                                 } label: {
                                     Image(systemName: isFav ? "heart.fill" : "heart")
-                                        .font(.caption.weight(.bold))
+                                        .font(.system(size: 16, weight: .semibold))
                                         .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk)
-                                        .frame(width: 36, height: 36)
-                                        .chimmoTactileKeycap(palette: palette, tint: isFav ? palette.homeAnchor : accent, isSelected: false, isCapsule: true)
+                                        .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-                                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
                                 .accessibilityLabel(String(localized: "player_toggle_fav_vo", defaultValue: "收藏或取消收藏当前曲目"))
                                 .accessibilityAddTraits(isFav ? .isSelected : [])
                             }
@@ -660,24 +831,42 @@ public struct ChamberMusicPickerSheet: View {
                                     .foregroundStyle(accent)
                             }
                         }
-                        .padding(15)
-                        .chimmoAtelierCard(palette: palette, radius: ChimmoRadius.card, tint: accent)
+                        .padding(16)
+                        .background {
+                            pickerGalleryContainer(cornerRadius: 20)
+                        }
 
                         pickerFilterRibbon(accent: accent)
 
-                        if filteredWorks.isEmpty {
+                        if works.isEmpty {
                             Text(selectedEra == .favorites
                                  ? String(localized: "picker_fav_empty", defaultValue: "轻点曲目右侧心形按钮，即可将常听曲目收入此处。")
                                  : String(localized: "archive_empty_search", defaultValue: "没有匹配该关键词的曲目范例"))
                                 .font(ChimmoTypography.body(.subheadline))
                                 .lineSpacing(ChimmoTypography.bodyLineSpacing)
                                 .foregroundStyle(palette.secondaryInk)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 16)
                                 .padding(.vertical, 20)
-                        } else {
-                            LazyVStack(spacing: 8) {
-                                ForEach(filteredWorks) { doc in
-                                    pickerRow(doc, accent: accent)
+                                .background {
+                                    pickerGalleryContainer(cornerRadius: 20)
                                 }
+                        } else {
+                            let groupShape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            LazyVStack(spacing: 0) {
+                                ForEach(Array(works.enumerated()), id: \.element.id) { index, doc in
+                                    pickerRow(doc, accent: accent)
+                                    if index < works.count - 1 {
+                                        Rectangle()
+                                            .fill(palette.divider)
+                                            .frame(height: 0.5)
+                                            .padding(.leading, 62)
+                                    }
+                                }
+                            }
+                            .clipShape(groupShape)
+                            .background {
+                                pickerGalleryContainer(cornerRadius: 20)
                             }
                         }
                     }
@@ -724,7 +913,7 @@ public struct ChamberMusicPickerSheet: View {
             (.original, String(localized: "archive_cat_original", defaultValue: "原创青瓷"))
         ]
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 ForEach(tabs, id: \.filter) { item in
                     let active = (selectedEra == item.filter)
                     let cnt = eraCount(for: item.filter)
@@ -739,24 +928,46 @@ public struct ChamberMusicPickerSheet: View {
                     } label: {
                         HStack(spacing: 4) {
                             Text(item.title)
-                                .font(ChimmoTypography.controlFixed(size: 12.5, weight: active ? .bold : .semibold))
+                                .font(ChimmoTypography.controlFixed(size: 12.5, weight: active ? .bold : .medium))
                             if item.filter != .all && cnt > 0 {
                                 Text("\(cnt)")
-                                    .font(ChimmoTypography.metricFixed(size: 11, weight: .bold))
-                                    .opacity(active ? 0.92 : 0.65)
+                                    .font(ChimmoTypography.metricFixed(size: 11, weight: .semibold))
+                                    .opacity(active ? 0.90 : 0.62)
                             }
                         }
-                        .foregroundStyle(active ? palette.contrastInkOnAccent : palette.primaryInk)
-                        .padding(.horizontal, 13)
-                        .frame(minHeight: 36)
-                        .chimmoTactileKeycap(palette: palette, tint: accent, isSelected: active, isCapsule: true)
+                        .foregroundStyle(
+                            active
+                                ? palette.contrastInkOnAccent
+                                : (isIncreasedContrast ? palette.primaryInk : palette.secondaryInk)
+                        )
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 34)
+                        .background {
+                            if active {
+                                Capsule().fill(accent)
+                            } else {
+                                Capsule()
+                                    .fill(
+                                        reduceTransparency
+                                            ? palette.insetStageSurface
+                                            : palette.insetStageSurface.opacity(palette.isNight ? 0.50 : 0.60)
+                                    )
+                                    .overlay {
+                                        if isIncreasedContrast {
+                                            Capsule()
+                                                .strokeBorder(palette.primaryInk.opacity(0.32), lineWidth: 1.0)
+                                        }
+                                    }
+                            }
+                        }
+                        .contentShape(Capsule())
                     }
-                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
+                    .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                     .frame(minHeight: ChimmoAffordance.minHitTarget)
+                    .accessibilityAddTraits(active ? .isSelected : [])
                 }
             }
-            .padding(.horizontal, 2)
-            .padding(.vertical, 2)
+            .padding(.horizontal, 1)
         }
     }
 
@@ -766,37 +977,36 @@ public struct ChamberMusicPickerSheet: View {
         let isFav = vm.stats.isFavoriteSpecimen(doc.specimenKey)
         let voiceLabel = doc.preferredVoice?.label ?? String(localized: "voice_piano", defaultValue: "毛毡钢琴")
 
-        return HStack(spacing: 8) {
+        return HStack(spacing: 4) {
             Button {
                 vm.toggleTrackPlayPause(doc)
             } label: {
                 HStack(spacing: 12) {
                     ZStack {
                         Circle()
-                            .fill(isCurrent ? accent : accent.opacity(palette.isNight ? 0.20 : 0.11))
+                            .fill(isCurrent ? accent : accent.opacity(palette.isNight ? 0.18 : 0.10))
                             .frame(width: 36, height: 36)
-                        Image(systemName: isPlayingThis ? "pause.fill" : "play.fill")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(isCurrent ? palette.contrastInkOnAccent : accent)
-                            .offset(x: isPlayingThis ? 0 : 0.6)
+                        if isPlayingThis {
+                            ChimmoLiveEqualizerBars(
+                                isPlaying: true,
+                                color: palette.contrastInkOnAccent,
+                                barWidth: 2.3,
+                                maxHeight: 12
+                            )
+                        } else {
+                            Image(systemName: "play.fill")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(isCurrent ? palette.contrastInkOnAccent : accent)
+                                .offset(x: 0.7)
+                        }
                     }
 
-                    VStack(alignment: .leading, spacing: 3.5) {
-                        HStack(alignment: .center, spacing: 6) {
-                            if isPlayingThis {
-                                ChimmoLiveEqualizerBars(
-                                    isPlaying: true,
-                                    color: accent,
-                                    barWidth: 2.3,
-                                    maxHeight: 11.5
-                                )
-                            }
-                            Text(doc.title)
-                                .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
-                                .foregroundStyle(isCurrent ? accent : palette.primaryInk)
-                                .lineLimit(type.isAccessibilitySize ? 2 : 1)
-                                .multilineTextAlignment(.leading)
-                        }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(doc.title)
+                            .font(ChimmoTypography.titleFixed(size: 14.5, weight: isCurrent ? .bold : .semibold))
+                            .foregroundStyle(isCurrent ? accent : palette.primaryInk)
+                            .lineLimit(type.isAccessibilitySize ? 2 : 1)
+                            .multilineTextAlignment(.leading)
 
                         Text("\(voiceLabel) · \(doc.formattedDurationLabel) · \(doc.subtitle)")
                             .font(ChimmoTypography.caption(.caption))
@@ -809,18 +1019,19 @@ public struct ChamberMusicPickerSheet: View {
                     if !type.isAccessibilitySize {
                         MiniMelodySparkline(
                             points: doc.sparklinePoints,
-                            color: isCurrent ? accent : palette.secondaryInk.opacity(0.45),
+                            color: isCurrent ? accent : palette.secondaryInk.opacity(0.36),
                             isPlaying: isPlayingThis
                         )
-                        .frame(width: 36, height: 18)
+                        .frame(width: 32, height: 16)
                     }
                 }
-                .padding(.leading, 12)
+                .padding(.leading, 14)
+                .padding(.trailing, 4)
                 .padding(.vertical, 11)
                 .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
+            .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.7))
             .accessibilityLabel("\(doc.title)，\(voiceLabel)，\(doc.formattedDurationLabel)")
             .accessibilityValue(
                 isPlayingThis
@@ -835,19 +1046,51 @@ public struct ChamberMusicPickerSheet: View {
                     if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
                 } label: {
                     Image(systemName: isFav ? "heart.fill" : "heart")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk)
-                        .frame(width: 36, height: 36)
-                        .chimmoTactileKeycap(palette: palette, tint: isFav ? palette.homeAnchor : accent, isSelected: false, isCapsule: true)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(isFav ? palette.homeAnchor : palette.secondaryInk.opacity(0.52))
+                        .frame(width: ChimmoAffordance.minHitTarget, height: ChimmoAffordance.minHitTarget)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
-                .padding(.trailing, 10)
-                .frame(minWidth: ChimmoAffordance.minHitTarget, minHeight: ChimmoAffordance.minHitTarget)
+                .padding(.trailing, 4)
                 .accessibilityLabel(isFav
                                     ? String(localized: "archive_unfav_vo", defaultValue: "取消收藏该乐曲")
                                     : String(localized: "archive_fav_vo", defaultValue: "收藏该乐曲"))
+                .accessibilityAddTraits(isFav ? .isSelected : [])
             }
         }
-        .chimmoAtelierCard(palette: palette, radius: 16, tint: isCurrent ? accent : nil)
+        .background(
+            isCurrent
+                ? accent.opacity(palette.isNight ? 0.14 : 0.065)
+                : Color.clear
+        )
+    }
+
+    private func pickerGalleryContainer(cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return shape
+            .fill(palette.cardSurface)
+            .overlay {
+                if !reduceTransparency {
+                    shape.fill(
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color.white.opacity(palette.isNight ? 0.04 : 0.52), location: 0.0),
+                                .init(color: Color.clear, location: 0.36)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                }
+            }
+            .overlay {
+                shape.strokeBorder(containerRimColor, lineWidth: containerRimWidth)
+            }
+            .shadow(
+                color: palette.elevationShadow(dayOpacity: 0.045, nightOpacity: 0.26),
+                radius: 10,
+                y: 3.5
+            )
     }
 }

@@ -1590,6 +1590,10 @@
 
         const float PI = 3.14159265;
 
+        vec3 srgbLin(vec3 c) {
+          return pow(max(c, vec3(1e-5)), vec3(2.2));
+        }
+
         mat2 rot2(float a) {
           float c = cos(a);
           float s = sin(a);
@@ -1708,7 +1712,7 @@
           return vec2(d, m);
         }
 
-        /* Volumetric Sculpted Miyazaki / Shinkai Cumulus Field: returns vec3(crispDensity, smoothThickness, crownFrac) */
+        /* Volumetric Sculpted Miyazaki / Shinkai Cumulus & Diagonal Cirrus Field: returns vec3(density, thickness, crown) */
         vec3 sampleCloudVol(vec2 pos, float aspect, float t, vec2 celPos, float storm, float rain, float mist, bool includeCirrus) {
           float v = 1.0 - pos.y;
           float oledGate = (uAmber > 0.5) ? smoothstep(0.14, 0.30, v) : 1.0;
@@ -1721,72 +1725,101 @@
           float overcast = clamp(rain * 0.68 + storm * 0.90 + mist * 0.22, 0.0, 1.0);
           float span = max(aspect + 2.2, 3.6);
           float halfSpan = span * 0.5;
+          vec2 pIso = vec2(pos.x, v);
 
-          /* 3 towering asymmetric Miyazaki cumulus massifs with wide wrap period (zero seams, 100% fractal-carved!) */
-          float x1 = mod(pos.x - (0.12 * aspect + drift * 0.85) + span * 4.0 + halfSpan, span) - halfSpan;
-          float b1Base = exp(-dot(vec2(x1 / 0.40, (v - 0.35) / 0.100), vec2(x1 / 0.40, (v - 0.35) / 0.100)));
-          float b1Peak = exp(-dot(vec2((x1 + 0.08) / 0.23, (v - 0.24) / 0.118), vec2((x1 + 0.08) / 0.23, (v - 0.24) / 0.118)));
-          float b1 = max(b1Base * 0.90, b1Peak * 0.94);
+          /* 2-octave wind-curl domain warp applied BEFORE massif envelopes -> organic billowing Ghibli cumulus, ZERO clay pillows! */
+          vec2 envWarp = vec2(
+            fbm2(pIso * 2.15 - vec2(drift * 1.15, 0.0)) - 0.5,
+            fbm2(pIso * 2.35 + vec2(4.7, 2.3)) - 0.5
+          );
+          vec2 pWarped = pIso + envWarp * vec2(0.24, 0.13);
+          float yW = pWarped.y;
 
-          float x2 = mod(pos.x - (0.86 * aspect + drift * 0.62) + span * 4.0 + halfSpan, span) - halfSpan;
-          float b2Base = exp(-dot(vec2(x2 / 0.46, (v - 0.35) / 0.105), vec2(x2 / 0.46, (v - 0.35) / 0.105)));
-          float b2Peak = exp(-dot(vec2((x2 - 0.06) / 0.26, (v - 0.22) / 0.135), vec2((x2 - 0.06) / 0.26, (v - 0.22) / 0.135)));
-          float b2Spire = exp(-dot(vec2((x2 + 0.18) / 0.19, (v - 0.27) / 0.110), vec2((x2 + 0.18) / 0.19, (v - 0.27) / 0.110)));
-          float b2 = max(max(b2Base * 0.92, b2Peak * 0.98), b2Spire * 0.85);
+          /* 3 organic Miyazaki cumulus massifs evaluated at domain-warped pWarped */
+          float x1 = mod(pWarped.x - (0.14 * aspect + drift * 0.85) + span * 4.0 + halfSpan, span) - halfSpan;
+          float b1Base = exp(-dot(vec2(x1 / 0.37, (yW - 0.365) / 0.090), vec2(x1 / 0.37, (yW - 0.365) / 0.090)));
+          float b1Peak = exp(-dot(vec2((x1 + 0.07) / 0.22, (yW - 0.268) / 0.102), vec2((x1 + 0.07) / 0.22, (yW - 0.268) / 0.102)));
+          float b1Wing = exp(-dot(vec2((x1 - 0.20) / 0.21, (yW - 0.342) / 0.070), vec2((x1 - 0.20) / 0.21, (yW - 0.342) / 0.070)));
+          float b1 = max(max(b1Base * 0.86, b1Peak * 0.94), b1Wing * 0.72);
 
-          float x3 = mod(pos.x - (0.55 * aspect + drift * 0.44) + span * 4.0 + halfSpan, span) - halfSpan;
-          float b3 = exp(-dot(vec2(x3 / 0.25, (v - 0.25) / 0.080), vec2(x3 / 0.25, (v - 0.25) / 0.080))) * 0.70;
+          float x2 = mod(pWarped.x - (0.83 * aspect + drift * 0.62) + span * 4.0 + halfSpan, span) - halfSpan;
+          float b2Base = exp(-dot(vec2(x2 / 0.43, (yW - 0.365) / 0.092), vec2(x2 / 0.43, (yW - 0.365) / 0.092)));
+          float b2Peak = exp(-dot(vec2((x2 - 0.04) / 0.24, (yW - 0.252) / 0.110), vec2((x2 - 0.04) / 0.24, (yW - 0.252) / 0.110)));
+          float b2Spire = exp(-dot(vec2((x2 + 0.19) / 0.20, (yW - 0.298) / 0.092), vec2((x2 + 0.19) / 0.20, (yW - 0.298) / 0.092)));
+          float b2 = max(max(b2Base * 0.88, b2Peak * 0.96), b2Spire * 0.84);
 
-          float bankBias = max(max(b1, b2), b3);
+          float x3 = mod(pWarped.x - (0.55 * aspect + drift * 0.44) + span * 4.0 + halfSpan, span) - halfSpan;
+          float b3 = exp(-dot(vec2(x3 / 0.24, (yW - 0.300) / 0.068), vec2(x3 / 0.24, (yW - 0.300) / 0.068))) * 0.66;
+
+          float topZenithBreath = mix(smoothstep(0.015, 0.10, yW) * smoothstep(0.005, 0.050, v), 1.0, overcast);
+          float bankBias = max(max(b1, b2), b3) * topZenithBreath;
           float stormCover = smoothstep(baseLine, baseLine - 0.14, v) * overcast * 0.84;
           bankBias = max(bankBias, stormCover);
 
           float celDist = length(pos - celPos);
-          float sunClear = mix(smoothstep(0.095, 0.24, celDist), 1.0, clamp(overcast * 1.2 + mist * 0.5, 0.0, 1.0));
-          bankBias *= sunClear;
+          float celDistW = celDist + envWarp.x * 0.064;
+          float sunClear = mix(smoothstep(0.085, 0.29, celDistW), 1.0, clamp(overcast * 1.2 + mist * 0.5, 0.0, 1.0));
+          bankBias *= (0.28 + 0.72 * sunClear);
 
-          float highMask = smoothstep(0.32, 0.12, v) * smoothstep(0.035, 0.12, v);
-          float cirrusAmt = (0.24 + uWeatherA.z * 0.24) * (1.0 - storm * 0.75) * (1.0 - uAmber * 0.88);
-          if (bankBias < 0.06 && (!includeCirrus || highMask <= 0.001 || cirrusAmt <= 0.01)) {
+          float highMask = smoothstep(0.36, 0.10, v) * smoothstep(0.025, 0.11, v);
+          float cirrusAmt = (0.34 + uWeatherA.z * 0.28) * (1.0 - storm * 0.78) * (1.0 - rain * 0.45) * (1.0 - uAmber * 0.88);
+          /* Strictly continuous early-out: bankEnv == 0.0 at bankBias <= 0.03 -> ZERO boundary seams! */
+          if (bankBias <= 0.03 && (!includeCirrus || highMask <= 0.001 || cirrusAmt <= 0.01)) {
             return vec3(0.0);
           }
 
-          vec2 q = vec2(pos.x * 2.55 - drift * 1.25, v * 3.15);
-          float warpX = vnoise(q * 0.82 + vec2(1.4, 3.2)) - 0.5;
           float cumulus = 0.0;
           float thickness = 0.0;
           float crown = 0.0;
 
-          if (bankBias >= 0.06) {
-            float warpY = vnoise(q * 0.82 + vec2(5.7, 1.1)) - 0.5;
-            float billow = fbm3(q + vec2(warpX, warpY) * 0.65);
+          if (bankBias > 0.03) {
+            vec2 q = vec2(pIso.x * 3.45 - drift * 1.30, v * 3.65);
+            vec2 qW = q + envWarp * vec2(1.05, 0.88);
+            float billowRaw = fbm3(qW);
+            float billow = clamp((billowRaw - 0.18) / 0.64, 0.0, 1.0);
+            float plump = pow(max(billow, 1e-4), 0.84);
 
-            float altFrac = clamp((baseLine - v) / max(baseLine - 0.05, 0.12), 0.0, 1.0);
-            float puff1 = vnoise(vec2(pos.x * 6.2 - drift * 1.45, v * 6.8 + 1.2) + vec2(warpX, warpY) * 0.50);
-            float dome = 1.0 - abs(puff1 * 2.0 - 1.0);
-            float puffFine = vnoise(vec2(pos.x * 12.5 - drift * 1.75, v * 13.5 + 4.3));
-            float domeFine = 1.0 - abs(puffFine * 2.0 - 1.0);
-            float cauliflower = (puff1 * 0.16 + dome * dome * 0.22 + domeFine * 0.09) * smoothstep(0.14, 0.85, altFrac);
+            float altFrac = clamp((baseLine - v) / max(baseLine - 0.07, 0.12), 0.0, 1.0);
+            float p1 = clamp((vnoise(vec2(pIso.x * 7.4 - drift * 1.50, v * 7.8 + 1.2) + envWarp * 0.85) - 0.14) / 0.72, 0.0, 1.0);
+            float p2 = clamp((vnoise(vec2(pIso.x * 14.5 - drift * 1.85, v * 15.2 + 4.3) + envWarp * 0.58) - 0.14) / 0.72, 0.0, 1.0);
+            float pFine = includeCirrus
+              ? clamp((vnoise(vec2(pIso.x * 26.0 - drift * 2.15, v * 27.5 + 7.9)) - 0.14) / 0.72, 0.0, 1.0)
+              : 0.5;
 
-            float baseTrim = (1.0 - smoothstep(0.0, 0.19, altFrac)) * 0.36;
-            float cloudField = billow * 0.72 + cauliflower + (bankBias - 0.38) * 0.66 - baseTrim;
+            float cauliflower = ((p1 - 0.48) * 0.32 + (p2 - 0.48) * 0.18 + (pFine - 0.50) * 0.08) * smoothstep(0.05, 0.48, altFrac);
 
-            float threshold = 0.44 - rain * 0.09 - storm * 0.12 - mist * 0.04 + uAmber * 0.14;
-            float edgeSoft = mix(0.058, 0.165, clamp(mist + rain * 0.45 + uAmber * 0.65, 0.0, 1.0));
+            float baseTrim = (1.0 - smoothstep(0.0, 0.20, altFrac)) * 0.26;
+            float bankEnv = smoothstep(0.03, 0.22, bankBias);
+            float perimeterErosion = 1.0 - smoothstep(0.36, 0.72, bankBias);
+            float carveWeight = mix(0.22, 0.96, perimeterErosion);
+            float rawField = bankBias * 0.88 + ((plump - 0.48) * 0.46 + cauliflower * 0.92) * carveWeight - baseTrim;
+            float cloudField = max(0.0, rawField) * bankEnv;
+
+            float threshold = 0.37 - rain * 0.11 - storm * 0.16 - mist * 0.06 + uAmber * 0.09;
+            float edgeSoft = mix(0.062, 0.155, clamp(mist + rain * 0.45 + uAmber * 0.58 + (1.0 - altFrac) * 0.34, 0.0, 1.0));
             cumulus = smoothstep(threshold, threshold + edgeSoft, cloudField);
-            thickness = smoothstep(threshold - 0.14, threshold + 0.30, cloudField);
-            crown = clamp(altFrac * 0.64 + dome * 0.26 + domeFine * 0.10, 0.0, 1.0);
+            float internalRelief = ((plump - 0.48) * 0.24 + (p1 - 0.48) * 0.18 + (p2 - 0.48) * 0.08) * bankEnv;
+            thickness = smoothstep(threshold - 0.12, threshold + 0.60, cloudField + internalRelief);
+            crown = clamp(altFrac * 0.40 + plump * 0.34 + p1 * 0.18 + p2 * 0.08, 0.0, 1.0);
           }
 
           float cirrus = 0.0;
           if (includeCirrus && highMask > 0.001 && cirrusAmt > 0.01 && cumulus < 0.85) {
-            float cn = fbm2(vec2(pos.x * 2.0 - drift * 1.50 + warpX * 0.85, v * 11.0));
-            cirrus = smoothstep(0.54, 0.80, cn) * highMask * cirrusAmt * (1.0 - cumulus * 0.85);
+            vec2 qc = vec2(
+              pIso.x * 1.40 + v * 2.65 - drift * 1.55,
+              v * 10.8 - pIso.x * 2.35
+            );
+            float nCirrus = fbm2(qc + vec2(envWarp.x * 1.35, envWarp.y * 0.55));
+            float fineStroke = vnoise(qc * vec2(1.3, 2.7) + vec2(envWarp.x * 1.5, 1.9));
+            float streak = smoothstep(0.48, 0.78, nCirrus) * (0.50 + 0.50 * smoothstep(0.32, 0.80, fineStroke));
+            float celCirrusClear = smoothstep(0.06, 0.20, celDist);
+            cirrus = streak * highMask * cirrusAmt * (1.0 - cumulus * 0.88) * celCirrusClear;
           }
 
           float dens = clamp((cumulus * (0.98 + storm * 0.06) + cirrus) * oledGate, 0.0, 1.0);
-          float thick = clamp((thickness + cirrus * 0.35) * oledGate, 0.0, 1.0);
-          return vec3(dens, thick, crown);
+          float thick = clamp((thickness + cirrus * 0.26) * oledGate, 0.0, 1.0);
+          float finalCrown = clamp(max(crown, smoothstep(0.02, 0.22, cirrus) * 0.94), 0.0, 1.0);
+          return vec3(dens, thick, finalCrown);
         }
 
         float evalStars(vec2 pos, float t, float px) {
@@ -2340,22 +2373,53 @@
                                * rootBlend
                                * smoothstep(1.02, 0.90, localT);
 
-                /* Lush saturated celadon-emerald body with warm golden-jade sunlit glow strictly on upper 28% tips! */
+                /* Rich velvety botanical emerald-celadon body + warm golden-jade sunlit glow strictly on upper 30% tips! */
                 vec3 hillMatch = mix(uGrass, uFore, 0.55);
                 vec3 midLeaf = mix(uFore, uMid, 0.72 - fk * 0.14);
                 vec3 tipLeaf = mix(uMid, uMidRim, 0.36);
                 vec3 bCol = mix(hillMatch, midLeaf, smoothstep(0.0, 0.56, localT));
                 bCol = mix(bCol, tipLeaf, smoothstep(0.56, 1.0, localT));
                 float daySun = (1.0 - uNight) * (1.0 - uAmber) * (1.0 - uWeatherB.y * 0.55);
-                bCol += vec3(0.012, 0.036, 0.004) * smoothstep(0.22, 0.90, localT) * daySun * (0.40 + 0.45 * h.x);
-                float tipBacklit = pow(clamp(localT, 0.0, 1.0), 2.2) * smoothstep(0.68, 1.0, localT);
-                bCol += mix(tipLeaf, mix(uCelHalo, uCelCore, 0.32), 0.45) * tipBacklit * (0.20 + 0.34 * sunBacklit) * (1.0 - uWeatherB.y * 0.38);
+                bCol = mix(bCol, srgbLin(vec3(0.18, 0.48, 0.28)), 0.24 * daySun * smoothstep(0.10, 0.75, localT));
+                bCol += srgbLin(vec3(0.08, 0.20, 0.02)) * smoothstep(0.20, 0.90, localT) * daySun * (0.22 + 0.22 * h.x);
+                float tipBacklit = pow(clamp(localT, 0.0, 1.0), 2.15) * smoothstep(0.66, 1.0, localT);
+                vec3 sssTip = mix(tipLeaf, mix(uCelHalo, srgbLin(vec3(0.95, 0.90, 0.42)), 0.46 * daySun), 0.50);
+                bCol += sssTip * tipBacklit * (0.24 + 0.38 * sunBacklit) * (1.0 - uWeatherB.y * 0.38);
                 bCol *= (0.90 + h.x * 0.20 + dep * 0.08);
 
                 if (bladeCov > 0.001) {
                   float a = bladeCov * (foreLayer ? (0.86 - fk * 0.12) : 0.60);
                   accumCol = bCol * a + accumCol * (1.0 - a);
                   accumAlpha = a + accumAlpha * (1.0 - a);
+                }
+
+                /* Delicate painterly daytime meadow wildflowers (tiny warm ivory daisies & buttercup-gold specks, outside Mie & Mou, zero night/OLED!) */
+                if (foreLayer && k == 0 && uNight < 0.30 && uAmber < 0.5 && inDuoWin < 0.22 && hRand > 0.84 && clumpField > 0.40) {
+                  float flS = 0.52 + h.x * 0.30;
+                  float flX = rootX + lean * bladeH * flS * flS;
+                  float flY = (rootY - fk * 0.006) + effH * flS;
+                  vec2 flDp = pos - vec2(flX, flY);
+                  float flDist = length(flDp);
+                  float flRad = 0.0036 + h.y * 0.0020;
+                  if (flDist < flRad * 2.5) {
+                    float flAng = atan(flDp.y, flDp.x) + h.x * 6.283;
+                    float petalMod = 0.82 + 0.18 * cos(flAng * 5.0);
+                    float rNorm = flDist / max(flRad * petalMod, 1e-4);
+                    float petalMask = 1.0 - smoothstep(0.54, 1.10, rNorm);
+                    float softHalo = exp(-rNorm * rNorm * 0.75) * 0.22;
+                    float coreMask = 1.0 - smoothstep(0.18, 0.46, flDist / max(flRad, 1e-4));
+
+                    float isButtercup = step(0.54, h.y);
+                    vec3 daisyCol = mix(srgbLin(vec3(1.0, 0.98, 0.90)), srgbLin(vec3(0.99, 0.78, 0.22)), coreMask * 0.86);
+                    vec3 butterCol = mix(srgbLin(vec3(1.0, 0.86, 0.34)), srgbLin(vec3(0.94, 0.64, 0.16)), coreMask * 0.52);
+                    vec3 petalCol = mix(daisyCol, butterCol, isButtercup);
+                    float dayFade = (1.0 - smoothstep(0.05, 0.30, uNight)) * (1.0 - uWeatherB.y * 0.48) * (1.0 - stormAmt * 0.35);
+                    float flA = clamp((petalMask * 0.90 + softHalo) * dayFade * (0.80 + 0.20 * sunBacklit), 0.0, 0.92);
+                    if (flA > 0.01) {
+                      accumCol = petalCol * flA + accumCol * (1.0 - flA);
+                      accumAlpha = flA + accumAlpha * (1.0 - flA);
+                    }
+                  }
                 }
 
                 if (k == 0 && s < 2) {
@@ -2466,18 +2530,40 @@
 
           vec3 col = vec3(0.0);
           float rayField = 0.0;
+          float oledZenithGate = (uAmber > 0.5) ? smoothstep(0.08, 0.24, v) : 1.0;
+          float dayClarity = (1.0 - uNight) * (1.0 - uAmber) * (1.0 - mistW * 0.80) * (1.0 - stormW * 0.82);
+          float duskGold = smoothstep(0.62, 0.96, uEbb) * (1.0 - uNight) * (1.0 - uAmber);
 
           if (skyVisible) {
-            /* 1. Physical Atmospheric Sky + Crisp Makoto Shinkai Azure Zenith Clarity */
+            /* 1. Physical Atmospheric Sky: Luminous Summer Cerulean-Celadon Zenith -> Warm Ivory-Apricot Horizon! */
             float s1 = smoothstep(0.0, 0.44, v);
-            float s2 = smoothstep(0.32, 0.74, v);
-            float dayClarity = (1.0 - uNight) * (1.0 - uAmber) * (1.0 - mistW * 0.85) * (1.0 - stormW * 0.82);
-            vec3 richSkyTop = uSkyTop * mix(0.72, 1.0, uNight) + vec3(0.0, 0.015, 0.048) * dayClarity;
-            vec3 richSkyMid = uSkyMid * mix(0.86, 1.0, uNight) + vec3(0.0, 0.008, 0.024) * dayClarity;
-            col = mix(mix(richSkyTop, richSkyMid, s1), uSkyBot, s2);
+            float s2 = smoothstep(0.30, 0.70, v);
+            vec3 richSkyTop = mix(
+              uSkyTop * mix(0.60, 1.0, uNight),
+              srgbLin(vec3(0.16, 0.52, 0.76)),
+              0.48 * dayClarity * (1.0 - duskGold * 0.65)
+            );
+            vec3 richSkyMid = mix(
+              uSkyMid * mix(0.86, 1.0, uNight),
+              srgbLin(vec3(0.42, 0.75, 0.88)),
+              0.34 * dayClarity * (1.0 - duskGold * 0.70)
+            );
+            vec3 warmHorizBase = mix(
+              uSkyBot,
+              srgbLin(vec3(1.0, 0.94, 0.80)),
+              0.40 * dayClarity * (1.0 - duskGold * 0.50)
+            );
+            warmHorizBase = mix(warmHorizBase, srgbLin(vec3(0.98, 0.70, 0.50)), duskGold * 0.40);
+            col = mix(mix(richSkyTop, richSkyMid, s1), warmHorizBase, s2);
 
-            float horizBand = exp(-abs(v - 0.50) * 6.5) * (0.42 + 0.58 * exp(-abs(u - celU) * 1.85));
-            col += uCelHalo * horizBand * (0.20 * (1.0 - uNight * 0.48)) * (1.0 - uAmber * 0.88) * (1.0 - stormW * 0.58);
+            float horizBand = exp(-abs(v - 0.48) * 6.0) * (0.42 + 0.58 * exp(-abs(u - celU) * 1.75));
+            vec3 horizGlowCol = mix(uCelHalo, srgbLin(vec3(1.0, 0.87, 0.64)), 0.46 * dayClarity);
+            horizGlowCol = mix(horizGlowCol, srgbLin(vec3(1.0, 0.64, 0.44)), duskGold * 0.48);
+            col += horizGlowCol * horizBand * (0.26 * (1.0 - uNight * 0.48)) * (1.0 - uAmber * 0.88) * (1.0 - stormW * 0.58);
+
+            if (uAmber > 0.5) {
+              col *= oledZenithGate;
+            }
 
             /* 2. Anti-Aliased Twinkling Stars */
             float moonMask = smoothstep(celR + px * 1.6, celR - px * 1.4, dCel);
@@ -2508,31 +2594,51 @@
             vec3 celNightCol = mix(col + earthshine * moonMask * (1.0 - bite) * celVeil, moonCol, crescent * celVeil);
             col = mix(celDayCol, celNightCol, moonFactor);
 
-            /* 4. Sculptural Miyazaki/Shinkai Cumulus Clouds + Continuous Volumetric Lighting + Storm Lightning */
+            /* 4. Sculptural Miyazaki/Shinkai Cumulus Clouds + 3-Zone Chiaroscuro + Golden Hour Alpenglow */
             vec3 cVol = sampleCloudVol(pos, aspect, uTime, celPos, stormW, rainW, mistW, true);
             float cDens = cVol.x;
             if (cDens > 0.003) {
-              vec2 toSun = normalize(celPos - pos + vec2(0.0, 0.36 * (1.0 - stormW * 0.65)));
-              vec3 cLight = sampleCloudVol(pos + toSun * 0.036, aspect, uTime, celPos, stormW, rainW, mistW, false);
-              float opticalDepth = cLight.y * 1.45 + max(0.0, cLight.y - cVol.y) * 1.10;
-              float sunLit = exp(-opticalDepth * mix(1.55, 2.55, rainAmt));
-              float fwd = exp(-dCel * 3.4) * smoothstep(0.08, 0.24, dCel) * mix(0.44, 0.28, uNight) * (1.0 - uAmber * 0.65);
+              vec2 toSun = normalize(celPos - pos + vec2(0.0, 0.48 * (1.0 - stormW * 0.65)));
+              vec3 cLight = sampleCloudVol(pos + toSun * 0.024, aspect, uTime, celPos, stormW, rainW, mistW, false);
+              float opticalDepth = cLight.y * 1.30 + cVol.y * 0.42 + max(0.0, cLight.y - cVol.y) * 1.95;
+              float sunLit = exp(-opticalDepth * mix(1.38, 2.35, rainAmt));
+              float thinEdge = (1.0 - cVol.y * 0.72) * smoothstep(0.04, 0.55, cDens);
+              float fwd = exp(-dCel * 3.0) * smoothstep(0.07, 0.24, dCel) * mix(0.56, 0.34, uNight) * (1.0 - uAmber * 0.65);
 
-              float litRaw = clamp(sunLit * 0.58 + cVol.z * 0.44 + fwd * 0.20, 0.0, 1.0);
-              float litMix = smoothstep(mix(0.18, 0.28, rainAmt), mix(0.84, 0.92, rainAmt), litRaw);
+              float litRaw = clamp(sunLit * 0.62 + cVol.z * 0.44 + fwd * 0.22, 0.0, 1.0);
+              float litMix = smoothstep(mix(0.18, 0.26, rainAmt), mix(0.86, 0.93, rainAmt), litRaw);
 
-              vec3 coolShadow = mix(uSkyTop * 0.62, uFar * 0.80, 0.44) + vec3(0.004, 0.008, 0.022) * (1.0 - uAmber);
-              vec3 shadowCol = mix(coolShadow, uCloud * 0.76, uNight);
-              shadowCol = mix(shadowCol, vec3(0.03, 0.035, 0.065), stormW * mix(0.46, 0.74, uNight));
-              vec3 midCol = mix(shadowCol, mix(uCloud, uCloudRim, 0.60) * 1.05, 0.68);
-              vec3 sunlitCol = mix(uCloudRim * 1.14, mix(uCelCore, uCelHalo, 0.22) * 1.20, 0.46 + fwd * 0.24);
+              vec3 fairDayShadow = mix(uSkyTop * 0.70, srgbLin(vec3(0.28, 0.46, 0.66)), 0.48 * (1.0 - duskGold * 0.45));
+              fairDayShadow = mix(fairDayShadow, srgbLin(vec3(0.36, 0.32, 0.50)), duskGold * 0.46);
+              vec3 rainDayShadow = mix(uSkyTop * 0.46, srgbLin(vec3(0.24, 0.36, 0.48)), 0.42);
+              vec3 coolShadow = mix(fairDayShadow, rainDayShadow, clamp(rainAmt * 1.15, 0.0, 1.0));
+              vec3 shadowCol = mix(coolShadow, uCloud * 0.72, uNight);
+              shadowCol = mix(shadowCol, srgbLin(vec3(0.07, 0.08, 0.16)), stormW * mix(0.48, 0.76, uNight));
+              if (uAmber > 0.5) {
+                shadowCol = uCloud * 0.72;
+              }
+
+              vec3 midBase = mix(uCloud, uCloudRim, 0.70) * 1.06;
+              midBase = mix(midBase, srgbLin(vec3(0.96, 0.78, 0.66)), duskGold * 0.40);
+              vec3 midCol = mix(shadowCol, midBase, 0.74);
+
+              vec3 warmCrownTint = mix(srgbLin(vec3(1.0, 0.95, 0.85)), srgbLin(vec3(1.0, 0.74, 0.52)), duskGold * 0.75);
+              vec3 sunlitCol = mix(uCloudRim * 1.16, warmCrownTint, 0.44 * (1.0 - uNight) * (1.0 - uAmber) + duskGold * 0.24);
+              if (uNight > 0.5 || uAmber > 0.5) {
+                sunlitCol = mix(uCloudRim * 1.12, mix(uCelCore, uCelHalo, 0.28) * 1.16, 0.44 + fwd * 0.20);
+              }
               if (stormW > 0.5 && uNight > 0.5) {
                 sunlitCol = mix(uCloudRim * 0.78, uCelHalo * 0.88, 0.36);
               }
 
-              vec3 cCol = mix(shadowCol, midCol, smoothstep(0.0, 0.48, litMix));
-              cCol = mix(cCol, sunlitCol, smoothstep(0.36, 0.96, litMix));
-              cCol += mix(uCelCore, uCelHalo, 0.45) * fwd * (1.0 - cDens * 0.42) * 0.40;
+              vec3 cCol = mix(shadowCol, midCol, smoothstep(0.0, 0.50, litMix));
+              cCol = mix(cCol, sunlitCol, smoothstep(0.42, 0.95, litMix));
+
+              float baseAlpenglow = (1.0 - smoothstep(0.10, 0.65, cVol.z)) * duskGold * (1.0 - stormW * 0.60);
+              cCol += srgbLin(vec3(0.98, 0.56, 0.42)) * baseAlpenglow * 0.28;
+
+              vec3 silverTint = mix(mix(uCelCore, uCelHalo, 0.35), srgbLin(vec3(1.0, 0.92, 0.74)), 0.46 * dayClarity);
+              cCol += silverTint * (fwd * (0.40 + 0.60 * thinEdge) + thinEdge * litMix * 0.16 * dayClarity) * 0.50;
 
               vec2 stormCore = vec2(aspect * 0.64, 0.70);
               float boltGlow = uLightning * stormW * exp(-length(pos - stormCore) * 3.0) * smoothstep(0.10, 0.62, cDens);
@@ -2572,7 +2678,7 @@
           float mistDriftA = uTime * (0.018 + windW * 0.025);
 
           if (behindMid) {
-            /* Plane 1: Far Alpine Ridge with 3D Sunlit Ridge Facets vs Cool Celadon Shadows */
+            /* Plane 1: Far Alpine Ridge (Cool Aerial Cerulean-Indigo Shadows vs Subtle Warm Peach-Gold Sunlit Ridge Rims) */
             float farMask = smoothstep(vFar - px * 1.4, vFar + px * 1.4, v);
             if (farMask > 0.001) {
               float dv = (farV(u + 0.003) - vFar) / 0.003;
@@ -2580,14 +2686,25 @@
               float micro = (fbm2(vec2(u * 14.0 + depth * 5.0, depth * 18.0)) - 0.5) * 0.62;
               vec3 nFar = normalize(vec3(dv * 2.6 + micro, 1.0, 0.68));
               float ndl = clamp(dot(nFar, L3) * 0.72 + 0.42, 0.0, 1.0);
-              vec3 mtnShadow = mix(uFar * 0.62, uSkyTop * 0.58, 0.22 * (1.0 - uAmber));
-              vec3 mtnSun = mix(uFar * 1.18, mix(uCloudRim, uCelHalo, 0.36), 0.18 * (1.0 - uNight * 0.5));
-              vec3 farCol = mix(mtnShadow, mtnSun, smoothstep(0.16, 0.94, ndl));
+              vec3 farBase = mix(uFar, srgbLin(vec3(0.28, 0.49, 0.65)), 0.40 * dayClarity * (1.0 - duskGold * 0.55));
+              vec3 mtnShadow = mix(farBase * 0.54, srgbLin(vec3(0.18, 0.35, 0.54)), 0.44 * dayClarity * (1.0 - duskGold * 0.40));
+              mtnShadow = mix(mtnShadow, srgbLin(vec3(0.26, 0.24, 0.40)), duskGold * 0.40);
+              if (uNight > 0.5 || uAmber > 0.5) {
+                mtnShadow = mix(uFar * 0.62, uSkyTop * 0.58, 0.22 * (1.0 - uAmber));
+              }
+              vec3 mtnSun = mix(farBase * 1.18, mix(uCloudRim, srgbLin(vec3(1.0, 0.88, 0.70)), 0.52 * dayClarity), 0.28 * (1.0 - uNight * 0.5));
+              mtnSun = mix(mtnSun, srgbLin(vec3(0.96, 0.66, 0.48)), duskGold * 0.38);
+              vec3 farCol = mix(mtnShadow, mtnSun, smoothstep(0.18, 0.90, ndl));
               float crestGlow = exp(-depth * 52.0) * (0.28 + 0.72 * ndl);
-              farCol += mix(uCloudRim, uCelHalo, 0.42) * crestGlow * (0.18 - uAmber * 0.08);
+              float sunProx = exp(-abs(u - celU) * 1.85);
+              vec3 farRimCol = mix(mix(uCloudRim, uCelHalo, 0.46), srgbLin(vec3(1.0, 0.85, 0.62)), 0.56 * dayClarity);
+              farRimCol = mix(farRimCol, srgbLin(vec3(1.0, 0.66, 0.46)), duskGold * 0.56);
+              farCol += farRimCol * crestGlow * (0.22 + 0.30 * sunProx) * (1.0 - uAmber * 0.45);
               farCol += vec3(1.1, 0.68, 0.32) * exp(-depth * 42.0) * stormRidgeFlash;
-              float valleyFog = smoothstep(0.0, 0.18, depth) * (0.42 - uNight * 0.12 + mistW * 0.32) * (1.0 - uAmber * 0.55);
-              farCol = mix(farCol, uMist, clamp(valleyFog, 0.0, 0.84));
+              float valleyFog = smoothstep(0.0, 0.18, depth) * (0.40 - uNight * 0.12 + mistW * 0.32) * (1.0 - uAmber * 0.55);
+              vec3 farMist = mix(uMist, srgbLin(vec3(0.76, 0.87, 0.93)), 0.34 * dayClarity * (1.0 - duskGold * 0.60));
+              farMist = mix(farMist, srgbLin(vec3(0.95, 0.72, 0.56)), duskGold * 0.36);
+              farCol = mix(farCol, farMist, clamp(valleyFog, 0.0, 0.82));
               farCol += mix(uCelHalo, uCelCore, 0.35) * rayField * 0.48;
               col = mix(col, farCol, farMask);
             }
@@ -2597,10 +2714,11 @@
             if (fogBandA > 0.005) {
               float fogNoiseA = smoothstep(0.28, 0.78, fbm2(vec2(u * 4.2 - mistDriftA, v * 11.0 + 1.3)));
               float fogAlphaA = fogBandA * fogNoiseA * (0.14 + mistW * 0.56 - oceanW * 0.10) * (1.0 - uAmber * 0.72);
-              col = mix(col, mix(uMist, uCelCore, 0.22), clamp(fogAlphaA, 0.0, 0.78));
+              vec3 mistTintA = mix(mix(uMist, uCelCore, 0.22), srgbLin(vec3(0.96, 0.74, 0.56)), duskGold * 0.34);
+              col = mix(col, mistTintA, clamp(fogAlphaA, 0.0, 0.78));
             }
 
-            /* Plane 2: Foothill with Distant Horizon Pine/Cypress Undulation OR Coastal Fresnel Sea Bay */
+            /* Plane 2: Foothill (Cool Cerulean-Teal Shadows + Warm Sunlit Crest Rim) OR Coastal Fresnel Sea Bay */
             float vFootTree = vFoot - footTreeCanopy(u);
             float footMask = smoothstep(vFootTree - px * 1.4, vFootTree + px * 1.4, v);
             if (footMask > 0.001 && oceanW < 0.995) {
@@ -2610,10 +2728,19 @@
               vec3 nFoot = normalize(vec3(dv * 2.2 + footFacet, 1.0, 0.78));
               float ndl = clamp(dot(nFoot, L3) * 0.64 + 0.44, 0.0, 1.0);
               vec3 baseFoot = mix(uFar, uMid, 0.46);
-              vec3 footCol = mix(baseFoot * 0.70, mix(baseFoot * 1.15, uMidRim, 0.18), smoothstep(0.18, 0.92, ndl));
-              footCol += mix(uMidRim, uCelHalo, 0.35) * exp(-depth * 48.0) * (0.16 - uAmber * 0.06);
-              float fFog = smoothstep(0.0, 0.15, depth) * (0.36 + mistW * 0.38) * (1.0 - uAmber * 0.55);
-              footCol = mix(footCol, uMist, clamp(fFog, 0.0, 0.85));
+              vec3 footCool = mix(baseFoot, srgbLin(vec3(0.26, 0.48, 0.56)), 0.24 * dayClarity * (1.0 - duskGold * 0.50));
+              vec3 footShadow = mix(footCool * 0.66, srgbLin(vec3(0.18, 0.36, 0.46)), 0.28 * dayClarity * (1.0 - duskGold * 0.40));
+              if (uNight > 0.5 || uAmber > 0.5) {
+                footShadow = baseFoot * 0.70;
+              }
+              vec3 footSun = mix(footCool * 1.16, mix(uMidRim, srgbLin(vec3(0.96, 0.88, 0.70)), 0.32 * dayClarity), 0.18 * (1.0 - uNight * 0.5));
+              footSun = mix(footSun, srgbLin(vec3(0.90, 0.66, 0.50)), duskGold * 0.30);
+              vec3 footCol = mix(footShadow, footSun, smoothstep(0.18, 0.92, ndl));
+              vec3 footRimCol = mix(mix(uMidRim, uCelHalo, 0.35), srgbLin(vec3(1.0, 0.88, 0.68)), 0.36 * dayClarity);
+              footRimCol = mix(footRimCol, srgbLin(vec3(1.0, 0.68, 0.48)), duskGold * 0.48);
+              footCol += footRimCol * exp(-depth * 48.0) * (0.20 - uAmber * 0.08);
+              float fFog = smoothstep(0.0, 0.15, depth) * (0.34 + mistW * 0.38) * (1.0 - uAmber * 0.55);
+              footCol = mix(footCol, uMist, clamp(fFog, 0.0, 0.84));
               col = mix(col, footCol, footMask * (1.0 - oceanW));
             }
 
@@ -2634,9 +2761,11 @@
                 vec3 viewSea = normalize(vec3(0.0, 0.30 + dvSea * 1.65, 1.0));
                 float fres = 0.08 + 0.92 * pow(1.0 - max(0.0, dot(nWave, viewSea)), 3.4);
 
-                vec3 deepWater = mix(uBay * 0.68, mix(uBay, uMidRim, 0.42), smoothstep(0.0, 0.16, dvSea));
-                vec3 skyRefl = mix(uSkyBot, uSkyMid, smoothstep(0.0, 0.14, dvSea));
-                vec3 seaCol = mix(deepWater, skyRefl, fres * (0.68 - uAmber * 0.34));
+                vec3 deepOcean = mix(uBay * 0.70, srgbLin(vec3(0.11, 0.42, 0.54)), mix(0.38, 0.16, uNight) * (1.0 - uAmber));
+                vec3 aquaShallow = mix(uBay * 1.12, srgbLin(vec3(0.24, 0.68, 0.68)), mix(0.40, 0.12, uNight) * (1.0 - uAmber));
+                vec3 deepWater = mix(deepOcean, aquaShallow, smoothstep(0.0, 0.16, dvSea));
+                vec3 skyRefl = mix(uSkyBot, mix(uSkyMid, srgbLin(vec3(0.32, 0.64, 0.78)), 0.24 * dayClarity), smoothstep(0.0, 0.14, dvSea));
+                vec3 seaCol = mix(deepWater, skyRefl, fres * (0.66 - uAmber * 0.34));
 
                 float dxSun = (u - celU) + wSlopeX * 0.16;
                 float glitterTight = exp(-(dxSun * dxSun) / (0.0014 + dvSea * 0.018)) * smoothstep(0.18, 0.94, w1 * 0.5 + 0.5);
@@ -2661,7 +2790,7 @@
             }
           }
 
-          /* Plane 3: Lush Sculpted Mid-Hill (with Fast fbm2 Drifting Cloud Shadows & Wind Sheen) */
+          /* Plane 3: Warm Sunlit Jade-Meadow Mid-Hill + Cool Drifting Cloud Shadow Pools & Wind Sheen */
           if (behindFore) {
             float midMask = smoothstep(vMid - px * 1.4, vMid + px * 1.4, v);
             if (midMask > 0.001) {
@@ -2671,17 +2800,23 @@
               vec3 nMid = normalize(vec3(dv * 2.1 + undulate, 1.0, 0.88));
               float ndl = clamp(dot(nMid, L3) * 0.56 + 0.44, 0.0, 1.0);
 
-              vec3 midBase = mix(uMid, uFore, smoothstep(0.0, 0.24, depth) * 0.56);
-              vec3 midLit = mix(midBase * 0.74, mix(midBase, uMidRim, 0.28), ndl);
+              vec3 midWarm = mix(uMid, srgbLin(vec3(0.34, 0.62, 0.42)), 0.34 * dayClarity * (1.0 - duskGold * 0.50));
+              vec3 midBase = mix(midWarm, uFore, smoothstep(0.0, 0.24, depth) * 0.56);
+              vec3 midShadowCol = mix(midBase * 0.68, srgbLin(vec3(0.14, 0.36, 0.44)), 0.30 * dayClarity);
+              vec3 midSunCol = mix(midBase, uMidRim, 0.28) + srgbLin(vec3(0.10, 0.14, 0.02)) * dayClarity * 0.28;
+              vec3 midLit = mix(midShadowCol, midSunCol, ndl);
 
-              float cloudShad = smoothstep(0.32, 0.78, fbm2(vec2(u * 3.6 - uTime * (0.035 + windW * 0.04), depth * 8.0 + 2.3)));
-              midLit *= mix(1.0, 0.78, cloudShad * (0.52 + windW * 0.22 + stormW * 0.24) * (1.0 - uAmber * 0.72));
+              float cloudShad = smoothstep(0.32, 0.74, fbm2(vec2(u * 3.0 - uTime * (0.030 + windW * 0.035), depth * 6.5 + 2.3)));
+              vec3 poolCol = mix(midLit * 0.58, srgbLin(vec3(0.12, 0.32, 0.42)), 0.36 * dayClarity);
+              midLit = mix(midLit, poolCol, cloudShad * (0.44 + windW * 0.16 + stormW * 0.20) * (1.0 - uAmber * 0.72) * (1.0 - mistW * 0.55));
 
               float gustMid = 0.5 + 0.5 * sin(u * 10.2 - uTime * (1.35 + windW * 1.25 + uPlaying * 0.30) + fbm2(vec2(u * 5.0, v * 12.0)) * 2.1);
               midLit = mix(midLit, mix(midLit, uMidRim, 0.26), gustMid * (0.14 + windW * 0.22) * (1.0 - uAmber * 0.6));
 
               float crestRim = exp(-depth * 44.0) * (0.30 + 0.70 * ndl);
-              midLit += mix(uMidRim, uCelHalo, 0.42) * crestRim * (0.28 - uNight * 0.08 - uAmber * 0.06);
+              vec3 midRimCol = mix(mix(uMidRim, uCelHalo, 0.36), srgbLin(vec3(1.0, 0.90, 0.68)), 0.32 * dayClarity);
+              midRimCol = mix(midRimCol, srgbLin(vec3(1.0, 0.70, 0.48)), duskGold * 0.46);
+              midLit += midRimCol * crestRim * (0.30 - uNight * 0.08 - uAmber * 0.06);
               midLit += vec3(1.1, 0.70, 0.34) * exp(-depth * 36.0) * stormRidgeFlash;
               midLit += uCelCore * rainAmt * 0.045 * exp(-depth * 18.0);
 
@@ -2689,14 +2824,14 @@
             }
           }
 
-          /* Plane 4: Foreground Painted Ghibli Velvet Emerald Meadow Knoll */
+          /* Plane 4: Foreground Painted Ghibli Velvet Botanical Emerald-Celadon Meadow Knoll */
           float foreMask = smoothstep(vFore - px * 1.4, vFore + px * 1.4, v);
           if (foreMask > 0.001) {
             float dv = (foreV(u + 0.003) - vFore) / 0.003;
             float depth = max(0.0, v - vFore);
             float gustWave = windDep(u + depth * 0.35, uTime, windW, stormW);
 
-            /* Directional wind-combed gouache turf strokes + warm sunlit chartreuse-emerald meadow mottling */
+            /* Directional wind-combed gouache turf strokes + warm sunlit spring-jade meadow mottling */
             float meadowPatch = vnoise(vec2(u * 7.4 - gustWave * 0.45, depth * 15.0 + 2.3));
             float turfStroke = vnoise(vec2(u * 58.0 - depth * 24.0 - gustWave * 1.50, depth * 88.0));
             float turfGrain = vnoise(vec2(u * 135.0 - depth * 32.0, depth * 145.0));
@@ -2706,16 +2841,20 @@
             float depthK = smoothstep(0.0, 0.26, depth);
             vec3 deepTurf = mix(uFore, uGrass, depthK);
             float dayWarm = (1.0 - uNight) * (1.0 - uAmber) * (1.0 - mistW * 0.65);
-            vec3 sunlitPatch = mix(uFore, uMid, 0.60) + vec3(0.016, 0.040, 0.004) * dayWarm * 0.55;
-            float patchMask = smoothstep(0.24, 0.78, meadowPatch) * (0.58 + 0.42 * turfStroke) * (1.0 - depthK * 0.32);
-            vec3 foreBase = mix(deepTurf, sunlitPatch, patchMask * 0.56);
-            vec3 foreCol = mix(foreBase * 0.76, mix(foreBase, uMidRim, 0.20), ndl) * (0.88 + 0.16 * turfStroke + 0.10 * turfGrain);
+            deepTurf = mix(deepTurf, srgbLin(vec3(0.13, 0.38, 0.26)), 0.36 * dayWarm * (1.0 - duskGold * 0.45));
+            vec3 sunlitPatch = mix(uFore, uMid, 0.54);
+            sunlitPatch = mix(sunlitPatch, srgbLin(vec3(0.36, 0.62, 0.36)), 0.38 * dayWarm * (1.0 - duskGold * 0.40));
+            float patchMask = smoothstep(0.24, 0.78, meadowPatch) * (0.58 + 0.42 * turfStroke) * (1.0 - depthK * 0.26);
+            vec3 foreBase = mix(deepTurf, sunlitPatch, patchMask * 0.66);
+            vec3 foreCol = mix(foreBase * 0.74, mix(foreBase, uMidRim, 0.20), ndl) * (0.86 + 0.18 * turfStroke + 0.10 * turfGrain);
 
             float sheenPatch = smoothstep(0.28, 0.84, gustWave) * (0.45 + 0.55 * turfStroke) * (0.75 + 0.25 * meadowPatch);
-            foreCol += mix(mix(uMid, uMidRim, 0.45), uCelHalo, 0.24) * sheenPatch * (0.09 + windW * 0.14) * (1.0 - depthK * 0.40) * (1.0 - uAmber * 0.55);
+            foreCol += mix(mix(uMid, uMidRim, 0.45), uCelHalo, 0.26) * sheenPatch * (0.09 + windW * 0.14) * (1.0 - depthK * 0.40) * (1.0 - uAmber * 0.55);
 
             float crestRim = exp(-depth * 48.0) * (0.28 + 0.72 * ndl);
-            foreCol += mix(uMidRim, uCelHalo, 0.38) * crestRim * (0.24 - uNight * 0.06 - uAmber * 0.06);
+            vec3 foreRimCol = mix(mix(uMidRim, uCelHalo, 0.34), srgbLin(vec3(1.0, 0.88, 0.66)), 0.28 * dayWarm);
+            foreRimCol = mix(foreRimCol, srgbLin(vec3(1.0, 0.68, 0.48)), duskGold * 0.44);
+            foreCol += foreRimCol * crestRim * (0.26 - uNight * 0.06 - uAmber * 0.06);
 
             /* Foreground Soft Feathered Concentric Rain Water Ripples */
             if (rainAmt > 0.01 && v > 0.80) {
@@ -2820,8 +2959,9 @@
           );
           col *= (1.0 - groundShadow);
 
-          vec3 figKey = mix(mix(uCelCore, uCelHalo, 0.26), uCelCore, 0.45) * (0.82 - uNight * 0.18 - uAmber * 0.14);
-          vec3 figSky = mix(uSkyMid, uSkyBot, 0.45) * (0.56 - uNight * 0.14);
+          vec3 duoHalo = mix(uCelHalo, srgbLin(vec3(1.0, 0.72, 0.50)), duskGold * 0.36);
+          vec3 figKey = mix(mix(uCelCore, duoHalo, 0.26), uCelCore, 0.45) * (0.82 - uNight * 0.18 - uAmber * 0.14);
+          vec3 figSky = mix(mix(uSkyMid, srgbLin(vec3(0.28, 0.56, 0.70)), 0.14 * dayClarity), uSkyBot, 0.45) * (0.56 - uNight * 0.14);
           vec3 figGround = mix(uFore, uGrass, 0.4) * 0.52;
 
           vec4 mouPix = renderMou(pos, mouBase, mouScale, celPos, figKey, figSky, figGround, rainAmt, px);
@@ -2837,41 +2977,42 @@
           vec4 bokehReeds = evalBokehCornerReeds(pos, aspect, px, uTime, windW, stormW);
           col = col * (1.0 - bokehReeds.a) + bokehReeds.rgb;
 
-          /* 10. Flowing Feathered Gaussian Wind-Stream Ribbons (wind) */
+          /* 10. Flowing Feathered Gaussian Wind-Stream Silk Wisps (wind — soft organic S-curves, zero stiff wires!) */
           if (windW > 0.01) {
             float ribSum = 0.0;
-            for (int b = 0; b < 4; b++) {
+            for (int b = 0; b < 3; b++) {
               float fb = float(b);
-              float by = 0.78 - fb * 0.135;
-              float segStart = fract(uTime * (0.11 + fb * 0.018) + fb * 0.29) * 0.64 - 0.10;
-              float segLen = 0.44 + mod(fb, 2.0) * 0.08;
+              float by = 0.56 - fb * 0.125;
+              float segStart = fract(uTime * (0.11 + fb * 0.022) + fb * 0.33 + 0.16) * 0.64 - 0.10;
+              float segLen = 0.40 + mod(fb, 2.0) * 0.08;
               float segT = (u - segStart) / segLen;
               if (segT > 0.0 && segT < 1.0) {
-                float wy = by + sin(u * 8.4 + uTime * 1.45 + fb * 1.7) * 0.018 + cos(u * 4.2 - uTime * 0.8 + fb) * 0.008;
+                float wy = by + sin(u * 5.2 + uTime * 0.92 + fb * 1.9) * 0.034 + cos(u * 10.4 - uTime * 0.68 + fb) * 0.012;
                 float dy = pos.y - wy;
-                float sigma = 0.0038 + mod(fb, 2.0) * 0.0018;
-                float env = sin(segT * PI);
-                ribSum += exp(-(dy * dy) / (sigma * sigma)) * env * env;
+                float env = pow(max(sin(segT * PI), 1e-4), 2.3);
+                float sigma = 0.0044 + 0.0056 * env;
+                ribSum += (exp(-(dy * dy) / (sigma * sigma)) + 0.22 * exp(-(dy * dy) / (sigma * sigma * 9.0))) * env;
               }
             }
-            col += mix(uCelCore, uMidRim, 0.25) * ribSum * windW * (0.28 - uNight * 0.08 - uAmber * 0.14);
+            float duoYield = 1.0 - 0.85 * exp(-pow((u - 0.705) * aspect / 0.21, 2.0) - pow((pos.y - (mieBase.y + 0.04)) / 0.12, 2.0));
+            col += mix(uCelCore, uSkyBot, 0.34) * ribSum * duoYield * windW * (0.11 - uNight * 0.04) * (1.0 - uAmber * 0.68) * oledZenithGate;
           }
 
-          /* 11. Sunlit Dandelion / Reed Fluff Bokeh Motes */
-          float seedPower = (0.26 + windW * 0.62) * (1.0 - rainAmt * 0.65) * (1.0 - uAmber * 0.75);
+          /* 11. Sunlit Dandelion / Reed Fluff Bokeh Motes (airy unobtrusive pollen) */
+          float seedPower = (0.22 + windW * 0.52) * (1.0 - rainAmt * 0.65) * (1.0 - uAmber * 0.75);
           if (seedPower > 0.01) {
             float moteSum = 0.0;
             float spdMul = 1.0 + windW * 1.15;
             for (int i = 0; i < 10; i++) {
               float fi = float(i);
               float su = fract(0.11 + fi * 0.173 + uTime * (0.028 + mod(fi, 3.0) * 0.008) * spdMul);
-              float sv = 0.46 + mod(fi * 0.091, 0.34) + sin(uTime * 0.85 + fi * 1.9) * 0.022;
+              float sv = 0.42 + mod(fi * 0.091, 0.34) + sin(uTime * 0.85 + fi * 1.9) * 0.022;
               float dM = length(pos - vec2(su * aspect, 1.0 - sv));
-              float core = exp(-(dM * dM) / 0.000018);
-              float halo = exp(-(dM * dM) / 0.00014) * 0.32;
+              float core = exp(-(dM * dM) / 0.000012);
+              float halo = exp(-(dM * dM) / 0.00010) * 0.26;
               moteSum += core + halo;
             }
-            col += mix(uCelCore, uCelHalo, 0.25) * moteSum * seedPower * (0.48 - uNight * 0.14);
+            col += mix(uCelCore, uCelHalo, 0.36) * moteSum * seedPower * (0.40 - uNight * 0.12);
           }
 
           /* 12. Warm Dusk & Night Fireflies */
@@ -2925,7 +3066,10 @@
             col += mix(uCelCore, uSkyBot, 0.25) * rainAcc * rainAmt * (0.58 - uNight * 0.16 - uAmber * 0.34);
           }
 
-          /* 14. Calibrated Filmic Tone Mapping -> sRGB -> Sub-LSB Triangular Dithering */
+          /* 14. Strict OLED #000000 Zenith Guard + Calibrated Filmic Tone Mapping -> sRGB -> Sub-LSB Triangular Dithering */
+          if (uAmber > 0.5) {
+            col *= oledZenithGate;
+          }
           col = filmicToneMap(col);
           col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 
