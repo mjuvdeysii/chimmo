@@ -12,7 +12,7 @@ extension StarMovement {
     }
 }
 
-private extension StarMovement {
+extension StarMovement {
     var worldName: String {
         switch self {
         case .jade: return String(localized: "stage_atlas", defaultValue: "天穹星盘")
@@ -58,9 +58,10 @@ private struct StarShare: UIViewControllerRepresentable {
 
 struct StarLoomView: View {
     let engine: StarRenderer
+    @ObservedObject var vm: ResonanceViewModel
+    @ObservedObject var session: StarPerformance
+    let night: Bool
     let listen: () -> Void
-    @ObservedObject private var vm: ResonanceViewModel
-    @StateObject private var session: StarPerformance
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dynamicTypeSize) private var type
@@ -74,14 +75,18 @@ struct StarLoomView: View {
     @GestureState private var tracing = false
     @State private var suppressUntilLift = false
 
-    init(vm: ResonanceViewModel, engine: StarRenderer, preferences: UserDefaults, listen: @escaping () -> Void) {
-        self.vm = vm
-        self.engine = engine
-        self.listen = listen
-        _session = StateObject(wrappedValue: StarPerformance(vm: vm, preferences: preferences))
+    @State private var library = false
+    @State private var mixing = false
+    @State private var collection: StarHarvest?
+    @State private var pendingCollection: StarHarvest?
+    @State private var pendingFilm: StarCut?
+
+    private var live: Bool {
+        phase == .active && export == nil && sharing == nil && !help && !library && collection == nil
     }
 
-    private var live: Bool { phase == .active && export == nil && sharing == nil && !help }
+    private var overture: String { String(localized: "wind_title", defaultValue: "风的乐谱") }
+    private var lift: String { String(localized: "wind_keep", defaultValue: "摘下这句") }
     private var pearl: Color { Color(red: 1, green: 0.958, blue: 0.833) }
     private var title: String { String(localized: "loom_title", defaultValue: "星弦") }
 
@@ -93,7 +98,9 @@ struct StarLoomView: View {
                 VStack(spacing: 0) {
                     header
                     Spacer(minLength: 0)
-                    if wide {
+                    if session.meadow && export == nil {
+                        meadowDeck(wide: wide, compact: geometry.size.height < 665)
+                    } else if wide {
                         HStack(spacing: 10) {
                             caption
                             Spacer(minLength: 10)
@@ -116,7 +123,45 @@ struct StarLoomView: View {
         .foregroundStyle(pearl)
         .background(Color.black.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .onChange(of: night, initial: true) { _, value in
+            session.night = value
+            session.surface?.setNeedsDisplay()
+        }
         .sheet(isPresented: $help) { instructions }
+        .sheet(isPresented: $library) {
+            ChamberMusicPickerSheet(vm: vm, palette: ChimmoPalette(isNight: true))
+                .preferredColorScheme(.dark)
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $mixing, onDismiss: {
+            if let waiting = pendingCollection {
+                pendingCollection = nil
+                collection = waiting
+            }
+        }) {
+            WindMixer(vm: vm) {
+                session.stop()
+                pendingCollection = StarHarvest(session)
+                mixing = false
+            }
+        }
+        .sheet(item: $collection, onDismiss: {
+            session.stopListening()
+            if let clip = pendingFilm {
+                pendingFilm = nil
+                if phase == .active { render(.meadow(clip.kiteScore), phrase: nil) }
+            }
+        }) { menu in
+            WindVariations(session: session, collection: menu) { clip, world in
+                failed = false
+                collection = nil
+                session.use(clip, in: world)
+            } film: { clip in
+                session.stopListening()
+                pendingFilm = clip
+                collection = nil
+            }
+        }
         .sheet(item: $sharing, onDismiss: discardFile) { StarShare(film: $0) }
         .onChange(of: tracing) { _, active in
             if !active {
@@ -126,7 +171,10 @@ struct StarLoomView: View {
         }
         .onChange(of: phase) { _, next in
             if next != .active { interrupt() }
-            if next == .background { cancelExport() }
+            if next == .background {
+                pendingFilm = nil
+                cancelExport()
+            }
         }
         .onReceive(interruptions.receive(on: DispatchQueue.main)) { _ in interrupt() }
         .onDisappear {
@@ -164,6 +212,14 @@ struct StarLoomView: View {
     private var canvas: some View {
         GeometryReader { geo in
             StarSurface(engine: engine, performance: session, active: live, reduceMotion: still)
+                .overlay {
+                    if still && live && session.meadow {
+                        Color.clear.allowsHitTesting(false)
+                            .onReceive(vm.playbackClock.$elapsedSeconds.receive(on: DispatchQueue.main)) { _ in
+                                session.refreshStillScore()
+                            }
+                    }
+                }
                 .overlay(alignment: .bottom) {
                     LinearGradient(colors: [.clear, Color.black.opacity(0.35), Color.black.opacity(0.28)],
                                    startPoint: .top, endPoint: .bottom)
@@ -205,11 +261,15 @@ struct StarLoomView: View {
                       i + 1, options.count, Int(p.x * 100), Int(p.y * 100))
     }
 
-    private var displayTitle: String { session.sketching ? session.sky.title : session.sky.worldName }
+    private var displayTitle: String {
+        if session.meadow { return overture }
+        return session.sketching ? session.sky.title : session.sky.worldName
+    }
     private var sketchName: String { String(localized: "stage_sketch", defaultValue: "自由手绘") }
     private var plant: String { String(localized: "stage_plant", defaultValue: "种进海里") }
     private var info: String { String(localized: "stage_info", defaultValue: "怎么玩") }
     private var accent: Color {
+        if session.meadow { return Color(red: 0.66, green: 0.928, blue: 0.854) }
         switch session.sky {
         case .jade: return Color(red: 1, green: 0.829, blue: 0.543)
         case .apricot: return Color(red: 1, green: 0.714, blue: 0.54)
@@ -222,11 +282,13 @@ struct StarLoomView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(displayTitle).font(.system(.title, design: .serif))
-                    Text(session.sketching
+                    Text(session.meadow
+                         ? String(localized: "wind_guide", defaultValue: "风筝排成当前乐句。点一只听它的音，沿线滑动即可跟奏。按播放听原曲，左右箭头切换三幕。\n\n点「摘下这句」把原曲、刚才滑过的音或旧手绘带入星盘、铁道和海里。星弦菜单可以恢复原调。点云朵可以混合六种自然声、声波和乐曲。")
+                         : session.sketching
                          ? String(localized: "stage_sketch_guide", defaultValue: "在天空中画一段旋律，越高音越高。松手时，最后几颗星会倒着回应。在空白的天空点播放，可以听这一幕的序曲。三片天空各自保存你的手绘。")
                          : session.sky.instructions)
                         .font(.body).lineSpacing(5)
-                    if !session.inGarden && !session.sketching {
+                    if !session.meadow && !session.inGarden && !session.sketching {
                         Text(String(localized: "stage_reward", defaultValue: "完成后，点「种进海里」，把这段旋律变成会发光的水母。"))
                             .foregroundStyle(accent)
                     }
@@ -250,6 +312,12 @@ struct StarLoomView: View {
 
     private var indexMenu: some View {
         Menu {
+            Button {
+                failed = false
+                session.showMeadow()
+            } label: {
+                Label(overture, systemImage: "sun.horizon")
+            }
             ForEach(StarMovement.allCases, id: \.rawValue) { world in
                 Button {
                     failed = false
@@ -259,7 +327,19 @@ struct StarLoomView: View {
                 }
             }
             Divider()
-            if !session.sketching {
+            Button {
+                collect()
+            } label: {
+                Label(lift, systemImage: "music.quarternote.3")
+            }
+            if session.cut != nil {
+                Button {
+                    session.restoreOriginalScore()
+                } label: {
+                    Label(String(localized: "wind_original", defaultValue: "恢复原调"), systemImage: "tuningfork")
+                }
+            }
+            if !session.sketching && !session.meadow {
                 Menu(String(localized: "stage_index", defaultValue: "选页")) {
                     ForEach(1...session.journal.unlocked(session.sky), id: \.self) { n in
                         Button {
@@ -302,7 +382,7 @@ struct StarLoomView: View {
         } label: {
             HStack(spacing: 8) {
                 TidestoneBrandCrestView(isNight: true, size: 24)
-                Text(title)
+                Text(session.meadow ? String(localized: "ts_brand_short", defaultValue: "咩哞") : title)
                     .font(.system(size: 21, weight: .medium, design: .serif))
                     .tracking(1.6)
                 Image(systemName: "chevron.down")
@@ -318,7 +398,22 @@ struct StarLoomView: View {
         HStack(spacing: 4) {
             indexMenu
             Spacer(minLength: 2)
-            if vm.isAnyAudioPlaying {
+            if !session.meadow {
+                Button { mixing = true } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: vm.isWeatherWashActivelyPlaying(vm.washKind) ? vm.washKind.iconName : "waveform")
+                        if !vm.isAnyAudioPlaying && !type.isAccessibilitySize {
+                            Text(String(localized: "wind_band", defaultValue: "伴奏"))
+                                .font(.system(size: 13, weight: .medium))
+                        }
+                    }
+                    .frame(minWidth: 44, minHeight: 44)
+                    .foregroundStyle(vm.isAnyAudioPlaying ? accent : pearl)
+                }
+                .accessibilityLabel(String(localized: "wind_band", defaultValue: "伴奏"))
+                .disabled(!live)
+            }
+            if vm.isAnyAudioPlaying && !session.meadow {
                 Button {
                     vm.togglePrimaryPlayback()
                 } label: {
@@ -341,7 +436,7 @@ struct StarLoomView: View {
                 listen()
             } label: {
                 HStack(spacing: 7) {
-                    Image(systemName: "waveform")
+                    Image(systemName: "headphones")
                     Text(String(localized: "action_listen_now", defaultValue: "聆听"))
                 }
                 .font(.system(size: 14, weight: .medium, design: .rounded))
@@ -356,6 +451,89 @@ struct StarLoomView: View {
         .lineLimit(1)
         .minimumScaleFactor(0.74)
         .shadow(color: .black.opacity(0.52), radius: 4, y: 1)
+    }
+
+    private func collect() {
+        failed = false
+        session.stop()
+        collection = StarHarvest(session)
+    }
+
+    @ViewBuilder private func meadowDeck(wide: Bool, compact: Bool) -> some View {
+        let track = vm.activeTrackDocument
+        let name = vm.isMusicLayerActive ? track.shortDisplayTitle : vm.activeMasterTitle
+        let player = WindTransport(vm: vm, library: { library = true }, mix: { mixing = true })
+        let heading = HStack(spacing: 2) {
+            skyArrow(-1)
+            VStack(spacing: 4) {
+                Text(vm.isMusicLayerActive ? track.composerBadgeLabel : overture)
+                    .font(.system(size: 12, weight: .medium, design: .serif))
+                    .foregroundStyle(accent).tracking(1.5)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                Text(name)
+                    .font(.system(size: compact ? 22 : 26, weight: .medium, design: .serif))
+                    .tracking(1.6)
+                    .lineLimit(1).minimumScaleFactor(0.62)
+                    .contentTransition(.opacity)
+            }
+            .frame(maxWidth: 256)
+            skyArrow(1)
+        }
+        let remix = Button(action: collect) {
+            HStack(spacing: 7) {
+                Image(systemName: "music.quarternote.3")
+                Text(!session.prefersImprovisation ? lift : String(localized: "wind_keep_take", defaultValue: "带走即兴"))
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 11, weight: .medium))
+            }
+            .frame(minHeight: 42)
+            .contentShape(Rectangle())
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        }
+
+        Group {
+            if wide {
+                HStack(spacing: 16) {
+                    VStack(spacing: 0) {
+                        heading
+                        if failed || session.blocked {
+                            Text(status).font(.caption).lineLimit(1).minimumScaleFactor(0.68)
+                        }
+                        remix
+                    }
+                    VStack(spacing: 0) {
+                        if vm.isMusicLayerActive { WindProgress(clock: vm.playbackClock, seek: vm.seekCurrentTrack) }
+                        player
+                    }
+                    .frame(maxWidth: 350)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    heading
+                    if vm.isMusicLayerActive {
+                        WindProgress(clock: vm.playbackClock, seek: vm.seekCurrentTrack)
+                    }
+                    player
+                    HStack(spacing: 9) {
+                        if failed || session.blocked {
+                            Text(status)
+                        } else {
+                            Text(String(localized: "wind_hint", defaultValue: "滑过风筝跟奏"))
+                        }
+                        Circle().fill(accent.opacity(0.55)).frame(width: 2.5, height: 2.5)
+                        remix
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.68)
+                    .font(.system(size: 13))
+                }
+                .frame(maxWidth: 385)
+            }
+        }
+        .shadow(color: .black.opacity(0.57), radius: 5, y: 1)
     }
 
     private var status: String {
@@ -394,6 +572,8 @@ struct StarLoomView: View {
     }
 
     private var folio: String {
+        if session.meadow { return vm.activeTrackDocument.shortDisplayTitle }
+        if let clip = session.cut { return "\(session.page)   ·   \(clip.title)" }
         let numeral = ["I", "II", "III"][session.sky.rawValue]
         if session.sketching { return "\(sketchName)   ·   \(numeral)" }
         let page = String(format: "%02d / %02d", session.page, session.journal.limit(session.sky))
@@ -406,6 +586,8 @@ struct StarLoomView: View {
                 skyArrow(-1)
                 VStack(spacing: 3) {
                     Text(folio)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.72)
                         .font(.system(size: 11, weight: .semibold, design: .serif))
                         .monospacedDigit()
                         .tracking(1.4)
@@ -553,7 +735,12 @@ struct StarLoomView: View {
     private func makeFilm() {
         guard export == nil else { return }
         session.stop()
-        let piece = session.composition
+        render(session.composition, phrase: session.variation)
+    }
+
+    private func render(_ piece: StarPiece, phrase: StarPhrase?) {
+        guard export == nil else { return }
+        let sky = session.atmosphere
         let id = UUID()
         request = id
         failed = false
@@ -561,7 +748,7 @@ struct StarLoomView: View {
         export = Task {
             defer { if request == id { export = nil; request = nil } }
             do {
-                let url = try await engine.film(piece: piece) { value in
+                let url = try await engine.film(piece: piece, phrase: phrase, atmosphere: sky) { value in
                     Task { @MainActor in
                         if request == id && value > fraction + 0.01 { fraction = value }
                     }

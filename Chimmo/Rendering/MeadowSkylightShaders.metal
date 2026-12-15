@@ -1942,4 +1942,5 @@ fragment float4 meadowSkylightFragment(
     return float4(srgb, 1.0);
 }
 
+#include "MeadowConcert.h"
 #include "StarLoom.h"

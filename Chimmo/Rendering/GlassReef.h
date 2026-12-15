@@ -1,17 +1,38 @@
 // Glass Reef. Sunlight enters the garden through the underside of the sea.
 // All strokes are measured against the short edge, independent of orientation.
-static inline float3 reefWater(float2 uv, float2 metric, float t) {
+static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scorelight::Air air) {
     float x = (uv.x-.5)*metric.x;
     float y = uv.y;
     float source = .103 + .039*sin(t*.103);
+    // The wind tilts the whole light cone. The ocean's surface sways rather
+    // than translating the animals' bodies away from their touch targets.
+    source += air.wind*.13*sin(t*.47) + air.brook*.14;
+    float ridgeOffset = 0.;
+    if (air.sea>0.) {
+        ridgeOffset = air.sea*(.033*sin(10.*x-1.24*t)+.013*sin(21.*x-.83*t));
+        y -= ridgeOffset*silk(y-.173,.099);
+    }
     float u = x-source;
     float depth = y-.17;
     float beam = (u + .445*depth)/(.59 + 1.49*y);
+    beam -= air.wind*depth*(.49+.14*cos(t*.46));
+    beam += ridgeOffset*.45;
     float3 ink = float3(.009,.025,.097);
     float3 ocean = float3(.013,.214,.351);
+    float3 resin = float3(.017,.323,.305);
+    float3 glint = float3(.213,.40,.334);
+    float3 pearl = float3(.95,.91,.748);
+    ocean += air.rain*float3(.026,-.103,-.052) + air.storm*float3(.081,-.172,-.126)
+           + air.brook*float3(-.008,.066,-.122) + air.sea*float3(.005,-.103,.121)
+           + air.fog*float3(.105,.026,-.04);
+    resin += air.rain*float3(.08,-.166,-.047) + air.wind*float3(.354,-.079,-.226)
+           + air.storm*float3(.22,-.218,-.032) + air.brook*float3(.066,.026,-.087)
+           + air.sea*float3(.029,-.122,.129) + air.fog*float3(.208,-.10,-.109);
+    glint += air.storm*float3(.232,-.158,.009)+air.wind*float3(.29,-.056,-.198);
+    pearl -= air.storm*float3(.145,.564,.15)+air.wind*float3(0.,.1,.364)+air.rain*float3(.32,.21,.022);
     float light = silk(beam,.43)*silk(y-.335,.316);
     float3 water = mix(ink,ocean,silk(y-.39,.27));
-    water += float3(.017,.323,.305)*light;
+    water += resin*light;
     // Shafts fan out from the same moving aperture as the surface illumination.
     float a = beam+.006*sin(17.*beam-t*.27);
     float coarse = gradNoise2D(float2(13.*a,t*.142));
@@ -19,7 +40,8 @@ static inline float3 reefWater(float2 uv, float2 metric, float t) {
     float flow = gradNoise2D(float2(147.*a+.36*coarse,t*.385));
     float caustic = max(0.,coarse*1.4+slit*.52+.29*flow-.76);
     float rays = .55*caustic+caustic*caustic;
-    water += float3(.213,.40,.334)*rays*silk(beam,.33)*silk(depth-.114,.317)*smoothstep(-.024,.057,depth);
+    rays *= 1.+air.music*.324*silk(beam-.317*(air.pitch-.5),.13);
+    water += glint*rays*silk(beam,.33)*silk(depth-.114,.317)*smoothstep(-.024,.057,depth);
     // Ripples receding in perspective. Folded surface normals form bright seams.
     if (y < .34) {
         float scale = 1./(.53-y);
@@ -34,10 +56,42 @@ static inline float3 reefWater(float2 uv, float2 metric, float t) {
         float white = smoothstep(.55,.77,h+.12*f);
         float window = silk(y-.166,.075)*silk(u,.57)*(1.-smoothstep(.262,.333,y));
         float spark = silk(u,.192)*silk(depth,.042);
-        water += float3(.123,.317,.297)*(ridge*.86+white+.39)*window;
-        water += float3(.95,.91,.748)*(f*.6+white+.65*ridge)*spark;
+        float3 edge = float3(.123,.317,.297)+.83*(resin-float3(.017,.323,.305));
+        water += edge*(ridge*.86+white+.39)*window;
+        water += pearl*(f*.6+white+.65*ridge)*spark;
         water += float3(.24,.52,.42)*silk(u,.335)*silk(depth,.103)*.59*(1.-smoothstep(.26,.34,y));
+        // Rain hits the *outside* of the ceiling. Its expanding rims
+        // focus light on the underside of the breaking capillary waves.
+        if (air.rain>0.) {
+            float rim = scorelight::impact(float2(u+.009*bend.x,depth*1.66),t,px);
+            float well = air.rain*silk(depth,.094)*(1.-smoothstep(.27,.336,y));
+            water *= 1.-.45*well;
+            water += float3(.58,.766,.935)*rim*well;
+        }
+        if (air.storm>0.) {
+            float2 cloud = scorelight::bank(float2(x,depth*1.62+.012*bend.x),t);
+            float veil = air.storm*(1.-smoothstep(.256,.335,y));
+            water *= 1.-veil*(.23+.49*cloud.x);
+            water += float3(.683,.272,.184)*cloud.y*veil;
+        }
+        if (air.sea>0.) {
+            float foam = scorelight::swell(float2(u,depth*1.61+.003*bend.y),t,px);
+            water += float3(.26,.466,.47)*foam*silk(depth,.083)*air.sea*(1.-smoothstep(.27,.336,y));
+        }
         water *= .40+.60*smoothstep(.014,.153,y);
+    }
+    if (air.brook>0.) {
+        float2 stream = float2(depth*metric.y*1.13,u+depth*1.61-.179*sin(10.*depth));
+        float wall = stream.y+.03*sin(t*.466+9.*depth);
+        if (abs(wall)<.35) {
+            float weft = scorelight::braid(float2(stream.x,wall*.63),t,px);
+            water += float3(.44,.679,.438)*weft*air.brook*silk(y-.42,.21);
+        }
+    }
+    if (air.fog>0.) {
+        float mist = scorelight::mist(float2(x,(y-.32)*metric.y*.76),t);
+        float milk = scorelight::mist(float2(-x,(y-.55)*metric.y*.71),-t);
+        water = mix(water,float3(.858,.851,.843),(.49*mist+.22*milk)*air.fog);
     }
     return water;
 }
@@ -358,7 +412,10 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
     float2 metric = f.resolution/side;
     float px = 1./side;
     float t = f.time;
-    float3 col = reefWater(uv,metric,t);
+    scorelight::Air air = scorelight::read(f.climate);
+    float3 col = reefWater(uv,metric,t,px,air);
+    float current = air.wind*(.24+.12*sin(5.*uv.y-t*1.14))
+                  + air.sea*.122*sin(t*1.22-uv.y*6.7);
     col = reefCliffs(uv,metric,px,col);
     col = reefGarden(col,uv,metric,px,t);
     int n = clamp(int(board[0].x),0,8);
@@ -381,9 +438,13 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
         status.z = max(status.z,contact);
         float sprout = active>0. ? contact : 0.;
         bud.z *= 1.-.232*sprout*sprout;
+        local.x -= current*max(0.,local.y-.33*bud.z);
         col = reefFlower(col,local,px,t,bud,status,active);
     }
-    col = reefPlankton(col,uv*metric,px,t);
+    float2 drift = uv*metric;
+    drift.x -= current*.46;
+    drift.y += .03*air.brook*sin(t*1.21+uv.x*6.46);
+    col = reefPlankton(col,drift,px,t);
     col *= 1.-.27*dot(uv-.5,uv-.5);
     col *= 1.-.71*smoothstep(.716,.916,uv.y);
     col *= .46+.54*smoothstep(.048,.161,uv.y);

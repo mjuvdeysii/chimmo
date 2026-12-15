@@ -3424,13 +3424,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Star Loom saves progress, routes, underwater arrangements and sketches on this device. Restarting keeps completed routes for use in Glass Tides. A temporary film is rendered locally from the current score and scene. No screen, microphone or background audio is recorded. You choose where to share it. You can revoke permissions, reset listening statistics or delete the app at any time."
+            "value": "Star Loom saves progress, routes, underwater arrangements and sketches on this device. Each chart or railway also stores any passage you choose for it locally, including the notes, timing, source track or sketch and starting point. Restarting keeps completed routes for use in Glass Tides. A temporary film is rendered locally from the current score and scene. No screen, microphone or background audio is recorded. You choose where to share it. You can revoke permissions, reset listening statistics or delete the app at any time."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "「星弦」在本机保存关卡进度、路线、海中编曲和手绘乐谱。重来会保留已完成的路线，方便在海里重新编曲。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。"
+            "value": "「星弦」在本机保存关卡进度、路线、海中编曲和手绘乐谱。带入星盘或铁道的选段会随该页保存在本机，包括音符、时值、来源曲目或手绘页及选段起点。重来会保留已完成的路线，方便在海里重新编曲。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。"
           }
         }
       }
@@ -13657,6 +13657,448 @@
           "stringUnit": {
             "state": "translated",
             "value": "撤销"
+          }
+        }
+      }
+    },
+    "wind_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Score of the Wind"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "风的乐谱"
+          }
+        }
+      }
+    },
+    "wind_keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take this phrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摘下这句"
+          }
+        }
+      }
+    },
+    "wind_guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The kites trace the current phrase. Tap one to hear its note or glide along the thread to play along. Press Play for the original work. The arrows switch scenes.\n\nTap Take this phrase to bring the music, your latest gesture or an earlier drawing into the atlas, railway or sea. Use the Star Loom menu to restore the original tune. Tap the weather icon to mix nature sounds, gentle waves and music."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "风筝排成当前乐句。点一只听它的音，沿线滑动即可跟奏。按播放听原曲，左右箭头切换三幕。\n\n点「摘下这句」把原曲、刚才滑过的音或旧手绘带入星盘、铁道和海里。星弦菜单可以恢复原调。点云朵可以混合六种自然声、声波和乐曲。"
+          }
+        }
+      }
+    },
+    "wind_original": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore original tune"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复原调"
+          }
+        }
+      }
+    },
+    "wind_band": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伴奏"
+          }
+        }
+      }
+    },
+    "wind_keep_take": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my take"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "带走即兴"
+          }
+        }
+      }
+    },
+    "wind_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glide across the kites"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑过风筝跟奏"
+          }
+        }
+      }
+    },
+    "wind_take": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My last improvisation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刚才的即兴"
+          }
+        }
+      }
+    },
+    "wind_progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track position"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲目进度"
+          }
+        }
+      }
+    },
+    "wind_layers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soundscapes and timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声景与定时"
+          }
+        }
+      }
+    },
+    "wind_favorite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle favorite for this track"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收藏或取消收藏当前乐曲"
+          }
+        }
+      }
+    },
+    "wind_music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "乐曲"
+          }
+        }
+      }
+    },
+    "wind_wave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soft waves"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柔和声波"
+          }
+        }
+      }
+    },
+    "wind_mins": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d minutes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 分钟"
+          }
+        }
+      }
+    },
+    "wind_timer_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭定时"
+          }
+        }
+      }
+    },
+    "wind_sleep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定时停止"
+          }
+        }
+      }
+    },
+    "wind_variations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Star Loom Variations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星弦变奏"
+          }
+        }
+      }
+    },
+    "wind_film": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make a kite film"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "制作风筝短片"
+          }
+        }
+      }
+    },
+    "wind_give_map": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a note of the phrase at each star"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让每一步星路奏出这句旋律"
+          }
+        }
+      }
+    },
+    "wind_give_train": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hear your phrase along the railway"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让列车沿途敲响这段乐句"
+          }
+        }
+      }
+    },
+    "wind_give_sea": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plant in this sea. You can undo it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "种进当前海域，可撤销"
+          }
+        }
+      }
+    },
+    "wind_audition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview selection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试听选段"
+          }
+        }
+      }
+    },
+    "wind_whole": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore full phrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复整句"
+          }
+        }
+      }
+    },
+    "wind_trim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag across the score to select notes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在谱上横滑，选出几个音"
+          }
+        }
+      }
+    },
+    "wind_first": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起音"
+          }
+        }
+      }
+    },
+    "wind_last": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last note"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尾音"
           }
         }
       }

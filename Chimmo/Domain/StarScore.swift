@@ -67,6 +67,13 @@ struct StarScore: Codable, Equatable, Sendable {
     static let end = 16.0
     fileprivate(set) var notes = [StarNote]()
 
+    init() {}
+
+    init(notes: [StarNote]) {
+        self.notes = notes
+        if !isValid { self.notes = [] }
+    }
+
     var isFull: Bool {
         notes.count >= Self.limit || (notes.last?.time ?? 0) > Self.end - 0.12
     }

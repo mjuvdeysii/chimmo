@@ -205,6 +205,11 @@ struct StarRail: Codable, Equatable, Sendable {
         return StarNote(x: coord.x, y: coord.y, time: time, midi: midi, strength: strength, beginsStroke: true)
     }
 
+    func phraseIndex(x: Double, y: Double, aspect: Double) -> Int {
+        guard let cell = Camera(aspect).hit(x, y) else { return 0 }
+        return itinerary.firstIndex { $0.id == cell } ?? line.path.firstIndex(of: cell) ?? cell
+    }
+
     func controls(aspect: Double) -> [SIMD2<Double>] {
         let camera = Camera(aspect)
         return line.tiles.enumerated().compactMap { id, tile in

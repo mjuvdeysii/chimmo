@@ -95,7 +95,26 @@ static inline float3 town(float3 col,float2 uv,float aspect,float pixel,float t)
     return col;
 }
 
-static inline float3 landscape(float2 uv,float aspect,float px,float t,float stage) {
+// Two folded layers of indigo surf and gilt spindrift in the low valley.
+static inline float3 breakers(float3 col,float x,float y,float px,float t) {
+    for(int i=0;i<3;++i) {
+        float layer = float(i);
+        float phase = x*13.92+layer*2.47-t*(.49+.27*layer);
+        float curl = sin(phase+.68*cos(phase));
+        float edge = .483+.064*layer+.042*curl+.011*sin(3.*phase-.22*t);
+        float d = y-edge;
+        float3 sea = mix(float3(.079,.564,.612),float3(.028,.193,.349),saturate(.214*layer+4.2*d));
+        float rim = .5+.5*cos(phase);
+        sea = mix(sea,cream,.94*silk(d,.006+.012*rim));
+        sea += float3(.169,.359,.273)*(filament(d-.028,.0014,px)+.49*filament(d-.036,.001,px));
+        col = sheet(col,sea,d,px,.009);
+        float beads = filament((fract(x*80.+t*.241)-.5)/80.,.0014,px);
+        col = mix(col,cream,.77*rim*beads*silk(d+.011+.005*cos(x*178.),.004));
+    }
+    return col;
+}
+
+static inline float3 landscape(float2 uv,float aspect,float px,float t,float stage, scorelight::Air air) {
     float x = (uv.x-.5)*aspect;
     float y = uv.y;
     float unit = min(1.,aspect);
@@ -105,6 +124,16 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
     float3 dusk = mix(float3(.262,.433,.512),float3(.436,.284,.383),autumn);
     float3 apricot = mix(float3(.493,.644,.686),float3(1.,.552,.315),autumn);
     float3 gold = float3(1.,.835,.591);
+    dusk = mix(dusk,float3(.147,.327,.407),air.rain);
+    apricot = mix(apricot,float3(.496,.692,.747),air.rain);
+    gold = mix(gold,float3(.827,.891,.846),air.rain);
+    apricot = mix(apricot,float3(.301,.728,.679),air.brook*.82);
+    apricot = mix(apricot,float3(.93,.376,.131),air.wind*.66);
+    apricot = mix(apricot,float3(.173,.399,.579),air.sea*.86);
+    apricot = mix(apricot,float3(.834,.807,.76),air.fog*.89);
+    dusk = mix(dusk,float3(.17,.116,.243),air.storm);
+    apricot = mix(apricot,float3(.356,.219,.338),air.storm);
+    gold = mix(gold,float3(.716,.401,.302),air.storm);
     float3 sky = mix(float3(.048,.108,.167),dusk,smoothstep(.016,.156,y));
     sky = mix(sky,apricot,smoothstep(.076,.19,y));
     sky = mix(sky,gold,smoothstep(.161,.322,y));
@@ -129,7 +158,39 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
                                       +.64*filament(r-rad*1.37,.24*pixel,pixel));
         col = mix(col,float3(1.,.954,.773)+s.y*float3(0.,-.16,-.65),cut(r-rad,pixel));
         float2 layer = float2(u+t*.014,(y-.185)/unit);
+        layer.x += air.wind*.062*sin(.86*t);
         col = mix(col,cloud(col,layer,float3(1.,.843,.663),3.,pixel),.48);
+        if(air.storm>0.) {
+            float hem = y-.194-unit*(.019*cos(u*9.-t*.31)+.012*sin(u*25.+t*.41));
+            float lit = .54+.41*sin(u*6.2-t*.37);
+            float3 shadow = mix(float3(.071,.076,.177),float3(.362,.214,.347),smoothstep(.052,.218,y));
+            shadow += float3(.797,.351,.085)*lit*silk(hem,.035*unit);
+            shadow += brass*.34*silk(hem,.004*unit);
+            col = mix(col,shadow,air.storm*.864*cut(hem,px));
+        }
+        if(air.wind>0.) {
+            float2 stroke = float2(u,(y-.219)/unit);
+            float strands = scorelight::gust(stroke,t,pixel,.86);
+            col = mix(col,cream,.82*strands*air.wind);
+            // Four folded faces and bows on a single drifting kite.
+            float2 k = float2(u-.037-.047*sin(t*.52),(y-.156)/unit+.023*cos(.89*t));
+            float angle = .439+.19*sin(.74*t);
+            k = float2(dot(k,float2(cos(angle),sin(angle))),dot(k,float2(-sin(angle),cos(angle))));
+            if (abs(k.x)<.061 && abs(k.y)<.248) {
+                float line = k.x-.197*k.y*sin(t*2.17-44.*k.y);
+                float tail = filament(line,.0011,pixel)*smoothstep(.022,.047,k.y);
+                float bow = abs(fract(k.y*21.)-.5)/21.;
+                float ribbon = max(abs(line)-.009,bow-.0014-.438*abs(line));
+                float3 silkPaper = mix(col,cream,tail);
+                silkPaper = mix(silkPaper,lacquer,cut(ribbon,pixel)*step(.048,k.y));
+                float d = abs(k.x)+max(-k.y*1.01,k.y*.694)-.037;
+                float3 panel = k.x*k.y<0. ? cream : lacquer;
+                if (k.x<0.) panel *= .802;
+                panel = mix(panel,umber,filament(min(abs(k.x),abs(k.y)),.00034,pixel)*.603);
+                silkPaper = sheet(silkPaper,panel,-d,pixel,.005);
+                col = mix(col,silkPaper,air.wind);
+            }
+        }
         float edge = .235+.016*cos(u*18.4)+.008*cos(u*43.+.1);
         col = sheet(col,mix(apricot,float3(.62,.411,.419),.53),y-edge,px,.004);
 
@@ -146,12 +207,37 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float snow = .173+unit*(.036+.029*abs(fract(z*32.)-.5)+.022*abs(sin(58.*z))+.047*facet);
         float3 cap = mix(float3(.845,.651,.586),cream,smoothstep(-.1,.21,crest+facet*.51));
         cap *= .918+.56*facet;
+        face = mix(face,float3(.286,.445,.529)+face*.27,air.rain*.89);
+        face = mix(face,float3(.103,.493,.436)+face*.38,air.brook*.68);
+        face = mix(face,float3(.129,.126,.244)+face*.27,air.storm*.84);
+        cap = mix(cap,float3(.805,.699,.766),.58*air.storm);
         face = mix(face,cap,cut(y-snow,px));
         face += .094*silk(mountain,px*1.45);
         col = mix(col,face,smoothstep(-px,px,mountain)*cut(side-.622,pixel));
         col = mix(col,cloud(col,float2(u-t*.007,(y-.262)/unit),float3(1.,.851,.682),9.,pixel),.77);
     }
 
+    if(air.brook>0. && y>.192 && y<.554) {
+        // Snowmelt branches into a cascade, then runs behind the arches.
+        float start = .168+unit*.051;
+        float h = (y-start)/unit;
+        float z = u+.19+(aspect>1.?.423:0.);
+        float q = z-.225*h-.052*sin(h*12.);
+        float width = .006+.058*saturate(h);
+        float edges = abs(q)-width;
+        float drop = .43+.31*cos(q*158.+h*34.-t*3.)+.15*sin(q*453.+h*11.-t*1.13);
+        float3 silkFall = mix(float3(.153,.619,.642),cream,drop);
+        float main = cut(edges,pixel);
+        float branch = silk(q-.09-.064*cos(7.*h+.44),.76*width);
+        float run = max(main,.79*branch)*smoothstep(.0,.081,h)*(1.-smoothstep(.435,.554,y));
+        col = mix(col,silkFall,run*air.brook);
+        col += cream*.27*filament(edges,.0022,pixel)*run*air.brook;
+    }
+    if(air.fog>0.) {
+        float fog = scorelight::mist(float2(u,(y-.296)/unit),t);
+        col = mix(col,float3(.944,.86,.756),.92*air.fog*fog);
+        col = mix(col,cloud(col,float2(u+.025*t,(y-.327)/unit),cream,7.,pixel),air.fog*.93);
+    }
     // Vermilion rail bridge across the far valley.
     float edge = .301+.034*cos(u*7.1)+.017*sin(u*18.7+.5)+.007*sin(u*48.);
     float3 distance = mix(float3(.645,.369,.328),float3(.943,.643,.416),smoothstep(.284,.44,y));
@@ -163,6 +249,7 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float local = (fract(tx)-.5)*.22;
         float arch = length(float2(local,min(0.,py-.132)))-.089;
         float3 bridge = mix(float3(.584,.239,.159),apricot,.39);
+        bridge = mix(bridge,float3(.311,.239,.291),air.storm*.77);
         float pier = min(arch,py);
         bridge += float3(.114,.097,.065)*smoothstep(-.118,.121,local);
         bridge *= .78+.22*smoothstep(.0,.124,py);
@@ -184,6 +271,12 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
             col = mix(col,paint,cut(railcar,pixel));
         }
     }
+    if(air.brook>0.) {
+        float v = (y-.459)/unit+.046*sin(5.1*u);
+        float run = smoothstep(-.04,.065,v)*silk(v-.063,.167);
+        float glint = scorelight::braid(float2(u,v-.076),t,pixel);
+        col = mix(col,float3(.079,.514,.548)+cream*.54*glint,air.brook*run);
+    }
     float bank = .479+.047*sin(u*8.+.2)+.021*sin(u*19.+.2)+.013*sin(u*34.);
     float3 cedar = mix(float3(.328,.313,.323),float3(.792,.512,.371),smoothstep(.39,.654,y));
     float c = u*84.;
@@ -195,6 +288,12 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
     float rays = x/unit + .64*y;
     float beam = silk(rays-.247,.044)+.57*silk(rays-.164,.015)+.73*silk(rays-.499,.051);
     col += float3(.089,.068,.027)*beam*silk(y-.42,.229);
+    if(air.sea>0. && y>.4) col = mix(col,breakers(col,u,y,px,t),air.sea);
+    if(air.fog>0.) {
+        float haze = scorelight::mist(float2(u,(y-.532)/unit),t+.69);
+        col = mix(col,float3(.874,.878,.817),.81*haze*air.fog);
+        col = mix(col,cloud(col,float2(u-t*.018,(y-.591)/unit),cream,14.,pixel),.71*air.fog);
+    }
     col = town(col,uv,aspect,px,t);
     float next = .687+.073*cos(u*7.1-.48)+.013*sin(u*19.2)+.007*cos(u*47.);
     col = sheet(col,float3(.104,.219,.232),y-next,px,.008);
@@ -549,14 +648,21 @@ static inline float3 railway(float3 col,float2 uv,float aspect,float px,constant
     float2 impact = restore((f.light.xy-board[1].xy)*metric/scale,axes)+midpoint;
     if (any(grid<float2(-1.)) || any(grid>float2(4.,5.))) return col;
     px = px/scale;
+    float millTime = f.time+scorelight::read(f.climate).wind*.71*sin(.72*f.time);
     if(board[8].x==0. && board[9].x==0.) {
-        col = grove(col,transform(grid-float2(.16,1.21),axes),px,f.time,true);
+        col = grove(col,transform(grid-float2(.16,1.21),axes),px,millTime,true);
     }
     if(board[19].x==0. && board[18].x==0.) {
         col = grove(col,transform(grid-float2(2.872,3.22),axes),px,f.time,false);
     }
+    scorelight::Air air = scorelight::read(f.climate);
     col = base(col,grid,px,axes,board);
     col = table(col,grid,px,axes,board,impact,f.light.z,f.time);
+    if(air.music>0. && tileAt(round(grid),board).x>0.) {
+        float2 p = grid-round(grid);
+        float glint = filament(length(p)-.425,.008,px)*silk(p.x+.33-.69*air.pitch,.127);
+        col += cream*glint*air.music;
+    }
     float2 plane = transform(grid-midpoint,axes);
     for (int i=0; i<int(board[24].x); i++) {
         float4 house = board[25+i];
@@ -584,11 +690,20 @@ fragment float4 paperRailFragment(MeadowVertexOut in [[stage_in]], constant Loom
                                    constant float4 *board [[buffer(1)]]) {
     float aspect = f.resolution.x/f.resolution.y;
     float px = 1./f.resolution.y;
-    float3 col = paper::landscape(in.uv,aspect,px,f.time,board[1].w);
+    scorelight::Air air = scorelight::read(f.climate);
+    float3 col = paper::landscape(in.uv,aspect,px,f.time,board[1].w,air);
+    if(air.rain>0.) {
+        float scale = min(aspect,1.);
+        float2 p = in.uv*float2(aspect,1.)/scale;
+        float fade = smoothstep(.068,.186,in.uv.y)*(1.-smoothstep(.642,.782,in.uv.y));
+        float rain = scorelight::rain(p,f.time,px/scale);
+        col = mix(col,float3(.871,.967,1.),rain*air.rain*fade*.75);
+    }
     // Cut-paper flecks crossing the valley at two speeds, always behind the controls.
     if (in.uv.y>.137 && in.uv.y<.793) {
         float2 q = in.uv*float2(aspect,1.)/min(aspect,1.);
         q.x += .047*sin(5.*q.y+f.time*.87)-f.time*.046;
+        q.x += air.wind*.172*sin(f.time*.82+q.y*2.3);
         q.y -= f.time*.058;
         float2 grid = q*4.3;
         float2 rnd = hash22(floor(grid));
@@ -601,7 +716,9 @@ fragment float4 paperRailFragment(MeadowVertexOut in [[stage_in]], constant Loom
         float fleck = length(p*float2(.71+.17*flip,1.81+.85*flip));
         float fade = smoothstep(.14,.27,in.uv.y)*(1.-smoothstep(.698,.787,in.uv.y));
         float alpha = paper::cut(fleck-.024,px*4.3/min(aspect,1.))*fade;
-        col = mix(col,mix(paper::cream,paper::brass,rnd.y),alpha*.81);
+        float3 leaf = mix(paper::cream,paper::brass,rnd.y);
+        leaf = mix(leaf,mix(paper::lacquer,paper::brass,rnd.x),air.wind);
+        col = mix(col,leaf,alpha*.81*(1.-.88*air.rain-.53*air.storm));
     }
     if (board[3].z>.5) col = paper::festival(col,in.uv,aspect,px,board[3].w-board[24].y);
     col = paper::railway(col,in.uv,aspect,px,f,board);

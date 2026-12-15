@@ -101,6 +101,13 @@ public enum ChimmoPlayMode: String, CaseIterable, Codable, Sendable, Identifiabl
 public final class TrackPlaybackClock: ObservableObject {
     @Published public var elapsedSeconds: Double = 0.0
     @Published public var totalDuration: Double = 60.0
+    private var sampledAt = CACurrentMediaTime()
+
+    // Only the Metal callback interpolates. SwiftUI continues to observe whole seconds.
+    func position(at instant: Double, advancing: Bool) -> Double {
+        guard advancing else { return elapsedSeconds }
+        return min(totalDuration, elapsedSeconds + max(0, min(1.08, instant - sampledAt)))
+    }
 
     public init() {}
 
@@ -110,6 +117,7 @@ public final class TrackPlaybackClock: ObservableObject {
         if abs(totalDuration - safeDur) > 0.05 {
             totalDuration = safeDur
         }
+        sampledAt = CACurrentMediaTime()
         if abs(elapsedSeconds - safeEl) > 0.05 {
             elapsedSeconds = safeEl
         }
@@ -1857,13 +1865,10 @@ public final class ResonanceViewModel: ObservableObject {
     /// - Tapping the currently active playing weather turns it OFF cleanly (pausing playback if started from idle weather or if no other timed session/music is active, or muting the weather layer if a timed Focus/Pomodoro session or chamber music is running).
     public func toggleWashKind(_ kind: AcousticWashKind) {
         if isWeatherWashActivelyPlaying(kind) {
-            if !tidestonePhase.isRunning && (startedFromWeatherTapWhileIdle || pureAmbientWashOnly || (musicLevel <= 0.02 && effectiveWaveLevel <= 0.02)) {
+            if !tidestonePhase.isRunning && (startedFromWeatherTapWhileIdle || (musicLevel <= 0.02 && effectiveWaveLevel <= 0.02)) {
                 pauseResonancePlayback()
             } else {
                 setNoiseLevel(0.0, autoStart: false)
-                autoPauseIfAllTracksSilent()
-                syncTidestoneSharedSnapshot()
-                syncNowPlaying()
             }
             if hapticsEnabled {
                 AcousticHapticsEngine.shared.playScrubTick()
@@ -1901,6 +1906,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func setNoiseLevel(_ level: Double, autoStart: Bool = false) {
         let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.3
+        let audibleChanged = (noiseLevel > 0.02) != (clamped > 0.02)
         if clamped > 0.05 {
             lastNonZeroNoiseLevel = clamped
         }
@@ -1915,8 +1921,11 @@ public final class ResonanceViewModel: ObservableObject {
         if clamped <= 0.02 {
             autoPauseIfAllTracksSilent()
         }
-        syncTidestoneSharedSnapshot()
-        syncNowPlaying()
+        // The widget and lock screen display the selected layers, never individual slider ticks.
+        if audibleChanged {
+            syncTidestoneSharedSnapshot()
+            syncNowPlaying()
+        }
     }
 
     public func toggleNoiseTrack() {
@@ -1933,10 +1942,12 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func setWaveLevel(_ level: Double, autoStart: Bool = false) {
         let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.65
+        let audibleChanged = (effectiveWaveLevel > 0.02) != (clamped > 0.02)
         if clamped > 0.05 {
             lastNonZeroWaveLevel = clamped
         }
         waveLevel = clamped
+        if clamped > 0.02 { startedFromWeatherTapWhileIdle = false }
         if clamped > 0.02 && pureAmbientWashOnly {
             pureAmbientWashOnly = false
         }
@@ -1950,7 +1961,7 @@ public final class ResonanceViewModel: ObservableObject {
         if clamped <= 0.02 {
             autoPauseIfAllTracksSilent()
         }
-        syncNowPlaying()
+        if audibleChanged { syncNowPlaying() }
     }
 
     public func toggleWaveTrack() {
@@ -2007,6 +2018,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     public func setMusicLevel(_ level: Double, autoStart: Bool = false) {
         let clamped = level.isFinite ? max(0.0, min(1.0, level)) : 0.45
+        let audibleChanged = (musicLevel > 0.02) != (clamped > 0.02)
         if clamped > 0.05 {
             lastNonZeroMusicLevel = clamped
         }
@@ -2015,19 +2027,19 @@ public final class ResonanceViewModel: ObservableObject {
         if clamped <= 0.02 {
             stopAmbientMusicLoop()
             autoPauseIfAllTracksSilent()
-            syncNowPlaying()
+            if audibleChanged { syncNowPlaying() }
             return
         }
+        startedFromWeatherTapWhileIdle = false
         if autoStart && !isResonancePlaying {
-            startedFromWeatherTapWhileIdle = false
             startResonancePlayback()
             return
         }
-        if isResonancePlaying && !isSpecimenPlaying {
+        if isResonancePlaying && !isSpecimenPlaying && ambientMusicTask == nil {
             let resumeOffset = (pausedTrackSpecimenKey == currentAmbientSpecimen.specimenKey) ? pausedTrackOffsetSeconds : 0.0
             updateAmbientMusicLoopForCurrentState(restartTrack: false, startOffsetSeconds: resumeOffset)
         }
-        syncNowPlaying()
+        if audibleChanged { syncNowPlaying() }
     }
 
     public func toggleMusicTrack() {
@@ -2143,7 +2155,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public var isAmbientWashMuted: Bool {
-        !pureAmbientWashOnly && noiseGain < 0.004
+        noiseLevel <= 0.02
     }
 
     public func muteAmbientWashForPureWave() {
@@ -2897,23 +2909,7 @@ public final class ResonanceViewModel: ObservableObject {
     // MARK: - Audio Synthesis & System Observers
 
     private func pushSynthBedState() {
-        let effWave = pureAmbientWashOnly ? 0.0 : waveLevel
-        if pureAmbientWashOnly {
-            synth.setBrainwaveBed(
-                carrierHz: carrierHz,
-                beatHz: beatHz,
-                gain: 0.0,
-                isochronicDepth: 0.0,
-                overtoneWarmth: 0.0,
-                noiseGain: max(0.16, noiseGain),
-                noiseColor: washKind.noiseColor,
-                frissonTension: 0.0,
-                pureWashOnly: true,
-                washMode: washKind.synthModeIndex
-            )
-            return
-        }
-
+        let effWave = effectiveWaveLevel
         if effWave <= 0.02 {
             synth.setBrainwaveBed(
                 carrierHz: carrierHz,

@@ -11,7 +11,7 @@ public struct ResonanceRootView: View {
 
     public init(preferences: UserDefaults = .standard) {
         self.preferences = preferences
-        _opensWithStars = AppStorage(wrappedValue: true, "app.chimmo.star.home.v2", store: preferences)
+        _opensWithStars = AppStorage(wrappedValue: true, "app.chimmo.star.home.v3", store: preferences)
         _vm = StateObject(wrappedValue: ResonanceViewModel(preferences: preferences))
     }
 
@@ -24,15 +24,9 @@ public struct ResonanceRootView: View {
     }
 
     public var body: some View {
-        Group {
-            if opensWithStars, let engine = StarRenderer.shared {
-                StarLoomView(vm: vm, engine: engine, preferences: preferences) {
-                    vm.selectedTab = .field
-                    opensWithStars = false
-                }
-            } else {
-                player
-            }
+        ConcertHost(vm: vm, preferences: preferences, opensWithStars: $opensWithStars,
+                    isNight: isNightResolved) {
+            player
         }
         .onOpenURL { url in
             guard url.scheme?.lowercased() == "chimmo" else { return }
@@ -108,6 +102,36 @@ public struct ResonanceRootView: View {
         }
         .fullScreenCover(isPresented: $vm.isNightLampPresented) {
             NightLampTactileSheet(vm: vm)
+        }
+    }
+}
+
+/// Keep one performance when moving between the full player and the stage. Only
+/// the visible branch has a Metal surface, and disappearing still ends live notes.
+private struct ConcertHost<Player: View>: View {
+    @ObservedObject var vm: ResonanceViewModel
+    @StateObject private var session: StarPerformance
+    @Binding var opensWithStars: Bool
+    let isNight: Bool
+    let player: () -> Player
+
+    init(vm: ResonanceViewModel, preferences: UserDefaults, opensWithStars: Binding<Bool>,
+         isNight: Bool, @ViewBuilder player: @escaping () -> Player) {
+        self.vm = vm
+        self._session = StateObject(wrappedValue: StarPerformance(vm: vm, preferences: preferences))
+        self._opensWithStars = opensWithStars
+        self.isNight = isNight
+        self.player = player
+    }
+
+    var body: some View {
+        if opensWithStars, let engine = StarRenderer.shared {
+            StarLoomView(engine: engine, vm: vm, session: session, night: isNight) {
+                vm.selectedTab = .field
+                opensWithStars = false
+            }
+        } else {
+            player()
         }
     }
 }

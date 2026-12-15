@@ -152,7 +152,7 @@ final class StarInstrument {
         ticket = next
         releaseTask?.cancel()
         releaseTask = Task { [weak vm] in
-            do { try await Task.sleep(for: .milliseconds(tone == .glass ? 4300 : 2650)) } catch { return }
+            do { try await Task.sleep(for: .milliseconds(tone == .glass || tone == .porcelain ? 4300 : 2650)) } catch { return }
             guard let vm else { return }
             vm.synth.endStars(ticket: next, allowStop: !vm.isAnyAudioPlaying)
         }

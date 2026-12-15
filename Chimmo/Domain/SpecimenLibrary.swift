@@ -5,53 +5,57 @@ import Foundation
 /// localized dynamically via Localizable.xcstrings (`spec_<keyPrefix>_{title,sub,cat,insight}`).
 public enum SpecimenLibrary {
 
-    public static var all: [MelodyDocument] {
-        [
-            saintSaensTheSwan,
-            lisztLiebestraum,
-            lisztConsolation3,
-            lisztCampanellaTheme,
-            tchaikovskySwanLake,
-            chopinNocturneOp9No2,
-            schubertSerenade,
-            dvorakGoingHome,
-            debussyClairDeLune,
-            debussyFlaxenHair,
-            satieGymnopedieSeed,
-            beethovenMoonlight1,
-            beethovenEliseResolve,
-            brahmsLullaby,
-            schumannTraumerei,
-            faurePavane,
-            griegMorningMood,
-            massenetMeditation,
-            chopinRaindropPrelude,
-            satieGnossienne1,
-            bachPreludeSeed,
-            bachAirOnGString,
-            bachMinuetInG,
-            bachCelloSuite1Prelude,
-            bachInventionDialogue,
-            pachelbelCanonGround,
-            mozartTwinkleVariation,
-            handelLargo,
-            vivaldiWinterLargo,
-            gluckBlessedSpirits,
-            summerSuspension,
-            teaHousePentatonic,
-            tinkiResolution,
-            rainyChromaticWalk,
-            midnightCoastCityPop,
-            bittersweetDaylight,
-            teardropSlashBass,
-            stardustCounterpoint,
-            celadonMorningMist,
-            prairieWindLowGrass
-        ]
-    }
+    // The catalogue is immutable for the lifetime of this localized app process.
+    // Returning the same value also keeps note identities stable across view updates.
+    public static let all: [MelodyDocument] = [
+        saintSaensTheSwan,
+        lisztLiebestraum,
+        lisztConsolation3,
+        lisztCampanellaTheme,
+        tchaikovskySwanLake,
+        chopinNocturneOp9No2,
+        schubertSerenade,
+        dvorakGoingHome,
+        debussyClairDeLune,
+        debussyFlaxenHair,
+        satieGymnopedieSeed,
+        beethovenMoonlight1,
+        beethovenEliseResolve,
+        brahmsLullaby,
+        schumannTraumerei,
+        faurePavane,
+        griegMorningMood,
+        massenetMeditation,
+        chopinRaindropPrelude,
+        satieGnossienne1,
+        bachPreludeSeed,
+        bachAirOnGString,
+        bachMinuetInG,
+        bachCelloSuite1Prelude,
+        bachInventionDialogue,
+        pachelbelCanonGround,
+        mozartTwinkleVariation,
+        handelLargo,
+        vivaldiWinterLargo,
+        gluckBlessedSpirits,
+        summerSuspension,
+        teaHousePentatonic,
+        tinkiResolution,
+        rainyChromaticWalk,
+        midnightCoastCityPop,
+        bittersweetDaylight,
+        teardropSlashBass,
+        stardustCounterpoint,
+        celadonMorningMist,
+        prairieWindLowGrass
+    ]
+
+    private static let catalogue = Dictionary(uniqueKeysWithValues: all.compactMap { item in
+        item.specimenKey.map { ($0, item) }
+    })
 
     public static func specimen(forKey key: String) -> MelodyDocument? {
-        all.first { $0.specimenKey == key }
+        catalogue[key]
     }
 
     public static var saintSaensTheSwan: MelodyDocument {

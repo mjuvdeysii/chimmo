@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "星弦三幕。走完八张星图，接通八条云上铁道。完成一条路线，就能把沿途的旋律种进海里。\n"
-        "在玻璃潮汐里，点空处添水母。拖动改音高与拍数，轻点让一朵水母晚四分之一拍加入。点「短片」保存这次演奏。\n"
-        "左上角星弦菜单里保留了你的手绘旧作。右上角「聆听」通往重新绘制的草甸与曲库。"
+        "风的乐谱。40 首室内乐飞上草甸。点一只风筝听一个音，滑过几只，弹出自己的顺序。\n"
+        "点「摘下这句」，在谱上横滑、试听。让星盘和铁路演奏你的选段，或把它种进海里。以前画过的旋律也能带来。\n"
+        "点天气图标混合自然声，换幕时也能继续听。试试把最喜欢的几个音做成一段风筝短片。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Star Loom in three acts. Trace eight constellations and connect eight mountain railways. Plant a finished melody in the sea.\n"
-        "In Glass Tides, tap to add jellyfish. Drag to change pitch and pulse count, or tap one to shift its entrance by a quarter beat. Tap Film to share your performance.\n"
-        "Your earlier sketches are in the Star Loom menu under Freehand. Tap Listen to visit the repainted meadow and your music library."
+        "Wind Score brings all 40 chamber works to the meadow. Tap a kite for one note or glide across several to improvise.\n"
+        "Choose a passage from a work, a gesture or a drawing. Drag across the score to select notes and preview your phrase. Let the stars and railway play it or plant it in the sea.\n"
+        "Mix six soundscapes as you move between scenes. Make a short film of your kites with a locally synthesized score."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

@@ -13,8 +13,19 @@ final class StarPerformance: ObservableObject {
     private(set) var rail: StarRail
     private(set) var reef: StarReef
     private(set) var sky: StarMovement
+    private(set) var meadow = true
     private(set) var sketching = false
+    private(set) var cut: StarCut?
+    private(set) var variation: StarPhrase?
+    private(set) var improvisation: StarCut?
+    private var improvisationSource: String?
+    var prefersImprovisation: Bool {
+        meadow && improvisation != nil && improvisationSource == vm.activeTrackDocument.specimenKey
+    }
+    private var wind = ChamberWind()
+    var night = false
     private(set) var preview = false
+    private(set) var listeningToCut = false
     private(set) var rejected = false
     private var erased: StarPiece?
     private var timeline: Task<Void, Never>?
@@ -40,8 +51,8 @@ final class StarPerformance: ObservableObject {
         case .iris: return journal.page(.iris)
         }
     }
-    var inGarden: Bool { !sketching && sky == .iris }
-    var solved: Bool { !sketching && (sky == .jade ? atlas.isSolved : sky == .apricot && rail.isSolved) }
+    var inGarden: Bool { !meadow && !sketching && sky == .iris }
+    var solved: Bool { !meadow && !sketching && (sky == .jade ? atlas.isSolved : sky == .apricot && rail.isSolved) }
     var canUndo: Bool {
         if erased != nil { return true }
         if sketching { return !score.notes.isEmpty }
@@ -53,6 +64,7 @@ final class StarPerformance: ObservableObject {
     }
 
     var isEmpty: Bool {
+        if meadow { return false }
         if sketching { return score.notes.isEmpty }
         switch sky {
         case .jade: return atlas.isEmpty
@@ -62,6 +74,7 @@ final class StarPerformance: ObservableObject {
     }
 
     private var current: StarPiece {
+        if meadow { return .meadow(wind.score) }
         if sketching { return .sketch(score, sky) }
         switch sky {
         case .jade: return .atlas(atlas)
@@ -87,14 +100,93 @@ final class StarPerformance: ObservableObject {
         self.book = book
         let journal = StarJournal(store: preferences)
         self.journal = journal
-        sketching = journal.sketching
-        sky = journal.sketching ? book.selection : journal.world
+        meadow = journal.meadow
+        sketching = !journal.meadow && journal.sketching
+        sky = sketching ? book.selection : journal.world
         score = book[book.selection]
         atlas = journal.atlas(journal.page(.jade))
         rail = journal.rail(journal.page(.apricot))
         reef = journal.reef(journal.page(.iris))
-        repeating = !sketching && sky == .iris
+        repeating = inGarden
         register = sketching ? 5 : 0
+        reloadCut()
+        updateWind(at: CACurrentMediaTime())
+    }
+
+    private func reloadCut() {
+        cut = (meadow || inGarden || sketching) ? nil : journal.cut(sky, page: page)
+        variation = cut?.phrase
+    }
+
+    func showMeadow() {
+        stop()
+        journal.meadow = true
+        meadow = true
+        sketching = false
+        blocked = false
+        repeating = false
+        rejected = false
+        register = 0
+        erased = nil
+        reloadCut()
+        updateWind(at: CACurrentMediaTime())
+        changed()
+    }
+
+    func use(_ clip: StarCut, in world: StarMovement) {
+        guard clip.isValid else { return }
+        if world == .iris {
+            plantNotes(clip.score.notes)
+            return
+        }
+        show(world)
+        journal.setCut(clip, in: world, page: page)
+        reloadCut()
+        save()
+        // Keep the player's existing path. Only replay automatically when the route is complete.
+        if solved { togglePlay() }
+        else if let first = clip.score.notes.first { audition(first) }
+    }
+
+    func restoreOriginalScore() {
+        guard cut != nil else { return }
+        stop()
+        journal.setCut(nil, in: sky, page: page)
+        reloadCut()
+        save()
+    }
+
+    func currentClipping() -> StarCut? {
+        updateWind(at: CACurrentMediaTime())
+        return wind.clipping
+    }
+
+    func drawing(_ sky: StarMovement) -> StarCut? {
+        let copy = book[sky]
+        guard !copy.notes.isEmpty else { return nil }
+        return StarCut(score: copy, track: nil, sketch: sky, offset: 0)
+    }
+
+    private func updateWind(at now: Double) {
+        let clock = vm.playbackClock.position(at: now, advancing: vm.isAnyAudioPlaying && vm.isMusicLayerActive)
+        wind.update(document: vm.activeTrackDocument, time: clock)
+    }
+
+    // In reduced motion the Metal surface sleeps between inputs. Only redraw on a page turn.
+    func refreshStillScore() {
+        guard meadow, surface?.isPaused == true else { return }
+        let previous = (wind.track, wind.start)
+        updateWind(at: CACurrentMediaTime())
+        if previous != (wind.track, wind.start) { changed() }
+    }
+
+    var atmosphere: StarAtmosphere {
+        let audible = vm.isWeatherWashActivelyPlaying(vm.washKind)
+        let day = vm.isTidestoneRulerLocked || vm.tidestoneEbbProgress > 0.01
+            ? vm.tidestoneEbbProgress : 0.34
+        return StarAtmosphere(style: night ? .nightBasalt : .dayPaper, sun: day,
+                              weather: vm.currentTidestoneWashDescriptor,
+                              intensity: audible ? min(1, 0.42 + 0.58 * vm.noiseLevel) : 0)
     }
 
     private var aspect: Double {
@@ -104,9 +196,20 @@ final class StarPerformance: ObservableObject {
 
     func plate(time: Double, still: Bool) -> StarPlate {
         let now = CACurrentMediaTime()
-        return StarPlate(piece: preview ? composition : current, time: time,
-                         playhead: started.map { now - $0 }, touch: lastHit, age: now - lastStrike,
-                         tip: tip, energy: vm.currentAudioEnergySnapshot(), still: still)
+        let accompanying = vm.isAnyAudioPlaying && vm.isMusicLayerActive
+        var sky = atmosphere
+        var head = started.map { now - $0 }
+        if meadow || accompanying {
+            updateWind(at: now)
+            let clock = vm.playbackClock.position(at: now, advancing: accompanying) - wind.start
+            if meadow { head = accompanying ? clock : nil }
+            if accompanying, let n = wind.score.notes.last(where: { $0.time <= clock }) {
+                sky.pitch = max(0, min(1, Double(n.midi - 36) / 60))
+            }
+        }
+        return StarPlate(piece: preview ? composition : current, time: time, playhead: head,
+                         touch: lastHit, age: now - lastStrike, tip: tip,
+                         energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky)
     }
 
     var interactive: Bool { drawing || (!playing && CACurrentMediaTime() - lastStrike < 0.55) }
@@ -135,7 +238,7 @@ final class StarPerformance: ObservableObject {
         lastStrike = CACurrentMediaTime()
         if surface?.isPaused == true { surface?.setNeedsDisplay() }
         let success = instrument.strike(midi: note.midi, pan: note.pan, strength: note.strength,
-                                        tone: current.tone, isDirectTouch: direct)
+                                        tone: listeningToCut ? .porcelain : current.tone, isDirectTouch: direct)
         if blocked == success { blocked = !success }
         return success
     }
@@ -162,6 +265,13 @@ final class StarPerformance: ObservableObject {
             drawing = true
             rejected = false
         }
+        if meadow {
+            if first { updateWind(at: now) }
+            if let note = wind.play(at: SIMD2(x, y), aspect: ratio, now: now) {
+                audition(note)
+            }
+            return
+        }
         if sketching {
             let point = SIMD2<Float>(Float(min(0.982, max(0.018, x))), Float(min(0.79, max(0.046, y))))
             tip = point
@@ -186,7 +296,8 @@ final class StarPerformance: ObservableObject {
             rejected = !atlas.visit(node)
             if !rejected {
                 erased = nil
-                audition(atlas.note(node, at: 0, aspect: ratio))
+                let n = atlas.note(node, at: 0, aspect: ratio)
+                audition(variation?.voice(n, index: atlas.path.count - 1) ?? n)
                 completed = atlas.isSolved
             }
             changed()
@@ -194,7 +305,8 @@ final class StarPerformance: ObservableObject {
             guard first else { return }
             if let n = rail.tap(x: x, y: y, aspect: ratio) {
                 erased = nil
-                audition(n)
+                let index = rail.phraseIndex(x: x, y: y, aspect: ratio)
+                audition(variation?.voice(n, index: index) ?? n)
                 completed = rail.isSolved
             } else { rejected = true }
             changed()
@@ -219,6 +331,14 @@ final class StarPerformance: ObservableObject {
         tip = nil
         touchedNode = nil
         drawing = false
+        if meadow {
+            if let take = wind.release() {
+                improvisation = take
+                improvisationSource = wind.track
+            }
+            changed()
+            return
+        }
         if inGarden { reef.end() }
         save()
         let celebrate = completed
@@ -253,9 +373,27 @@ final class StarPerformance: ObservableObject {
         instrument.finish()
         playing = false
         preview = false
+        listeningToCut = false
         started = nil
         lastHit = nil
         changed()
+    }
+
+    func hear(_ cut: StarCut) {
+        let wasListening = listeningToCut
+        stop()
+        guard !wasListening, cut.isValid else { return }
+        listeningToCut = true
+        start(from: CACurrentMediaTime(), direct: true, selection: cut.kiteScore)
+    }
+
+    func stopListening() {
+        if listeningToCut { stop() }
+    }
+
+    var selectionTime: Double? {
+        guard listeningToCut, let started else { return nil }
+        return CACurrentMediaTime() - started
     }
 
     func togglePlay() {
@@ -269,10 +407,10 @@ final class StarPerformance: ObservableObject {
 
     // Rebuild an edited loop against the original downbeat. No polling timer and no
     // re-triggering notes already heard in this cycle.
-    private func start(from epoch: Double, direct: Bool, resume: Bool = false) {
+    private func start(from epoch: Double, direct: Bool, resume: Bool = false, selection: StarScore? = nil) {
         timeline?.cancel()
-        let piece = composition
-        let events = piece.events(aspect: aspect)
+        let piece = selection.map(StarPiece.meadow) ?? composition
+        let events = piece.events(aspect: aspect, phrase: variation)
         let skip = resume ? CACurrentMediaTime() - epoch : -.infinity
         started = epoch
         if !playing { playing = true }
@@ -291,7 +429,8 @@ final class StarPerformance: ObservableObject {
                 }
                 origin += piece.duration
                 do { try await Self.wait(until: origin) } catch { return }
-            } while self?.repeating == true
+            } while selection == nil && self?.repeating == true
+            self?.listeningToCut = false
             self?.started = nil
             self?.playing = false
             self?.preview = false
@@ -301,6 +440,8 @@ final class StarPerformance: ObservableObject {
 
     func show(_ world: StarMovement, sketch: Bool = false, page: Int? = nil) {
         stop()
+        meadow = false
+        journal.meadow = false
         sketching = sketch
         journal.sketching = sketch
         sky = world
@@ -324,10 +465,18 @@ final class StarPerformance: ObservableObject {
                 }
             }
         }
+        reloadCut()
         changed()
     }
 
     func stepSky(_ step: Int) {
+        if !sketching {
+            if meadow { show(step > 0 ? .jade : .iris); return }
+            if (sky == .jade && step < 0) || (sky == .iris && step > 0) {
+                showMeadow()
+                return
+            }
+        }
         let total = StarMovement.allCases.count
         let next = StarMovement(rawValue: (sky.rawValue + step + total) % total) ?? .jade
         show(next, sketch: sketching)
@@ -340,9 +489,21 @@ final class StarPerformance: ObservableObject {
     }
 
     func transplant(_ source: StarPiece) {
+        var chosen = variation
+        if inGarden {
+            switch source {
+            case let .atlas(map): chosen = journal.cut(.jade, page: map.index + 1, complete: true)?.phrase
+            case let .rail(train): chosen = journal.cut(.apricot, page: train.stage, complete: true)?.phrase
+            default: break
+            }
+        }
+        plantNotes(source.events(aspect: aspect, phrase: chosen))
+    }
+
+    private func plantNotes(_ notes: [StarNote]) {
         if !inGarden { show(.iris) }
         stop()
-        reef.transplant(source.events(aspect: aspect))
+        reef.transplant(notes)
         save()
         togglePlay()
     }
@@ -370,7 +531,7 @@ final class StarPerformance: ObservableObject {
             case let .atlas(map): atlas = map
             case let .rail(train): rail = train
             case let .sketch(previous, _): score = previous
-            case .reef: break
+            case .reef, .meadow: break
             }
             self.erased = nil
         } else if sketching { score.undoStroke() }
@@ -409,6 +570,7 @@ final class StarPerformance: ObservableObject {
 
     // VoiceOver offers a playable hint first whenever the route can still be completed.
     var targets: [SIMD2<Double>] {
+        if meadow { return wind.score.notes.map { SIMD2($0.x, $0.y) } }
         if sketching {
             return (0...10).map { SIMD2(0.14 + Double(score.notes.count % 9) * 0.09, 0.735 - Double($0) / 17) }
         }
@@ -432,7 +594,7 @@ final class StarPerformance: ObservableObject {
         let point = options[min(register, options.count - 1)]
         trace(CGPoint(x: point.x * aspect, y: point.y), in: CGSize(width: aspect, height: 1))
         finishStroke()
-        if !sketching { register = 0 }
+        if !sketching && !meadow { register = 0 }
     }
 }
 

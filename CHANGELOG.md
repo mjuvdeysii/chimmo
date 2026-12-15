@@ -2,6 +2,14 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Wind Score · 风的乐谱 (Build 355)
+
+- A playable meadow opens Star Loom. The kites follow the melody and timing of all 40 chamber scores. Play a note or sweep across several kites to capture an improvisation.
+- Select a passage from a work, a gesture or a saved drawing. Drag across the miniature score to isolate a phrase and preview its porcelain voice. A chart or railway remembers its own arrangement without losing progress. A passage can also seed a reversible underwater arrangement.
+- The six soundscapes change the weather in the meadow, three acts and freehand skies. Open the mixer inside the stage to change music, background sound, wave level and timer. The complete Listen player remains available. Only one Metal surface is active at a time.
+- Kites can be exported as a locally scored film. Preserve timing through the full 48-note drawing limit. Films contain synthesized notes from the chosen passage or arrangement. Capture of the screen, microphone and backing track stays off.
+- Fixed the silent end of the nature fader, independent layer switching and long timer formatting. Keep track interpolation inside Metal and redraw still skies on phrase changes. Added bilingual controls, local data disclosures, score tests, playback tests and an expanded macOS proof tool.
+
 ### Star Loom in three acts · 星弦三幕 (Build 354)
 
 - Celestial Atlas turns eight illustrated sky charts into playable one-stroke puzzles. Follow any valid trail by touch or drag. A graph check locates a way forward or backs out of a dead end. Distance, revisits and the last three stars shape the brass chimes, bass answers and meteor coda.

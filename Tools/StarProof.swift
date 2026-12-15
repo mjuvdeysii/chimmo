@@ -1,7 +1,8 @@
-// At the repository root, build with the macOS SDK. Only synthetic preludes are used.
+// At the repository root, build with the macOS SDK. Only built-in scores and synthetic gestures are used.
 // out=$(mktemp -d /tmp/chimmo-stars.XXXXXX)
 // xcrun --sdk macosx swiftc -O -target arm64-apple-macos14.0 Shared/Tidestone{Models,PrintCanvas}.swift Chimmo/Domain/Star*.swift \
-//   Chimmo/Rendering/Star{Movie,Renderer}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
+//   Chimmo/Domain/{ChamberExcerpt,SpecimenLibrary,MusicModels,ChimmoMember,TheoryLensEngine,BrainwaveModels}.swift Chimmo/Theme/ChimmoTheme.swift \
+//   Chimmo/Rendering/{MeadowMetalRenderer,StarMovie,StarRenderer}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
 // "$out/stars" "$out" [--movie]
 import AVFoundation
 import CoreGraphics
@@ -24,26 +25,42 @@ struct StarProof {
         guard rail.isSolved else { throw StarRenderer.Failure.render }
         var atlas = StarAtlas()
         for _ in 0..<4 { atlas.advance() }
+        guard let phrase = StarPhrase(document: SpecimenLibrary.satieGymnopedieSeed, at: 0),
+              let second = StarPhrase(document: SpecimenLibrary.saintSaensTheSwan, at: 13) else {
+            throw StarRenderer.Failure.render
+        }
+        var garden = StarReef()
+        garden.transplant(phrase.notes)
         let worlds: [(String, StarPiece)] = [
-            ("Atlas", .atlas(atlas.demonstration)), ("Rail", .rail(rail)), ("Reef", .reef(.prelude))
+            ("Overture", .meadow(phrase.score)), ("Atlas", .atlas(atlas.demonstration)),
+            ("Rail", .rail(rail)), ("Reef", .reef(garden))
         ]
-        let openings: [StarPiece] = [.atlas(StarAtlas()), .rail(StarRail()), .reef(.seed)]
+        let openings: [StarPiece] = [.meadow(second.score), .atlas(StarAtlas()), .rail(StarRail()), .reef(.seed)]
         for (i, (name, piece)) in worlds.enumerated() {
+            let weather: [TidestoneWashDescriptor] = [.breezePink, .rainBrown, .mistWhite, .streamWater]
+            let atmosphere = StarAtmosphere(style: i == 0 ? .dayPaper : .nightBasalt, sun: 0.48,
+                                            weather: weather[i], intensity: 0.78, pitch: 0.63)
+            let variation = i == 1 || i == 2 ? phrase : nil
             let clock = (piece.duration - 1.55) * 0.64
-            let hit = piece.events(aspect: aspect).last { $0.time <= clock }
+            let hit = piece.events(aspect: aspect, phrase: variation).last { $0.time <= clock }
             let plate = StarPlate(piece: piece, time: 4.48, playhead: clock, touch: hit,
-                                  age: hit.map { clock - $0.time } ?? 10)
+                                  age: hit.map { clock - $0.time } ?? 10, atmosphere: atmosphere)
             try prove(renderer, plate, root.appendingPathComponent("\(name).png"), 585, 1266)
             try prove(renderer, StarPlate(piece: openings[i], time: 1.8),
                       root.appendingPathComponent("\(name)-start.png"), 585, 1266)
             try prove(renderer, plate, root.appendingPathComponent("\(name)-wide.png"), 1266, 585)
-            if let last = piece.events(aspect: aspect).last {
+            if let last = piece.events(aspect: aspect, phrase: variation).last {
                 let coda = StarPlate(piece: piece, time: piece.duration, playhead: last.time + 0.19,
-                                     touch: last, age: 0.19)
+                                     touch: last, age: 0.19, atmosphere: atmosphere)
                 try prove(renderer, coda, root.appendingPathComponent("\(name)-coda.png"), 585, 1266)
             }
+            if i == 0 {
+                var dusk = plate
+                dusk.atmosphere = StarAtmosphere(style: .nightBasalt, sun: 0.82, weather: .streamWater, intensity: 0.9)
+                try prove(renderer, dusk, root.appendingPathComponent("Night.png"), 585, 1266)
+            }
             guard CommandLine.arguments.contains("--movie") else { continue }
-            let url = try await renderer.film(piece: piece) { _ in }
+            let url = try await renderer.film(piece: piece, phrase: variation, atmosphere: atmosphere) { _ in }
             defer { StarMovie.remove(url) }
             let asset = AVURLAsset(url: url)
             let tracks = try await asset.load(.tracks)

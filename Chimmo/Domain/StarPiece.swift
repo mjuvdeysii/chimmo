@@ -2,6 +2,7 @@ import Foundation
 
 /// Capture one immutable performance for playback and offscreen rendering.
 enum StarPiece: Sendable {
+    case meadow(StarScore)
     case atlas(StarAtlas)
     case rail(StarRail)
     case reef(StarReef)
@@ -12,12 +13,13 @@ enum StarPiece: Sendable {
         case .atlas: return .chime
         case .rail: return .wood
         case .reef: return .glass
-        case .sketch: return .porcelain
+        case .meadow, .sketch: return .porcelain
         }
     }
 
     var duration: Double {
         switch self {
+        case let .meadow(score): return (score.notes.last?.time ?? 0) + 2.1
         case let .atlas(map): return map.duration
         case let .rail(train): return train.duration
         case let .reef(garden): return garden.duration
@@ -25,14 +27,70 @@ enum StarPiece: Sendable {
         }
     }
 
-    func events(aspect: Double) -> [StarNote] {
+    func events(aspect: Double, phrase: StarPhrase? = nil) -> [StarNote] {
         switch self {
-        case let .atlas(map): return map.events(aspect: aspect)
-        case let .rail(train): return train.notes(aspect: aspect)
+        case let .meadow(score): return score.notes
+        case let .atlas(map):
+            let events = map.events(aspect: aspect)
+            guard let phrase else { return events }
+            // A bass shares the index of its pole. The closing echoes visit the
+            // same three poles in reverse, even on a noncanonical path.
+            var cursor = 0
+            var echo = 0
+            return events.map { event in
+                if cursor >= map.path.count {
+                    defer { echo += 1 }
+                    return phrase.voice(event, index: max(0, cursor - 1 - echo))
+                }
+                let result = phrase.voice(event, index: cursor)
+                if event.strength > 0.4 { cursor += 1 }
+                return result
+            }
+        case let .rail(train):
+            let events = train.notes(aspect: aspect)
+            guard let phrase else { return events }
+            var cursor = -1
+            return events.map { note in
+                if note.strength > 0.4 { cursor += 1 }
+                return phrase.voice(note, index: max(0, cursor))
+            }
         case let .reef(garden): return garden.notes
         case let .sketch(score, _): return score.events
         }
     }
+}
+
+/// A copy of the actual notes, never a recording or a reference to a changing playhead.
+struct StarCut: Codable, Equatable, Sendable {
+    let score: StarScore
+    let track: String?
+    let sketch: StarMovement?
+    let offset: Double
+
+    var isValid: Bool {
+        score.isValid && !score.notes.isEmpty && (0...720).contains(offset)
+            && (track?.utf8.count ?? 0) < 128
+    }
+    var phrase: StarPhrase? { StarPhrase(notes: score.notes) }
+
+    /// Rebase only the selection. Subtraction can put an exact 100 ms gap just below the limit.
+    func excerpt(_ bounds: ClosedRange<Int>) -> StarCut {
+        let source = score.notes
+        guard source.indices.contains(bounds.lowerBound), source.indices.contains(bounds.upperBound),
+              bounds.count < source.count else { return self }
+        let origin = source[bounds.lowerBound].time
+        var line = [StarNote]()
+        for note in source[bounds] {
+            let t = max(note.time - origin, (line.last?.time ?? -0.1) + 0.1)
+            line.append(StarNote(x: note.x, y: note.y, time: t, midi: note.midi, strength: note.strength,
+                                 beginsStroke: line.isEmpty || note.beginsStroke))
+        }
+        let result = StarCut(score: StarScore(notes: line), track: track, sketch: sketch, offset: offset + origin)
+        return result.isValid ? result : self
+    }
+
+    /// Fit the chosen passage to the sky without changing saved drawing coordinates.
+    var kiteScore: StarScore { phrase?.score ?? StarScore() }
 }
 
 /// A restart must not destroy the music a player has already earned.
@@ -40,6 +98,11 @@ enum StarPiece: Sendable {
 struct StarJournal {
     let store: UserDefaults
     private let prefix = "app.chimmo.star.journal.v1."
+
+    var meadow: Bool {
+        get { (store.object(forKey: prefix + "meadow") as? Bool) ?? true }
+        nonmutating set { store.set(newValue, forKey: prefix + "meadow") }
+    }
 
     var sketching: Bool {
         get { store.bool(forKey: prefix + "sketching") }
@@ -58,6 +121,18 @@ struct StarJournal {
 
     private func write(_ key: String, _ value: some Encodable) {
         if let bytes = try? JSONEncoder().encode(value) { store.set(bytes, forKey: prefix + key) }
+    }
+
+    func cut(_ world: StarMovement, page: Int, complete: Bool = false) -> StarCut? {
+        let key = "cut.\(world.rawValue).\(page)" + (complete ? ".take" : "")
+        guard let cut: StarCut = read(key), cut.isValid else { return nil }
+        return cut
+    }
+
+    func setCut(_ cut: StarCut?, in world: StarMovement, page: Int, complete: Bool = false) {
+        let key = "cut.\(world.rawValue).\(page)" + (complete ? ".take" : "")
+        if let cut, cut.isValid { write(key, cut) }
+        else { store.removeObject(forKey: prefix + key) }
     }
 
     func limit(_ world: StarMovement) -> Int {
@@ -131,12 +206,14 @@ struct StarJournal {
             write("atlas.\(page)", map)
             if map.isSolved {
                 write("atlas.take.\(page)", map)
+                setCut(cut(.jade, page: page), in: .jade, page: page, complete: true)
                 unlock(page, .jade)
             }
         case let .rail(train) where train.isValid:
             write("rail.\(train.stage)", train)
             if train.isSolved {
                 write("rail.take.\(train.stage)", train)
+                setCut(cut(.apricot, page: train.stage), in: .apricot, page: train.stage, complete: true)
                 unlock(train.stage, .apricot)
             }
         case let .reef(garden) where garden.isValid:
