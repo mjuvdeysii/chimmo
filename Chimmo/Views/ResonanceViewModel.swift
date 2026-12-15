@@ -1736,6 +1736,8 @@ public final class ResonanceViewModel: ObservableObject {
             sleepRemainingSeconds = max(0, Int(ceil(deadline - CACurrentMediaTime())))
         }
         sleepMonotonicDeadline = nil
+        // Restore headroom for the independent instrument while the timer is paused.
+        synth.setSleepFadeMultiplier(1.0)
         if sleepTimerMinutes == nil {
             sleepRemainingSeconds = 0
         }

@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "• 纯矢量微缩自然绘本《山坡与天光》：全新零锯齿平滑山坡草甸景深，白瓷小羊咩与釉陶小牛哞在山坡听雨听风，随初晴、云漫与暮合连续天光安静感知时间\n"
-        "• 沁透薄荷青瓷与 40 首完整双语室内乐：融合磨石工坊薄荷青瓷釉色，扩充至 40 首整曲公版与原创室内乐，首页与曲库互通即选，锁屏实时渲染 1024x1024 无框满幅草原封面\n"
-        "• 满屏床头调光与无障碍进化：满屏静观支持上下轻滑 15%-100% 光学调光与纯黑 OLED 琥珀模式，新增草甸留影收藏册及 VoiceOver 与 AX5 大字号适配"
+        "《星弦》把夜空变成了一件乐器。在青瓷夜航、杏色慢车、鸢尾初雪之间切换，空白时点播放，先听一段序曲。\n"
+        "指尖越高，音越高。横划能把琴音从一边送到另一边。松手，听星星按原路回应。每片天空各自记住你的旋律。\n"
+        "点分享，把星轨和琴声一起制成竖屏短片。右上角的「聆听」通往原有草甸与曲库。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "- Pure Vector Meadow & Skylight Storybook: smooth layered hillside scenery where Mie and Mou listen to rain and breeze as daylight glides from Morning Glow to Amber Dusk\n"
-        "- Mosshi Mint-Celadon & 40 Complete Chamber Works: unified 40 full-length felt piano & cello works across Home and Library with 1024x1024 full-bleed Lock Screen meadow artwork\n"
-        "- Bedside Optical Dimmer, Keepsake Archive & Accessibility: vertical swipe dims Full-Screen Viewing to 15% with pure black OLED Amber mode, offline Meadow Keepsake album, and AX5 support"
+        "Star Loom turns the sky into an instrument. Switch between Celadon Passage, Apricot Express and Iris Nocturne. Press Play on a blank sky to hear its prelude.\n"
+        "Reach higher for a higher note. Move across the sky to pan the sound. Lift your finger to hear the last stars answer in reverse. Each sky keeps a separate score on your device.\n"
+        "Share your constellation as a short film with sound, or tap Listen for the meadow and your music library."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

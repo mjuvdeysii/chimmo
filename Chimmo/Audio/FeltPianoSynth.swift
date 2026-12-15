@@ -133,6 +133,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     private struct ChamberState: Sendable {
         var sampleRate: Double = 48_000.0
         var voices: [Voice]
+        var stars = StarResonator()
         var voiceSoftMuteGain: Double = 1.0
         var voiceSoftMuteTarget: Double = 1.0
         var musicMixGain: Double = 1.0
@@ -351,6 +352,9 @@ public final class FeltPianoSynth: @unchecked Sendable {
     private var engineConfigObserverToken: NSObjectProtocol?
     private var graphGeneration: UInt64 = 0
     private var lifecycleGeneration: UInt64 = 0
+    // Protected by lifecycleLock. Only an idle graph started by a touch may be retired by it.
+    private var starTicket: UInt64 = 0
+    private var temporaryStarRoute = false
 
     public init(router: HalfDuplexAudioRouter = HalfDuplexAudioRouter()) {
         self.router = router
@@ -370,7 +374,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         }
     }
 
-    private func hasActiveVoices() -> Bool {
+    private func hasActiveVoices(includingStars: Bool = false) -> Bool {
         let dryActive = binauralLock.withLock { st in
             st.active || st.currentGain > 0.0005
         }
@@ -379,6 +383,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             st.noiseActive
                 || st.currentNoiseGain > 0.0005
                 || st.voices.contains(where: { $0.active })
+                || (includingStars && st.stars.isActive)
         }
     }
 
@@ -389,25 +394,72 @@ public final class FeltPianoSynth: @unchecked Sendable {
                 return false
             }
             if clearUserInterruption {
+                temporaryStarRoute = false
                 isAudioInterrupted = false
             }
-            guard !isAudioInterrupted else {
-                return false
-            }
-            if isStarted || isStarting {
-                return false
-            }
-            lifecycleSM.transition(on: .userStart)
-            lifecycleGeneration &+= 1
-            isStarting = true
-            return true
+            guard !isAudioInterrupted else { return false }
+            return requestStartLocked()
         }
-        guard shouldStart else { return }
+        if shouldStart { enqueueEngineStart() }
+    }
 
+    private func requestStartLocked() -> Bool {
+        guard !isStarted && !isStarting else { return false }
+        lifecycleSM.transition(on: .userStart)
+        lifecycleGeneration &+= 1
+        isStarting = true
+        return true
+    }
+
+    private func enqueueEngineStart() {
         binauralLock.withLock { $0.targetMuteRampGain = 1.0 }
         chamberLock.withLock { $0.targetMuteRampGain = 1.0 }
         audioQueue.async { [weak self] in
             self?.startEngineOnQueue()
+        }
+    }
+
+    /// Scheduled replies must follow a live touch. A stale reply cannot restart a paused route.
+    func playStar(midi: Int, pan: Double, strength: Double, continuing: UInt64?, direct: Bool) -> UInt64? {
+        var start = false
+        let ticket: UInt64? = lifecycleLock.withLock {
+            guard direct || continuing == starTicket,
+                  !isAudioInterrupted, !isSuspendedForRecording,
+                  router.currentMode != .recording else { return nil }
+            start = requestStartLocked()
+            if start { temporaryStarRoute = true }
+            starTicket &+= 1
+            chamberLock.withLock { $0.stars.strike(midi: midi, pan: pan, strength: strength) }
+            return starTicket
+        }
+        if start { enqueueEngineStart() }
+        return ticket
+    }
+
+    func endStars(ticket: UInt64, allowStop: Bool) {
+        let retire = lifecycleLock.withLock {
+            guard ticket == starTicket else { return false }
+            chamberLock.withLock { $0.stars.damp() }
+            return allowStop && temporaryStarRoute
+        }
+        guard retire else { return }
+        audioQueue.asyncAfter(deadline: .now() + .milliseconds(180)) { [weak self] in
+            guard let self else { return }
+            let stop = self.lifecycleLock.withLock {
+                guard self.temporaryStarRoute, ticket == self.starTicket,
+                      !self.isSuspendedForRecording, !self.isAudioInterrupted else { return false }
+                self.temporaryStarRoute = false
+                self.chamberLock.withLock { $0.stars.clear() }
+                self.lifecycleSM.transition(on: .userPause)
+                // Publish the stop before releasing the lock. A new start will queue behind this one.
+                self.isStarted = false
+                self.isStarting = false
+                return true
+            }
+            if stop {
+                self.engine?.stop()
+                self.router.deactivate()
+            }
         }
     }
 
@@ -563,6 +615,10 @@ public final class FeltPianoSynth: @unchecked Sendable {
     }
 
     public func silenceAll() {
+        lifecycleLock.withLock {
+            starTicket &+= 1
+            temporaryStarRoute = false
+        }
         binauralLock.withLock { st in
             st.active = false
             st.targetGain = 0.0
@@ -580,6 +636,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             st.prevMono = 0.0
         }
         chamberLock.withLock { st in
+            st.stars.clear()
             for i in 0..<st.voices.count {
                 st.voices[i].active = false
             }
@@ -1100,6 +1157,9 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let wasActive = hasActiveVoices()
         let actions: [AcousticRouteLifecycleStateMachine.Action] = lifecycleLock.withLock {
             isAudioInterrupted = true
+            starTicket &+= 1
+            temporaryStarRoute = false
+            chamberLock.withLock { $0.stars.clear() }
             return lifecycleSM.transition(on: .systemInterruptionBegan)
         }
         guard !actions.isEmpty else { return }
@@ -1279,16 +1339,26 @@ public final class FeltPianoSynth: @unchecked Sendable {
         configuredSampleRate = 0
     }
 
+    private func discardFailedStart() {
+        let wasTemporary = lifecycleLock.withLock {
+            isStarted = false
+            isStarting = false
+            starTicket &+= 1
+            chamberLock.withLock { $0.stars.clear() }
+            let temporary = temporaryStarRoute
+            temporaryStarRoute = false
+            return temporary
+        }
+        if wasTemporary && router.currentMode == .playback { router.deactivate() }
+    }
+
     private func startEngineOnQueue() {
         installObserversIfNeeded()
         let blocked = lifecycleLock.withLock {
             isSuspendedForRecording || isAudioInterrupted || router.currentMode == .recording
         }
         if blocked {
-            lifecycleLock.withLock {
-                isStarted = false
-                isStarting = false
-            }
+            discardFailedStart()
             return
         }
         do {
@@ -1307,17 +1377,17 @@ public final class FeltPianoSynth: @unchecked Sendable {
                 try eng.start()
             }
 
-            let running = engine?.isRunning ?? false
+            guard engine?.isRunning == true else {
+                discardFailedStart()
+                return
+            }
             lifecycleLock.withLock {
-                isStarted = running
+                isStarted = true
                 isStarting = false
             }
         } catch {
             teardownGraphLocked()
-            lifecycleLock.withLock {
-                isStarted = false
-                isStarting = false
-            }
+            discardFailedStart()
         }
     }
 
@@ -1688,6 +1758,13 @@ public final class FeltPianoSynth: @unchecked Sendable {
                         state.voices[vIdx].phaseDetune += step * 1.00058
                         state.voices[vIdx].hammerPhase += step * 7.3
                         state.voices[vIdx].ageSamples += 1.0
+                    }
+
+                    // Touch strings share the room, master fade and limiter, independently of track gain.
+                    if state.stars.isActive {
+                        let pair = state.stars.sample(dt: invSR)
+                        voiceMixL += pair.x
+                        voiceMixR += pair.y
                     }
 
                     // 2. Ambient noise wash & frisson suspension shimmer (isolated on chamber bus)
@@ -2136,7 +2213,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         ) { [weak self] _ in
             self?.audioQueue.async {
                 guard let self, self.graphGeneration == generation else { return }
-                let hadVoices = self.hasActiveVoices()
+                let hadVoices = self.hasActiveVoices(includingStars: true)
                 self.resetEngineOnQueue()
                 if hadVoices && self.router.currentMode == .playback {
                     self.ensureRunning()

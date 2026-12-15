@@ -27,7 +27,11 @@ public struct ResonanceFieldView: View {
     @State private var lastCanvasStageMilestone: Int = -1
     @Namespace private var weatherDockNamespace
 
-    public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
+    private let showStars: (() -> Void)?
+    @State private var intentPresented = false
+
+    public init(vm: ResonanceViewModel, palette: ChimmoPalette, showStars: (() -> Void)? = nil) {
+        self.showStars = showStars
         self.vm = vm
         self.palette = palette
     }
@@ -126,7 +130,7 @@ public struct ResonanceFieldView: View {
                 .padding(.horizontal, 20)
             }
         }
-        .sheet(isPresented: Binding(get: { !vm.hasCompletedOnboarding }, set: { if !$0 { vm.hasCompletedOnboarding = true } })) {
+        .sheet(isPresented: $intentPresented) {
             OnboardingIntentSheet(vm: vm, palette: palette)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
@@ -175,6 +179,20 @@ public struct ResonanceFieldView: View {
             .accessibilityAddTraits(.isHeader)
 
             Spacer(minLength: 8)
+
+            if let showStars, StarRenderer.shared != nil {
+                Button(action: showStars) {
+                    Label(String(localized: "loom_title", defaultValue: "星弦"), systemImage: "sparkles")
+                        .labelStyle(.titleAndIcon)
+                        .font(.system(size: 14, weight: .medium, design: .serif))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .foregroundStyle(seaAccent)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
 
             // 1. Quiet Circular Timer -> Expands into Slim Celadon Capsule when Active
             Button {
@@ -244,6 +262,9 @@ public struct ResonanceFieldView: View {
 
             // 2. Sanctuary More Menu (`•••`)
             Menu {
+                Button { intentPresented = true } label: {
+                    Label(String(localized: "loom_intents", defaultValue: "选择聆听场景"), systemImage: "wand.and.stars")
+                }
                 if vm.isMusicLayerActive {
                     Button {
                         isLinerNotesPresented = true

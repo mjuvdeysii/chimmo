@@ -1,6 +1,16 @@
 # Changelog
 
-## 3.1.0 - 2026-12-14
+## 3.1.0 - 2026-12-16
+
+### Star Loom · 星弦 (Build 353)
+
+- The first launch opens a silent, playable night sky. Celadon Passage, Apricot Express and Iris Nocturne each have an original prelude, a five-note tuning and a local score. Tap Listen to return to the player. The app remembers the last entrance, and widget links still open the player.
+- Draw pitch, stereo position and dynamics with a finger. The last three notes answer in reverse. A separate pool of 16 plucked ceramic voices can join a playing work in its key without changing its queue or mixer. Undo, clear, replay and repeat work on each sky. VoiceOver can choose and place notes without drawing.
+- A new Metal scene layers a pearl planet and moving rings over a mirrored railway, observatory, drifting lights and the two porcelain figures. The canvas runs at up to 1.5x, 30 fps at rest and 60 fps during direct interaction. Reduce Motion redraws on demand.
+- Export a 720 × 1280, 24 fps H.264 film with a 48 kHz stereo AAC score using the same Metal scene and resonator. Only the score contributes audio. Export runs locally, supports cancellation and hands the result to the system share sheet.
+- Added score, synthesis and movie tests plus native macOS proof tools. The original meadow, chamber library, timers, widgets and OLED viewing remain available.
+
+### Earlier builds · 2026-12-14
 - Fine-Art Atmosphere Elevation & Radical UI Denoising Redesign (Build 352):
   - Elevated `MeadowSkylightShaders.metal` and `docs/index.html` to museum-grade Studio Ghibli / Makoto Shinkai fine art while preserving cool **3.75 ms** live M1 GPU performance: applied wind-curl domain warping ahead of cumulus massif envelopes with continuous solid-core perimeter erosion (eliminating smooth pillow shapes), added 3-zone sunlit cream-apricot to periwinkle-cerulean cloud chiaroscuro and sweeping diagonal high-altitude cirrus strokes, introduced true warm-vs-cool aerial perspective across all 5 planes (cerulean zenith, misty aerial-blue far mountains, sunlit warm jade hills, and sparse 5-petal painted daytime meadow wildflowers outside Mie & Mou's grounded seating zone), and softened wind wisps.
   - Radically denoised all 3 tabs and Full-Screen viewing into an uncluttered Apple Music Classical x Dieter Rams listening sanctuary: expanded the Tab 1 hero painting (`1.26` aspect ratio) and removed floating pills stamped over the sky, streamlined the top header to 2 quiet controls (Timer + 5-tool Sanctuary `...` menu), converted flanking transport controls and Heart/Mixer buttons into pure borderless ink icons centered around the sole 62pt sculpted porcelain Play/Pause dome, unified the 6 natural soundscapes into a single recessed porcelain tray with a gliding active capsule, consolidated Tab 2 Library from 8 crowded sections into 3 breathing museum shelves with unified hairline-grouped tracklists, refined Atelier cards, and upgraded the persistent Mini-Player into a frosted porcelain glass pill.

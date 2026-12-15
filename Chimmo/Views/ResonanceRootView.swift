@@ -6,7 +6,12 @@ public struct ResonanceRootView: View {
     @Environment(\.colorScheme) private var systemScheme
     @Environment(\.scenePhase) private var scenePhase
 
+    @AppStorage private var opensWithStars: Bool
+    private let preferences: UserDefaults
+
     public init(preferences: UserDefaults = .standard) {
+        self.preferences = preferences
+        _opensWithStars = AppStorage(wrappedValue: true, "app.chimmo.star.home.v1", store: preferences)
         _vm = StateObject(wrappedValue: ResonanceViewModel(preferences: preferences))
     }
 
@@ -19,8 +24,40 @@ public struct ResonanceRootView: View {
     }
 
     public var body: some View {
+        Group {
+            if opensWithStars, let engine = StarRenderer.shared {
+                StarLoomView(vm: vm, engine: engine, preferences: preferences) {
+                    vm.selectedTab = .field
+                    opensWithStars = false
+                }
+            } else {
+                player
+            }
+        }
+        .onOpenURL { url in
+            guard url.scheme?.lowercased() == "chimmo" else { return }
+            opensWithStars = false
+            vm.handleDeepLink(url)
+        }
+        .onAppear {
+            vm.updateSystemColorScheme(systemScheme)
+            vm.refreshFromSharedWidgetStateIfNewer()
+        }
+        .onChange(of: systemScheme) { _, newScheme in
+            vm.updateSystemColorScheme(newScheme)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            vm.handleScenePhase(newPhase)
+            if newPhase == .active { vm.refreshFromSharedWidgetStateIfNewer() }
+        }
+        .onChange(of: vm.isTidestoneFullScreenPresented) { _, _ in
+            vm.updateScreenIdleTimerPolicy()
+        }
+    }
+
+    private var player: some View {
         TabView(selection: $vm.selectedTab) {
-            ResonanceFieldView(vm: vm, palette: palette)
+            ResonanceFieldView(vm: vm, palette: palette, showStars: { opensWithStars = true })
                 .tag(ResonanceTab.field)
                 .tabItem {
                     Label(ResonanceTab.field.title, systemImage: ResonanceTab.field.iconName)
@@ -71,25 +108,6 @@ public struct ResonanceRootView: View {
         }
         .fullScreenCover(isPresented: $vm.isNightLampPresented) {
             NightLampTactileSheet(vm: vm)
-        }
-        .onOpenURL { url in
-            vm.handleDeepLink(url)
-        }
-        .onAppear {
-            vm.updateSystemColorScheme(systemScheme)
-            vm.refreshFromSharedWidgetStateIfNewer()
-        }
-        .onChange(of: systemScheme) { _, newScheme in
-            vm.updateSystemColorScheme(newScheme)
-        }
-        .onChange(of: scenePhase) { _, newPhase in
-            vm.handleScenePhase(newPhase)
-            if newPhase == .active {
-                vm.refreshFromSharedWidgetStateIfNewer()
-            }
-        }
-        .onChange(of: vm.isTidestoneFullScreenPresented) { _, _ in
-            vm.updateScreenIdleTimerPolicy()
         }
     }
 }
