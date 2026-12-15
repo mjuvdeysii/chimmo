@@ -1,8 +1,11 @@
 import Foundation
 
-/// The same plucked string and tuned ceramic partials drive both the live sketch and the movie.
+enum StarTone: Sendable { case porcelain, chime, wood, glass }
+
+/// The live instrument and exported score share the same voice model.
 struct StarResonator: Sendable {
     private struct Voice {
+        let timbre: StarTone
         let angularFrequency: Double
         let decay: Double
         let brightness: Double
@@ -11,13 +14,19 @@ struct StarResonator: Sendable {
         var release = 1.0
         var damping = false
 
-        init(midi: Int, pan: Double, strength: Double) {
+        init(midi: Int, pan: Double, strength: Double, tone: StarTone = .porcelain) {
+            timbre = tone
             let key = Double(min(96, max(36, midi)))
             let velocity = strength.isFinite ? min(1, max(0, strength)) : 0
             let position = pan.isFinite ? min(1, max(-1, pan)) * 0.68 : 0
             let register = (key - 36) / 60
             angularFrequency = 2 * Double.pi * 440 * exp2((key - 69) / 12)
-            decay = 3.9 + 1.6 * register
+            switch tone {
+            case .porcelain: decay = 3.9 + 1.6 * register
+            case .chime: decay = 3.15 + 1.2 * register
+            case .wood: decay = 7.3 + 3.2 * register
+            case .glass: decay = 2.8 + 0.56 * register
+            }
             brightness = (0.42 + 0.66 * velocity) * (1.16 - 0.42 * register)
             let level = (0.055 + 0.27 * velocity) * (1.15 - 0.25 * register)
             stereo = SIMD2(sqrt((1 - position) * 0.5), sqrt((1 + position) * 0.5)) * level
@@ -26,15 +35,31 @@ struct StarResonator: Sendable {
         @inline(__always)
         mutating func sample(dt: Double) -> SIMD2<Double> {
             let phase = age * angularFrequency
-            let t = min(1, age * 220)
+            let t = min(1, age * (timbre == .glass ? 12 : 240))
             let attack = t * t * (3 - 2 * t)
             let body = exp(-decay * age)
             let edge = body * body
-            // Beating unison strings linger after the brighter, inharmonic rim modes dissipate.
-            let strings = 0.54 * sin(phase) + 0.18 * sin(phase * 1.0019)
-            let bridge = 0.11 * sin(phase * 0.5) + 0.17 * sin(phase * 2.002)
-            let rim = 0.11 * sin(phase * 2.754) + 0.065 * sin(phase * 4.032) * edge
-            let tone = strings + body * bridge + brightness * edge * rim
+            let tone: Double
+            switch timbre {
+            case .porcelain:
+                let strings = 0.54 * sin(phase) + 0.18 * sin(phase * 1.0019)
+                let bridge = 0.11 * sin(phase * 0.5) + 0.17 * sin(phase * 2.002)
+                let rim = 0.11 * sin(phase * 2.754) + 0.065 * sin(phase * 4.032) * edge
+                tone = strings + body * bridge + brightness * edge * rim
+            case .chime:
+                let core = 0.52 * sin(phase) + 0.20 * sin(phase * 0.9982)
+                let brass = 0.21 * sin(phase * 2.013) + 0.11 * sin(phase * 3.987) * edge
+                tone = core + brightness * body * brass + 0.09 * sin(phase * 0.5)
+            case .wood:
+                // A short elastic mallet and a resonant bar tuned close to the fourth partial.
+                let tap = sin(phase * 4.018) + 0.26 * sin(phase * 6.21)
+                let bar = sin(phase + 0.18 * edge * sin(phase * 2.011))
+                tone = 0.92 * bar + 0.28 * brightness * edge * tap + 0.17 * sin(phase * 0.5)
+            case .glass:
+                let drift = phase + 0.11 * sin(age * 24.0)
+                let bowl = 0.48 * sin(drift) + 0.27 * sin(phase * 1.0031)
+                tone = bowl + 0.11 * sin(drift * 2.0) * body + 0.22 * sin(phase * 0.5)
+            }
             age += dt
             if damping { release = max(0, release - 32 * dt) }
             return stereo * (tone * body * attack * release)
@@ -46,8 +71,8 @@ struct StarResonator: Sendable {
     private var count = 0
     var isActive: Bool { count > 0 }
 
-    mutating func strike(midi: Int, pan: Double, strength: Double) {
-        let note = Voice(midi: midi, pan: pan, strength: strength)
+    mutating func strike(midi: Int, pan: Double, strength: Double, tone: StarTone = .porcelain) {
+        let note = Voice(midi: midi, pan: pan, strength: strength, tone: tone)
         if count < voices.count {
             voices[count] = note
             count += 1
@@ -116,18 +141,18 @@ final class StarInstrument {
     }
 
     @discardableResult
-    func strike(midi: Int, pan: Double, strength: Double, isDirectTouch: Bool) -> Bool {
+    func strike(midi: Int, pan: Double, strength: Double, tone: StarTone, isDirectTouch: Bool) -> Bool {
         guard let vm, !vm.isHumSheetPresented, !vm.capturePipeline.isRecording,
               !vm.capturePipeline.isStartingCapture,
               let next = vm.synth.playStar(midi: midi, pan: pan, strength: strength,
-                                           continuing: ticket, direct: isDirectTouch) else {
+                                           continuing: ticket, direct: isDirectTouch, tone: tone) else {
             finish()
             return false
         }
         ticket = next
         releaseTask?.cancel()
         releaseTask = Task { [weak vm] in
-            do { try await Task.sleep(for: .milliseconds(2650)) } catch { return }
+            do { try await Task.sleep(for: .milliseconds(tone == .glass ? 4300 : 2650)) } catch { return }
             guard let vm else { return }
             vm.synth.endStars(ticket: next, allowStop: !vm.isAnyAudioPlaying)
         }
@@ -147,7 +172,7 @@ final class StarInstrument {
     /// Offline 48 kHz stereo, interleaved L/R. No audio session, speaker, or live synth state.
     nonisolated static func samples(
         events: [(time: Double, midi: Int, pan: Double, strength: Double)],
-        duration: Double
+        duration: Double, tone: StarTone = .porcelain
     ) -> [Float] {
         guard duration.isFinite, duration > 0, duration <= 120 else { return [] }
         let rate = 48_000.0
@@ -159,9 +184,10 @@ final class StarInstrument {
         var index = 0
         var room = StarRoom()
         for i in 0..<frames {
+            if i.isMultiple(of: 2048), Task.isCancelled { return [] }
             while index < notes.count, Int((notes[index].time * rate).rounded()) <= i {
                 let note = notes[index]
-                resonator.strike(midi: note.midi, pan: note.pan, strength: note.strength)
+                resonator.strike(midi: note.midi, pan: note.pan, strength: note.strength, tone: tone)
                 index += 1
             }
             let pair = room.mix(resonator.sample(dt: 1 / rate))

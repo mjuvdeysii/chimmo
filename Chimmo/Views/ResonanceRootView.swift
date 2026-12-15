@@ -11,7 +11,7 @@ public struct ResonanceRootView: View {
 
     public init(preferences: UserDefaults = .standard) {
         self.preferences = preferences
-        _opensWithStars = AppStorage(wrappedValue: true, "app.chimmo.star.home.v1", store: preferences)
+        _opensWithStars = AppStorage(wrappedValue: true, "app.chimmo.star.home.v2", store: preferences)
         _vm = StateObject(wrappedValue: ResonanceViewModel(preferences: preferences))
     }
 

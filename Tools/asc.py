@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "《星弦》把夜空变成了一件乐器。在青瓷夜航、杏色慢车、鸢尾初雪之间切换，空白时点播放，先听一段序曲。\n"
-        "指尖越高，音越高。横划能把琴音从一边送到另一边。松手，听星星按原路回应。每片天空各自记住你的旋律。\n"
-        "点分享，把星轨和琴声一起制成竖屏短片。右上角的「聆听」通往原有草甸与曲库。"
+        "星弦三幕。走完八张星图，接通八条云上铁道。完成一条路线，就能把沿途的旋律种进海里。\n"
+        "在玻璃潮汐里，点空处添水母。拖动改音高与拍数，轻点让一朵水母晚四分之一拍加入。点「短片」保存这次演奏。\n"
+        "左上角星弦菜单里保留了你的手绘旧作。右上角「聆听」通往重新绘制的草甸与曲库。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Star Loom turns the sky into an instrument. Switch between Celadon Passage, Apricot Express and Iris Nocturne. Press Play on a blank sky to hear its prelude.\n"
-        "Reach higher for a higher note. Move across the sky to pan the sound. Lift your finger to hear the last stars answer in reverse. Each sky keeps a separate score on your device.\n"
-        "Share your constellation as a short film with sound, or tap Listen for the meadow and your music library."
+        "Star Loom in three acts. Trace eight constellations and connect eight mountain railways. Plant a finished melody in the sea.\n"
+        "In Glass Tides, tap to add jellyfish. Drag to change pitch and pulse count, or tap one to shift its entrance by a quarter beat. Tap Film to share your performance.\n"
+        "Your earlier sketches are in the Star Loom menu under Freehand. Tap Listen to visit the repainted meadow and your music library."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

@@ -4,8 +4,7 @@ import Metal
 import simd
 
 struct StarPlate {
-    var score: StarScore
-    var movement: SIMD3<Float>
+    var piece: StarPiece
     var time: Double
     var playhead: Double?
     var touch: StarNote?
@@ -14,23 +13,15 @@ struct StarPlate {
     var energy: Double = 0
     var still = false
 
-    // Keep the recorded rhythm independent of the background clock.
-    var sounding: StarNote? {
-        guard let playhead else { return touch }
-        return score.events.last { $0.time <= playhead }
+    var movement: SIMD3<Float> {
+        if case let .sketch(_, sky) = piece { return sky.weights }
+        return .zero
     }
 
-    var impulse: Float {
-        guard let sounding, !still else { return 0 }
-        let elapsed = playhead.map { $0 - sounding.time } ?? age
-        return Float(exp(-max(0, elapsed) * 4.15))
-    }
-
-    fileprivate func marks() -> [StarMark] {
+    fileprivate func marks(_ score: StarScore, pulse: Float) -> [StarMark] {
         var lines = [StarMark]()
         var lights = [StarMark]()
-        let struck = sounding
-        let pulse = impulse
+        let struck = touch
         var prior: SIMD2<Float>?
         for note in score.notes {
             let delta = playhead.map { $0 - note.time } ?? 1
@@ -67,11 +58,43 @@ struct StarPlate {
         }
         return lines + lights
     }
+
+    fileprivate func constellation(_ atlas: StarAtlas, aspect: Double, pulse: Float) -> [StarMark] {
+        var marks = [StarMark]()
+        let times = atlas.times
+        let clock = playhead ?? .infinity
+        let path = atlas.path
+        let visible = path.prefix(times.prefix(while: { $0 <= clock }).count)
+        let beacon = visible.last ?? atlas.chart.route.first
+        let stars = atlas.chart.stars.indices.map { SIMD2<Float>(atlas.center($0, aspect: aspect)) }
+        func addLine(_ a: SIMD2<Float>, _ b: SIMD2<Float>, _ fraction: Float) {
+            marks.append(StarMark(ends: SIMD4(a.x, a.y, b.x, b.y), state: SIMD4(0, fraction, 0, 0)))
+        }
+        for edge in atlas.remaining { addLine(stars[edge.a], stars[edge.b], 0) }
+        for i in path.indices.dropFirst() {
+            let fraction = (clock - times[i-1]) / (times[i] - times[i-1])
+            addLine(stars[path[i-1]], stars[path[i]], Float(min(1, max(0, fraction))))
+        }
+        if let tip, let last = visible.last, !atlas.isSolved { addLine(stars[last], tip, 1) }
+        for (i, a) in stars.enumerated() {
+            let active = beacon == i
+            let shimmer = still ? 0 : Float(0.42 + 0.24 * sin(time * 3.8))
+            let intensity = active ? max(shimmer, pulse) : 0
+            let state = SIMD4<Float>(2, visible.contains(i) ? 1 : 0, intensity, active ? 1 : 0)
+            marks.append(StarMark(ends: SIMD4(a.x, a.y, a.x, a.y), state: state))
+        }
+        return marks
+    }
 }
 
 private struct StarMark {
     let ends: SIMD4<Float>
     let state: SIMD4<Float>
+
+    init(ends: SIMD4<Float>, state: SIMD4<Float>) {
+        self.ends = ends
+        self.state = state
+    }
 
     init(from a: SIMD2<Float>, to b: SIMD2<Float>, pulse: Float, opacity: Float = 1) {
         ends = SIMD4(a.x, a.y, b.x, b.y)
@@ -96,8 +119,8 @@ private struct LoomFrame {
     init(_ plate: StarPlate, width: Int, height: Int) {
         resolution = SIMD2(Float(width), Float(height))
         time = Float(plate.time)
-        let point = plate.sounding?.point ?? SIMD2(0.47, 0.32)
-        let pulse = plate.impulse
+        let point = plate.touch?.point ?? SIMD2(0.47, 0.32)
+        let pulse: Float = plate.still || plate.touch == nil ? 0 : Float(exp(-max(0, plate.age) * 4.15))
         energy = min(1, Float(plate.energy) + pulse)
         let reveal = plate.still ? 1 : 1 - exp(-time * 1.64)
         light = SIMD4(point.x, point.y, pulse, reveal)
@@ -119,18 +142,26 @@ final class StarRenderer: @unchecked Sendable {
     private let queue: MTLCommandQueue
     private let landscape: MTLRenderPipelineState
     private let ink: MTLRenderPipelineState
+    private let atlas: MTLRenderPipelineState
+    private let atlasInk: MTLRenderPipelineState
+    private let rail: MTLRenderPipelineState
+    private let reef: MTLRenderPipelineState
 
     init() throws {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else {
             throw Failure.unavailable
         }
         #if os(macOS)
-        let root = "Chimmo/Rendering/"
-        let source = try String(contentsOfFile: root + "MeadowSkylightShaders.metal", encoding: .utf8)
-        let header = try String(contentsOfFile: root + "StarLoom.h", encoding: .utf8)
-        let library = try device.makeLibrary(
-            source: source.replacingOccurrences(of: #"#include "StarLoom.h""#, with: header), options: nil
-        )
+        var source = try String(contentsOfFile: "Chimmo/Rendering/MeadowSkylightShaders.metal", encoding: .utf8)
+        // makeLibrary(source:) has no include search path for local shader headers.
+        for name in ["StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h"] {
+            let token = "#include \"\(name)\""
+            if source.contains(token) {
+                let header = try String(contentsOfFile: "Chimmo/Rendering/" + name, encoding: .utf8)
+                source = source.replacingOccurrences(of: token, with: header)
+            }
+        }
+        let library = try device.makeLibrary(source: source, options: nil)
         #else
         let library = try device.makeDefaultLibrary(bundle: Bundle(for: StarRenderer.self))
         #endif
@@ -152,6 +183,10 @@ final class StarRenderer: @unchecked Sendable {
         self.device = device
         self.queue = queue
         landscape = try pipeline("meadowSkylightVertex", "starLoomFragment", blend: false)
+        atlas = try pipeline("meadowSkylightVertex", "atlasFragment", blend: false)
+        atlasInk = try pipeline("loomInkVertex", "atlasInkFragment", blend: true)
+        rail = try pipeline("meadowSkylightVertex", "paperRailFragment", blend: false)
+        reef = try pipeline("meadowSkylightVertex", "glassReefFragment", blend: false)
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
     }
 
@@ -164,12 +199,44 @@ final class StarRenderer: @unchecked Sendable {
         else { throw Failure.buffer }
         var frame = LoomFrame(plate, width: texture.width, height: texture.height)
         let stride = MemoryLayout<LoomFrame>.stride
-        encoder.setRenderPipelineState(landscape)
+        let aspect = Double(texture.width) / Double(texture.height)
+        var board = [SIMD4<Float>]()
+        var marks = [StarMark]()
+        var overlay = ink
+        switch plate.piece {
+        case let .atlas(map):
+            encoder.setRenderPipelineState(atlas)
+            overlay = atlasInk
+            let elapsed = plate.playhead ?? .infinity
+            let times = map.times
+            let lit = max(0, times.prefix(while: { $0 <= elapsed }).count - 1)
+            let total = map.chart.route.count - 1
+            let partial = lit + 1 < times.count ? max(0, elapsed - times[lit]) / (times[lit + 1] - times[lit]) : 0
+            let progress = (Double(lit) + partial) / Double(total)
+            let finale = plate.still ? 3 : min(3, max(0, elapsed - (times.last ?? 0)))
+            board = [SIMD4(Float(map.index), lit == total ? 1 : 0, Float(progress), Float(finale))]
+            marks = plate.constellation(map, aspect: aspect, pulse: frame.light.z)
+        case let .rail(train):
+            encoder.setRenderPipelineState(rail)
+            board = train.uniforms(time: plate.time, playhead: plate.playhead, aspect: aspect)
+        case let .reef(garden):
+            encoder.setRenderPipelineState(reef)
+            board = garden.uniforms(time: plate.time, playhead: plate.playhead, aspect: aspect)
+        case let .sketch(score, _):
+            encoder.setRenderPipelineState(landscape)
+            marks = plate.marks(score, pulse: frame.light.z)
+        }
+        guard marks.count <= 128, board.count <= 256 else {
+            encoder.endEncoding()
+            throw Failure.buffer
+        }
+        if !board.isEmpty {
+            board.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!, length: $0.count, index: 1) }
+        }
         encoder.setFragmentBytes(&frame, length: stride, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        let marks = plate.marks()
         if !marks.isEmpty {
-            encoder.setRenderPipelineState(ink)
+            encoder.setRenderPipelineState(overlay)
             encoder.setVertexBytes(&frame, length: stride, index: 0)
             // At most 2 * 48 + 1 instances of 32 bytes, within Metal's inline byte limit.
             marks.withUnsafeBytes { bytes in
@@ -210,16 +277,22 @@ private final class StarFilmSurface: @unchecked Sendable {
 }
 
 extension StarRenderer {
-    func film(score: StarScore, sky: StarMovement, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+    func film(piece: StarPiece, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
+        try Task.checkCancellation()
         let surface = try StarFilmSurface(renderer: self)
         let lead = 0.375
-        let length = lead + score.duration
+        let length = lead + piece.duration
+        let notes = piece.events(aspect: Double(StarMovie.width) / Double(StarMovie.height))
         let pcm = StarInstrument.samples(
-            events: score.events.map { ($0.time + lead, $0.midi, $0.pan, $0.strength) },
-            duration: length
+            events: notes.map { ($0.time + lead, $0.midi, $0.pan, $0.strength) },
+            duration: length, tone: piece.tone
         )
+        try Task.checkCancellation()
         return try await StarMovie.write(duration: length, render: { seconds, pixel in
-            let plate = StarPlate(score: score, movement: sky.weights, time: seconds, playhead: seconds - lead)
+            let clock = seconds - lead
+            let hit = notes.last { $0.time <= clock }
+            let plate = StarPlate(piece: piece, time: seconds, playhead: clock, touch: hit,
+                                  age: hit.map { clock - $0.time } ?? 10)
             try surface.paint(plate, to: pixel)
         }, audio: pcm, progress: progress)
     }

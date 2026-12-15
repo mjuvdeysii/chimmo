@@ -3424,13 +3424,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each sky stores note positions, pitches, dynamics, timing and stroke boundaries on this device. Use the eraser to clear a sky. Sharing creates a temporary film locally from the score. It does not record your screen, microphone or background audio. You choose where to send the film. You can revoke permissions, reset listening statistics or delete the app at any time."
+            "value": "Star Loom saves progress, routes, underwater arrangements and sketches on this device. Restarting keeps completed routes for use in Glass Tides. A temporary film is rendered locally from the current score and scene. No screen, microphone or background audio is recorded. You choose where to share it. You can revoke permissions, reset listening statistics or delete the app at any time."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "「星弦」在本机保存每片天空的音符位置、音高、力度、节奏和分笔信息。用橡皮擦可以清空当前页。点分享时，应用在本机用乐谱生成临时短片，不录制屏幕、麦克风或背景音乐。分享去向由您选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。"
+            "value": "「星弦」在本机保存关卡进度、路线、海中编曲和手绘乐谱。重来会保留已完成的路线，方便在海里重新编曲。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。"
           }
         }
       }
@@ -12960,6 +12960,703 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享序曲短片"
+          }
+        }
+      }
+    },
+    "stage_access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe up or down to select a position. Double-tap to play."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下轻扫选位置，轻点两下操作。"
+          }
+        }
+      }
+    },
+    "stage_atlas": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celestial Atlas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天穹星盘"
+          }
+        }
+      }
+    },
+    "stage_beat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d beats · Offset %d/4 · Drag to edge to remove"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每轮 %d 拍 · 延后 %d/4 拍 · 拖到边缘移除"
+          }
+        }
+      }
+    },
+    "stage_bloom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to add jellyfish. Drag as they play."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点空处添水母，边播放边拖动编曲"
+          }
+        }
+      }
+    },
+    "stage_close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
+          }
+        }
+      }
+    },
+    "stage_demo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示范"
+          }
+        }
+      }
+    },
+    "stage_follow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demo playing · Tap a star to take over"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "示范中 · 轻点任意星，换你来走"
+          }
+        }
+      }
+    },
+    "stage_full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eight voices · Drag to an edge to remove"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "八声部已齐 · 拖到边缘即可移除"
+          }
+        }
+      }
+    },
+    "stage_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hint"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帮一步"
+          }
+        }
+      }
+    },
+    "stage_index": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a page"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选页"
+          }
+        }
+      }
+    },
+    "stage_info": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to play"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "怎么玩"
+          }
+        }
+      }
+    },
+    "stage_left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d threads left · You can revisit stars"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还剩 %d 条银线 · 星可以重复经过"
+          }
+        }
+      }
+    },
+    "stage_live": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to tune and set tempo. Tap to shift a beat."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下调音，左右变速，轻点错拍"
+          }
+        }
+      }
+    },
+    "stage_locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn pale tiles. Green stations stay put."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点浅色转盘转轨，绿色车站固定"
+          }
+        }
+      }
+    },
+    "stage_loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "循环"
+          }
+        }
+      }
+    },
+    "stage_map_guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin at the star inside the golden ring. Tap or trace along each silver thread exactly once. You may visit the same star again.\n\nOn an empty chart, tap Demo to see one solution. If you get stuck, undo a step or tap the bulb. Longer threads hold a note for longer. Revisiting a star brings in a bass voice."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试着从金环里的星出发。沿银线点按或滑向下一颗星，可以经过同一颗星多次，每条线只能走一次。\n\n点播放能看示范。金线走进死路时，撤销一步，或点灯泡帮你回到岔路。长线让音符多停留一会儿，重逢的星会带来低音。"
+          }
+        }
+      }
+    },
+    "stage_missed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow a silver thread from the ring"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从金环出发，只走相邻的银线"
+          }
+        }
+      }
+    },
+    "stage_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next level"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一关"
+          }
+        }
+      }
+    },
+    "stage_next_world": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next act"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一幕"
+          }
+        }
+      }
+    },
+    "stage_plant": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plant in the sea"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "种进海里"
+          }
+        }
+      }
+    },
+    "stage_play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演奏"
+          }
+        }
+      }
+    },
+    "stage_prev": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous act"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一幕"
+          }
+        }
+      }
+    },
+    "stage_rail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Railway"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云上铁道"
+          }
+        }
+      }
+    },
+    "stage_rail_guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a pale turntable to rotate it clockwise by a quarter turn. The green stations stay put. Visit every station on the way to the clock tower.\n\nGold rails show how far the train can go. Tap Depart for a test run. Look for the red signal at the break. Each tile sounds a different note."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点浅色转盘，铁轨会顺时针转九十度。绿色车站固定不动。让列车途经所有车站，驶抵钟楼。\n\n金色轨道是已经接通的路。点播放试车，红灯亮起的地方就是断点。每块轨道有自己的音高。"
+          }
+        }
+      }
+    },
+    "stage_reef": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glass Tides"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "玻璃潮汐"
+          }
+        }
+      }
+    },
+    "stage_reef_guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap open water to add up to eight jellyfish. Drag vertically to tune one and horizontally to set its beat count. Tap it to delay its entry by a quarter beat. Drag to either side and release to remove it.\n\nEdit while the twelve-second cycle plays. Open Star Loom at the top left to change seas or plant music from a finished chart or railway."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点空处添一朵水母，最多八朵。上下拖动调音高，左右拖动改变每轮的拍数。轻点已有的水母，入拍就晚四分之一拍。拖至左右边缘再松手可以移除。\n\n点播放后边听边改。每轮十二秒。点左上角星弦可以切换三片海，或把走完的星图和铁道种进这一片海。"
+          }
+        }
+      }
+    },
+    "stage_remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release to remove · Drag back to keep"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手移除 · 向内拖回保留"
+          }
+        }
+      }
+    },
+    "stage_reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重来"
+          }
+        }
+      }
+    },
+    "stage_reward": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish a route, then tap Plant in the sea to turn your melody into glowing jellyfish."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成后，点「种进海里」，把这段旋律变成会发光的水母。"
+          }
+        }
+      }
+    },
+    "stage_rotate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn pale tiles to reach every green stop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点浅色转盘，让列车经过所有绿站"
+          }
+        }
+      }
+    },
+    "stage_share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Film"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短片"
+          }
+        }
+      }
+    },
+    "stage_sketch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freehand"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自由手绘"
+          }
+        }
+      }
+    },
+    "stage_sketch_guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw a melody in the sky. Higher stars play higher notes. Lift your finger and the last stars answer in reverse. Play a blank sky to hear its prelude. Each sky keeps a separate drawing."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在天空中画一段旋律，越高音越高。松手时，最后几颗星会倒着回应。在空白的天空点播放，可以听这一幕的序曲。三片天空各自保存你的手绘。"
+          }
+        }
+      }
+    },
+    "stage_solved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance complete"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演奏完成"
+          }
+        }
+      }
+    },
+    "stage_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start at the gold ring. Trace each line once."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从金环出发，每条银线只走一次"
+          }
+        }
+      }
+    },
+    "stage_station": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d / %d stops connected · %d turns"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已接通 %d / %d 站 · 转轨 %d 次"
+          }
+        }
+      }
+    },
+    "stage_stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        }
+      }
+    },
+    "stage_target": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position %d of %d, %d%% across, %d%% down"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置 %d，共 %d 个，横向 %d%%，纵向 %d%%"
+          }
+        }
+      }
+    },
+    "stage_train": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depart"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发车"
+          }
+        }
+      }
+    },
+    "stage_trapped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No way through · Undo one step"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这条路走不完，撤一步再试"
+          }
+        }
+      }
+    },
+    "stage_undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
           }
         }
       }

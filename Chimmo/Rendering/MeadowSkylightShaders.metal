@@ -185,14 +185,41 @@ static inline float fbm4(float2 p) {
     return sum;
 }
 
-// MARK: - Analytical Multi-Plane Prairie Ridge Geometry (Matching MeadowSkylightScene + Natural Alpine Relief)
+// MARK: - Ridge geometry
 
-static inline float farMountainV(float u) {
-    float x = clamp(u, 0.0, 1.0);
-    float base = 0.505 - 0.068 * sin(x * 3.14159265 * 1.18 + 0.18) - 0.026 * cos(x * 3.14159265 * 2.6 - 0.5);
-    float detail = (gradNoise2D(float2(x * 6.8 + 1.3, 2.1)) - 0.5) * 0.036
-                 + (gradNoise2D(float2(x * 15.0 + 4.7, 5.4)) - 0.5) * 0.012;
-    return base + detail;
+static inline float meadowSquare(float x) {
+    return x * x;
+}
+
+// Ridge contours use broken straight runs. Their facets follow folds down from
+// the crest, unlike the softly rolling pastures on the near side of the bay.
+static inline float ridgeLine(float x) {
+    float i = floor(x);
+    return mix(hash12(float2(i, 23.6)), hash12(float2(i + 1.0, 23.6)), fract(x)) - 0.5;
+}
+
+static inline float alpineSpur(float x, float center, float summit, float left, float right) {
+    float dx = x - center;
+    return summit + max(-dx * left, dx * right);
+}
+
+static inline float alpineMassif(float x) {
+    float height = min(alpineSpur(x, .731, .291, .684, 1.214),
+                       alpineSpur(x, .623, .347, 1.24, .58));
+    height = min(height, alpineSpur(x, .886, .363, .98, .54));
+    height = min(height, alpineSpur(x, .406, .374, .76, .53));
+    height = min(height, alpineSpur(x, .344, .368, .51, 1.10));
+    height = min(height, alpineSpur(x, -.012, .361, .65, .58));
+    return min(.466, height);
+}
+
+static inline float ridgeBreaks(float x) {
+    return .029 * ridgeLine(x * 28.4) + .013 * ridgeLine(x * 69.1 + 14.)
+         + .0058 * ridgeLine(x * 146. + 1.7);
+}
+
+static inline float farMountainV(float x) {
+    return alpineMassif(x) + ridgeBreaks(x);
 }
 
 static inline float midHillV(float u) {
@@ -202,26 +229,17 @@ static inline float midHillV(float u) {
     return base + detail;
 }
 
-static inline float foothillSmoothV(float u) {
-    float x = clamp(u, 0.0, 1.0);
-    float base = 0.48 * farMountainV(x) + 0.52 * midHillV(x) + 0.012 * sin(x * 3.14159265 * 2.6 + 0.7);
-    float detail = (gradNoise2D(float2(x * 5.8 + 3.4, 8.2)) - 0.5) * 0.014;
-    return base + detail;
-}
-
-static inline float foothillTreeCanopy(float u) {
-    float x = clamp(u, 0.0, 1.0);
-    // Delicate irregular distant horizon pine/cypress micro-undulation for unmistakable painterly landscape scale
-    float pine1 = 0.5 + 0.5 * sin(x * 168.0 + 0.4);
-    float pine2 = 0.5 + 0.5 * sin(x * 294.0 + 1.9);
-    float spire = pow(pine1 * 0.62 + pine2 * 0.38, 1.35);
-    float groveMask = smoothstep(0.18, 0.85, gradNoise2D(float2(x * 22.0 + 1.7, 3.9)));
-    return spire * groveMask * 0.0045;
+static inline float foothillTreeCanopy(float x) {
+    float id = floor(x * 188.);
+    float2 seed = hash22(float2(id, 16.3));
+    float tip = abs(fract(x * 188.) - .25 - .5*seed.x);
+    float fir = max(0., 1. - tip * 1.95);
+    return fir * (.003 + seed.y * .011) * (.66 + .34*sin(x*51.));
 }
 
 static inline float foreMeadowV(float u) {
     float x = clamp(u, 0.0, 1.0);
-    float base = 0.775 + 0.052 * cos(x * 3.14159265 * 1.08 + 0.35) - 0.036 * exp(-pow((x - 0.71) / 0.22, 2.0));
+    float base = .759 + .061*cos(x*3.87+.58) - .014*exp(-meadowSquare((x-.571)/.183));
     float detail = (gradNoise2D(float2(x * 3.0 + 0.9, 4.1)) - 0.5) * 0.007;
     return base + detail;
 }
@@ -240,148 +258,78 @@ static inline float windDepression(float u, float t, float isPlaying, float wBre
     return clamp(mix(staticVal, animVal, isPlaying), 0.08, 1.0);
 }
 
-// MARK: - Volumetric Sculpted Cumulus & Cirrus Cloud Field (Miyazaki / Makoto Shinkai Dramatic Skies)
-
+// MARK: - Wind-borne banks of cumulus
+// The banks share a drift with their internal curls, avoiding a texture sliding
+// over a stationary silhouette. Small waves grow along the upper sun-facing edge.
 struct CloudSample {
-    float density;     // Crisp painterly outer cloud silhouette alpha (0..1)
-    float thickness;   // Broad continuous internal optical thickness for smooth 3D volumetric shading (no hard rim bands!)
-    float crown;       // Sunlit cauliflower crown height weight (0..1)
+    float density;
+    float thickness;
+    float crown;
 };
 
+static inline float cloudLobe(float2 q, float2 center, float2 radii) {
+    float2 d = (q - center) / radii;
+    return (1.-dot(d,d)) * radii.y * .5;
+}
+
 static inline CloudSample sampleCloudField(
-    float2 uv,
-    float aspect,
-    float t,
-    float progress,
-    float2 celUV,
-    float wRain,
-    float wBreeze,
-    float wThunder,
-    float wMist,
-    float isOled,
-    bool includeCirrus
+    float2 uv, float aspect, float t, float progress, float2 celUV,
+    float wRain, float wBreeze, float wThunder, float wMist, float isOled, bool fine
 ) {
-    CloudSample res = { 0.0, 0.0, 0.0 };
-
-    // Keep OLED top zenith completely cloud-free
-    float oledGate = (isOled > 0.5) ? smoothstep(0.14, 0.30, uv.y) : 1.0;
-    if (oledGate <= 0.001) return res;
-
-    float baseLine = 0.46 + wThunder * 0.04 + wRain * 0.02;
-    if (uv.y >= baseLine) return res;
-
-    float speed = 0.0065 + wBreeze * 0.010 + wThunder * 0.006;
-    float drift = t * speed + progress * 0.14;
-    float overcast = clamp(wRain * 0.68 + wThunder * 0.90 + wMist * 0.22, 0.0, 1.0);
-
-    // Aspect-corrected sky coordinates so cumulus billows are organically round, never squashed pancakes
-    float2 pIso = float2(uv.x * aspect, uv.y);
-    // Wide wrap period guarantees the periodic seam stays far off-screen where Gaussian weight < 0.001 (ZERO wrap seams!)
-    float span = max(aspect + 2.2, 3.6);
-    float halfSpan = span * 0.5;
-
-    // 2-octave wind-curl domain warp applied BEFORE massif envelopes -> organic billowing Ghibli cumulus, ZERO clay-balloon ovals!
-    float2 envWarp = float2(
-        fbm2(pIso * 2.15 - float2(drift * 1.15, 0.0)) - 0.5,
-        fbm2(pIso * 2.35 + float2(4.7, 2.3)) - 0.5
-    );
-    float2 pWarped = pIso + envWarp * float2(0.24, 0.13);
-    float yW = pWarped.y;
-
-    // 3 organic Miyazaki cumulus massifs evaluated at domain-warped pWarped (asymmetric towers + wind-trailed shoulders)
-    float x1 = fmod(pWarped.x - (0.14 * aspect + drift * 0.85) + span * 4.0 + halfSpan, span) - halfSpan;
-    float b1Base = exp(-dot(float2(x1 / 0.37, (yW - 0.365) / 0.090), float2(x1 / 0.37, (yW - 0.365) / 0.090)));
-    float b1Peak = exp(-dot(float2((x1 + 0.07) / 0.22, (yW - 0.268) / 0.102), float2((x1 + 0.07) / 0.22, (yW - 0.268) / 0.102)));
-    float b1Wing = exp(-dot(float2((x1 - 0.20) / 0.21, (yW - 0.342) / 0.070), float2((x1 - 0.20) / 0.21, (yW - 0.342) / 0.070)));
-    float b1 = max(max(b1Base * 0.86, b1Peak * 0.94), b1Wing * 0.72);
-
-    float x2 = fmod(pWarped.x - (0.83 * aspect + drift * 0.62) + span * 4.0 + halfSpan, span) - halfSpan;
-    float b2Base = exp(-dot(float2(x2 / 0.43, (yW - 0.365) / 0.092), float2(x2 / 0.43, (yW - 0.365) / 0.092)));
-    float b2Peak = exp(-dot(float2((x2 - 0.04) / 0.24, (yW - 0.252) / 0.110), float2((x2 - 0.04) / 0.24, (yW - 0.252) / 0.110)));
-    float b2Spire = exp(-dot(float2((x2 + 0.19) / 0.20, (yW - 0.298) / 0.092), float2((x2 + 0.19) / 0.20, (yW - 0.298) / 0.092)));
-    float b2 = max(max(b2Base * 0.88, b2Peak * 0.96), b2Spire * 0.84);
-
-    float x3 = fmod(pWarped.x - (0.55 * aspect + drift * 0.44) + span * 4.0 + halfSpan, span) - halfSpan;
-    float b3 = exp(-dot(float2(x3 / 0.24, (yW - 0.300) / 0.068), float2(x3 / 0.24, (yW - 0.300) / 0.068))) * 0.66;
-
-    // Use warped yW for zenith breathing so top summits billow organically with ZERO flat horizontal tabletop!
-    float topZenithBreath = mix(smoothstep(0.015, 0.10, yW) * smoothstep(0.005, 0.050, uv.y), 1.0, overcast);
-    float bankBias = max(max(b1, b2), b3) * topZenithBreath;
-    // Organic sky-wide storm/rain cloud cover seamlessly continuing past the top frame edge
-    float stormCover = smoothstep(baseLine, baseLine - 0.14, uv.y) * overcast * 0.84;
-    bankBias = max(bankBias, stormCover);
-
-    // Gentle wide fair-weather sky clearing around the sun disc (modulated by wind warp so wisps curl organically around sun!)
-    float celDist = length((uv - celUV) * float2(aspect, 1.0));
-    float celDistW = celDist + envWarp.x * 0.064;
-    float sunClear = mix(smoothstep(0.085, 0.29, celDistW), 1.0, clamp(overcast * 1.2 + wMist * 0.5, 0.0, 1.0));
-    bankBias *= (0.28 + 0.72 * sunClear);
-
-    float highMask = smoothstep(0.36, 0.10, uv.y) * smoothstep(0.025, 0.11, uv.y);
-    float cirrusAmt = (0.34 + wBreeze * 0.28) * (1.0 - wThunder * 0.78) * (1.0 - wRain * 0.45) * (1.0 - isOled * 0.88);
-
-    // Strictly continuous early-out: bankEnv == 0.0 at bankBias <= 0.03 -> ZERO boundary seams or white ribbons!
-    if (bankBias <= 0.03 && (!includeCirrus || highMask <= 0.001 || cirrusAmt <= 0.01)) {
-        return res;
+    float gate = mix(1., smoothstep(.115,.28,uv.y),isOled);
+    CloudSample empty = {0.,0.,0.};
+    if (gate < .001 || uv.y>.47) return empty;
+    float rain = saturate(wRain+wThunder);
+    float speed = .0065 + wBreeze*.010 + wThunder*.007;
+    float drift = t * speed + progress*.12;
+    float2 q = float2(uv.x * aspect-drift,uv.y);
+    float2 distortion = float2(gradNoise2D(q * 4.1 + float2(3.2,1.7)),
+                               gradNoise2D(q * 5.8 + float2(1.7,8.3))) - .5;
+    float2 warped = q + distortion * float2(.083,.035);
+    float period = max(1.48,aspect*1.2);
+    float2 left = float2((fract((warped.x-.036*aspect)/period+.5)-.5)*period,warped.y);
+    float2 right = float2((fract((warped.x-.865*aspect)/period+.5)-.5)*period,warped.y);
+    float base = cloudLobe(right,float2(.0,.259),float2(.404,.052));
+    base = max(base,cloudLobe(right,float2(-.135,.187),float2(.081,.068)));
+    base = max(base,cloudLobe(right,float2(-.036,.174),float2(.108,.107)));
+    base = max(base,cloudLobe(right,float2(.058,.184),float2(.124,.097)));
+    base = max(base,cloudLobe(right,float2(-.224,.232),float2(.067,.047)));
+    base = max(base,cloudLobe(right,float2(-.145,.234),float2(.129,.064)));
+    base = max(base,cloudLobe(right,float2(.154,.240),float2(.102,.065)));
+    base = max(base,cloudLobe(left,float2(.00,.194),float2(.126,.078)));
+    base = max(base,cloudLobe(left,float2(.134,.226),float2(.079,.055)));
+    base = max(base,cloudLobe(left,float2(.066,.268),float2(.260,.043)));
+    float sun = length((uv-celUV)*float2(aspect,1.));
+    base -= (.097 - .076*rain) * (1.-smoothstep(.050,.212,sun));
+    float cover = .332 - q.y + .078*distortion.y;
+    base = mix(base,max(base, cover * .23),rain*.97);
+    float cirrus = 0.;
+    if (fine && uv.y < .37 && base < .026 && isOled < .95) {
+        float2 air = float2(1.57*q.x+q.y, 14.*q.y-3.75*q.x+distortion.y*.7);
+        float high = fbm2(air*float2(1.28,1.4));
+        float plume = gradNoise2D(air*float2(2.7,4.7));
+        float highMask = smoothstep(.0,.10,q.y) * (1.-smoothstep(.16,.33,q.y));
+        cirrus = smoothstep(.52,.76,high+.075*plume) * (.36+.64*plume)
+               * highMask * (.50+wBreeze*.26) * smoothstep(.070,.15,sun);
     }
-
-    float cumulus = 0.0;
-    float thickness = 0.0;
-    float crown = 0.0;
-
-    if (bankBias > 0.03) {
-        // Pure plump Ghibli cumulus billows via unfolded multi-scale domain-warped gradient fBM (ZERO ridged pits/spikes!)
-        float2 q = float2(pIso.x * 3.45 - drift * 1.30, uv.y * 3.65);
-        float2 qW = q + envWarp * float2(1.05, 0.88);
-        float billowRaw = fbm3(qW);
-        float billow = clamp((billowRaw - 0.25) / 0.50, 0.0, 1.0);
-        // Gentle convex cotton-puff rounding (plump full cumulus domes, smooth graceful shadow valleys — never dark pinholes!)
-        float plump = pow(max(billow, 1e-4), 0.84);
-
-        float altFrac = clamp((baseLine - uv.y) / max(baseLine - 0.07, 0.12), 0.0, 1.0);
-        float p1 = clamp((gradNoise2D(float2(pIso.x * 7.4 - drift * 1.50, uv.y * 7.8 + 1.2) + envWarp * 0.85) - 0.22) / 0.56, 0.0, 1.0);
-        float p2 = clamp((gradNoise2D(float2(pIso.x * 14.5 - drift * 1.85, uv.y * 15.2 + 4.3) + envWarp * 0.58) - 0.22) / 0.56, 0.0, 1.0);
-        float pFine = includeCirrus
-            ? clamp((gradNoise2D(float2(pIso.x * 26.0 - drift * 2.15, uv.y * 27.5 + 7.9)) - 0.22) / 0.56, 0.0, 1.0)
-            : 0.5;
-
-        float cauliflower = ((p1 - 0.48) * 0.32 + (p2 - 0.48) * 0.18 + (pFine - 0.50) * 0.08) * smoothstep(0.05, 0.48, altFrac);
-
-        // Dense majestic cumulus core (ZERO Swiss-cheese holes!) + billowing organic perimeter carving & trailing sky wisps!
-        float baseTrim = (1.0 - smoothstep(0.0, 0.20, altFrac)) * 0.26;
-        float bankEnv = smoothstep(0.03, 0.22, bankBias);
-        float perimeterErosion = 1.0 - smoothstep(0.36, 0.72, bankBias);
-        float carveWeight = mix(0.22, 0.96, perimeterErosion);
-        float rawField = bankBias * 0.88 + ((plump - 0.48) * 0.46 + cauliflower * 0.92) * carveWeight - baseTrim;
-        float cloudField = max(0.0, rawField) * bankEnv;
-
-        float threshold = 0.37 - wRain * 0.11 - wThunder * 0.16 - wMist * 0.06 + isOled * 0.09;
-        float edgeSoft  = mix(0.062, 0.155, clamp(wMist + wRain * 0.45 + isOled * 0.58 + (1.0 - altFrac) * 0.34, 0.0, 1.0));
-        cumulus = smoothstep(threshold, threshold + edgeSoft, cloudField);
-        // Lush continuous internal billowing volume so every sub-dome rolls organically from sunlit ivory into cool periwinkle shadow!
-        float internalRelief = ((plump - 0.48) * 0.24 + (p1 - 0.48) * 0.18 + (p2 - 0.48) * 0.08) * bankEnv;
-        thickness = smoothstep(threshold - 0.12, threshold + 0.60, cloudField + internalRelief);
-        crown = clamp(altFrac * 0.40 + plump * 0.34 + p1 * 0.18 + p2 * 0.08, 0.0, 1.0);
+    if (base < -.052) {
+        CloudSample haze = {cirrus*gate,.06,.89};
+        return haze;
     }
-
-    float cirrus = 0.0;
-    if (includeCirrus && highMask > 0.001 && cirrusAmt > 0.01 && cumulus < 0.85) {
-        // Delicate sweeping diagonal high-altitude mare's-tail cirrus brushed across the upper cerulean sky
-        float2 qc = float2(
-            pIso.x * 1.40 + uv.y * 2.65 - drift * 1.55,
-            uv.y * 10.8 - pIso.x * 2.35
-        );
-        float nCirrus = fbm2(qc + float2(envWarp.x * 1.35, envWarp.y * 0.55));
-        float fineStroke = gradNoise2D(qc * float2(1.3, 2.7) + float2(envWarp.x * 1.5, 1.9));
-        float streak = smoothstep(0.48, 0.76, nCirrus) * (0.50 + 0.50 * smoothstep(0.32, 0.78, fineStroke));
-        float celCirrusClear = smoothstep(0.06, 0.20, celDist);
-        cirrus = streak * highMask * cirrusAmt * (1.0 - cumulus * 0.88) * celCirrusClear;
-    }
-
-    res.density   = clamp((cumulus * (0.98 + wThunder * 0.06) + cirrus) * oledGate, 0.0, 1.0);
-    res.thickness = clamp((thickness + cirrus * 0.26) * oledGate, 0.0, 1.0);
-    res.crown     = clamp(max(crown, smoothstep(0.02, 0.22, cirrus) * 0.94), 0.0, 1.0);
-    return res;
+    float2 furrow = warped*float2(12.,16.) + float2(2.36,.87);
+    float pillow = gradNoise2D(furrow);
+    float ruffle = gradNoise2D(furrow*float2(2.38,2.7)+float2(.7,pillow));
+    float grain = gradNoise2D(furrow*float2(6.53,6.9)+ruffle*.74);
+    float fringes = .047*(pillow-.5) + .020*(ruffle-.5) + .009*(grain-.5);
+    float d = base + fringes;
+    float edge = .0020+.004*wMist+.0026*rain;
+    float alpha = smoothstep(-edge,edge,d);
+    float cotton = gradNoise2D(warped * float2(6.3,8.4) + distortion * .62);
+    float lift = saturate(.78+(.192-q.y)*3.9+(cotton-.5)*.91+(pillow-.5)*.46
+                        +(ruffle-.5)*.30+(grain-.5)*.14);
+    float shape = smoothstep(-.003,.051,d+.009*(ruffle-.50));
+    CloudSample out = {mix(cirrus,1.,alpha)*gate, shape, mix(.88,lift,alpha)};
+    return out;
 }
 
 // MARK: - 3D Signed Distance Field Primitives & Operations
@@ -416,7 +364,7 @@ static inline float sdCurvedHorn(float3 p, float3 p0, float3 p1, float3 p2, floa
     float d = 1e5;
     float3 prev = p0;
     float prevR = r0;
-    const int SEGS = 4;
+    const int SEGS = 8;
     for (int i = 1; i <= SEGS; ++i) {
         float t = float(i) / float(SEGS);
         float omt = 1.0 - t;
@@ -443,48 +391,51 @@ static inline DuoHit evalMieSDF(float3 p, float breath) {
     q.x /= (1.0 + breath * 0.011);
     q.y /= (1.0 - breath * 0.011);
 
-    // 1. Plump, softly rounded Dehua porcelain cloud-sheep body (round serene dome, NO pointy peak!)
-    float dCore  = sdEllipsoid(q - float3(0.0, -0.01, -0.02), float3(0.51, 0.44, 0.46));
-    // Soft harmonious cloud-wool collar puffs framing a round cuddly silhouette
-    float dCrownL = sdSphere(q - float3(-0.20,  0.24,  0.00), 0.25);
-    float dCrownR = sdSphere(q - float3( 0.20,  0.24,  0.00), 0.25);
-    float dCrownC = sdSphere(q - float3( 0.00,  0.26,  0.03), 0.25);
-    float dFlankL = sdSphere(q - float3(-0.34,  0.02, -0.01), 0.26);
-    float dFlankR = sdSphere(q - float3( 0.34,  0.02, -0.01), 0.26);
-    float dCheekL = sdSphere(q - float3(-0.26, -0.17,  0.02), 0.26);
-    float dCheekR = sdSphere(q - float3( 0.26, -0.17,  0.02), 0.26);
+    // A slight inward turn lets each face look toward the other.
+    q.xz = float2(.994*q.x-.109*q.z, .109*q.x+.994*q.z);
+    float3 side = float3(abs(q.x),q.y,q.z);
 
-    float dWool = smin(dCore, dCrownC, 0.14);
-    dWool = smin(dWool, dCrownL, 0.14);
-    dWool = smin(dWool, dCrownR, 0.14);
-    dWool = smin(dWool, dFlankL, 0.14);
-    dWool = smin(dWool, dFlankR, 0.14);
-    dWool = smin(dWool, dCheekL, 0.15);
-    dWool = smin(dWool, dCheekR, 0.15);
+    // 1. Plump, softly rounded Dehua porcelain cloud-sheep body (round serene dome, NO pointy peak!)
+
+    float core = sdEllipsoid(q - float3(0.,-.045,-.016),float3(.49,.409,.425));
+    float crown = sdSphere(q - float3(0.,.331,.051),.212);
+    float tuft = sdSphere(side - float3(.262,.261,.038),.202);
+    float flank = sdSphere(side - float3(.367,.054,.0),.208);
+    float cheek = sdSphere(side - float3(.343,-.147,.064),.216);
+    float chin = sdSphere(side - float3(.191,-.232,.073),.216);
+    float fringeL = sdEllipsoid(q-float3(-.124,.267,.248),float3(.161,.145,.151));
+    float fringeR = sdEllipsoid(q-float3(.131,.276,.252),float3(.161,.141,.153));
+    float fringe = smin(fringeL,fringeR,.049);
+    float dWool = smin(core,crown,.057);
+    dWool = smin(dWool,tuft,.050);
+    dWool = smin(dWool,flank,.056);
+    dWool = smin(dWool,cheek,.068);
+    dWool = smin(dWool,chin,.086);
+    dWool = smin(dWool,fringe,.057);
 
     // Soft cushioned base stays strictly anchored to meadow plane p.y = -0.44 while upper body breathes gently
     dWool = smax(dWool, -(p.y + 0.44), 0.15);
 
     // 2. Smooth satin porcelain face nestled cleanly into front wool (graceful seamless blend, zero awkward lower bulge!)
-    float dFace = sdEllipsoid(q - float3(0.0, -0.02, 0.17), float3(0.35, 0.28, 0.31));
-    float dBody = smin(dWool, dFace, 0.055);
+    float dFace = sdEllipsoid(q - float3(0.,-.034,.207),float3(.381,.294,.295));
+    float dBody = smin(dWool,dFace,.039);
 
     // 3. Cute clearly visible tucked drooping porcelain ears below the golden horns
-    float3 pe = float3(abs(q.x), q.y, q.z) - float3(0.51, 0.03, 0.06);
+    float3 pe = float3(abs(q.x), q.y, q.z) - float3(.522,.107,.159);
     float csE = 0.85, snE = 0.52;
     float2 earXY = float2(csE * pe.x - snE * pe.y, snE * pe.x + csE * pe.y);
     float3 peRot = float3(earXY.x, earXY.y, pe.z);
     float dEar = sdEllipsoid(peRot, float3(0.165, 0.088, 0.078));
     float dInnerEar = sdEllipsoid(peRot - float3(0.01, -0.004, 0.050), float3(0.105, 0.050, 0.042));
-    float dEarFinal = smax(dEar, -dInnerEar * 0.25, 0.025);
+    float dEarFinal = smax(dEar, -dInnerEar * .61, .018);
 
     // 4. Iconic warm honey-gold curved arched horns matching AppIcon-Light.png!
     float3 ph = float3(abs(q.x), q.y, q.z);
     float dHorn = sdCurvedHorn(
         ph,
-        float3(0.20, 0.40, 0.02),
-        float3(0.49, 0.54, 0.07),
-        float3(0.57, 0.26, 0.12),
+        float3(.224,.365,.171),
+        float3(.485,.596,.185),
+        float3(.548,.252,.190),
         0.076,
         0.044
     );
@@ -496,7 +447,7 @@ static inline DuoHit evalMieSDF(float3 p, float breath) {
 
     if (dEarFinal < hit.dist) {
         hit.dist = dEarFinal;
-        hit.matID = (dInnerEar < 0.024 && peRot.z > 0.015) ? 3 : 1;
+        hit.matID = (dInnerEar < .024 && peRot.z > 0.0) ? 3 : 1;
     }
     if (dHorn < hit.dist) {
         hit.dist = dHorn;
@@ -511,22 +462,24 @@ static inline DuoHit evalMouSDF(float3 p, float breath) {
     q.x /= (1.0 + breath * 0.009);
     q.y /= (1.0 - breath * 0.009);
 
+    q.xz = float2(.994*q.x+.109*q.z, -.109*q.x+.994*q.z);
+
     // 1. Iconic plump deep slate-indigo kiln-glazed dome body (anchored cleanly on meadow plane p.y = -0.47)
     float dBody = sdEllipsoid(q - float3(0.0, 0.00, 0.0), float3(0.58, 0.49, 0.50));
     dBody = smax(dBody, -(p.y + 0.47), 0.16);
 
     // 2. Sculpted satin ivory-porcelain muzzle pillow
-    float dMuzzle = sdEllipsoid(q - float3(0.0, -0.14, 0.34), float3(0.32, 0.185, 0.22));
+    float dMuzzle = sdEllipsoid(q - float3(0.0, -0.14, 0.34), float3(.314,.179,.229));
     float dMerged = smin(dBody, dMuzzle, 0.045);
 
     // 3. Soft tucked glazed ceramic ears
-    float3 pe = float3(abs(q.x), q.y, q.z) - float3(0.55, 0.13, 0.05);
+    float3 pe = float3(abs(q.x), q.y, q.z) - float3(.552,.159,.053);
     float csE = 0.89, snE = 0.45;
     float2 earXY = float2(csE * pe.x - snE * pe.y, snE * pe.x + csE * pe.y);
     float3 peRot = float3(earXY.x, earXY.y, pe.z);
     float dEar = sdEllipsoid(peRot, float3(0.155, 0.078, 0.072));
     float dInnerEar = sdEllipsoid(peRot - float3(0.01, -0.004, 0.048), float3(0.090, 0.040, 0.035));
-    float dEarFinal = smax(dEar, -dInnerEar * 0.20, 0.024);
+    float dEarFinal = smax(dEar, -dInnerEar * .61, .018);
 
     // 4. Signature upturned slender ivory-porcelain crescent horns
     float3 ph = float3(abs(q.x), q.y, q.z);
@@ -546,7 +499,7 @@ static inline DuoHit evalMouSDF(float3 p, float breath) {
 
     if (dEarFinal < hit.dist) {
         hit.dist = dEarFinal;
-        hit.matID = (dInnerEar < 0.022 && peRot.z > 0.014) ? 3 : 8;
+        hit.matID = (dInnerEar < .022 && peRot.z > 0.0) ? 3 : 8;
     }
     if (dHorn < hit.dist) {
         hit.dist = dHorn;
@@ -630,7 +583,7 @@ static inline float3 shadePorcelainCharacter(
         sssAmount = 0.40;
     } else if (matID == 2) {
         // Mie Satin Porcelain Face
-        albedo = srgbToLinear(mix(float3(0.905, 0.928, 0.902), float3(0.75, 0.83, 0.81), isNight * 0.45));
+        albedo = srgbToLinear(mix(float3(.988,.914,.804),float3(.796,.816,.838), isNight * 0.45));
         roughness = 0.28;
         clearcoat = 0.46;
         sssAmount = 0.36;
@@ -651,8 +604,8 @@ static inline float3 shadePorcelainCharacter(
     } else if (matID == 5 || matID == 8) {
         // Mou Deep Slate-Indigo Kiln-Glaze Ceramic ("青花霁蓝窑变瓷")
         float zenithGrad = smoothstep(-0.45, 0.48, localP.y);
-        float3 botHex = srgbToLinear(float3(0.14, 0.23, 0.37));
-        float3 topHex = srgbToLinear(float3(0.32, 0.47, 0.63));
+        float3 botHex = srgbToLinear(float3(.064,.126,.229));
+        float3 topHex = srgbToLinear(float3(.232,.372,.554));
         albedo = mix(botHex, topHex, zenithGrad);
         roughness = 0.24;
         clearcoat = 0.58;
@@ -660,13 +613,13 @@ static inline float3 shadePorcelainCharacter(
         sssTint = srgbToLinear(float3(0.55, 0.78, 0.88));
     } else if (matID == 6) {
         // Mou Luminous Milk-Porcelain Muzzle
-        albedo = srgbToLinear(mix(float3(0.91, 0.935, 0.91), float3(0.76, 0.84, 0.82), isNight * 0.45));
+        albedo = srgbToLinear(mix(float3(.959,.873,.742), float3(.84,.816,.766), isNight * 0.45));
         roughness = 0.28;
         clearcoat = 0.44;
         sssAmount = 0.32;
     } else {
         // Mou Slender Ivory-Porcelain Crescent Horns (matID == 7)
-        albedo = srgbToLinear(float3(0.92, 0.945, 0.925));
+        albedo = srgbToLinear(float3(.964,.952,.89));
         roughness = 0.22;
         clearcoat = 0.56;
         sssAmount = 0.26;
@@ -684,77 +637,52 @@ static inline float3 shadePorcelainCharacter(
     }
 
     bool isEyePixel = false;
-    bool isCatchlight = false;
-
-    // Mie Facial Features (gracefully spaced, expressive obsidian porcelain eyes + rosy cheeks + serene smile)
-    if (matID == 2 && localP.z > 0.18) {
-        float2 cheekD = float2(abs(localP.x) - 0.215, localP.y + 0.048) / float2(0.088, 0.052);
-        float blush = exp(-dot(cheekD, cheekD) * 1.6) * mix(0.30, 0.16, isNight) * (1.0 - isOled * 0.72);
-        albedo = mix(albedo, srgbToLinear(float3(0.92, 0.56, 0.50)), blush);
-
-        float2 ep = float2(abs(localP.x) - 0.148, localP.y - 0.025);
-        if (blink < 0.38) {
-            float dArc = sdArc2D(float2(ep.x, -(ep.y + 0.018)), 0.046, 1.15);
-            float lineM = 1.0 - smoothstep(0.008, 0.017, dArc);
-            albedo = mix(albedo, srgbToLinear(float3(0.10, 0.17, 0.16)), lineM * 0.88);
+    bool isMieFace = matID == 2;
+    bool isMouFace = matID == 5 || matID == 6;
+    if ((isMieFace || isMouFace) && localP.z>.19) {
+        float2 pt = localP.xy;
+        float2 anchor = isMieFace ? float2(.153,.013) : float2(.192,.132);
+        float2 ep = float2(abs(pt.x),pt.y)-anchor;
+        float2 cheekPos = isMieFace ? float2(.226,-.070) : float2(.318,.019);
+        float2 cheek = (float2(abs(pt.x),pt.y)-cheekPos)/float2(.080,.044);
+        float blush = exp(-dot(cheek,cheek)*.89) * mix(.77,.45,isNight) * (1.-isOled*.83);
+        float3 rose = isMieFace ? float3(1.,.338,.291) : float3(.71,.238,.185);
+        albedo = mix(albedo,rose,blush);
+        if (blink < .38) {
+            float smile = sdArc2D(float2(ep.x,ep.y+.033),.057,.98);
+            float line = 1.-smoothstep(.009,.021,smile);
+            albedo = mix(albedo,isMieFace?float3(.009,.017,.018):float3(.85,.804,.62),line);
         } else {
-            float eyeScaleY = clamp(blink, 0.38, 1.0);
-            float dEye = length(float2(ep.x, ep.y / eyeScaleY));
-            float eyeM = 1.0 - smoothstep(0.047, 0.056, dEye);
-            if (eyeM > 0.01) {
-                albedo = mix(albedo, srgbToLinear(float3(0.07, 0.13, 0.13)), eyeM);
-                if (eyeM > 0.65) isEyePixel = true;
-                float2 rawEp = float2(localP.x - sign(localP.x) * 0.148, localP.y - 0.025);
-                float c1 = 1.0 - smoothstep(0.013, 0.021, length(rawEp - float2(-0.017, 0.018)));
-                float c2 = 1.0 - smoothstep(0.005, 0.011, length(rawEp - float2( 0.017, -0.016)));
-                if (c1 > 0.25 || c2 > 0.35) isCatchlight = true;
-                albedo = mix(albedo, float3(1.05), max(c1 * 0.96, c2 * 0.45) * eyeM);
+            float2 pupil = float2(pt.x - sign(pt.x)*anchor.x,pt.y-anchor.y);
+            pupil.y /= max(.38,blink)*1.115;
+            float radius = length(pupil);
+            float iris = 1.-smoothstep(.055,.069,radius);
+            if (radius<.084) {
+                float edge = 1.-smoothstep(.061,.080,radius);
+                if (isMouFace) albedo = mix(albedo,float3(.846,.768,.604),edge*.79);
+                float3 eye = mix(float3(.004,.007,.012),float3(.067,.048,.038),smoothstep(.0,.06,-pupil.y));
+                albedo = mix(albedo,eye,iris);
+                isEyePixel = iris>.66;
+                float catchlight = 1.-smoothstep(.012,.024,length(pupil-float2(-.018,.022)));
+                float reflected = 1.-smoothstep(.002,.012,length(pupil-float2(.021,-.022)));
+                if (catchlight>.012 || reflected>.012) {
+                    float3 inlay = mix(float3(1.05),celCoreLin,isOled);
+                    float3 glass = mix(float3(.009,.018,.026),inlay,max(catchlight,reflected*.46));
+                    return glass;
+                }
             }
         }
-
-        // Delicate serene smile curve
-        float dSmile = sdArc2D(float2(localP.x, -(localP.y + 0.036)), 0.050, 0.72);
-        float smileM = 1.0 - smoothstep(0.006, 0.014, dSmile);
-        albedo = mix(albedo, srgbToLinear(float3(0.26, 0.36, 0.34)), smileM * 0.65);
-    }
-
-    // Mou Facial Features
-    if ((matID == 5 || matID == 6) && localP.z > 0.20) {
-        float2 cheekD = float2(abs(localP.x) - 0.255, localP.y + 0.02) / float2(0.085, 0.052);
-        float blush = exp(-dot(cheekD, cheekD) * 1.65) * mix(0.20, 0.12, isNight) * (1.0 - isOled * 0.72);
-        albedo = mix(albedo, srgbToLinear(float3(0.92, 0.60, 0.56)), blush);
-
-        float2 ep = float2(abs(localP.x) - 0.180, localP.y - 0.112);
-        if (blink < 0.38) {
-            float dArc = sdArc2D(float2(ep.x, ep.y - 0.016), 0.046, 1.10);
-            float lineM = 1.0 - smoothstep(0.009, 0.018, dArc);
-            albedo = mix(albedo, srgbToLinear(float3(0.90, 0.95, 0.94)), lineM * 0.86);
-        } else {
-            float eyeScaleY = clamp(blink, 0.38, 1.0);
-            float dEye = length(float2(ep.x, ep.y / eyeScaleY));
-            float rimM = 1.0 - smoothstep(0.051, 0.063, dEye);
-            float eyeM = 1.0 - smoothstep(0.045, 0.053, dEye);
-            albedo = mix(albedo, srgbToLinear(float3(0.88, 0.95, 0.94)), rimM * mix(0.26, 0.74, isNight));
-            if (eyeM > 0.01) {
-                albedo = mix(albedo, srgbToLinear(float3(0.06, 0.11, 0.12)), eyeM);
-                if (eyeM > 0.65) isEyePixel = true;
-                float2 rawEp = float2(localP.x - sign(localP.x) * 0.180, localP.y - 0.112);
-                float c1 = 1.0 - smoothstep(0.013, 0.021, length(rawEp - float2(-0.016, 0.017)));
-                float c2 = 1.0 - smoothstep(0.006, 0.012, length(rawEp - float2( 0.016, -0.015)));
-                if (c1 > 0.25 || c2 > 0.35) isCatchlight = true;
-                albedo = mix(albedo, float3(1.20), max(c1 * 0.96, c2 * 0.45) * eyeM);
-            }
+        if (isMieFace) {
+            float d = sdArc2D(float2(pt.x,-(pt.y+.046)),.058,.892);
+            float line = 1.-smoothstep(.009,.019,d);
+            albedo = mix(albedo,float3(.031,.041,.048),line);
+        } else if (matID==6) {
+            float2 np = float2(abs(pt.x)-.101,pt.y+.118)/float2(.030,.039);
+            float nostril = 1.-smoothstep(.62,1.16,length(np));
+            albedo = mix(albedo,float3(.073,.047,.044),nostril*.9);
+            float d = sdArc2D(float2(pt.x,-(pt.y+.157)),.064,.85);
+            albedo = mix(albedo,float3(.070,.061,.049),1.-smoothstep(.009,.020,d));
         }
-
-        if (matID == 6) {
-            float2 np = float2(abs(localP.x) - 0.105, localP.y + 0.150) / float2(0.032, 0.024);
-            float nostM = 1.0 - smoothstep(0.75, 1.18, length(np));
-            albedo = mix(albedo, srgbToLinear(float3(0.45, 0.56, 0.55)), nostM * 0.52);
-        }
-    }
-
-    if (isCatchlight) {
-        return mix(float3(1.04), celCoreLin * 1.04, isOled * 0.8);
     }
 
     roughness = mix(roughness, roughness * 0.62, wetness * 0.7);
@@ -799,7 +727,7 @@ static inline float3 shadePorcelainCharacter(
     }
 
     float3 specColor = keyColor * (specBroad + specSharp) + mix(skyZenithLin, float3(1.0), 0.55) * skyGlaze * (1.0 - isOled * 0.65);
-    if (isEyePixel) specColor *= 1.35;
+    if (isEyePixel) specColor *= .05;
 
     // 5. Delicate Back-Rim Light
     float rim = pow(1.0 - NdotV, 3.0) * smoothstep(-0.35, 0.65, dot(N, normalize(float3(L.x, 0.65, -0.35))));
@@ -840,7 +768,8 @@ static inline float4 raymarchCharacter(
     float2 dIso = (screenUV - charAnchorUV) * float2(aspect, 1.0);
     float2 localXY = float2(dIso.x, -dIso.y) / max(unitV * 0.92, 1e-4);
 
-    float maxRadius = isMie ? 0.96 : 1.06;
+    float pixel = clamp(fwidth(screenUV.y) * 1.34 / max(unitV,.01),.002,.063);
+    float maxRadius = isMie ? .756 : .808;
     if (abs(localXY.x) > maxRadius || localXY.y < -0.68 || localXY.y > (isMie ? 0.78 : 0.98)) {
         return float4(0.0);
     }
@@ -858,18 +787,20 @@ static inline float4 raymarchCharacter(
     float t = max(1.65, -bSph - sqrtDisc);
     float tMax = min(4.65, -bSph + sqrtDisc);
     float hitT = -1.0;
+    float nearest = pixel*.78;
     int hitMat = 0;
     float3 hitLocalP = float3(0.0);
 
-    for (int i = 0; i < 22; ++i) {
+    for (int i = 0; i < 30; ++i) {
         float3 p = ro + rd * t;
         DuoHit h = isMie ? evalMieSDF(p, breath) : evalMouSDF(p, breath);
-        if (h.dist < 0.0018) {
+        if (h.dist < nearest) {
+            nearest = h.dist;
             hitT = t;
             hitMat = h.matID;
             hitLocalP = h.localP;
-            break;
         }
+        if (h.dist < .00135) break;
         t += h.dist * 0.95;
         if (t > tMax) break;
     }
@@ -895,8 +826,11 @@ static inline float4 raymarchCharacter(
         skyZenithLin, skyHorizonLin, celCoreLin, celHaloLin, meadowBounceLin, lightningPulse
     );
 
-    float edgeSoft = smoothstep(0.0, 0.09, dot(N, -rd));
-    float alpha = mix(0.28, 1.0, edgeSoft);
+    // For grazing rays fade the closest approach over one pixel. A direct
+    // intersection estimates the distance inside the edge from its normal.
+    float facing = saturate(dot(N,-rd));
+    float signedEdge = nearest<.00135 ? -.205*facing*facing : nearest;
+    float alpha = 1.-smoothstep(-.53*pixel,.69*pixel,signedEdge);
     return float4(shaded, alpha);
 }
 
@@ -911,210 +845,206 @@ static inline void evalAlpineBrook(float flowS, float aspect, thread float &cent
     halfW = ((0.004 + pow(flowS, 1.58) * 0.080) * widthOrganic) / max(aspect * 0.75, 0.5);
 }
 
-// MARK: - Dense Clustered Wind-Swept Meadow Grass ("风吹草低见牛羊", Organic Tufts, Spotless Duo Cradle)
-
-static inline float4 evaluateGrassStratum(
-    float2 uv,
-    float hillV,
-    float aspect,
-    float t,
-    float isPlaying,
-    float isNight,
-    float isOled,
-    float wBreeze,
-    float wThunder,
-    float wMist,
-    float wStream,
-    float layerSeed,
-    float colCount,
-    float depthOffsetV,
-    float depthSpreadV,
-    float heightScale,
-    float widthScale,
-    float duoAnchorU,
-    float duoHalfSpanU,
-    float duoBaseFloorV,
-    bool isForeground,
-    float3 rootColLin,
-    float3 midColLin,
-    float3 tipColLin,
-    float3 plumeColLin,
-    float3 celCoreLin,
-    float3 celHaloLin,
-    float2 celestialUV,
-    float pxY
-) {
-    float rootEstimate = hillV + depthOffsetV;
-    if (uv.y < rootEstimate - heightScale * 1.65 - depthSpreadV * 0.5 || uv.y > rootEstimate + depthSpreadV * 0.65 + 0.075) {
-        return float4(0.0);
+// MARK: - Meadow brushwork
+// Shear each row with its own wind field before choosing the nearest seed.
+// A single cell can contain a long curved blade without truncating it at
+// column boundaries or walking a strip of adjacent cells.
+static inline float3 meadowBrush(float3 col, float2 uv, float aspect, float px, float wind,
+                                float localY, float light, float3 shadow, float3 body, float3 rim,
+                                float3 sky, float night, float amber, float rain) {
+    float depth = smoothstep(.03,.265,localY);
+    float edge = smoothstep(-.082,-.001,localY);
+    float x = uv.x * aspect;
+    for (int layer=0; layer<4; ++layer) {
+        float i = float(layer);
+        float freq = 135. - i*25.;
+        float stretch = .027+i*.017;
+        float slope = .25+.093*i;
+        float u = (x + uv.y*slope - (.004+.002*i)*wind + .028 * sin(uv.y*8.+i*2.1)) * freq +17.*i;
+        float v = localY / stretch + hash12(float2(floor(u),1.3+i)) + .36;
+        float2 plant = float2(floor(u),floor(v));
+        float2 seed = hash22(plant + float2(7.,27.34*i));
+        float base = .68 + .27*seed.x;
+        float height = .34+.31*seed.y;
+        float h = (base-fract(v))/height;
+        if (h<=0. || h>=1.) continue;
+        float dx = abs(fract(u) - (.36+.28*seed.y+.16*h*h-.11*h));
+        float radius = (.124+.103*seed.x) * sqrt(saturate((1.-h)*1.1));
+        float width = min(.235,px*freq*.64);
+        float stroke = (1.-smoothstep(radius-width,radius+width,dx))*smoothstep(.0,.23,h);
+        float sun = smoothstep(.11,.89,h);
+        float3 leaf = mix(shadow,body,saturate(.42*light+.55*sun+.54*(seed.y-.5)));
+        leaf = mix(leaf,rim,pow(h,3.)*(.12+.43*seed.x)*(.41+.54*light));
+        float strength = (.42+.19*seed.y+.13*depth) * (.67+.33*light);
+        col = mix(col,leaf,stroke * strength * edge);
     }
 
-    float colF = uv.x * colCount;
-    float baseCol = floor(colF);
+    // Cream, saffron and coral anemones. Stems end at the tilted five-petal
+    // crown, with a second scattering of smaller florets in the distance.
+    for (int i=0;i<2;++i) {
+        float freq = i==0 ? 44. : 17.;
+        float row = i==0 ? 29. : 11.;
+        float sway = (.012+.016*wind)*(i==0 ? .43 : 1.);
+        float2 cell = float2((x-sway)*freq,uv.y*row);
+        float2 id = floor(cell);
+        float2 seed = hash22(id+float2(5.1,1.6));
+        if (seed.x < (i==0?.68:.51)) continue;
+        float2 place = float2(.215,.176) + hash22(id+11.8)*float2(.57,.55);
+        float2 focus = (fract(cell)-place) / float2(freq,row);
+        float ground = localY-focus.y;
+        if (ground < (i==0? .004 : .064)) continue;
+        float scale = smoothstep(.047, .26,ground);
+        float rad = (i==0?.0019:.0047+.0052*scale) * (.72+.48*seed.y);
+        float3 pigment = seed.y>.71 ? float3(1.03,.577,.068) : float3(1.16,1.11,.82);
+        pigment = seed.y<.22 ? float3(1.,.208,.104) : pigment;
+        pigment = mix(pigment,mix(pigment*float3(.21,.34,.52),sky*.46,.56),night);
+        pigment = mix(pigment,sky*.7,amber);
+        float2 floret = float2(focus.x + .19*focus.y,focus.y*1.29);
+        float d = length(floret);
+        if (d < rad+px) {
+            float petal = i==0 ? 1. : .815+.185*cos(5.*atan2(floret.y,floret.x)+seed.x*18.);
+            float mark = 1.-smoothstep(rad*petal-.69*px,rad*petal+.69*px,d);
+            float heart = 1.-smoothstep(.17*rad,.36*rad+.38*px,d);
+            float3 center = mix(float3(.942,.378,.033),sky*.33,night);
+            float glow = (.88+.12*light)*(1.-rain*.29);
+            col = mix(col,mix(pigment,center,heart*.93),mark*glow);
+        } else if (i==1 && focus.y>0.) {
+            float line = abs(focus.x + (.149+.123*wind)*focus.y);
+            float stem = (1.-smoothstep(.00027,px*.52+.00083,line))*(1.-smoothstep(.004,.023,focus.y));
+            col = mix(col,mix(body,rim,.41),stem*.54);
+        }
+    }
+    return col;
+}
 
-    float3 premulRGB = float3(0.0);
-    float accumA = 0.0;
+// MARK: - Ridge orchard and windmill
 
-    float streamStartY = (wStream > 0.20) ? midHillV(0.35) : 1.0;
+static inline float windmillInk(float sd, float aa) {
+    return 1. - smoothstep(-aa,aa,sd);
+}
 
-    for (int dc = -1; dc <= 1; ++dc) {
-        float cIdx = baseCol + float(dc);
-        float2 rnd = hash22(float2(cIdx, layerSeed * 19.37));
-        float rnd3 = hash12(float2(cIdx * 1.73, layerSeed * 43.11));
+static inline float3 orchard(float3 col, float2 uv, float aspect, float px, float t, float gust,
+                             float night, float amber, float damp, float3 meadow, float3 light) {
+    float scale = min(1.04, aspect*1.05);
+    float aa = px * .72 / scale;
+    float base = midHillV(.242) + .004;
+    float2 p = float2((uv.x-.242)*aspect, base-uv.y) / scale;
+    float3 russet = mix(float3(.48,.074,.026),float3(.036,.038,.068),night);
+    float3 walls = mix(float3(1.05,.83,.487),float3(.069,.146,.177),night);
+    float3 ink = mix(float3(.051,.084,.082),float3(.007,.021,.047),night);
+    float3 litWall = mix(walls+light*.12,light*.46,amber);
+    float3 sails = mix(float3(1.19,1.04,.687),float3(.268,.467,.58),night);
+    ink = mix(ink,meadow*.19,amber);
+    russet = mix(russet,meadow*.39,amber);
+    sails = mix(sails,light*.44,amber);
+    float2 shade = (p - float2(.025,-.005))/float2(.053,.008);
+    col *= 1. - .48*exp(-dot(shade,shade));
 
-        // Organic irregular clumping density so grass grows in thick, natural Ghibli meadow tufts
-        float clumpU = (cIdx + 0.06 + rnd.x * 0.88) / colCount;
-        if (clumpU < -0.02 || clumpU > 1.02) continue;
-
-        float clumpField = gradNoise2D(float2(clumpU * 11.5 + layerSeed * 2.7, layerSeed * 5.3));
-        // Minimal empty skip rate for thick, abundant, breezy Studio Ghibli grassland
-        if (clumpField < 0.12 && rnd3 < 0.28) continue;
-
-        // Hoist per-clump terrain height, wind gust, and sun alignment outside sub-blade loop (2x fewer ridge/trig evals!)
-        float baseHillV = foreMeadowV(clumpU);
-        float gust = windDepression(clumpU, t, isPlaying, wBreeze, wThunder);
-        float sunAlign = exp(-abs(clumpU - celestialUV.x) * 1.9);
-        float inDuo = exp(-pow((clumpU - duoAnchorU) / max(duoHalfSpanU, 0.055), 2.0));
-        float clumpBoost = smoothstep(0.16, 0.76, clumpField);
-
-        // Evaluate a natural 2-blade organic fanning tuft inside each clump
-        for (int sub = 0; sub < 2; ++sub) {
-            float subF = float(sub);
-            float2 sRnd = (sub == 0) ? rnd : hash22(float2(cIdx * 3.11 + 17.0, layerSeed * 29.7));
-            float sRnd3 = (sub == 0) ? rnd3 : hash12(float2(cIdx * 5.23 + 9.0, layerSeed * 61.3));
-            // Secondary tuft blade fills out clusters organically
-            if (sub == 1 && clumpField < 0.16 && sRnd3 < 0.22) continue;
-
-            float rootU = clumpU + (subF * 2.0 - 1.0) * (0.0020 + sRnd.x * 0.0036) / max(aspect, 0.6);
-            float rootV = baseHillV + depthOffsetV + (sRnd.y - 0.5) * depthSpreadV + (isForeground ? inDuo * 0.016 : 0.0);
-
-            float dy = rootV - uv.y;
-            if (dy < -0.002 || dy > heightScale * 1.48) continue;
-
-            // Organic alpine brook bankside integration: keep inner channel clear, let lush bankside tufts overhang the mossy edges!
-            float nearBrookBank = 0.0;
-            if (wStream > 0.20 && rootV > streamStartY) {
-                float flowS = clamp((rootV - streamStartY) / max(1.0 - streamStartY, 0.05), 0.0, 1.0);
-                float bCenter = 0.35;
-                float bHalfW = 0.02;
-                evalAlpineBrook(flowS, aspect, bCenter, bHalfW);
-                float dBrook = abs(rootU - bCenter);
-                if (dBrook < bHalfW * 0.78 * wStream) continue;
-                nearBrookBank = smoothstep(bHalfW * 1.85, bHalfW * 0.82, dBrook) * wStream;
-            }
-
-            float flutter = isPlaying * sin(t * (1.75 + sRnd3 * 1.35) + sRnd.x * 6.283) * 0.052;
-            // Varied natural tuft splay: primary & companion blades fan organically in wind waves
-            float tuftFan = (sub == 0) ? ((sRnd.y - 0.38) * 0.25) : ((sRnd.y - 0.62) * 0.35 - 0.08);
-            float bendDir = 0.14 + tuftFan + gust * (0.48 + sRnd3 * 0.16) + flutter;
-
-            float bladeH = heightScale * (0.58 + sRnd3 * 0.58) * (0.86 + 0.32 * clumpBoost + 0.18 * nearBrookBank) * (1.0 - gust * 0.18);
-            if (isForeground && inDuo > 0.08) {
-                // Gently cradle the bottom 8-12% of Mie & Mou's bellies while staying strictly below Mie's smile & Mou's muzzle
-                float maxAllowedRise = max(0.008, rootV - duoBaseFloorV);
-                bladeH = min(bladeH * (1.0 - inDuo * 0.44), maxAllowedRise * 1.04);
-            }
-            float tipRise = bladeH * max(0.46, 1.0 - gust * 0.25);
-
-            if (dy > tipRise * 1.24) continue;
-
-            float s = clamp(dy / max(tipRise, 1e-4), 0.0, 1.0);
-            float curvePow = 1.62 + sRnd.x * 0.42;
-            float curveX = (bendDir * bladeH * pow(s, curvePow)) / aspect;
-            float dxIso = (uv.x - (rootU + curveX)) * aspect;
-
-            // Crisp tapered botanical grass blade silhouette (broad velvety base -> slender pointed tip)
-            float widthVar = 0.78 + sRnd.y * 0.58;
-            float halfW = widthScale * widthVar * pow(max(0.0, 1.0 - s * 0.92), 0.84);
-            float aa = max(pxY * 1.15, 0.00075);
-            // Seamless root fade matching the painted emerald meadow turf underneath (zero floating blade roots!)
-            float rootFade = smoothstep(0.0, 0.38, s);
-            float tipFade  = smoothstep(1.03, 0.90, dy / max(tipRise, 1e-4));
-            float inBlade = (1.0 - smoothstep(halfW - aa * 0.35, halfW + aa, abs(dxIso))) * rootFade * tipFade;
-
-            if (inBlade > 0.004) {
-                // Rich velvety botanical emerald-celadon blade body + warm sunlit spring chlorophyll vitality
-                float daySun = (1.0 - isNight) * (1.0 - isOled) * (1.0 - wMist * 0.55);
-                float3 col = mix(rootColLin, midColLin, smoothstep(0.0, 0.54, s));
-                col = mix(col, tipColLin, smoothstep(0.56, 1.0, s));
-                col = mix(col, srgbToLinear(float3(0.18, 0.48, 0.28)), 0.24 * daySun * smoothstep(0.10, 0.75, s));
-                col += srgbToLinear(float3(0.08, 0.20, 0.02)) * smoothstep(0.20, 0.90, s) * daySun * (0.22 + 0.22 * sRnd.x);
-                // Warm golden-jade backlit translucency strictly on the slender upper 30% tips (never chalky!)
-                float tipBacklit = pow(s, 2.15) * smoothstep(0.66, 1.0, s);
-                float3 sssTipTint = mix(tipColLin, mix(celHaloLin, srgbToLinear(float3(0.95, 0.90, 0.42)), 0.46 * daySun), 0.50);
-                col += sssTipTint * tipBacklit * (0.24 + 0.38 * sunAlign) * (1.0 - wMist * 0.38);
-                // Natural botanical tonal depth + sunlit wind-wave warmth
-                col *= (0.90 + sRnd.x * 0.22 + gust * 0.10);
-
-                float a = inBlade * (isForeground ? 0.88 : 0.72) * mix(1.0, 0.82, inDuo * float(isForeground));
-                premulRGB += col * a * (1.0 - accumA);
-                accumA = clamp(accumA + a * (1.0 - accumA), 0.0, 1.0);
-            }
-
-            // Delicate painterly daytime meadow wildflowers (tiny warm ivory daisies & buttercup-gold specks, outside Mie & Mou's cradle, zero night/OLED!)
-            if (isForeground && sub == 0 && isNight < 0.30 && isOled < 0.5 && inDuo < 0.22 && sRnd3 > 0.84 && clumpField > 0.40) {
-                float flS = 0.52 + sRnd.x * 0.30;
-                float flU = rootU + (bendDir * bladeH * pow(flS, curvePow)) / aspect;
-                float flV = rootV - tipRise * flS;
-                float2 flDp = float2((uv.x - flU) * aspect, uv.y - flV);
-                float flDist = length(flDp);
-                float flRad = 0.0036 + sRnd.y * 0.0020;
-                if (flDist < flRad * 2.5) {
-                    float flAng = atan2(flDp.y, flDp.x) + sRnd.x * 6.283;
-                    float petalMod = 0.82 + 0.18 * cos(flAng * 5.0);
-                    float rNorm = flDist / max(flRad * petalMod, 1e-4);
-                    float petalMask = 1.0 - smoothstep(0.54, 1.10, rNorm);
-                    float softHalo = exp(-rNorm * rNorm * 0.75) * 0.22;
-                    float coreMask = 1.0 - smoothstep(0.18, 0.46, flDist / max(flRad, 1e-4));
-
-                    float isButtercup = step(0.54, sRnd.y);
-                    float3 daisyPetal = srgbToLinear(float3(1.0, 0.98, 0.90));
-                    float3 daisyHeart = srgbToLinear(float3(0.99, 0.78, 0.22));
-                    float3 buttercupCol = srgbToLinear(float3(1.0, 0.86, 0.34));
-                    float3 buttercupHeart = srgbToLinear(float3(0.94, 0.64, 0.16));
-
-                    float3 petalCol = mix(
-                        mix(daisyPetal, daisyHeart, coreMask * 0.86),
-                        mix(buttercupCol, buttercupHeart, coreMask * 0.52),
-                        isButtercup
-                    );
-                    float dayFade = (1.0 - smoothstep(0.05, 0.30, isNight)) * (1.0 - wMist * 0.48) * (1.0 - wThunder * 0.35);
-                    float flA = clamp((petalMask * 0.90 + softHalo) * dayFade * (0.80 + 0.20 * sunAlign), 0.0, 0.92);
-                    if (flA > 0.01) {
-                        premulRGB += petalCol * flA * (1.0 - accumA);
-                        accumA = clamp(accumA + flA * (1.0 - accumA), 0.0, 1.0);
-                    }
-                }
-            }
-
-            // Feathery luminous reed panicle tuft on ~14% of tall companion blades outside duo window
-            if (sub == 0 && sRnd3 > 0.86 && inDuo < 0.34) {
-                float tipU = rootU + (bendDir * bladeH) / aspect;
-                float tipV = rootV - tipRise;
-                float2 dp = float2((uv.x - tipU) * aspect, uv.y - tipV);
-                float2 tanDir = normalize(float2(bendDir * 1.45, -0.82));
-                float2 normDir = float2(-tanDir.y, tanDir.x);
-                float along = dot(dp, tanDir);
-                float across = dot(dp, normDir);
-                float plumeLen = bladeH * 0.24;
-                float plumeEnv = exp(-pow((along - plumeLen * 0.20) / max(plumeLen * 0.50, 1e-4), 2.0))
-                               * exp(-pow(across / max(plumeLen * (0.14 + max(0.0, along) * 0.85), 1e-4), 2.0));
-                float wisp = 0.68 + 0.32 * sin(across * 360.0 + along * 110.0 + sRnd.x * 12.0);
-                float plumeA = clamp(plumeEnv * wisp * (isForeground ? 0.48 : 0.34), 0.0, 0.64);
-                if (plumeA > 0.005) {
-                    float3 pCol = mix(plumeColLin, mix(celCoreLin, celHaloLin, 0.40), 0.36);
-                    premulRGB += pCol * plumeA * (1.0 - accumA);
-                    accumA = clamp(accumA + plumeA * (1.0 - accumA), 0.0, 1.0);
-                }
-            }
+    // Varied pairs of columnar poplars break up the near ridge line.
+    if (uv.y>.406) {
+        float cell = uv.x * 51.;
+        float id = floor(cell);
+        float2 seed = hash22(float2(id,58.));
+        float grove = .5+.5*sin(uv.x*61.+.62);
+        float size = (.56+.44*seed.x)*(.38+.62*grove);
+        float treeH = .073 * size * scale;
+        float treeX = (id+.4+.19*seed.y)/51.;
+        float root = midHillV(treeX) + .002;
+        float h = (root-uv.y)/treeH;
+        if (h>-.34 && h<1.16 && seed.x>.115
+            && (id<9. || (id>18. && id<27.) || id>44.)) {
+            float sway = (.012+.014*gust)*treeH*saturate(h*h);
+            float dx = (uv.x-treeX)*aspect - sway;
+            float body = .072+.059*seed.y;
+            float r = min(aspect*.0069,treeH*body);
+            float leaf = gradNoise2D(float2(uv.x*186.,uv.y*178.));
+            float crown = sqrt(saturate(1.-meadowSquare(abs(h-.552)*2.236)));
+            float width = r * (crown*(1.09-.44*h) + .23*(leaf-.5));
+            float trunk = windmillInk(max(abs(dx)-r*.10,abs(h-.16)*treeH-.16*treeH),px*.66);
+            float leaves = windmillInk(max(abs(dx)-width, (abs(h-.552)-.446)*treeH),px*.71);
+            float shadeFace = smoothstep(-.59,.56,-dx/max(r,.0003)+.55*(leaf-.5)+h*.22);
+            float3 dark = mix(ink,meadow,.24);
+            float3 bright = mix(meadow*.92,light,.134);
+            float3 crownCol = mix(dark,bright,shadeFace*(.42+.52*seed.x)*(.63+.37*leaf));
+            float2 treeShadow = float2(dx/(.0063*scale),(root-uv.y+.001)/.002);
+            col *= 1. - .26*exp(-dot(treeShadow,treeShadow));
+            col = mix(col,ink,trunk*.76);
+            col = mix(col,crownCol,leaves);
         }
     }
 
-    if (accumA < 0.001) return float4(0.0);
-    return float4(premulRGB / accumA, accumA);
+    // Rounded crowns and low hedgerows at the foot of the poplars. Keep the
+    // cast shadows wider and flatter than the trees to give the slope depth.
+    if (uv.y>.451) {
+        const float2 trees[6] = {
+            float2(.040,.037), float2(.087,.024), float2(.168,.019),
+            float2(.416,.018), float2(.462,.013), float2(.949,.030)
+        };
+        float3 greens = mix(meadow*.73, float3(.181,.481,.112),.68*(1.-night)*(1.-damp*.54));
+        greens = mix(greens,float3(.012,.095,.119),night*(1.-amber)*.76);
+        for (int i=0; i<6; ++i) {
+            float x = trees[i].x;
+            float size = trees[i].y * scale;
+            float dx = (uv.x-x)*aspect;
+            if (abs(dx)>size*2.8) continue;
+            float dy = midHillV(x) - uv.y + size*.21;
+            if (dy>size*3.9 || dy< -size*.77) continue;
+            float2 tp = float2(dx,dy)/size;
+            float2 contact = (tp-float2(.71,.087))/float2(1.36,.18);
+            float value = saturate(1.-dot(contact,contact));
+            col *= 1.-.48*value;
+            float trunk = windmillInk(max(abs(tp.x-.045*tp.y)-.087,abs(tp.y-.66)-.71),px/size*.56);
+            col = mix(col,ink,trunk*.90);
+            float2 pos = float2(tp.x-.096,tp.y-1.72);
+            float cloud = length(pos*float2(1.,.82))-.95;
+            cloud = min(cloud,length(pos-float2(-.48,-.24))-.615);
+            cloud = min(cloud,length(pos-float2(.61,-.33))-.508);
+            cloud = min(cloud,length(pos-float2(.221,.649))-.648);
+            float moss = gradNoise2D(pos*3.+float(i));
+            float small = gradNoise2D(pos*8.1);
+            float big = gradNoise2D(pos*1.36+.31);
+            float sd = cloud+.39*(moss-.5)+.25*(small-.5);
+            float alpha = windmillInk(sd,px/size*.68);
+            float lit = smoothstep(-.06,.26,-pos.x*.51 + pos.y*.38 + big-.5 + .81*(moss-.5)+.49*(small-.5));
+            float3 leaf = mix(ink*.78,greens,(.17+.58*lit)*(.41+.89*big));
+            leaf += light * .23 * lit * smoothstep(.45,.71,small+.28*(moss-.5)) * (1.-.77*night);
+            col = mix(col,leaf,alpha);
+        }
+    }
+
+    if (abs(p.x)>.074 || p.y<-.008 || p.y>.133) return col;
+    float taper = .0234 - .109*p.y;
+    float wall = windmillInk(max(abs(p.x)-taper,abs(p.y-.031)-.032),aa);
+    float ridge = smoothstep(-.0022,.0011,p.x-.006);
+    float3 facade = mix(litWall,mix(litWall,ink,.56),ridge);
+    float window = windmillInk(max(abs(p.x+.003)-.0027,abs(p.y-.033)-.0045),aa);
+    float door = windmillInk(max(abs(p.x+.003)-.0051,abs(p.y-.005)-.0075),aa);
+    facade = mix(facade, mix(ink,float3(1.,.546,.167),night),max(window,door*.89));
+    facade *= .82 + .18 * smoothstep(.0,.009, .059-p.y);
+    col = mix(col,facade,wall);
+    float2 aura = (p - float2(-.003,.022))/float2(.020,.027);
+    col += float3(1.,.40,.055)*night*.13*exp(-dot(aura,aura));
+    float roof = windmillInk(max(.058-p.y,abs(p.x)+p.y-.081),aa);
+    float3 tile = russet * (1.31-.83*smoothstep(-.002,.005,p.x));
+    col = mix(col,tile,roof);
+
+    float2 d = p-float2(-.003,.059);
+    float angle = .665 - t*(.231+.12*gust);
+    float2 axis = float2(cos(angle), sin(angle));
+    float2 arm = float2(dot(d,axis),dot(d,float2(-axis.y,axis.x)));
+    if (abs(arm.x)<abs(arm.y)) arm = float2(arm.y,-arm.x);
+    arm *= arm.x<0. ? -1. : 1.;
+    float spar = windmillInk(max(abs(arm.y)-.00136, arm.x-.064),aa);
+    float canvas = windmillInk(max(abs(arm.y-.0044)-.0053, abs(arm.x-.040)-.023),aa);
+    float hub = windmillInk(length(d)-.0056,aa);
+    float seam = smoothstep(.725, .86,fract((arm.x-.017)*111.));
+    col = mix(col,sails*(1.-.22*seam),canvas*(.95-.15*damp));
+    col = mix(col,ink,spar*.78);
+    col = mix(col,russet*.58,hub);
+    return col;
 }
 
-// MARK: - Main Fragment Shader: AAA Volumetric Prairie Skylight & 3D Porcelain Diorama
+// MARK: - Meadow, bay and porcelain figures
 
 fragment float4 meadowSkylightFragment(
     MeadowVertexOut in [[stage_in]],
@@ -1169,15 +1099,14 @@ fragment float4 meadowSkylightFragment(
     float farV = farMountainV(uv.x);
     float midV = midHillV(uv.x);
     float clampedU = clamp(uv.x, 0.0, 1.0);
-    float footSmoothV = 0.48 * farV + 0.52 * midV
-                      + 0.012 * sin(clampedU * 3.14159265 * 2.6 + 0.7)
-                      + (gradNoise2D(float2(clampedU * 5.8 + 3.4, 8.2)) - 0.5) * 0.014;
+    float footSmoothV = .515 + .024*sin(uv.x*6.3-1.3) + .012*cos(uv.x*13.0)
+                      + .018*ridgeLine(uv.x*12.3+8.6) + .009*ridgeLine(uv.x*31.);
     float foreV = foreMeadowV(uv.x);
-    float aaHill = pxY * 1.6;
+    float aaHill = pxY * .73;
 
     bool skyVisible = (uv.y <= farV + aaHill * 2.5);
     bool behindMid  = (uv.y <= midV + aaHill * 2.5);
-    bool behindFore = (uv.y <= foreV + aaHill * 2.5);
+    bool behindFore = (uv.y <= foreV + .005 + aaHill * 2.5);
 
     float2 celUV = u.celestialUV;
     float oledZenithGate = (isOled > 0.5) ? smoothstep(0.08, 0.24, uv.y) : 1.0;
@@ -1190,45 +1119,28 @@ fragment float4 meadowSkylightFragment(
     float3 skyCol = float3(0.0);
 
     if (skyVisible) {
-        // 1. PHYSICAL RAYLEIGH + MIE ATMOSPHERIC SKY (Luminous Summer Cerulean-Celadon Zenith -> Warm Ivory-Apricot Horizon!)
-        float skyT1 = smoothstep(0.0, 0.44, uv.y);
-        float skyT2 = smoothstep(0.30, 0.70, uv.y);
-        float3 richSkyZenith = mix(
-            skyZenithLin * mix(0.60, 1.0, isNight),
-            srgbToLinear(float3(0.16, 0.52, 0.76)),
-            0.48 * dayClarity * (1.0 - duskGold * 0.65)
-        );
-        float3 richSkyMid = mix(
-            skyMidLin * mix(0.86, 1.0, isNight),
-            srgbToLinear(float3(0.42, 0.75, 0.88)),
-            0.34 * dayClarity * (1.0 - duskGold * 0.70)
-        );
-        float3 warmHorizBase = mix(
-            skyHorizLin,
-            srgbToLinear(float3(1.0, 0.94, 0.80)),
-            0.40 * dayClarity * (1.0 - duskGold * 0.50)
-        );
-        warmHorizBase = mix(warmHorizBase, srgbToLinear(float3(0.98, 0.70, 0.50)), duskGold * 0.40);
+        // 1. Cool zenith and atmospheric scattering near the horizon.
 
-        skyCol = mix(richSkyZenith, richSkyMid, skyT1);
-        skyCol = mix(skyCol, warmHorizBase, skyT2);
-
+        float fair = (1. - wetness * .84 - wMist * .55) * (1.-isOled);
+        float3 dayTop = mix(float3(.021,.215,.502),float3(.086,.106,.329), duskGold);
+        float3 dayMiddle = mix(float3(.084,.584,.865),float3(.79,.325,.362), duskGold);
+        float3 dayHorizon = mix(float3(.922,.942,.776),float3(1.15,.61,.298), duskGold);
+        float3 zenith = mix(dayTop,float3(.008,.017,.094),isNight);
+        float3 blue = mix(dayMiddle,float3(.024,.111,.262),isNight);
+        float3 peach = mix(dayHorizon,float3(.124,.302,.466),isNight);
+        zenith = mix(skyZenithLin*mix(.46,1.,isOled),zenith, fair);
+        blue = mix(skyMidLin*mix(.64,1.,isOled),blue,fair);
+        peach = mix(skyHorizLin,peach,fair);
         float2 dCelIso = (uv - celUV) * float2(aspect, 1.0);
         float celDist = length(dCelIso);
-
-        // Warm sunlit ivory-apricot horizon Mie scattering glow beneath sun/moon (cool zenith vs warm sun harmony!)
-        float horizScatter = exp(-pow((uv.x - celUV.x) * aspect * 0.92, 2.0))
-                           * exp(-pow((uv.y - 0.48) * 2.8, 2.0));
-        float3 horizScatterCol = mix(celHaloLin, srgbToLinear(float3(1.0, 0.87, 0.64)), 0.46 * dayClarity);
-        horizScatterCol = mix(horizScatterCol, srgbToLinear(float3(1.0, 0.64, 0.44)), duskGold * 0.48);
-        skyCol += horizScatterCol * horizScatter * mix(0.42, 0.16, isNight) * (1.0 - isOled * 0.85);
-
-        // Multi-lobe atmospheric solar/lunar Mie aureole
+        float skyDepth = uv.y+.028*sin(uv.x*3.7+1.42);
+        skyCol = mix(zenith,blue,smoothstep(-.04,.38,skyDepth));
+        skyCol = mix(skyCol,peach,smoothstep(.20,.51,skyDepth));
         float celestialVeil = 1.0 - wRain * 0.24 - wThunder * 0.30 - wMist * 0.10;
-        float mieWide  = exp(-celDist * mix(2.3, 3.0, isNight)) * mix(0.36, 0.22, isNight);
-        float mieTight = exp(-celDist * 7.8) * mix(0.50, 0.30, isNight);
-        skyCol += (celHaloLin * mieWide + celCoreLin * mieTight) * celestialVeil * (1.0 - isOled * 0.62);
-
+        float3 glowTint = mix(mix(float3(1.,.584,.198),float3(1.,.429,.174),duskGold),celHaloLin,isNight);
+        float glow = exp(-celDist * 6.8) * celestialVeil;
+        skyCol = mix(skyCol,glowTint,glow*mix(.82,.24,isNight));
+        skyCol += glowTint*glow*mix(.58,.19,isNight)*(1.-.69*isOled);
         // Strict OLED Amber #000000 zenith guarantee (top 9% fades cleanly to zero)
         if (isOled > 0.5) {
             skyCol *= oledZenithGate;
@@ -1241,7 +1153,7 @@ fragment float4 meadowSkylightFragment(
 
             if (isOled < 0.5 && starMask > 0.02) {
                 float2 nebP = float2(uv.x * 2.2 + uv.y * 1.4, uv.y * 3.6 - uv.x * 0.9);
-                float band = exp(-pow((uv.y - 0.24 + (uv.x - 0.5) * 0.26) * 5.2, 2.0));
+                float band = exp(-meadowSquare((uv.y - 0.24 + (uv.x - 0.5) * 0.26) * 5.2));
                 float dust = fbm2(nebP + float2(3.1, 1.7));
                 skyCol += mix(celHaloLin, celCoreLin, 0.4) * band * smoothstep(0.35, 0.85, dust) * starMask * 0.065;
             }
@@ -1260,7 +1172,7 @@ fragment float4 meadowSkylightFragment(
                         float dist = length(ds);
                         float mag = (rnd.x - chance) / (1.0 - chance);
                         float rad = mix(0.022, 0.052, mag) * (tier == 0 ? 1.10 : 0.70);
-                        float core = exp(-pow(dist / max(rad, 0.008), 2.0));
+                        float core = exp(-meadowSquare(dist / max(rad, 0.008)));
                         float glint = (tier == 0 && mag > 0.58)
                             ? (exp(-abs(ds.x) * 54.0) * exp(-abs(ds.y) * 10.0) + exp(-abs(ds.y) * 54.0) * exp(-abs(ds.x) * 10.0)) * 0.30 * mag
                             : 0.0;
@@ -1280,14 +1192,14 @@ fragment float4 meadowSkylightFragment(
             float ringBreath = 1.0 + audio * 0.06;
             for (int ri = 0; ri < 2; ++ri) {
                 float rTarget = celR * ((ri == 0) ? 1.76 : 2.52) * ringBreath;
-                float ringW = 0.0010 + pxY * 1.1;
-                float ringMask = exp(-pow((celDist - rTarget) / ringW, 2.0));
+                float ringW = .00049 + pxY * .36;
+                float ringMask = exp(-meadowSquare((celDist - rTarget) / ringW));
                 float ringAlpha = ((ri == 0) ? 0.085 : 0.048) * celestialVeil * mix(1.0, 0.70, isNight) * oledZenithGate;
                 skyCol += celCoreLin * ringMask * ringAlpha;
             }
         }
 
-        float aaCel = pxY * 1.65;
+        float aaCel = pxY * .67;
         float discMask = 1.0 - smoothstep(celR - aaCel, celR + aaCel, celDist);
 
         if (u.isCrescentMoon > 0.5) {
@@ -1312,77 +1224,49 @@ fragment float4 meadowSkylightFragment(
                 skyCol = mix(skyCol, moonRGB, moonAlpha);
             }
         } else {
-            float corona = exp(-pow(celDist / (celR * 2.05), 1.55)) * 0.44 * celestialVeil;
-            skyCol += mix(celHaloLin, celCoreLin, 0.45) * corona;
 
-            if (discMask > 0.001) {
-                float2 sLocal = dCelIso / celR;
-                float2 hlOff = sLocal - float2(-0.22, -0.25);
-                float pearlGrad = clamp(length(hlOff) * 0.76, 0.0, 1.0);
-                float3 warmLimb = mix(celHaloLin * 1.08, srgbToLinear(float3(0.96, 0.72, 0.46)), 0.38);
-                float3 sunCol = mix(celCoreLin * 1.24, warmLimb, smoothstep(0.0, 1.0, pearlGrad));
-                skyCol = mix(skyCol, sunCol, discMask * celestialVeil);
-            }
+            float corona = exp(-abs(celDist-celR)*39.) * .46 * celestialVeil;
+            skyCol += glowTint * corona * .72;
+            float3 sunCol = mix(float3(1.10,1.08,.922),float3(1.34,.86,.316),duskGold);
+            sunCol *= 1.0 - smoothstep(-.03,.078,dCelIso.y)*float3(.0,.092,.27);
+            skyCol = mix(skyCol,sunCol,discMask*celestialVeil);
         }
 
-        // 4. SCULPTURAL MIYAZAKI / SHINKAI CUMULUS CLOUDS + CONTINUOUS VOLUMETRIC LIGHTING + STORM LIGHTNING
+        // 4. The second density sample looks toward the sun to light the rim.
         float cloudDensity = 0.0;
         if (uv.y < 0.50) {
             CloudSample cs = sampleCloudField(uv, aspect, t, p, celUV, wRain, wBreeze, wThunder, wMist, isOled, true);
             cloudDensity = cs.density;
 
             if (cloudDensity > 0.004) {
-                // Tight directional optical-depth tap (0.024 -> smaller than one cauliflower lobe -> ZERO uniform flat rim band!)
-                float2 toCel = celUV - uv;
-                float2 lightVec = normalize(toCel + float2(1e-4, -0.48 * (1.0 - wThunder * 0.65)));
-                float2 stepDir = lightVec * float2(0.024 / aspect, 0.024);
-                CloudSample csLight = sampleCloudField(uv + stepDir, aspect, t, p, celUV, wRain, wBreeze, wThunder, wMist, isOled, false);
 
-                // Smooth Beer-Lambert attenuation blending local thickness + directional occlusion so lighting rolls organically over every puff!
-                float opticalDepth = csLight.thickness * 1.30 + cs.thickness * 0.42 + max(0.0, csLight.thickness - cs.thickness) * 1.95;
-                float transmittance = exp(-opticalDepth * mix(1.38, 2.35, wetness));
-                float thinEdge = (1.0 - cs.thickness * 0.72) * smoothstep(0.04, 0.55, cloudDensity);
-                float forwardScatter = exp(-celDist * 3.0) * smoothstep(0.07, 0.24, celDist) * mix(0.56, 0.34, isNight) * (1.0 - isOled * 0.65);
-
-                // True 3-Zone Makoto Shinkai Chiaroscuro: organic roll-off from warm cream crown -> airy pearl -> periwinkle underside!
-                float litRaw = clamp(transmittance * 0.62 + cs.crown * 0.44 + forwardScatter * 0.22, 0.0, 1.0);
-                float litFactor = smoothstep(mix(0.18, 0.26, wetness), mix(0.86, 0.93, wetness), litRaw);
-
-                float3 fairDayShadow = mix(skyZenithLin * 0.70, srgbToLinear(float3(0.28, 0.46, 0.66)), 0.48 * (1.0 - duskGold * 0.45));
-                fairDayShadow = mix(fairDayShadow, srgbToLinear(float3(0.36, 0.32, 0.50)), duskGold * 0.46);
-                float3 rainDayShadow = mix(skyZenithLin * 0.46, srgbToLinear(float3(0.24, 0.36, 0.48)), 0.42);
-                float3 coolDayShadow = mix(fairDayShadow, rainDayShadow, clamp(wetness * 1.15, 0.0, 1.0));
-                float3 stormDarkBase = srgbToLinear(float3(0.07, 0.08, 0.16));
-                float3 shadowCol = mix(coolDayShadow, cloudBodyLin * 0.72, isNight);
-                shadowCol = mix(shadowCol, stormDarkBase, wThunder * mix(0.48, 0.76, isNight));
-                if (isOled > 0.5) {
-                    shadowCol = cloudBodyLin * 0.72;
-                }
-
-                float3 midBase = mix(cloudBodyLin, cloudRimLin, 0.70) * 1.06;
-                midBase = mix(midBase, srgbToLinear(float3(0.96, 0.78, 0.66)), duskGold * 0.40);
-                float3 midCloudCol = mix(shadowCol, midBase, 0.74);
-
-                float3 warmCrownTint = mix(srgbToLinear(float3(1.0, 0.95, 0.85)), srgbToLinear(float3(1.0, 0.74, 0.52)), duskGold * 0.75);
-                float3 sunlitCol = mix(cloudRimLin * 1.16, warmCrownTint, 0.44 * (1.0 - isNight) * (1.0 - isOled) + duskGold * 0.24);
-                if (isNight > 0.5 || isOled > 0.5) {
-                    sunlitCol = mix(cloudRimLin * 1.12, mix(celCoreLin, celHaloLin, 0.28) * 1.16, 0.44 + forwardScatter * 0.20);
-                }
-                if (wThunder > 0.5 && isNight > 0.5) {
-                    sunlitCol = mix(cloudRimLin * 0.78, celHaloLin * 0.88, 0.36);
-                }
-
-                float3 cloudCol = mix(shadowCol, midCloudCol, smoothstep(0.0, 0.50, litFactor));
-                cloudCol = mix(cloudCol, sunlitCol, smoothstep(0.42, 0.95, litFactor));
-
-                // Golden Hour peach-rose alpenglow kissing cloud bases softly from below
-                float baseAlpenglow = (1.0 - smoothstep(0.10, 0.65, cs.crown)) * duskGold * (1.0 - wThunder * 0.60);
-                cloudCol += srgbToLinear(float3(0.98, 0.56, 0.42)) * baseAlpenglow * 0.28;
-
-                // Soft backlit golden silver-lining along sun-facing wisps
-                float3 silverLiningTint = mix(mix(celCoreLin, celHaloLin, 0.35), srgbToLinear(float3(1.0, 0.92, 0.74)), 0.46 * dayClarity);
-                cloudCol += silverLiningTint * (forwardScatter * (0.40 + 0.60 * thinEdge) + thinEdge * litFactor * 0.16 * dayClarity) * 0.50;
-
+                float2 lightVec = normalize(float2((celUV.x-uv.x)*aspect,-.46));
+                float2 stepDir = lightVec * float2(.012/aspect,.012);
+                CloudSample rim = sampleCloudField(uv + stepDir,aspect,t,p,celUV,wRain,wBreeze,wThunder,wMist,isOled,false);
+                float opticalDepth = rim.thickness*.88 + cs.thickness*.52;
+                float ledge = (cs.thickness-rim.thickness) * .21;
+                float incident = cs.crown*.73 + ledge + .207*(1.-rim.density);
+                float litFactor = saturate(incident + .153*(1.-rim.thickness)-.080*wetness);
+                litFactor = mix(litFactor,.27+.40*litFactor,wetness*.84);
+                float edgeLight = smoothstep(.31,.74,1.-rim.density) * smoothstep(.46,.89,litFactor);
+                float3 shadowDay = mix(float3(.196,.422,.70),float3(.244,.156,.356),duskGold);
+                float3 midDay = mix(float3(.60,.80,.966),float3(.955,.509,.414),duskGold);
+                float3 warmDay = mix(float3(1.2,1.16,.918),float3(1.4,.88,.347),duskGold);
+                float3 shadowCol = mix(shadowDay,float3(.034,.075,.161),isNight);
+                float3 middle = mix(midDay,float3(.074,.238,.382),isNight);
+                float3 crown = mix(warmDay,float3(.212,.411,.614),isNight);
+                float weatherTint = saturate(wetness*.89+isOled);
+                shadowCol = mix(shadowCol,cloudBodyLin*.48,weatherTint);
+                middle = mix(middle,mix(cloudBodyLin,cloudRimLin,.34),weatherTint);
+                crown = mix(crown,cloudRimLin*1.2,weatherTint);
+                float3 cloudCol = mix(shadowCol,middle,.38*litFactor+.52*smoothstep(.267,.449,litFactor));
+                cloudCol = mix(cloudCol,crown,smoothstep(.544,.741,litFactor)*.96);
+                cloudCol += mix(celCoreLin,celHaloLin,.41)*edgeLight*mix(.25,.16,isNight);
+                float3 rainShadow = mix(float3(.106,.203,.284),float3(.061,.057,.151),wThunder);
+                float3 rainRim = mix(float3(.562,.721,.741),float3(.47,.338,.421),wThunder);
+                float3 stormCol = mix(rainShadow,rainRim,litFactor);
+                cloudCol = mix(cloudCol,stormCol,wetness*(1.-isNight)*.91);
+                cloudCol *= mix(1.,.45+.31*litFactor,wThunder);
                 if (lightningPulse > 0.01) {
                     float2 boltCenter1 = float2(0.62 + 0.05 * sin(t * 0.23), 0.25);
                     float2 boltCenter2 = float2(0.32 - 0.04 * cos(t * 0.19), 0.29);
@@ -1390,7 +1274,7 @@ fragment float4 meadowSkylightFragment(
                     float d2 = length((uv - boltCenter2) * float2(aspect * 1.35, 2.6));
                     float pocket1 = exp(-d1 * d1 * 6.5) * smoothstep(0.28, 0.92, cloudDensity);
                     float pocket2 = exp(-d2 * d2 * 8.0) * smoothstep(0.35, 0.95, cloudDensity) * 0.55;
-                    float internalScatter = (pocket1 + pocket2) * (1.0 - opticalDepth * 0.32);
+                    float internalScatter = (pocket1 + pocket2) * (1.0 - opticalDepth * 0.45);
                     float3 stormAmber = srgbToLinear(float3(1.0, 0.76, 0.44));
                     cloudCol += stormAmber * lightningPulse * internalScatter * 1.35;
                 }
@@ -1425,13 +1309,13 @@ fragment float4 meadowSkylightFragment(
 
         // Distant calligraphic sky birds gliding serenely
         if (compact < 0.5 && wThunder < 0.55 && isOled < 0.5 && uv.y > 0.24 && uv.y < 0.44) {
-            float3 birdCol = mix(farMtnLin, skyZenithLin, 0.22);
+            float3 birdCol = float3(.021,.084,.16);
             if (isNight > 0.5) birdCol = celCoreLin * 0.55;
-            float birdAlpha = mix(0.46, 0.26, isNight) * (1.0 - wThunder * 1.5) * (1.0 - wMist * 0.55);
+            float birdAlpha = mix(0.81, 0.26, isNight) * (1.0 - wThunder * 1.5) * (1.0 - wMist * 0.55);
             for (int bi = 0; bi < 3; ++bi) {
                 float bu0 = (bi == 0) ? 0.285 : ((bi == 1) ? 0.324 : 0.354);
-                float bv0 = (bi == 0) ? 0.352 : ((bi == 1) ? 0.334 : 0.362);
-                float bSpan = (bi == 0) ? 0.017 : ((bi == 1) ? 0.013 : 0.010);
+                float bv0 = (bi == 0) ? 0.299 : ((bi == 1) ? 0.279 : 0.317);
+                float bSpan = (bi == 0) ? 0.029 : ((bi == 1) ? 0.021 : 0.014);
                 float bPh = float(bi) * 1.35;
                 float travel = isPlaying * t * (0.0045 + wBreeze * 0.004);
                 float bu = fract(bu0 + travel) * 0.88 + 0.06;
@@ -1443,8 +1327,8 @@ fragment float4 meadowSkylightFragment(
                     float wingY = -sin(clamp(xNorm, 0.0, 1.0) * 3.14159265) * bSpan * (0.14 + flap * 0.22)
                                 + xNorm * xNorm * bSpan * 0.06;
                     float dBird = abs(bp.y - wingY);
-                    float wingMask = (1.0 - smoothstep(pxY * 0.6, pxY * 1.9, dBird)) * smoothstep(1.08, 0.82, xNorm);
-                    skyCol = mix(skyCol, birdCol, wingMask * clamp(birdAlpha, 0.0, 0.6));
+                    float wingMask = (1.0 - smoothstep(pxY * 0.2, pxY * .96, dBird)) * smoothstep(1.08, 0.82, xNorm);
+                    skyCol = mix(skyCol, birdCol, wingMask * clamp(birdAlpha, 0.0, 0.82));
                 }
             }
         }
@@ -1452,48 +1336,58 @@ fragment float4 meadowSkylightFragment(
 
     float3 col = skyCol;
 
-    float3 sunDir3D = normalize(float3(
-        clamp((celUV.x - 0.5) * 2.0, -0.85, 0.85),
-        clamp(0.62 - celUV.y * 0.65, 0.22, 0.85),
-        0.58
-    ));
-
     // =========================================================================
-    // 6. FIVE-PLANE 3D-LIT SCULPTED MOUNTAIN & MEADOW TOPOGRAPHY (EARLY-OUT)
+    // 6. Successive mountain ranges, valley and pasture
     // =========================================================================
     if (behindMid) {
-        // --- PLANE 1: Far Mountain Range (Crisp 3D Sunlit Ridge Facets vs Misty Celadon Shadow Valleys) ---
+
+        // Distant cirques, broken snow shelves and valleys in the blue hour.
         float farMask = smoothstep(farV - aaHill, farV + aaHill, uv.y);
         if (farMask > 0.001) {
-            float dvdu = (farMountainV(uv.x + 0.0035) - farV) / 0.0035;
-            float facet = (gradNoise2D(float2(uv.x * 16.0 + uv.y * 5.2, uv.y * 12.0)) - 0.5) * 0.86;
-            float3 nFar = normalize(float3(-dvdu * 2.60 + facet * 0.68, 1.0, 0.58));
-            float litFar = clamp(dot(nFar, sunDir3D) * 0.78 + 0.44, 0.12, 1.24);
-
-            float depthBelowCrest = clamp((uv.y - farV) / 0.18, 0.0, 1.0);
-            float3 farBase = mix(farMtnLin, srgbToLinear(float3(0.28, 0.49, 0.65)), 0.40 * dayClarity * (1.0 - duskGold * 0.55));
-            float3 mtnShadow = mix(farBase * 0.54, srgbToLinear(float3(0.18, 0.35, 0.54)), 0.44 * dayClarity * (1.0 - duskGold * 0.40));
-            mtnShadow = mix(mtnShadow, srgbToLinear(float3(0.26, 0.24, 0.40)), duskGold * 0.40);
-            if (isNight > 0.5 || isOled > 0.5) {
-                mtnShadow = mix(farMtnLin * 0.60, skyZenithLin * 0.58, 0.24 * (1.0 - isOled));
-            }
-            float3 mtnSunlit = mix(farBase * 1.18, mix(cloudRimLin, srgbToLinear(float3(1.0, 0.88, 0.70)), 0.52 * dayClarity), 0.28 * (1.0 - isNight * 0.5));
-            mtnSunlit = mix(mtnSunlit, srgbToLinear(float3(0.96, 0.66, 0.48)), duskGold * 0.38);
-            float3 mtnCol = mix(mtnShadow, mtnSunlit, smoothstep(0.18, 0.90, litFar));
-
-            float crestRim = exp(-max(0.0, uv.y - farV) * 82.0) * smoothstep(0.0, 0.003, uv.y - farV + 0.001);
-            float sunProximity = exp(-abs(uv.x - celUV.x) * 1.85);
-            float3 farRimCol = mix(mix(cloudRimLin, celHaloLin, 0.50), srgbToLinear(float3(1.0, 0.85, 0.62)), 0.56 * dayClarity);
-            farRimCol = mix(farRimCol, srgbToLinear(float3(1.0, 0.66, 0.46)), duskGold * 0.56);
-            mtnCol += farRimCol * crestRim * (0.30 + 0.42 * sunProximity) * mix(1.0, 0.55, isNight) * (1.0 - isOled * 0.35);
-            mtnCol += srgbToLinear(float3(1.0, 0.76, 0.44)) * crestRim * lightningPulse * 0.52;
-
-            float fogAmt = smoothstep(0.0, 1.0, depthBelowCrest) * mix(0.48, 0.36, isNight) + wMist * 0.22;
-            float3 farMistTint = mix(valleyMistLin, srgbToLinear(float3(0.76, 0.87, 0.93)), 0.34 * dayClarity * (1.0 - duskGold * 0.60));
-            farMistTint = mix(farMistTint, srgbToLinear(float3(0.95, 0.72, 0.56)), duskGold * 0.36);
-            mtnCol = mix(mtnCol, farMistTint, clamp(fogAmt, 0.0, 0.74));
-
+            float x = uv.x;
+            float h = max(0., uv.y - farV);
+            float level = max(0., uv.y - alpineMassif(x));
+            float fold = x + level * .47;
+            float planes = .73 * ridgeLine(fold * 32. + 6.) + .30 * ridgeLine(fold * 84. - 2.);
+            float crags = gradNoise2D(float2(x * 42. - uv.y * 49., uv.y * 34.));
+            float fine = gradNoise2D(float2(fold * 123., uv.y * 93.));
+            float orientation = (alpineMassif(x + .003) - alpineMassif(x - .003)) * 136.;
+            float towardSun = (.5-celUV.x) * 2.6;
+            float facet = -.48 * orientation - 2.1 * planes + (crags - .5) * .64;
+            float light = smoothstep(-.26,.19, facet * towardSun + .35*facet - .03);
+            float shadow = mix(.04, .88, light) + .20 * (fine - .5);
+            float midDay = (1.-isNight) * (1.-wetness*.76);
+            float3 glacier = mix(float3(.081,.231,.396), float3(.29,.19,.36), duskGold);
+            float3 rock = mix(farMtnLin * .52, glacier, midDay * .91);
+            float3 sunward = mix(farMtnLin * .77, mix(float3(.28,.526,.69), float3(.89,.52,.38), duskGold), midDay * .76);
+            float blueHour = isNight * (1.-isOled) * (1.-wMist*.72);
+            rock = mix(rock,float3(.009,.038,.108),blueHour);
+            sunward = mix(sunward,float3(.041,.142,.251),blueHour);
+            float3 stone = mix(rock, sunward, saturate(shadow) * .72);
+            float3 snow = mix(farMtnLin*.91, mix(float3(.50,.73,.84), float3(.77,.53,.54), duskGold), midDay);
+            snow = mix(snow,float3(.127,.298,.488),blueHour);
+            snow = mix(snow, mix(cloudRimLin, celHaloLin, .39), light * mix(.95,.30,isNight));
+            float snowDepth = .365 - uv.y - .318*h + .056 * planes + .038*(fine-.5)
+                            + .026*(crags-.5) + .009*light;
+            float snowline = smoothstep(-.0016,.0021,snowDepth);
+            float3 massif = mix(stone, snow, snowline * (.74 + .24*light));
+            float gleam = exp(-h * 421.) * (.16 + .42*light);
+            massif += mix(celCoreLin,celHaloLin,.58) * gleam * mix(.53,.11,isNight);
+            float haze = smoothstep(.355,.555,uv.y + .021*(crags-.5)) * .43;
+            float3 mist = mix(mix(valleyMistLin, skyHorizLin, .43),float3(.078,.167,.301),blueHour);
+            float3 mtnCol = mix(massif, mist, saturate(haze+.070+wetness*.16+wMist*.21));
+            float aureole = exp(-length((uv-celUV)*float2(aspect,1.)) * 6.);
+            mtnCol += celHaloLin * aureole * mix(.40,.096,isNight) * (1.-.69*wetness);
             col = mix(col, mtnCol, farMask);
+
+            // A nearer spur enters from the left. Narrow pools of light between
+            // the headlands keep the coastal horizon open at small sizes.
+            float front = .471 + .033*sin(x*8.4-.32) + .017*sin(x*17.-1.4)
+                        + .014*ridgeLine(x*21.) + .005*ridgeLine(x*67.);
+            float firMask = smoothstep(-aaHill,aaHill,uv.y-front+foothillTreeCanopy(x)*.46);
+            float3 lower = mix(rock * .93, midHillLin, .19);
+            lower = mix(lower, mist, .12 + .26*smoothstep(.0,.087,uv.y-front)+.17*wMist);
+            col = mix(col, lower, firMask * .93);
         }
 
         // --- PLANE 2A: Perspective-Correct Turquoise Coastal Sea Bay (`.kilnOvertone`) ---
@@ -1515,6 +1409,8 @@ fragment float4 meadowSkylightFragment(
 
             float3 deepOcean  = mix(distBayLin * 0.72, srgbToLinear(float3(0.11, 0.42, 0.54)), mix(0.38, 0.16, isNight) * (1.0 - isOled));
             float3 aquaShallow = mix(distBayLin * 1.12, srgbToLinear(float3(0.24, 0.68, 0.68)), mix(0.40, 0.12, isNight) * (1.0 - isOled));
+            deepOcean = mix(deepOcean,mix(float3(.017,.218,.391),float3(.003,.04,.09),isNight),(.78-wetness*.33)*(1.-isOled));
+            aquaShallow = mix(aquaShallow,mix(float3(.047,.539,.524),float3(.019,.101,.189),isNight),(.62-wetness*.23)*(1.-isOled));
             float3 waterBody = mix(deepOcean, aquaShallow, smoothstep(0.25, 0.96, yNorm));
             waterBody *= (0.86 + 0.28 * w3);
 
@@ -1523,7 +1419,7 @@ fragment float4 meadowSkylightFragment(
 
             float horizDistToSun = abs(uv.x - celUV.x + nSea.x * 0.18);
             float colWidth = 0.036 + yNorm * 0.105;
-            float shimmerColumn = exp(-pow(horizDistToSun / colWidth, 2.0));
+            float shimmerColumn = exp(-meadowSquare(horizDistToSun / colWidth));
             float microSparkle = pow(clamp(w2 * 0.58 + w3 * 0.42, 0.0, 1.0), 2.4);
             float crispGlint = smoothstep(0.56, 0.90, w2 * 0.62 + w3 * 0.38);
             float3 glintCol = mix(celHaloLin, celCoreLin * 1.28, crispGlint);
@@ -1537,8 +1433,8 @@ fragment float4 meadowSkylightFragment(
                 float swellCurve = swellY + 0.042 * sin(uv.x * 8.8 + float(tier) * 2.1 + t * 0.24)
                                           + 0.020 * (gradNoise2D(float2(uv.x * 11.0, float(tier) * 5.0 + t * 0.14)) - 0.5);
                 float distToCrest = yNorm - swellCurve;
-                float crestBand = exp(-pow(distToCrest / 0.019, 2.0)) * 0.92;
-                float wakeBand  = exp(-pow((distToCrest + 0.032) / 0.048, 2.0)) * smoothstep(0.02, -0.02, distToCrest) * 0.38;
+                float crestBand = exp(-meadowSquare(distToCrest / 0.019)) * 0.92;
+                float wakeBand  = exp(-meadowSquare((distToCrest + 0.032) / 0.048)) * smoothstep(0.02, -0.02, distToCrest) * 0.38;
                 float lace = smoothstep(0.28, 0.76, gradNoise2D(float2(uv.x * 34.0 + float(tier) * 7.0, yNorm * 24.0 - t * 0.6)));
                 float lifeFade = sin(surfPhase * 3.14159265);
                 float foam = (crestBand + wakeBand) * (0.45 + 0.55 * lace) * lifeFade;
@@ -1546,7 +1442,10 @@ fragment float4 meadowSkylightFragment(
                 seaCol = mix(seaCol, foamCol, clamp(foam * mix(0.80, 0.58, isNight), 0.0, 0.86));
             }
 
-            float horizonHaze = exp(-yNorm * 13.0) * 0.52;
+            float ripple = gradNoise2D(float2(uv.x*28.+t*.29, yNorm*38.-t*.62));
+            float fleck = smoothstep(.59,.73,ripple+.28*(w1-.5)) * smoothstep(.00,.12,yNorm);
+            seaCol += fleck*glintCol*(.18 + .88*shimmerColumn)*mix(.75,.52,isNight);
+            float horizonHaze = exp(-yNorm * 13.0) * 0.44;
             seaCol = mix(seaCol, mix(skyHorizLin, valleyMistLin, 0.45), horizonHaze);
 
             col = mix(col, seaCol, seaMask);
@@ -1558,29 +1457,16 @@ fragment float4 meadowSkylightFragment(
             float footV = footSmoothV - foothillTreeCanopy(clampedU);
             float footMask = smoothstep(footV - aaHill, footV + aaHill, uv.y) * nonSea;
             if (footMask > 0.001) {
-                float dvdu = (foothillSmoothV(uv.x + 0.0035) - footSmoothV) / 0.0035;
-                float footFacet = (gradNoise2D(float2(uv.x * 14.0 - uv.y * 3.5, uv.y * 12.0 + 4.1)) - 0.5) * 0.55;
-                float3 nFoot = normalize(float3(-dvdu * 2.1 + footFacet * 0.45, 1.0, 0.68));
-                float litFoot = clamp(dot(nFoot, sunDir3D) * 0.64 + 0.50, 0.20, 1.20);
 
-                float3 footRaw = mix(farMtnLin, midHillLin, 0.48);
-                float3 footCool = mix(footRaw, srgbToLinear(float3(0.26, 0.48, 0.56)), 0.24 * dayClarity * (1.0 - duskGold * 0.50));
-                float3 footShadow = mix(footCool * 0.66, srgbToLinear(float3(0.18, 0.36, 0.46)), 0.28 * dayClarity * (1.0 - duskGold * 0.40));
-                if (isNight > 0.5 || isOled > 0.5) {
-                    footShadow = mix(footRaw * 0.70, farMtnLin * 0.78, 0.24);
-                }
-                float3 footSunlit = mix(footCool * 1.16, mix(midRimLin, srgbToLinear(float3(0.96, 0.88, 0.70)), 0.32 * dayClarity), 0.18 * (1.0 - isNight * 0.5));
-                footSunlit = mix(footSunlit, srgbToLinear(float3(0.90, 0.66, 0.50)), duskGold * 0.30);
-                float3 baseFoot = mix(footShadow, footSunlit, smoothstep(0.20, 0.94, litFoot));
-
-                float crestRim = exp(-max(0.0, uv.y - footV) * 86.0) * smoothstep(0.0, 0.003, uv.y - footV + 0.001);
-                float sunAlignF = 0.45 + 0.55 * exp(-abs(uv.x - celUV.x) * 2.0);
-                float3 footRimCol = mix(mix(midRimLin, celHaloLin, 0.28), srgbToLinear(float3(1.0, 0.88, 0.68)), 0.36 * dayClarity);
-                footRimCol = mix(footRimCol, srgbToLinear(float3(1.0, 0.68, 0.48)), duskGold * 0.48);
-                baseFoot += footRimCol * crestRim * sunAlignF * mix(0.36, 0.20, isNight) * (1.0 - isOled * 0.35);
-
-                float depthF = clamp((uv.y - footV) / 0.17, 0.0, 1.0);
-                baseFoot = mix(baseFoot, valleyMistLin, depthF * mix(0.40, 0.28, isNight) + wMist * 0.18);
+                float fall = uv.y - footSmoothV;
+                float3 fShade = mix(farMtnLin,midHillLin,.6) * .56;
+                fShade = mix(fShade, mix(float3(.028,.152,.202),float3(.123,.139,.212),duskGold), dayClarity*.84);
+                fShade = mix(fShade,float3(.006,.037,.081),isNight*(1.-isOled)*.88);
+                float3 fSun = mix(fShade,midHillLin,.34);
+                float glades = smoothstep(.30,.68,gradNoise2D(float2(uv.x*13.+uv.y*12.,uv.y*22.)));
+                float3 baseFoot = mix(fShade,fSun,glades);
+                float fog = smoothstep(-.01,.143,fall)*.39 + .14*wMist;
+                baseFoot = mix(baseFoot, valleyMistLin,fog);
                 col = mix(col, baseFoot, footMask);
             }
         }
@@ -1588,79 +1474,78 @@ fragment float4 meadowSkylightFragment(
         // --- Volumetric Valley Mist Layer #1 ---
         if (uv.y > 0.42) {
             float fogN1 = fbm2(float2(uv.x * 3.2 - t * 0.022, uv.y * 8.5 + 1.4));
-            float fogBand1 = exp(-pow((uv.y - (midV - 0.022)) / (0.068 + wMist * 0.055 + wetness * 0.028), 2.0));
-            float fogAlpha1 = fogBand1 * (0.40 + 0.60 * fogN1) * (mix(0.32, 0.20, isNight) + wMist * 0.42 + wetness * 0.22) * (1.0 - wSea * 0.55) * (1.0 - isOled * 0.68);
+            float fogBand1 = exp(-meadowSquare((uv.y - (midV - 0.022)) / (0.068 + wMist * 0.055 + wetness * 0.028)));
+            float fogAlpha1 = smoothstep(.42,.50,uv.y) * fogBand1 * (0.40 + 0.60 * fogN1) * (mix(0.21, 0.14, isNight) + wMist * 0.34 + wetness * 0.17) * (1.0 - wSea * 0.55) * (1.0 - isOled * 0.68);
             float3 valleyTint = mix(valleyMistLin, mix(celHaloLin, skyHorizLin, 0.55), 0.16 + wetness * 0.18);
             valleyTint = mix(valleyTint, srgbToLinear(float3(0.96, 0.74, 0.56)), duskGold * 0.32);
             col = mix(col, valleyTint, clamp(fogAlpha1, 0.0, 0.76));
         }
     }
 
-    // --- PLANE 3: Midground Sunlit Jade-Meadow Pasture + Cool Drifting Cloud Shadow Pools ---
+    // --- PLANE 3: Midground pasture and shifting cloud shadows ---
     if (behindFore) {
         float midMask = smoothstep(midV - aaHill, midV + aaHill, uv.y);
         if (midMask > 0.001) {
-            float dvdu = (midHillV(uv.x + 0.0035) - midV) / 0.0035;
-            float rollNoise = gradNoise2D(float2(uv.x * 6.5, (uv.y - midV) * 20.0 + 1.2));
-            float3 nMid = normalize(float3(-dvdu * 1.75 + (rollNoise - 0.5) * 0.38, 1.0, 0.64));
-            float litMid = clamp(dot(nMid, sunDir3D) * 0.60 + 0.50, 0.24, 1.20);
 
-            float depthM = clamp((uv.y - midV) / 0.24, 0.0, 1.0);
-            float3 midWarmBase = mix(midHillLin, midRimLin, 0.10);
-            midWarmBase = mix(midWarmBase, srgbToLinear(float3(0.34, 0.62, 0.42)), 0.34 * dayClarity * (1.0 - duskGold * 0.50));
-            float3 hillBase = mix(midWarmBase, mix(midHillLin, foreMdwLin, 0.58), depthM);
-            float3 hillShadowCol = mix(hillBase * 0.66, srgbToLinear(float3(0.14, 0.36, 0.44)), 0.30 * dayClarity);
-            float3 hillSunCol = hillBase * 1.18 + srgbToLinear(float3(0.12, 0.16, 0.02)) * dayClarity * 0.34;
-            hillBase = mix(hillShadowCol, hillSunCol, smoothstep(0.24, 1.16, litMid));
-
-            // Gentle drifting soft cool-teal cloud shadow pools so light & shadow breathe across the valley!
-            float shadowDrift = t * (0.012 + wBreeze * 0.014) + p * 0.16;
-            float cloudProj = fbm2(float2(uv.x * 2.4 - shadowDrift + (uv.y - midV) * 0.60, (uv.y - midV) * 4.8 + 1.8));
-            float shadowPool = smoothstep(0.32, 0.74, cloudProj) * mix(0.42, 0.18, isNight) * (1.0 - wMist * 0.55) * (1.0 - isOled * 0.65);
-            float3 poolTint = mix(hillBase * 0.58, srgbToLinear(float3(0.12, 0.32, 0.42)), 0.36 * dayClarity);
-            hillBase = mix(hillBase, poolTint, shadowPool);
-
-            // Travelling sunlight wind-wave sheen across mid-hill
-            float windWaveMid = sin(uv.x * 7.5 - t * (1.1 + wBreeze * 0.7) + uv.y * 8.0) * 0.5 + 0.5;
-            hillBase += midRimLin * windWaveMid * (0.045 + wBreeze * 0.12) * (1.0 - depthM * 0.6) * (1.0 - isOled * 0.5);
-
-            if (wetness > 0.05) {
-                float dampSpec = pow(clamp(dot(nMid, normalize(sunDir3D + float3(0.0, 0.2, 1.0))), 0.0, 1.0), 14.0);
-                hillBase += mix(skyHorizLin, celCoreLin, 0.35) * dampSpec * wetness * 0.16;
-            }
-
-            float crestDist = max(0.0, uv.y - midV);
-            float softRim = exp(-crestDist * 65.0) * smoothstep(-aaHill, aaHill * 2.5, uv.y - midV);
-            float sunFace = 0.42 + 0.58 * exp(-abs(uv.x - celUV.x) * 1.8);
-            float3 midRimTint = mix(mix(midRimLin, celHaloLin, 0.30), srgbToLinear(float3(1.0, 0.90, 0.68)), 0.32 * dayClarity);
-            midRimTint = mix(midRimTint, srgbToLinear(float3(1.0, 0.70, 0.48)), duskGold * 0.46);
-            hillBase += midRimTint * softRim * sunFace * mix(0.48, 0.34, isNight);
-            hillBase += srgbToLinear(float3(1.0, 0.76, 0.44)) * softRim * lightningPulse * 0.45;
-
-            float lowMistBand = smoothstep(foreV - 0.15, foreV + 0.01, uv.y);
-            if (lowMistBand > 0.002) {
-                float fogN2 = fbm2(float2(uv.x * 4.2 + t * 0.025, uv.y * 10.0 + 4.3));
-                float lowMistAmt = lowMistBand * (0.45 + 0.55 * fogN2) * (mix(0.20 * (1.0 - dayClarity * 0.36), 0.14, isNight) + wMist * 0.36 + wetness * 0.20) * (1.0 - isOled * 0.72);
-                hillBase = mix(hillBase, valleyMistLin, clamp(lowMistAmt, 0.0, 0.68));
-            }
-
+            float y = max(0.,uv.y-midV);
+            float d = saturate(y/.192);
+            float blueHour = isNight*(1.-isOled);
+            float2 stroke = float2(uv.x*7.+4.*y,y*42.+uv.x*1.12);
+            float patches = gradNoise2D(stroke * float2(1.,.55));
+            float brush = gradNoise2D(stroke * float2(4.,3.64));
+            float roll = .56 + .21*sin(uv.x*12.86+y*54.+.34) + .15*sin(uv.x*6.-y*35.3);
+            float swale = smoothstep(.3,.70,roll + (patches-.5)*.48+(brush-.5)*.28);
+            float shadowDrift = t*(.012 + wBreeze*.014) + p*.16;
+            float band = gradNoise2D(float2(uv.x*4.6-shadowDrift, y*14.8+1.18));
+            float sunlight = smoothstep(.345,.568,band + (patches-.5)*.48+.05*swale);
+            float3 warm = mix(float3(.435,.689,.161),float3(.684,.47,.122),duskGold);
+            float3 shade = mix(float3(.043,.267,.177),float3(.063,.129,.179),duskGold);
+            float dayPigment = saturate(dayClarity*(1.-wetness*.76)+.11*wMist*(1.-isNight));
+            warm = mix(midHillLin,warm,dayPigment*.88);
+            shade = mix(midHillLin*.49,shade,dayPigment*.96);
+            warm = mix(warm,float3(.055,.22,.23),blueHour*.68);
+            shade = mix(shade,float3(.006,.063,.119),blueHour*.66);
+            float3 hillBase = mix(shade,warm,saturate(.38*swale+.66*sunlight+.25-d*1.05));
+            hillBase *= (.84+.28*brush+.13*(patches-.50));
+            float strip = smoothstep(.52,.665,brush+.22*(patches-.5));
+            float3 straw = mix(midRimLin,celHaloLin,.36);
+            hillBase += straw * ((strip*.11+.16*exp(-y*207.)) * (1.-d)*mix(1.,.40,isNight));
+            hillBase = mix(hillBase, valleyMistLin, (.12+.30*wMist+.23*wetness)*d);
+            float trackX = .242-.106*sin(y*11.) + .036*sin(y*34.);
+            float width = .002 + y*.061;
+            float path = (1.-smoothstep(.36*width,width+.002,abs(uv.x-trackX)+.003*(brush-.5)))
+                       * smoothstep(.0,.014,y) * (1.-smoothstep(.10,.22,y));
+            hillBase = mix(hillBase, mix(straw,midHillLin,.19),path*(1.-wStream)*.62);
             col = mix(col, hillBase, midMask);
         }
     }
 
-    // --- PLANE 4: Foreground Painted Ghibli Velvet Emerald Meadow Knoll ---
-    float foreMask = smoothstep(foreV - aaHill, foreV + aaHill, uv.y);
+    if (uv.y > .385 && uv.y < midV+.046 && compact < .5) {
+        col = orchard(col,uv,aspect,pxY,t,wBreeze,isNight,isOled,wetness,midHillLin,celHaloLin);
+    }
 
-    // Character anchor & scale (aspect-safe across landscape, portrait & 1024x1024 square!)
-    float duoUnitV = mix(0.142 * aspect * 1.38, 0.142, smoothstep(0.48, 1.02, aspect));
-    duoUnitV = clamp(duoUnitV, 0.088, 0.152) * (compact > 0.5 ? 1.12 : 1.0);
+    // --- PLANE 4: Foreground meadow, broad washes first ---
+    float tuft = .009 * (gradNoise2D(float2(uv.x*82.,6.41))-.5);
+    float foreMask = smoothstep(foreV + tuft - aaHill, foreV + tuft + aaHill, uv.y);
+    float gustLocal = windDepression(uv.x,t,isPlaying,wBreeze,wThunder);
+    float3 grassShade = mix(foreGrassLin*.45, mix(float3(.006,.071,.069),float3(.004,.017,.037),isNight), (1.-isOled)*.83);
+    float3 grassMid = mix(foreMdwLin, mix(float3(.062,.343,.153),float3(.014,.129,.152),isNight), (1.-isOled)*(.84-.49*wetness));
+    float3 grassTip = mix(midRimLin,mix(float3(.591,.779,.192),float3(.119,.355,.334),isNight), (1.-isOled)*(.78-.41*wetness));
+    grassTip = mix(grassTip,float3(.928,.508,.118),duskGold*.84);
+    grassMid = mix(grassMid,float3(.179,.248,.103),duskGold*.73);
+    grassShade = mix(grassShade,float3(.048,.031,.080),duskGold*.62);
+    float direct = .0;
+    float waterCover = .0;
+
+    // Keep both figures in frame in the portrait print and square cover.
+    float duoUnitV = min(.209*aspect, .174) * (compact > .5 ? 1.10 : 1.0);
     float duoAnchorU = mix(0.62, 0.698, smoothstep(0.55, 1.38, aspect));
-    float sepIso = duoUnitV * 1.18;
+    float sepIso = duoUnitV * 1.095;
     float mieU = duoAnchorU - (sepIso * 0.52) / aspect;
     float mouU = duoAnchorU + (sepIso * 0.48) / aspect;
     // Character seating directly on the knoll crest + exact analytical raymarched belly-bottom coordinates
-    float mieGroundV = foreMeadowV(mieU) + duoUnitV * 0.24;
-    float mouGroundV = foreMeadowV(mouU) + duoUnitV * 0.27;
+    float mieGroundV = foreMeadowV(mieU) + duoUnitV * .425;
+    float mouGroundV = foreMeadowV(mouU) + duoUnitV * .43;
     float2 mieCenterUV = float2(mieU, mieGroundV - duoUnitV * 0.305);
     float2 mouCenterUV = float2(mouU, mouGroundV - duoUnitV * 0.340);
     // Exact screen-space UV y of Mie (p.y = -0.44) & Mou (p.y = -0.47) bottom rims -> zero floating gap!
@@ -1669,84 +1554,24 @@ fragment float4 meadowSkylightFragment(
 
     if (foreMask > 0.001) {
         float localY = max(0.0, uv.y - foreV);
-        float dvdu = (foreMeadowV(uv.x + 0.0035) - foreV) / 0.0035;
-        float gustLocal = windDepression(uv.x + localY * 0.35, t, isPlaying, wBreeze, wThunder);
 
-        // Studio Ghibli painted velvet turf: directional wind-combed gouache brush strokes + sunlit chartreuse-emerald meadow patches
-        float meadowPatch = gradNoise2D(float2(uv.x * 7.4 - gustLocal * 0.45, localY * 15.0 + 2.3));
-        float turfStroke  = gradNoise2D(float2(uv.x * 58.0 - localY * 24.0 - gustLocal * 1.50, localY * 88.0));
-        float turfGrain   = gradNoise2D(float2(uv.x * 135.0 - localY * 32.0, localY * 145.0));
-
-        float3 nFore = normalize(float3(-dvdu * 1.45 + (meadowPatch - 0.5) * 0.28 + (turfStroke - 0.5) * 0.24, 1.0, 0.64));
-        float litFore = clamp(dot(nFore, sunDir3D) * 0.54 + 0.54, 0.26, 1.18);
-
-        float depthK = clamp(localY / 0.26, 0.0, 1.0);
-        // Rich velvety botanical emerald-celadon turf mottled with warm sunlit spring-jade patches (never pale monochrome!)
-        float3 deepTurf = mix(foreMdwLin, foreGrassLin, smoothstep(0.0, 0.88, depthK));
-        float dayWarmth = (1.0 - isNight) * (1.0 - isOled) * (1.0 - wMist * 0.65);
-        deepTurf = mix(deepTurf, srgbToLinear(float3(0.13, 0.38, 0.26)), 0.36 * dayWarmth * (1.0 - duskGold * 0.45));
-        float3 sunlitPatchCol = mix(foreMdwLin, midHillLin, 0.54);
-        sunlitPatchCol = mix(sunlitPatchCol, srgbToLinear(float3(0.36, 0.62, 0.36)), 0.38 * dayWarmth * (1.0 - duskGold * 0.40));
-        float patchMask = smoothstep(0.24, 0.78, meadowPatch) * (0.58 + 0.42 * turfStroke) * (1.0 - depthK * 0.26);
-        float3 mdwCol = mix(deepTurf, sunlitPatchCol, patchMask * 0.66);
-        // Velvety painted micro-grass texture woven directly into the hillside slope
-        mdwCol *= (0.86 + 0.18 * turfStroke + 0.10 * turfGrain) * mix(0.74, 1.16, litFore);
-
-        // Travelling sunlit emerald-jade wind-wave sheen rolling across the painted velvet carpet
-        float sheenPatch = smoothstep(0.28, 0.84, gustLocal) * (0.45 + 0.55 * turfStroke) * (0.75 + 0.25 * meadowPatch);
-        float3 waveSheenCol = mix(mix(midHillLin, midRimLin, 0.45), celHaloLin, 0.26);
-        mdwCol += waveSheenCol * sheenPatch * (0.085 + wBreeze * 0.13) * (1.0 - depthK * 0.42) * (1.0 - isOled * 0.55);
-
-        float foreCrest = exp(-localY * 72.0) * smoothstep(-aaHill, aaHill * 2.5, uv.y - foreV);
-        float3 foreRimTint = mix(mix(midRimLin, celHaloLin, 0.24), srgbToLinear(float3(1.0, 0.88, 0.66)), 0.28 * dayWarmth);
-        foreRimTint = mix(foreRimTint, srgbToLinear(float3(1.0, 0.68, 0.48)), duskGold * 0.44);
-        mdwCol += foreRimTint * foreCrest * mix(0.36, 0.22, isNight);
-
-        // Damp wet meadow gloss + feathered watery specular glints & tiny splash mist (NO wireframe ovals on grass!)
-        if (wetness > 0.02) {
-            float wetSheen = pow(clamp(dot(nFore, normalize(sunDir3D + float3(0.0, 0.25, 1.0))), 0.0, 1.0), 16.0);
-            mdwCol += mix(skyHorizLin, celCoreLin, 0.4) * wetSheen * wetness * 0.18;
-
-            if (compact < 0.5) {
-                float2 ripGrid = float2(uv.x * 6.4 * aspect, localY * 22.0);
-                float2 rCell = floor(ripGrid);
-                float2 rF = fract(ripGrid);
-                float2 rRnd = hash22(rCell + float2(17.3, 9.1));
-                if (rRnd.x > 0.54 && uv.y > foreV + 0.045) {
-                    float cyc = fract(t * (0.42 + rRnd.y * 0.22) + rRnd.x * 5.7);
-                    float2 rCenter = 0.24 + 0.52 * hash22(rCell + float2(3.7, 29.4));
-                    float2 dr = (rF - rCenter) * float2(1.0, 2.85);
-                    float dist = length(dr);
-                    // Feathered soft watery sheen disc + delicate rising splash-mist sparkle at drop impact!
-                    float sheenRadius = 0.08 + cyc * 0.28;
-                    float wetGlow = exp(-pow(dist / max(sheenRadius, 0.04), 2.0)) * pow(1.0 - cyc, 1.45) * 0.48;
-                    float softWave = exp(-pow((dist - sheenRadius * 0.85) / 0.105, 2.0)) * (1.0 - cyc) * smoothstep(0.0, 0.18, cyc) * 0.34;
-                    float impactLife = exp(-cyc * 7.5);
-                    float2 splashD = (rF - (rCenter + float2(0.0, -0.05 * cyc))) * float2(1.6, 1.2);
-                    float splashMist = exp(-dot(splashD, splashD) * 42.0) * impactLife * 0.85;
-                    mdwCol += mix(celCoreLin, skyHorizLin, 0.42) * (wetGlow + softWave + splashMist) * wetness * mix(0.32, 0.24, isNight);
-                }
-            }
+        float2 patch = float2(uv.x*aspect+uv.y*.36,localY);
+        float carpet = gradNoise2D(patch*float2(9.,21.)-gustLocal*.26);
+        float fleck = gradNoise2D(patch*float2(53.,81.));
+        float fur = gradNoise2D(patch*float2(156.,142.));
+        float fold = .38*sin(uv.x*6.2+localY*32.+.7) + .24*sin(uv.x*21.-localY*34.);
+        float illumination = .62 + .31*fold + .58*(carpet-.5)+.26*(fleck-.5)+.11*(fur-.5);
+        float depth = smoothstep(.0,.305,localY);
+        direct = smoothstep(.24,.87,illumination - .324*depth);
+        float3 mdwCol = mix(grassShade,grassMid,saturate(direct*(1.-.32*depth)+.15*carpet));
+        float warmth = smoothstep(.46,.91,illumination) * (.45+.52*fleck) * (1.-smoothstep(.02,.19,localY));
+        mdwCol = mix(mdwCol,grassTip,warmth*.78);
+        mdwCol += grassTip*.25*exp(-localY*186.);
+        mdwCol *= (.65+.51*fleck+.29*fur);
+        if (wetness>.04) {
+            float sheen = smoothstep(.52,.74,fur) * smoothstep(.54,.75,fleck);
+            mdwCol += celCoreLin * sheen * wetness *.38;
         }
-
-        // Dual-Lobe Grounded Seating Shadow under Mie & Mou (ZERO floating shadow gap!)
-        // (a) Tight dark belly-contact AO crease directly hugging their true visual bottom rims
-        float2 aoMie = float2((uv.x - mieU) * aspect / (duoUnitV * 0.42), (uv.y - (mieBottomV - duoUnitV * 0.004)) / (duoUnitV * 0.068));
-        float2 aoMou = float2((uv.x - mouU) * aspect / (duoUnitV * 0.48), (uv.y - (mouBottomV - duoUnitV * 0.004)) / (duoUnitV * 0.068));
-        float contactAO = max(exp(-dot(aoMie, aoMie) * 1.55), exp(-dot(aoMou, aoMou) * 1.55));
-
-        // (b) Softer wider cast meadow shadow shifted subtly opposite the live sun
-        float castShiftX = clamp(-(celUV.x - duoAnchorU) * duoUnitV * 0.22, -0.025, 0.025);
-        float2 castMie = float2((uv.x - (mieU + castShiftX)) * aspect / (duoUnitV * 0.56), (uv.y - (mieBottomV + duoUnitV * 0.022)) / (duoUnitV * 0.115));
-        float2 castMou = float2((uv.x - (mouU + castShiftX)) * aspect / (duoUnitV * 0.62), (uv.y - (mouBottomV + duoUnitV * 0.024)) / (duoUnitV * 0.125));
-        float castShadow = max(exp(-dot(castMie, castMie) * 1.35), exp(-dot(castMou, castMou) * 1.35));
-
-        float combinedShadow = clamp(
-            contactAO * mix(0.56, 0.70, isNight) + castShadow * mix(0.28, 0.36, isNight) * (1.0 - contactAO * 0.55),
-            0.0, 0.78
-        );
-        mdwCol *= (1.0 - combinedShadow);
-
         col = mix(col, mdwCol, foreMask);
     }
 
@@ -1781,14 +1606,15 @@ fragment float4 meadowSkylightFragment(
         }
 
         if (waterMask > 0.002) {
+            waterCover = waterMask;
             float edgeProx = clamp(distOrganic / max(brookHalfW, 1e-4), 0.0, 1.0);
-            float2 flowUV = float2(signedOffset / max(brookHalfW, 1e-3), flowS * 11.5 - t * (0.72 + isPlaying * 0.62));
-            float f1 = fbm4(flowUV * float2(1.6, 2.5));
-            float f2 = gradNoise2D(flowUV * float2(5.2, 8.8) + float2(f1 * 1.4, -t * 0.55));
-            float f3 = gradNoise2D(flowUV * float2(11.0, 16.0) - float2(0.0, t * 0.9));
-            // Fine glistening sunlight caustic threads & pinpoint dancing water sparkles
-            float fineCaustics = pow(clamp(1.0 - abs(f2 - 0.5) * 3.8, 0.0, 1.0), 2.4) * (0.5 + 0.5 * f3);
-            float sparkle = pow(clamp(f2 * 0.55 + f3 * 0.45, 0.0, 1.0), 5.2) * smoothstep(0.14, 0.95, flowS);
+
+            float2 flowUV = float2(signedOffset * 23., flowS * 19.8 - t*(.7+isPlaying*.75));
+            float f1 = gradNoise2D(flowUV*float2(1.2,1.47));
+            float f2 = gradNoise2D(flowUV*float2(3.8,3.6) + float2(f1*1.4,-t*.35));
+            float f3 = gradNoise2D(flowUV*float2(5.1,4.4) - float2(0.,t*.62));
+            float fineCaustics = smoothstep(.52,.738,f2+.23*(f1-.5)) * (.37+.63*f3);
+            float sparkle = smoothstep(.62,.743,f2*.54+f3*.46) * smoothstep(.14,.89,flowS);
 
             // Physical sky-tinted crystal brook: deep emerald-teal center reflecting luminous sky overhead
             float3 deepBrook = mix(foreMdwLin * 0.72, distBayLin * 0.92, 0.58);
@@ -1798,6 +1624,7 @@ fragment float4 meadowSkylightFragment(
 
             float reflWeight = mix(0.52, 0.20, edgeProx) * (0.68 + 0.32 * f1);
             float3 waterCol = mix(brookBody, skyRefl, reflWeight);
+            waterCol = mix(waterCol,mix(float3(.059,.462,.587),float3(.013,.091,.143),isNight),.52*(1.-isOled));
             waterCol += mix(skyHorizLin, celCoreLin * 1.15, 0.62) * fineCaustics * mix(0.32, 0.20, isNight);
             waterCol += celCoreLin * 1.38 * sparkle * mix(0.90, 0.60, isNight);
 
@@ -1812,31 +1639,50 @@ fragment float4 meadowSkylightFragment(
     }
 
     // =========================================================================
-    // 7. BACK-LAYER LUSH CLUSTERED MEADOW GRASS (BEHIND MIE & MOU)
+    // 7. The near meadow curls into individual seeds at the skyline.
     // =========================================================================
-    float3 backRoot = mix(foreMdwLin, midHillLin, 0.22);
-    float3 backMid  = mix(foreMdwLin, midHillLin, 0.72);
-    float3 backTip  = mix(midHillLin, midRimLin, 0.34);
-    float3 plumeCol = mix(midHillLin, mix(midRimLin, celHaloLin, 0.50), 0.62);
-    // Lift foreground grass ceiling gently so soft velvet blades nestle around bottom 8-12% of Mie & Mou's bellies (strictly below smile & muzzle!)
-    float duoBaseFloorV = min(mieBottomV, mouBottomV) - duoUnitV * 0.052;
-
-    if (compact < 0.5) {
-        float4 bg1 = evaluateGrassStratum(
-            uv, foreV, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            1.0, 82.0, 0.002, 0.056, 0.094, 0.0029,
-            duoAnchorU, duoUnitV * 1.30 / aspect, duoBaseFloorV, false,
-            backRoot, backMid, backTip, plumeCol, celCoreLin, celHaloLin, celUV, pxY
-        );
-        col = mix(col, bg1.rgb, bg1.a);
+    if (compact<.5 && uv.y>foreV-.097) {
+        float dy = uv.y-foreV;
+        float x = uv.x * aspect;
+        if (dy<.067) {
+            float skirt = saturate((abs(uv.x-duoAnchorU)*aspect/duoUnitV-1.07)*2.4);
+            for (int i=0; i<3; ++i) {
+                float fi = float(i);
+                float freq = 108.-fi*28.;
+                float slope = .154 + .21*fi + .31*gustLocal;
+                float q = (x + dy*slope)*freq + fi*21.;
+                float2 seed = hash22(float2(floor(q),fi+8.28));
+                float root = .014+.041*seed.y;
+                float h = (root-dy)/(.032+.074*seed.x*skirt);
+                if (h<0. || h>1.16) continue;
+                float dx = abs(fract(q)-(.31+.21*seed.y+.17*h*h));
+                float rad = (.15+.12*seed.x)*max(0.,1.-h*h);
+                float aa = min(.204,pxY*freq*.63);
+                float blade = (1.-smoothstep(rad-aa,rad+aa,dx)) * smoothstep(.0,.26,h)*(1.-smoothstep(.90,1.,h));
+                float3 bladeCol = mix(grassShade,grassMid,.35+.45*seed.x+.15*h);
+                bladeCol = mix(bladeCol,grassTip,smoothstep(.22,1.,h)*(.31+.53*seed.y));
+                if (seed.y>.85 && h>.80) {
+                    float floret = length(float2(dx/(.12+.025*fi),(h-.964)*12.));
+                    float tuft = 1.-smoothstep(.53,1.27,floret);
+                    bladeCol = mix(bladeCol,celHaloLin,tuft*.82);
+                    blade = max(blade,tuft);
+                }
+                col = mix(col,bladeCol,blade*.87*(1.-waterCover));
+            }
+        }
+        if (dy>-.011 && waterCover<.999) {
+            float3 grain = meadowBrush(col,uv,aspect,pxY,gustLocal,dy,direct,grassShade,grassMid,
+                                      grassTip,celHaloLin,isNight,isOled,wetness);
+            col = mix(col,grain,smoothstep(-.011,.014,dy)*(1.-waterCover));
+        }
     }
 
-    // Soft warm ethereal breath glow behind Mie & Mou when playing (feathered gossamer luminescence, zero crisp geometric rings!)
+    // Breathing light behind the pair during playback.
     if (isPlaying > 0.01) {
         float2 duoCenterUV = float2((mieU + mouU) * 0.5, min(mieBottomV, mouBottomV) - duoUnitV * 0.36);
         float duoD = length((uv - duoCenterUV) * float2(aspect, 1.0));
         float breathWave = 0.88 + 0.12 * sin(t * 1.35);
-        float auraGlow = exp(-pow(duoD / (duoUnitV * (1.35 + audio * 0.26) * breathWave), 2.0)) * mix(0.16, 0.12, isNight) * isPlaying;
+        float auraGlow = exp(-meadowSquare(duoD / (duoUnitV * (1.35 + audio * 0.26) * breathWave))) * mix(.062,.048,isNight) * isPlaying;
         float3 warmBreathCol = mix(celHaloLin, celCoreLin, 0.52);
         col += warmBreathCol * auraGlow * (1.0 - isOled * 0.45);
 
@@ -1845,7 +1691,7 @@ fragment float4 meadowSkylightFragment(
                 float prog = fract(t * 0.24 + float(ri) * 0.5);
                 float rad = duoUnitV * (0.72 + prog * (0.92 + audio * 0.22));
                 // Broad gossamer Gaussian feathering (0.095*duoUnitV) -> soft dissolving breath mist instead of thin wireframe arc!
-                float ringMask = exp(-pow((duoD - rad) / (duoUnitV * 0.095), 2.0));
+                float ringMask = exp(-meadowSquare((duoD - rad) / (duoUnitV * 0.095)));
                 float upperArc = smoothstep(0.08, -0.08, uv.y - duoCenterUV.y);
                 float fade = sin(prog * 3.14159265) * (1.0 - prog * 0.58) * isPlaying;
                 col += warmBreathCol * ringMask * upperArc * fade * mix(0.068, 0.052, isNight) * (1.0 - isOled * 0.40);
@@ -1853,8 +1699,28 @@ fragment float4 meadowSkylightFragment(
         }
     }
 
+    if (uv.y>foreV-.05 && uv.y<foreV+.14) {
+        // Shadows are applied after the individual blades so the ground stays in contact.
+        // (a) Tight dark belly-contact AO crease directly hugging their true visual bottom rims
+        float2 aoMie = float2((uv.x - mieU) * aspect / (duoUnitV * 0.47), (uv.y - (mieBottomV - duoUnitV * 0.026)) / (duoUnitV * 0.087));
+        float2 aoMou = float2((uv.x - mouU) * aspect / (duoUnitV * 0.48), (uv.y - (mouBottomV - duoUnitV * 0.004)) / (duoUnitV * 0.068));
+        float contactAO = max(exp(-dot(aoMie, aoMie) * 1.55), exp(-dot(aoMou, aoMou) * 1.55));
+
+        // (b) Softer wider cast meadow shadow shifted subtly opposite the live sun
+        float castShiftX = clamp(-(celUV.x - duoAnchorU) * duoUnitV * 0.22, -0.025, 0.025);
+        float2 castMie = float2((uv.x - (mieU + castShiftX)) * aspect / (duoUnitV * 0.56), (uv.y - (mieBottomV + duoUnitV * 0.022)) / (duoUnitV * 0.115));
+        float2 castMou = float2((uv.x - (mouU + castShiftX)) * aspect / (duoUnitV * 0.62), (uv.y - (mouBottomV + duoUnitV * 0.024)) / (duoUnitV * 0.125));
+        float castShadow = max(exp(-dot(castMie, castMie) * 1.35), exp(-dot(castMou, castMou) * 1.35));
+
+        float combinedShadow = clamp(
+            contactAO * mix(.72, .75, isNight) + castShadow * mix(.41, .45, isNight) * (1.0 - contactAO * 0.55),
+            0.0, 0.78
+        );
+        col *= 1.-combinedShadow;
+    }
+
     // =========================================================================
-    // 8. 3D RAYMARCHED SCULPTED DEHUA PORCELAIN "MIE" & KILN-GLAZE "MOU"
+    // 8. Mie and Mou
     // =========================================================================
     float mieBreath = isPlaying * sin(t * 2.05) + (1.0 - isPlaying) * sin(t * 0.85) * 0.25;
     float mouBreath = isPlaying * sin(t * 1.58 + 1.15) + (1.0 - isPlaying) * sin(t * 0.70 + 1.1) * 0.25;
@@ -1882,70 +1748,48 @@ fragment float4 meadowSkylightFragment(
         col = mix(col, mieRGBA.rgb, mieRGBA.a);
     }
 
+    // A few tips cross the contact line, leaving both faces undisturbed.
+    float nearSeat = abs((uv.x-duoAnchorU)*aspect)/duoUnitV;
+    if (compact<.5 && nearSeat<1.24 && abs(uv.y-mieBottomV)<duoUnitV*.30) {
+        float base = mix(mieBottomV,mouBottomV,smoothstep(mieU,mouU,uv.x));
+        float h = (uv.y-base) / duoUnitV;
+        float q = (uv.x*aspect + (uv.y-base)*(.38+.48*gustLocal))*158.;
+        float2 seed = hash22(float2(floor(q),38.));
+        float f = (.078+.024*seed.x-h) / (.089+.136*seed.y);
+        float dx = abs(fract(q)-.46-.14*seed.x);
+        float width = max(0.,.337*(1.-f*f));
+        float alpha = smoothstep(.19,.54,f)*(1.-smoothstep(.82,1.,f));
+        float cover = alpha*(1.-smoothstep(width-.12,width+.14,dx)) * (1.-smoothstep(.9,1.24,nearSeat));
+        float3 leaf = mix(grassShade,grassTip,.14+.29*seed.y*f);
+        col = mix(col,leaf,.87*cover);
+    }
+
+    // 9. Blades at the very front catch a trace of light beside the duo.
     // =========================================================================
-    // 9. DENSE CLUSTERED FRONT-LAYER MEADOW GRASS CARPET & BOKEH FRAMING REEDS
-    // =========================================================================
-    if (compact < 0.5) {
-        // Rich verdant emerald-celadon blade shading (seamless turf roots -> lively emerald body -> sunlit golden-jade tips)
-        float3 fgRoot1 = mix(foreGrassLin, foreMdwLin, 0.62);
-        float3 fgMid1  = mix(foreMdwLin, midHillLin, 0.72);
-        float3 fgTip1  = mix(midHillLin, midRimLin, 0.36);
-
-        // Stratum 2: Softly cradling the lower 8-12% of Mie & Mou's seated bases (strictly below smile & muzzle)
-        float4 fg1 = evaluateGrassStratum(
-            uv, foreV, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            3.0, 80.0, 0.040, 0.074, 0.100, 0.0031,
-            duoAnchorU, duoUnitV * 1.46 / aspect, duoBaseFloorV, true,
-            fgRoot1, fgMid1, fgTip1, plumeCol, celCoreLin, celHaloLin, celUV, pxY
-        );
-        col = mix(col, fg1.rgb, fg1.a);
-
-        // Stratum 3: Sweeping lush foreground velvet meadow carpet + sunlit wildflower specks
-        float3 fgRoot2 = mix(foreGrassLin, foreMdwLin, 0.42);
-        float3 fgMid2  = mix(foreMdwLin, midHillLin, 0.58);
-        float3 fgTip2  = mix(midHillLin, midRimLin, 0.32);
-        float4 fg2 = evaluateGrassStratum(
-            uv, foreV, aspect, t, isPlaying, isNight, isOled, wBreeze, wThunder, wMist, wStream,
-            5.0, 74.0, 0.132, 0.114, 0.124, 0.0036,
-            duoAnchorU, duoUnitV * 0.88 / aspect, duoBaseFloorV + 0.032, true,
-            fgRoot2, fgMid2, fgTip2, plumeCol, celCoreLin, celHaloLin, celUV, pxY
-        );
-        col = mix(col, fg2.rgb, fg2.a);
-
-        // Soft creamy shallow-DOF bokeh foreground framing reeds at lower corners (varied organic silhouettes)
-        if (uv.y > 0.72 && (uv.x < 0.24 || uv.x > 0.76)) {
-            float3 bokehBase = foreGrassLin * 0.55;
-            float3 bokehTip  = mix(foreMdwLin, midRimLin, 0.28) * 0.75;
-            const float reedUs[6] = { 0.025, 0.068, 0.118, 0.878, 0.928, 0.972 };
-            const float reedHs[6] = { 0.225, 0.162, 0.115, 0.120, 0.172, 0.235 };
-            const float reedLn[6] = { 0.32,  0.22,  0.38,  0.34,  0.24,  0.30 };
-            const float reedPh[6] = { 0.4,   1.7,   2.9,   0.9,   2.1,   3.4 };
-            for (int r = 0; r < 6; ++r) {
-                float ru = reedUs[r];
-                float rh = reedHs[r];
-                float dir = (ru < 0.5) ? 1.0 : -0.75;
-                float gust = windDepression(ru, t, isPlaying, wBreeze, wThunder);
-                float sway = isPlaying * sin(t * 1.55 + reedPh[r]) * 0.045;
-                float bend = (reedLn[r] + gust * 0.28 + sway) * dir;
-
-                float dy = 1.02 - uv.y;
-                if (dy > 0.0 && dy < rh * 1.15) {
-                    float s = clamp(dy / rh, 0.0, 1.0);
-                    float cx = ru + (bend * rh * pow(s, 1.72)) / aspect;
-                    float dxIso = (uv.x - cx) * aspect;
-                    float halfW = 0.0055 * pow(max(0.0, 1.0 - s * 0.92), 0.78);
-                    float bokehBlur = 0.0115;
-                    float mask = (1.0 - smoothstep(halfW - bokehBlur * 0.3, halfW + bokehBlur, abs(dxIso)))
-                               * smoothstep(rh * 1.05, rh * 0.82, dy);
-                    float3 rCol = mix(bokehBase, bokehTip, pow(s, 1.2));
-                    col = mix(col, rCol, mask * 0.46);
-                }
-            }
+    if (compact<.5 && uv.y>.76 && waterCover<.999) {
+        float side = smoothstep(.22,.53,abs(uv.x-.49));
+        for (int i=0; i<2; ++i) {
+            float fi = float(i);
+            float freq = 39.-fi*15.;
+            float dy = 1.032-uv.y;
+            float dir = 1.-2.*smoothstep(.34,.70,uv.x);
+            float q = (uv.x*aspect - dir*dy*(.36+gustLocal*.21+.13*fi))*freq;
+            float2 seed = hash22(float2(floor(q),fi+27.6));
+            float length = .043+.078*seed.x+.112*side;
+            float h = dy/length;
+            if (h>1.) continue;
+            float d = abs(fract(q)-(.33+.18*seed.x+.14*(h*h-h)));
+            float width = (.18+.08*seed.y)*sqrt(max(.0,1.-h));
+            float focus = .09+.094*fi;
+            float mask = (1.-smoothstep(width-focus,width+focus,d))*(1.-smoothstep(.856,1.,h));
+            float3 leaf = mix(grassShade,grassMid,h*.33+.12*seed.x);
+            leaf = mix(leaf,grassTip,smoothstep(.63,1.,h)*.32);
+            col = mix(col,leaf,mask*(.42+side*.37)*(1.-waterCover));
         }
     }
 
     // =========================================================================
-    // 10. FOREGROUND AAA WEATHER PHYSICS (ALL 6 SOUNDSCAPES CLEARLY DISTINCT)
+    // 10. Weather and foreground light
     // =========================================================================
 
     // A. Multi-plane Volumetric Mountain Valley Fog Ribbon (`.mistWhite`)
@@ -1955,13 +1799,13 @@ fragment float4 meadowSkylightFragment(
         float fn1 = fbm3(fogP1 + float2(gradNoise2D(fogP1 * 0.7) * 0.55, 0.0));
         float fn2 = fbm2(fogP2);
 
-        float rib1 = exp(-pow((uv.y - (0.50 + 0.024 * sin(uv.x * 5.2 + t * 0.18))) / 0.088, 2.0)) * fn1;
-        float rib2 = exp(-pow((uv.y - (0.67 + 0.020 * cos(uv.x * 4.4 - t * 0.15))) / 0.082, 2.0)) * fn2;
-        float rib3 = exp(-pow((uv.y - (0.85 + 0.016 * sin(uv.x * 6.0 + t * 0.22))) / 0.072, 2.0)) * fn1;
+        float rib1 = exp(-meadowSquare((uv.y - (0.50 + 0.024 * sin(uv.x * 5.2 + t * 0.18))) / 0.088)) * fn1;
+        float rib2 = exp(-meadowSquare((uv.y - (0.67 + 0.020 * cos(uv.x * 4.4 - t * 0.15))) / 0.082)) * fn2;
+        float rib3 = exp(-meadowSquare((uv.y - (0.85 + 0.016 * sin(uv.x * 6.0 + t * 0.22))) / 0.072)) * fn1;
 
-        float duoClear = 1.0 - 0.65 * exp(-pow((uv.x - duoAnchorU) * aspect / (duoUnitV * 1.55), 2.0)
-                                          -pow((uv.y - (mieGroundV - duoUnitV * 0.35)) / (duoUnitV * 1.05), 2.0));
-        float mistAlpha = (rib1 * 0.50 + rib2 * 0.42 + rib3 * 0.26 * duoClear) * wMist * mix(0.76, 0.52, isNight);
+        float duoClear = 1.0 - 0.65 * exp(-meadowSquare((uv.x - duoAnchorU) * aspect / (duoUnitV * 1.55))
+                                          -meadowSquare((uv.y - (mieGroundV - duoUnitV * 0.35)) / (duoUnitV * 1.05)));
+        float mistAlpha = smoothstep(.34,.40,uv.y) * (rib1 * 0.50 + rib2 * 0.42 + rib3 * 0.26 * duoClear) * wMist * mix(0.76, 0.52, isNight);
         // Warm horizon-kissed porcelain mist (absorbs golden dusk glow beautifully!)
         float duskWarmth = smoothstep(0.65, 0.96, p) * (1.0 - isNight);
         float3 duskGlow = srgbToLinear(float3(0.96, 0.76, 0.56));
@@ -1970,9 +1814,9 @@ fragment float4 meadowSkylightFragment(
         col = mix(col, mistTint, clamp(mistAlpha, 0.0, 0.66));
     }
 
-    // B. Makoto-Shinkai Silky Fine Multi-Depth Diagonal Rain Curtain (`.rainBrown` & `.distantThunder`)
+    // B. Slanted veils of rain (`.rainBrown` & `.distantThunder`)
     if (wetness > 0.01) {
-        float rainHaze = smoothstep(0.95, 0.20, uv.y) * wetness * mix(0.08, 0.05, isNight) * (1.0 - isOled * 0.7);
+        float rainHaze = smoothstep(0.95, 0.20, uv.y) * wetness * mix(0.044, 0.029, isNight) * (1.0 - isOled * 0.7);
         col = mix(col, mix(skyHorizLin, valleyMistLin, 0.5), rainHaze);
 
         float slant = mix(-0.18, -0.32, clamp(wThunder / max(wetness, 0.01), 0.0, 1.0));
@@ -1996,17 +1840,17 @@ fragment float4 meadowSkylightFragment(
             float dx = (f.x - xPos) / cols;
 
             // Hair-fine tapered silver rain thread -> delicate glistening droplet head!
-            float dropHead = 0.15 + 0.72 * rnd.y;
-            float dropLen = (rl == 0) ? 0.52 : ((rl == 1) ? 0.44 : 0.36);
+            float dropHead = 0.34 + 0.62 * rnd.y;
+            float dropLen = (rl == 0) ? 0.31 : ((rl == 1) ? 0.246 : 0.18);
             float localY = (dropHead - f.y) / dropLen;
             if (localY >= -0.02 && localY <= 1.02) {
                 float taper = clamp(1.0 - localY, 0.0, 1.0);
-                float headDot = exp(-pow(localY / 0.08, 2.0)) * 0.38;
-                float streakW = mix(0.00028, (rl == 0 ? 0.00078 : 0.00050), pow(taper, 0.75)) + pxY * 0.55;
-                float streakMask = exp(-pow(dx / streakW, 2.0))
+                float headDot = exp(-meadowSquare(localY / 0.08)) * 0.38;
+                float streakW = mix(0.00028, (rl == 0 ? 0.00078 : 0.00050), pow(taper, 0.75)) + pxY * 0.31;
+                float streakMask = exp(-meadowSquare(dx / streakW))
                                  * smoothstep(1.0, 0.08, localY)
                                  * smoothstep(-0.02, 0.02, localY);
-                float layerAlpha = (rl == 0) ? 0.34 : ((rl == 1) ? 0.22 : 0.13);
+                float layerAlpha = (rl == 0) ? 0.21 : ((rl == 1) ? 0.137 : 0.089);
                 float densityCut = (rl == 0) ? 0.48 : ((rl == 1) ? 0.38 : 0.30);
                 float visible = step(densityCut, hash12(id + float2(5.1, float(rl) * 19.0)));
                 col += rainCol * streakMask * (0.42 + 0.58 * taper + headDot) * layerAlpha * wetness * visible * mix(1.0, 0.80, isNight);
@@ -2029,10 +1873,10 @@ fragment float4 meadowSkylightFragment(
                 float dv = uv.y - (baseV + curl);
                 float env = pow(max(1e-4, 1.0 - along * along), 2.35);
                 float thickness = 0.0042 + 0.0058 * env;
-                float ribbon = exp(-pow(dv / thickness, 2.0)) * env;
-                float halo = exp(-pow(dv / (thickness * 3.2), 2.0)) * env * 0.22;
-                float duoYield = 1.0 - 0.85 * exp(-pow((uv.x - duoAnchorU) * aspect / (duoUnitV * 1.65), 2.0)
-                                                  -pow((uv.y - (mieBottomV - duoUnitV * 0.30)) / (duoUnitV * 0.98), 2.0));
+                float ribbon = exp(-meadowSquare(dv / thickness)) * env;
+                float halo = exp(-meadowSquare(dv / (thickness * 3.2))) * env * 0.22;
+                float duoYield = 1.0 - 0.85 * exp(-meadowSquare((uv.x - duoAnchorU) * aspect / (duoUnitV * 1.65))
+                                                  -meadowSquare((uv.y - (mieBottomV - duoUnitV * 0.30)) / (duoUnitV * 0.98)));
                 float3 windCol = mix(celCoreLin, skyHorizLin, 0.34);
                 col += windCol * (ribbon * 0.095 + halo * 0.048) * duoYield * wBreeze * mix(1.0, 0.54, isNight) * (1.0 - isOled * 0.68) * oledZenithGate;
             }
@@ -2052,7 +1896,7 @@ fragment float4 meadowSkylightFragment(
                 float2 dm = (uv - float2(mu, mv)) * float2(aspect, 1.0);
                 float d = length(dm);
                 float r = 0.0020 + mSeed.y * 0.0020;
-                float bokeh = exp(-pow(d / (r * 2.5), 2.0)) * 0.26 + exp(-pow(d / r, 2.0)) * 0.54;
+                float bokeh = exp(-meadowSquare(d / (r * 2.5))) * 0.26 + exp(-meadowSquare(d / r)) * 0.54;
                 col += mix(celCoreLin, celHaloLin, 0.36) * bokeh * moteBoost * mix(0.44, 0.28, isNight);
             }
         }
@@ -2069,8 +1913,8 @@ fragment float4 meadowSkylightFragment(
             float fv = foreMeadowV(fu) - liftV + isPlaying * cos(t * (0.55 + fSeed.y * 0.30) + ff * 2.3) * 0.016;
             float pulse = mix(0.75, 0.38 + 0.62 * (0.5 + 0.5 * sin(t * 1.45 + ff * 2.4)), isPlaying);
             float d = length((uv - float2(fu, fv)) * float2(aspect, 1.0));
-            float halo = exp(-pow(d / 0.014, 2.0)) * 0.34;
-            float core = exp(-pow(d / 0.0030, 2.0)) * 1.05;
+            float halo = exp(-meadowSquare(d / 0.014)) * 0.34;
+            float core = exp(-meadowSquare(d / 0.0030)) * 1.05;
             float3 ffCol = mix(celHaloLin, celCoreLin, 0.55);
             col += ffCol * (halo + core) * u.fireflyIntensity * pulse * (1.0 - wetness * 0.55);
         }

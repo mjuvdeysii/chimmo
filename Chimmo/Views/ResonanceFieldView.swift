@@ -18,6 +18,7 @@ public struct ResonanceFieldView: View {
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
 
     @State private var isTunerSheetPresented: Bool = false
     @State private var isTimerSheetPresented: Bool = false
@@ -57,6 +58,7 @@ public struct ResonanceFieldView: View {
             && !vm.isCardSharePresented
             && !vm.isTidestoneGuidePresented
             && !vm.isMusicPickerPresented
+            && !intentPresented
             && !isTunerSheetPresented
             && !isTimerSheetPresented
             && !isLinerNotesPresented
@@ -79,7 +81,32 @@ public struct ResonanceFieldView: View {
                 weatherWash: vm.washKind
             )
 
-            if type.isAccessibilitySize {
+            if verticalSizeClass == .compact && !type.isAccessibilitySize {
+                // The meadow and its transport share one horizontal spread on a rotated phone.
+                GeometryReader { box in
+                    HStack(spacing: 22) {
+                        VStack(spacing: 8) {
+                            zenHeaderBar
+                            prairieArtworkSection
+                            Spacer(minLength: 0)
+                        }
+                        .frame(width: min(box.size.width * 0.44, max(228, (box.size.height - 58) * 1.26)))
+                        ScrollView(showsIndicators: false) {
+                            VStack(spacing: 12) {
+                                nowPlayingTrackHeaderRow
+                                scrubberOrSkylightSection
+                                musicTransportRow
+                                if vm.canUndoTidestoneReset { undoResetBanner }
+                                tactileWeatherKeycapStrip
+                            }
+                            .frame(minHeight: max(0, box.size.height - 18))
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                }
+            } else if type.isAccessibilitySize {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 18) {
                         zenHeaderBar

@@ -420,7 +420,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     }
 
     /// Scheduled replies must follow a live touch. A stale reply cannot restart a paused route.
-    func playStar(midi: Int, pan: Double, strength: Double, continuing: UInt64?, direct: Bool) -> UInt64? {
+    func playStar(midi: Int, pan: Double, strength: Double, continuing: UInt64?, direct: Bool, tone: StarTone = .porcelain) -> UInt64? {
         var start = false
         let ticket: UInt64? = lifecycleLock.withLock {
             guard direct || continuing == starTicket,
@@ -429,7 +429,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             start = requestStartLocked()
             if start { temporaryStarRoute = true }
             starTicket &+= 1
-            chamberLock.withLock { $0.stars.strike(midi: midi, pan: pan, strength: strength) }
+            chamberLock.withLock { $0.stars.strike(midi: midi, pan: pan, strength: strength, tone: tone) }
             return starTicket
         }
         if start { enqueueEngineStart() }

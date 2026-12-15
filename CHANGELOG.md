@@ -2,6 +2,15 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Star Loom in three acts · 星弦三幕 (Build 354)
+
+- Celestial Atlas turns eight illustrated sky charts into playable one-stroke puzzles. Follow any valid trail by touch or drag. A graph check locates a way forward or backs out of a dead end. Distance, revisits and the last three stars shape the brass chimes, bass answers and meteor coda.
+- Cloud Railway brings eight cut-paper mountain railways. Rotate enamel turntables and send a train along the connected route. A red signal marks the first break. Station stops answer the wooden mallet score, with fireworks at the terminus.
+- Glass Tides has three independent underwater scores. Place up to eight jellyfish on a twelve-second loop. Drag for pitch and pulse count, tap to shift a single entrance, and drag off either side to remove. Plant a completed chart or railway in the sea, then reshape its melody live. The garden keeps 24 undo steps.
+- A local journal separates unfinished attempts from completed routes. The Star Loom menu recalls unlocked pages and the three freehand skies from Build 353. The help button, action labels and VoiceOver controls adapt to the act. The new entrance appears once after the update and then follows the last choice.
+- Each scene has its own Metal pipeline and instrument. Film export uses the same notes and animation with an independent portrait camera. Expanded the native proof harness and added synthetic graph, rail, clock, journal and timbre tests.
+- Repainted the original meadow with snow ridges, a windmill, orchard trees and wind-swept foreground flowers. Refined both porcelain faces and contact shadows. The landscape player places the artwork next to the controls. The six OLED variants retain a black zenith.
+
 ### Star Loom · 星弦 (Build 353)
 
 - The first launch opens a silent, playable night sky. Celadon Passage, Apricot Express and Iris Nocturne each have an original prelude, a five-note tuning and a local score. Tap Listen to return to the player. The app remembers the last entrance, and widget links still open the player.

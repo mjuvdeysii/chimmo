@@ -417,7 +417,7 @@ vertex LoomInk loomInkVertex(uint v [[vertex_id]], uint i [[instance_id]],
     float2 axis = dot || span<.00001 ? float2(1.,0.) : edge/span;
     float radius = .041+.068*mark.state.z;
     if (mark.state.z>.012) radius = max(radius, .097-.078*mark.state.z);
-    float width = dot ? radius : .012;
+    float width = mark.state.x>1.5 ? .085 : (dot ? radius : .012);
     float2 p = corners[v]*float2(span+width*2.,width)-float2(width,0.);
     float2 uv = mark.ends.xy+(axis*p.x+float2(-axis.y,axis.x)*p.y)/metric;
     LoomInk out;
@@ -462,3 +462,7 @@ fragment float4 loomInkFragment(LoomInk in [[stage_in]]) {
     }
     return float4(rgb,alpha*in.state.y);
 }
+
+#include "CelestialAtlas.h"
+#include "PaperRail.h"
+#include "GlassReef.h"

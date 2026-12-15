@@ -1,6 +1,6 @@
 // At the repository root, build with the macOS SDK. Only synthetic preludes are used.
 // out=$(mktemp -d /tmp/chimmo-stars.XXXXXX)
-// xcrun --sdk macosx swiftc -O -target arm64-apple-macos14.0 Shared/Tidestone{Models,PrintCanvas}.swift Chimmo/Domain/StarScore.swift \
+// xcrun --sdk macosx swiftc -O -target arm64-apple-macos14.0 Shared/Tidestone{Models,PrintCanvas}.swift Chimmo/Domain/Star*.swift \
 //   Chimmo/Rendering/Star{Movie,Renderer}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
 // "$out/stars" "$out" [--movie]
 import AVFoundation
@@ -15,26 +15,44 @@ struct StarProof {
         guard CommandLine.arguments.count >= 2 else { throw StarRenderer.Failure.unavailable }
         let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let renderer = try StarRenderer()
-        for sky in StarMovement.allCases {
-            let score = sky.prelude
-            let plate = StarPlate(score: score, movement: sky.weights, time: 4.48, playhead: 3.875)
-            try prove(renderer, plate, root.appendingPathComponent("\(sky).png"), 585, 1266)
-            if sky == .jade {
-                try prove(renderer, StarPlate(score: StarScore(), movement: sky.weights, time: 0),
-                          root.appendingPathComponent("opening.png"), 585, 1266)
-                try prove(renderer, plate, root.appendingPathComponent("wide.png"), 1266, 585)
+        var rail = StarRail()
+        let aspect = 585.0 / 1266
+        for _ in 0..<4 { rail.advance() }
+        while let hint = rail.hint(aspect: aspect), rail.moves < 100 {
+            _ = rail.tap(x: hint.x, y: hint.y, aspect: aspect)
+        }
+        guard rail.isSolved else { throw StarRenderer.Failure.render }
+        var atlas = StarAtlas()
+        for _ in 0..<4 { atlas.advance() }
+        let worlds: [(String, StarPiece)] = [
+            ("Atlas", .atlas(atlas.demonstration)), ("Rail", .rail(rail)), ("Reef", .reef(.prelude))
+        ]
+        let openings: [StarPiece] = [.atlas(StarAtlas()), .rail(StarRail()), .reef(.seed)]
+        for (i, (name, piece)) in worlds.enumerated() {
+            let clock = (piece.duration - 1.55) * 0.64
+            let hit = piece.events(aspect: aspect).last { $0.time <= clock }
+            let plate = StarPlate(piece: piece, time: 4.48, playhead: clock, touch: hit,
+                                  age: hit.map { clock - $0.time } ?? 10)
+            try prove(renderer, plate, root.appendingPathComponent("\(name).png"), 585, 1266)
+            try prove(renderer, StarPlate(piece: openings[i], time: 1.8),
+                      root.appendingPathComponent("\(name)-start.png"), 585, 1266)
+            try prove(renderer, plate, root.appendingPathComponent("\(name)-wide.png"), 1266, 585)
+            if let last = piece.events(aspect: aspect).last {
+                let coda = StarPlate(piece: piece, time: piece.duration, playhead: last.time + 0.19,
+                                     touch: last, age: 0.19)
+                try prove(renderer, coda, root.appendingPathComponent("\(name)-coda.png"), 585, 1266)
             }
             guard CommandLine.arguments.contains("--movie") else { continue }
-            let url = try await renderer.film(score: score, sky: sky) { _ in }
+            let url = try await renderer.film(piece: piece) { _ in }
             defer { StarMovie.remove(url) }
             let asset = AVURLAsset(url: url)
             let tracks = try await asset.load(.tracks)
             let timing = try await asset.load(.duration)
-            guard tracks.count == 2, abs(timing.seconds - score.duration - 0.375) < 0.002 else {
+            guard tracks.count == 2, abs(timing.seconds - piece.duration - 0.375) < 0.002 else {
                 throw StarRenderer.Failure.render
             }
             print("movie", timing.seconds, "seconds", tracks.count, "tracks")
-            try FileManager.default.copyItem(at: url, to: root.appendingPathComponent("\(sky).mp4"))
+            try FileManager.default.copyItem(at: url, to: root.appendingPathComponent("\(name).mp4"))
         }
     }
 
