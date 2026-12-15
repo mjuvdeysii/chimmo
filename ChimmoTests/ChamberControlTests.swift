@@ -199,4 +199,61 @@ final class ChamberControlTests: XCTestCase {
             XCTAssertEqual(reopened.drawing(.iris), clip)
         }
     }
+
+    func testKiteCanCrossMouWithoutTurningAroundAndDeliverAnEditedScore() throws {
+        try withMixer { vm, store in
+            let session = StarPerformance(vm: vm, preferences: store)
+            let size = CGSize(width: 390, height: 844)
+            let sketch = StarMovement.iris.prelude
+            let clip = StarCut(score: sketch, track: nil, sketch: .iris, offset: 0)
+            session.hold(clip)
+            session.trim(2...6)
+            let held = try XCTUnwrap(session.pinned)
+            let kite = try XCTUnwrap(held.kiteScore.notes.first)
+            @MainActor func drag(_ x: Double, _ y: Double) {
+                session.trace(CGPoint(x: x * size.width, y: y * size.height), in: size)
+            }
+            drag(kite.x, kite.y)
+            drag(0.71, 0.59)
+            drag(0.50, 0.748)
+            XCTAssertEqual(session.hovered, .apricot)
+            session.finishStroke(answer: false)
+            XCTAssertTrue(session.meadow)
+            XCTAssertEqual(session.pinned, held)
+            XCTAssertNil(session.journal.cut(.apricot, page: 1))
+
+            drag(kite.x, kite.y)
+            drag(0.71, 0.59)
+            drag(0.50, 0.748)
+            session.finishStroke()
+            XCTAssertEqual(session.sky, .apricot)
+            XCTAssertFalse(session.meadow)
+            XCTAssertEqual(session.cut, held)
+            XCTAssertEqual(session.variation?.notes.map(\.midi), sketch.notes[2...6].map(\.midi))
+            XCTAssertEqual(StarPerformance(vm: vm, preferences: store).cut, held)
+        }
+    }
+
+    func testLakeTapsDoNotEditMusicOrPublishAClockPosition() throws {
+        try withMixer { vm, store in
+            let session = StarPerformance(vm: vm, preferences: store)
+            let before = vm.tidestoneEbbProgress
+            let size = CGSize(width: 390, height: 844)
+            for hidden in [true, false] {
+                session.trace(CGPoint(x: 195, y: 427), in: size)
+                session.finishStroke()
+                XCTAssertEqual(session.unframed, hidden)
+                XCTAssertEqual(vm.tidestoneEbbProgress, before)
+                XCTAssertNil(session.journal.hand)
+            }
+            session.trace(CGPoint(x: 195, y: 427), in: size)
+            session.trace(CGPoint(x: 310, y: 427), in: size)
+            XCTAssertEqual(vm.tidestoneEbbProgress, before)
+            let preview = session.atmosphere.sun
+            session.finishStroke()
+            XCTAssertEqual(vm.tidestoneEbbProgress, preview, accuracy: 0.00001)
+            XCTAssertFalse(session.unframed)
+            XCTAssertFalse(vm.isAnyAudioPlaying)
+        }
+    }
 }

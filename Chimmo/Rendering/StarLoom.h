@@ -647,3 +647,5 @@ fragment float4 loomInkFragment(LoomInk in [[stage_in]]) {
 #include "GlassReef.h"
 
 #include "WindScore.h"
+
+#include "StarTransition.h"

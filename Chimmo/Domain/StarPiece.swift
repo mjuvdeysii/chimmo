@@ -100,8 +100,20 @@ struct StarJournal {
     private let prefix = "app.chimmo.star.journal.v1."
 
     var meadow: Bool {
-        get { (store.object(forKey: prefix + "meadow") as? Bool) ?? true }
-        nonmutating set { store.set(newValue, forKey: prefix + "meadow") }
+        get { (store.object(forKey: prefix + "meadow.passage") as? Bool) ?? true }
+        nonmutating set { store.set(newValue, forKey: prefix + "meadow.passage") }
+    }
+
+    // Save the last original drawing independently of a temporary trim or a library preview.
+    var hand: StarCut? {
+        get {
+            guard let value: StarCut = read("hand"), value.isValid else { return nil }
+            return value
+        }
+        nonmutating set {
+            if let value = newValue, value.isValid { write("hand", value) }
+            else { store.removeObject(forKey: prefix + "hand") }
+        }
     }
 
     var sketching: Bool {

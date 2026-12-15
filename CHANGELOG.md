@@ -2,6 +2,14 @@
 
 ## 3.1.0 - 2026-12-16
 
+### In the Grass · 草里的三扇门 (Build 356)
+
+- The meadow has three destinations. A brass armillary sphere, a steam train and a translucent jellyfish live among the blades of grass. Tap to visit or drag a kite onto one to carry a phrase there. A gold thread follows the finger. The next scene opens in a ripple from the landing point.
+- Draw directly in the sky. Pitch follows height and the touch speed shapes each attack. The last notes answer in reverse, as they do in Freehand. The most recent improvisation is kept on device separately from saved drawings and page arrangements.
+- Tap Mie to hear earlier drawings or the three original preludes. Tap Mou to turn the notes and their rests around, then tap again to restore them. Drag from the windmill to try the six skies. Slide across the lake to move the light or tap to hide and restore the controls.
+- Replaced the three modal sheets for the library, mixer and passage editor with controls in the painting. Tap the title to browse all 40 opening melodies. The scissors keep the current phrase for trimming and preview. The full player is in the top left menu.
+- The first ordinary launch after the update opens the meadow. Progress, saved arrangements and all three sketchbooks remain in place. Reduced Motion skips the transition. A static scene and film exports incur no transition pass.
+
 ### Wind Score · 风的乐谱 (Build 355)
 
 - A playable meadow opens Star Loom. The kites follow the melody and timing of all 40 chamber scores. Play a note or sweep across several kites to capture an improvisation.

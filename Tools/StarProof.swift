@@ -2,7 +2,7 @@
 // out=$(mktemp -d /tmp/chimmo-stars.XXXXXX)
 // xcrun --sdk macosx swiftc -O -target arm64-apple-macos14.0 Shared/Tidestone{Models,PrintCanvas}.swift Chimmo/Domain/Star*.swift \
 //   Chimmo/Domain/{ChamberExcerpt,SpecimenLibrary,MusicModels,ChimmoMember,TheoryLensEngine,BrainwaveModels}.swift Chimmo/Theme/ChimmoTheme.swift \
-//   Chimmo/Rendering/{MeadowMetalRenderer,StarMovie,StarRenderer}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
+//   Chimmo/Rendering/{MeadowMetalRenderer,StarMovie,StarRenderer,StarTransition}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
 // "$out/stars" "$out" [--movie]
 import AVFoundation
 import CoreGraphics
@@ -55,6 +55,13 @@ struct StarProof {
                 try prove(renderer, coda, root.appendingPathComponent("\(name)-coda.png"), 585, 1266)
             }
             if i == 0 {
+                for scene in StarMovement.allCases {
+                    var linked = plate
+                    linked.thread = phrase.notes.last?.point
+                    linked.destination = scene
+                    linked.tip = SIMD2<Float>(StarLanding.point(for: scene, aspect: aspect))
+                    try prove(renderer, linked, root.appendingPathComponent("Landing-\(scene.rawValue).png"), 585, 1266)
+                }
                 var dusk = plate
                 dusk.atmosphere = StarAtmosphere(style: .nightBasalt, sun: 0.82, weather: .streamWater, intensity: 0.9)
                 try prove(renderer, dusk, root.appendingPathComponent("Night.png"), 585, 1266)

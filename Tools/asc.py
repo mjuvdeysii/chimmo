@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "风的乐谱。40 首室内乐飞上草甸。点一只风筝听一个音，滑过几只，弹出自己的顺序。\n"
-        "点「摘下这句」，在谱上横滑、试听。让星盘和铁路演奏你的选段，或把它种进海里。以前画过的旋律也能带来。\n"
-        "点天气图标混合自然声，换幕时也能继续听。试试把最喜欢的几个音做成一段风筝短片。"
+        "草里的三扇门。把风筝拖到天体仪、蒸汽火车或水母上，听这句旋律在另一个世界响起。\n"
+        "在天空画一笔。点咩找回以前画过的旋律，点哞让它倒过来唱。划过风车挑天气，轻点湖面藏起文字和控件。\n"
+        "点曲名挑曲，点剪刀选音。选段、混音和 40 首室内乐的开头都留在草甸里。左上角可以回到完整播放器。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Wind Score brings all 40 chamber works to the meadow. Tap a kite for one note or glide across several to improvise.\n"
-        "Choose a passage from a work, a gesture or a drawing. Drag across the score to select notes and preview your phrase. Let the stars and railway play it or plant it in the sea.\n"
-        "Mix six soundscapes as you move between scenes. Make a short film of your kites with a locally synthesized score."
+        "Three paths through the grass. Drag a kite to the brass globe, steam train or jellyfish to carry a melody into a new world.\n"
+        "Draw in the sky. Tap Mie for a past drawing or Mou to hear a phrase backwards. Drag from the windmill to change the weather. Tap the lake to hide or restore the controls.\n"
+        "Browse all 40 opening melodies, trim notes and mix the sound without leaving the meadow. The full player is in the top left menu."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

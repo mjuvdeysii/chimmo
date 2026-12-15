@@ -3424,13 +3424,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Star Loom saves progress, routes, underwater arrangements and sketches on this device. Each chart or railway also stores any passage you choose for it locally, including the notes, timing, source track or sketch and starting point. Restarting keeps completed routes for use in Glass Tides. A temporary film is rendered locally from the current score and scene. No screen, microphone or background audio is recorded. You choose where to share it. You can revoke permissions, reset listening statistics or delete the app at any time."
+            "value": "Star Loom saves progress, routes, underwater arrangements, sketches and the notes of your last meadow improvisation on this device. Each chart or railway also stores any passage you choose for it locally, including the notes, timing, source track or sketch and starting point. Restarting keeps completed routes for use in Glass Tides. A temporary film is rendered locally from the current score and scene. No screen, microphone or background audio is recorded. You choose where to share it. You can revoke permissions, reset listening statistics or delete the app at any time."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "「星弦」在本机保存关卡进度、路线、海中编曲和手绘乐谱。带入星盘或铁道的选段会随该页保存在本机，包括音符、时值、来源曲目或手绘页及选段起点。重来会保留已完成的路线，方便在海里重新编曲。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。"
+            "value": "「星弦」在本机保存关卡进度、路线、海中编曲、手绘乐谱和最近一次草甸即兴的音符。带入星盘或铁道的选段会随该页保存在本机，包括音符、时值、来源曲目或手绘页及选段起点。重来会保留已完成的路线，方便在海里重新编曲。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。"
           }
         }
       }
@@ -14099,6 +14099,193 @@
           "stringUnit": {
             "state": "translated",
             "value": "尾音"
+          }
+        }
+      }
+    },
+    "pass_mie": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mie, recall a drawing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩，找回手绘"
+          }
+        }
+      }
+    },
+    "pass_mou": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mou, play it backwards"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "哞，倒着演奏"
+          }
+        }
+      }
+    },
+    "pass_guide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each kite holds a note. Glide along the string or draw in the open sky. Release over the globe, train or jellyfish to take the music there. Tap one to resume a journey."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一只风筝就是一个音。沿线滑过几只，或从空白的天空起笔。拖到星盘、火车或水母上松手，旋律就跟你走。也可以直接点它们，继续上次的旅程。"
+          }
+        }
+      }
+    },
+    "pass_duo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Mie to hear an earlier drawing. Tap Mou to play the phrase backwards and again to turn it round. Tap the windmill to choose the weather, or drag sideways from it and release. Tap the lake to hide or bring back the controls. Slide across the water to move the light."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点咩听以前的手绘，点哞让旋律倒着走。再点哞，旋律就回来了。点风车选天气，也可以从风车横划，松手让天气落下来。轻点湖面藏起或唤回控件，横划湖面推移天光。"
+          }
+        }
+      }
+    },
+    "pass_cut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the title to browse music or the scissors to keep a phrase. Drag over its notes to trim it. Tap a miniature in the grass to send it there. The full player is in the top left menu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点曲名换曲，点剪刀留下眼前这一句。在小谱上横滑选音，点草里的小景送出选段。左上角可以回到完整播放器。"
+          }
+        }
+      }
+    },
+    "pass_player": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full player"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整播放器"
+          }
+        }
+      }
+    },
+    "pass_drop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release to enter %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手送往%@"
+          }
+        }
+      }
+    },
+    "pass_choose": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to select notes. Tap the stars, train or jellyfish."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横滑选音，轻点草里的星盘、火车或水母"
+          }
+        }
+      }
+    },
+    "pass_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw a tune in the sky and drag it to the little train"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在天空画一笔，拖给草丛里的小火车"
+          }
+        }
+      }
+    },
+    "pass_song": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return to the track"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到原曲"
+          }
+        }
+      }
+    },
+    "pass_frame": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or hide controls"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏或显示控件"
           }
         }
       }

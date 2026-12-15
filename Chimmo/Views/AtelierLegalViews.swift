@@ -37,7 +37,7 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
                 ),
                 (
                     String(localized: "legal_p_h3", defaultValue: "三、数据清理控制权"),
-                    String(localized: "legal_p_b3", defaultValue: "「星弦」在本机保存关卡进度、路线、海中编曲和手绘乐谱。带入星盘或铁道的选段会随该页保存在本机，包括音符、时值、来源曲目或手绘页及选段起点。重来会保留已完成的路线，方便在海里重新编曲。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。")
+                    String(localized: "legal_p_b3", defaultValue: "「星弦」在本机保存关卡进度、路线、海中编曲、手绘乐谱和最近一次草甸即兴的音符。带入星盘或铁道的选段会随该页保存在本机，包括音符、时值、来源曲目或手绘页及选段起点。重来会保留已完成的路线，方便在海里重新编曲。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。")
                 ),
                 (
                     String(localized: "legal_p_h4", defaultValue: "四、隐私合规与联系我们"),

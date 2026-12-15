@@ -699,7 +699,32 @@ static inline float3 concertWeather(float3 rgb, ConcertView c, constant MeadowUn
     return rgb;
 }
 
-fragment float4 meadowConcertFragment(MeadowVertexOut in [[stage_in]], constant MeadowUniforms &u [[buffer(0)]]) {
+#include "MeadowPassage.h"
+
+// Wind puts a little slack in the travelling thread. Paint it behind the duo
+// but in front of the lake. The moving flecks keep the direction legible.
+static inline float3 concertTether(float3 color, ConcertView c, float4 ends) {
+    float2 measure = float2(c.aspect, 1.);
+    float2 axis = (ends.zw-ends.xy)*measure;
+    float span = length(axis);
+    if (span < 3.*c.px) return color;
+    axis /= span;
+    float2 pos = (c.uv-ends.xy)*measure;
+    float u = dot(pos,axis)/span;
+    float y = dot(pos,float2(-axis.y,axis.x));
+    if (u<0. || u>1. || abs(y)>.047) return color;
+    float sway = sin(u*3.14159)*min(span*.117,.034);
+    float dist = abs(y-sway*(.82+.165*sin(2.1*c.t+u*4.9)));
+    float d = (fract(u*2.-c.t*1.16)-.5)*span;
+    float pulse = exp(-d*d*1283.);
+    float line = 1.-smoothstep(.05*c.px,1.1*c.px+.00034,dist);
+    float diffuse = exp(-meadowSquare(dist/(.0018+.0021*pulse)));
+    float3 light = mix(float3(1.9,.87,.21),float3(3.1,2.05,.89),pulse);
+    return mix(color,light,line*.88) + float3(.97,.44,.088)*diffuse*(.21+.74*pulse);
+}
+
+fragment float4 meadowConcertFragment(MeadowVertexOut in [[stage_in]], constant MeadowUniforms &u [[buffer(0)]],
+                                      constant float4 &tether [[buffer(1)]]) {
     ConcertView c = concertCamera(in.uv,u);
     float rise = c.uv.y<.428 ? -.28 : c.uv.y-concertCrest(c);
     float3 rgb = rise < .006 ? concertValley(c,u) : float3(0.);
@@ -707,11 +732,13 @@ fragment float4 meadowConcertFragment(MeadowVertexOut in [[stage_in]], constant 
     if (rise > -.098) rgb = concertMeadow(rgb,c,rise);
     rgb = concertBrook(rgb,c,u);
     rgb = concertWeather(rgb,c,u);
+    if (tether.y > 0.) rgb = concertTether(rgb,c,tether);
     rgb = concertDuo(rgb,c,u);
     rgb = concertFootlight(rgb,c);
     rgb = concertAnemones(rgb,c,u);
     rgb = concertLeaves(rgb,c);
     rgb = concertPollen(rgb,c,u);
+    rgb = meadowPassage::passage(rgb,c,u);
     float2 edge = (c.uv-.5)*float2(1.13,1.);
     rgb *= 1.-.387*dot(edge,edge);
     if (c.amber>.001) {

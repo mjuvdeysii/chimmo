@@ -21,6 +21,8 @@ struct StarPlate {
     var energy: Double = 0
     var still = false
     var atmosphere = StarAtmosphere()
+    var destination: StarMovement?
+    var thread: SIMD2<Float>?
 
     var movement: SIMD3<Float> {
         if case let .sketch(_, sky) = piece { return sky.weights }
@@ -94,6 +96,10 @@ struct StarPlate {
                                    state: SIMD4(3, hue, max(flash, struck), radius)))
             previous = here
             prior = note
+        }
+        if thread != nil, let tip {
+            lights.append(StarMark(ends: SIMD4(tip.x, tip.y, tip.x, tip.y),
+                                   state: SIMD4(3, 1, destination == nil ? 0.4 : 0.94, 0.033)))
         }
         return lines + lights
     }
@@ -191,6 +197,7 @@ final class StarRenderer: @unchecked Sendable {
     private let atlasInk: MTLRenderPipelineState
     private let rail: MTLRenderPipelineState
     private let reef: MTLRenderPipelineState
+    let transition: MTLRenderPipelineState?
 
     init() throws {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else {
@@ -199,7 +206,7 @@ final class StarRenderer: @unchecked Sendable {
         #if os(macOS)
         var source = try String(contentsOfFile: "Chimmo/Rendering/MeadowSkylightShaders.metal", encoding: .utf8)
         // makeLibrary(source:) has no include search path for local shader headers.
-        for name in ["MeadowConcert.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h"] {
+        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h"] {
             let token = "#include \"\(name)\""
             if source.contains(token) {
                 let header = try String(contentsOfFile: "Chimmo/Rendering/" + name, encoding: .utf8)
@@ -235,14 +242,26 @@ final class StarRenderer: @unchecked Sendable {
         rail = try pipeline("meadowSkylightVertex", "paperRailFragment", blend: false)
         reef = try pipeline("meadowSkylightVertex", "glassReefFragment", blend: false)
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
+        transition = try? pipeline("meadowSkylightVertex", "starTransitionFragment", blend: false)
+    }
+
+    func makeCommands() throws -> MTLCommandBuffer {
+        guard let buffer = queue.makeCommandBuffer() else { throw Failure.buffer }
+        return buffer
     }
 
     func draw(_ plate: StarPlate, to texture: MTLTexture) throws -> MTLCommandBuffer {
+        let buffer = try makeCommands()
+        try encode(plate, to: texture, using: buffer)
+        return buffer
+    }
+
+    func encode(_ plate: StarPlate, to texture: MTLTexture, using buffer: MTLCommandBuffer) throws {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
         pass.colorAttachments[0].loadAction = .dontCare
         pass.colorAttachments[0].storeAction = .store
-        guard let buffer = queue.makeCommandBuffer(), let encoder = buffer.makeRenderCommandEncoder(descriptor: pass)
+        guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass)
         else { throw Failure.buffer }
         var frame = LoomFrame(plate, width: texture.width, height: texture.height)
         let stride = MemoryLayout<LoomFrame>.stride
@@ -261,6 +280,13 @@ final class StarRenderer: @unchecked Sendable {
                 isPlaying: !plate.still, compactDetail: false, audioEnergy: Double(frame.energy),
                 fullBleedSquare: false
             )
+            // Render the tether inside the landscape so the silk passes behind the porcelain.
+            var tether = SIMD4<Float>(repeating: 0)
+            if let start = plate.thread, let end = plate.tip {
+                tether = SIMD4(start.x, start.y, end.x, end.y)
+            }
+            encoder.setFragmentBytes(&tether, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
+            uniforms.pad0 = Float((plate.destination?.rawValue ?? -1) + 1)
             let gain = Float(min(1, max(0, sky.intensity)).squareRoot())
             uniforms.weatherA *= gain
             uniforms.weatherB.x *= gain
@@ -309,7 +335,6 @@ final class StarRenderer: @unchecked Sendable {
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: marks.count)
         }
         encoder.endEncoding()
-        return buffer
     }
 }
 

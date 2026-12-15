@@ -13,6 +13,10 @@ struct ChamberWind {
     private var take = [StarNote]()
     private var lastStrike = -1.0
 
+    init(score: StarScore = StarScore()) {
+        self.score = score
+    }
+
     mutating func update(document: MelodyDocument, time: Double) {
         guard !held, time.isFinite else { return }
         guard document.id != identity || time < start - 0.05 || time >= refreshAt else { return }
