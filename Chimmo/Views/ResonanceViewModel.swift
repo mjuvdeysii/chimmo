@@ -117,6 +117,8 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var carrierHz: Double = BrainwaveBand.alpha.defaultCarrierHz
     @Published public var washKind: AcousticWashKind = .kilnOvertone
     @Published private(set) var fieldMix = FieldMix()
+    @Published private(set) var fieldMap = FieldMap()
+    private(set) var fieldRevision: UInt64 = 0
     @Published private(set) var fieldBookmark: FieldBookmark?
     @Published public var noiseGain: Double = AcousticWashKind.kilnOvertone.noiseGain
     @Published public var overtoneWarmth: Double = AcousticWashKind.kilnOvertone.overtoneWarmth
@@ -390,7 +392,7 @@ public final class ResonanceViewModel: ObservableObject {
             }
         }
 
-        if let data = preferences.data(forKey: Keys.fieldBookmark), data.count < 2048,
+        if let data = preferences.data(forKey: Keys.fieldBookmark), data.count < 16_384,
            let saved = try? PropertyListDecoder().decode(FieldBookmark.self, from: data), saved.mix != nil {
             fieldBookmark = saved
         }
@@ -1875,8 +1877,41 @@ public final class ResonanceViewModel: ObservableObject {
         applyFieldChange(before != (fieldMix[voice] > 0))
     }
 
+    var fieldPrint: FieldBookmark? {
+        guard fieldMix.audible else { return nil }
+        return FieldBookmark(fieldMix, weather: washKind, level: noiseLevel, map: fieldMap)
+    }
+
+    func putField(_ map: FieldMap, restart: Bool = false) {
+        guard map.valid else { return }
+        fieldRevision &+= 1
+        synth.installField(map, revision: fieldRevision, restart: restart)
+        fieldMap = map
+    }
+
+    func callField(_ voice: FieldVoice) {
+        if !isResonancePlaying && fieldMix.audible {
+            if fieldMix[voice] == 0 { fieldMix.toggle(voice) }
+            startResonancePlayback()
+        } else if fieldMix[voice] == 0 || !isResonancePlaying {
+            toggleField(voice)
+        } else if hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+        synth.inviteField(voice, strength: 0.84)
+    }
+
+    func keepField(_ imprint: StarImprint, night: Bool) -> Bool {
+        guard imprint.habitat != nil, let data = imprint.data else { return false }
+        stats.recordPostcardImprint(.init(modeRawValue: tidestoneMode.rawValue, ebbProgress: imprint.sun,
+                                         durationMinutes: tidestoneFocusMinutes, washRawValue: washKind.rawValue,
+                                         soundTitle: fieldTitle, inscription: "", isNight: night, scoreData: data))
+        if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+        return true
+    }
+
     func rememberField() {
-        let saved = FieldBookmark(fieldMix, weather: washKind, level: noiseLevel)
+        let saved = FieldBookmark(fieldMix, weather: washKind, level: noiseLevel, map: fieldMap)
         guard saved.mix != nil, let data = try? PropertyListEncoder().encode(saved) else { return }
         fieldBookmark = saved
         preferences.set(data, forKey: Keys.fieldBookmark)
@@ -1886,6 +1921,7 @@ public final class ResonanceViewModel: ObservableObject {
         guard let mix = scene.mix else { return }
         if !isResonancePlaying { prepareFieldSolo() }
         startedFromWeatherTapWhileIdle = false
+        putField(scene.map ?? FieldMap(), restart: true)
         fieldMix = mix
         washKind = scene.weather
         noiseGain = scene.level * 0.45

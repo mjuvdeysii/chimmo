@@ -104,18 +104,21 @@ struct StarLoomView: View {
             } else if activeFeature {
                 GeometryReader { field in
                     let wide = field.size.width > field.size.height
-                    let start: CGFloat = wide ? 0.22 : (feature == .music ? 0.45 : 0.55)
+                    let start: CGFloat = wide ? (session.weatherVisible ? 0.49 : 0.22) : (feature == .music ? 0.45 : 0.55)
                     let shadow = Color(red: 0.015, green: 0.041, blue: 0.068)
                     LinearGradient(stops: [
                         .init(color: .black.opacity(0.25), location: 0),
                         .init(color: .clear, location: start),
-                        .init(color: shadow.opacity(wide ? 0.76 : 0.65), location: wide ? 0.46 : 0.69),
+                        .init(color: shadow.opacity(wide ? 0.76 : 0.65), location: wide ? (session.weatherVisible ? 0.72 : 0.46) : 0.69),
                         .init(color: shadow.opacity(0.89), location: 0.95)
                     ], startPoint: .top, endPoint: .bottom)
                 }
                     .ignoresSafeArea()
                     .onTapGesture { closeFeature() }
                     .accessibilityHidden(true)
+                if session.weatherVisible && live {
+                    FieldTouchArea(session: session, close: closeFeature).ignoresSafeArea()
+                }
             }
             GeometryReader { geometry in
                 let wide = geometry.size.width > geometry.size.height
@@ -230,15 +233,19 @@ struct StarLoomView: View {
                 if case let .suite(work, scene) = imprint?.piece {
                     session.recallSuite(work, at: scene, play: false)
                     if !vm.isTidestoneRulerLocked { vm.scrubTidestoneRuler(to: record.ebbProgress) }
-                    vm.applyWashKind(record.washKind)
+                    if imprint?.habitat == nil { vm.applyWashKind(record.washKind) }
                 } else if let melody = imprint?.melody {
                     session.hold(melody)
                 } else {
                     session.showMeadow()
                     session.returnToSong()
                     if !vm.isTidestoneRulerLocked { vm.scrubTidestoneRuler(to: record.ebbProgress) }
-                    vm.applyWashKind(record.washKind)
+                    if imprint?.habitat == nil { vm.applyWashKind(record.washKind) }
                     session.surface?.setNeedsDisplay()
+                }
+                if let habitat = imprint?.habitat {
+                    vm.playField(habitat)
+                    if !session.weatherVisible { session.toggleWeather() }
                 }
             }
         }
@@ -617,7 +624,7 @@ struct StarLoomView: View {
             }
         case .wind: WindPresets(vm: vm, accent: accent, close: closeFeature)
         case nil:
-            WindWeather(vm: vm, wide: wide, presets: { open(.wind) }, hum: { vm.isHumSheetPresented = true })
+            WindWeather(vm: vm, wide: wide, presets: { open(.wind) }, hum: { vm.isHumSheetPresented = true }, session: session)
         }
     }
 
@@ -644,6 +651,23 @@ struct StarLoomView: View {
                 SuiteRibbon(session: session, work: work)
             } else {
                 Spacer(minLength: 0)
+                if session.weatherVisible {
+                    if session.canUndoField {
+                        SkyButton("arrow.uturn.backward", String(localized: "field_undo", defaultValue: "撤销上一次移动"),
+                                  action: session.undoField)
+                    }
+                    Button(action: session.togglePathBrush) {
+                        HStack(spacing: 3) {
+                            Image(systemName: session.paintingPath ? "checkmark" : "pencil.and.outline")
+                            Text(session.paintingPath ? String(localized: "field_done", defaultValue: "收笔")
+                                 : String(localized: "field_draw", defaultValue: "画路"))
+                                .font(.system(size: 14, weight: .medium, design: .serif))
+                        }
+                        .frame(minWidth: 48, minHeight: 44)
+                        .foregroundStyle(session.paintingPath ? Color(red: 1, green: 0.82, blue: 0.48) : pearl)
+                    }
+                    .accessibilityAddTraits(session.paintingPath ? .isSelected : [])
+                }
                 if activeFeature {
                     SkyButton(vm.isAnyAudioPlaying ? "pause.fill" : "play.fill",
                               vm.isAnyAudioPlaying ? String(localized: "loom_pause_music", defaultValue: "暂停背景播放")

@@ -41,7 +41,28 @@ final class StarPerformance: ObservableObject {
     private(set) var reflected = false
     private(set) var selection: ClosedRange<Int>?
     private(set) var hovered: StarMovement?
-    private(set) var weatherVisible = false
+    private(set) var weatherVisible = false {
+        didSet {
+            if !weatherVisible {
+                cancelFieldTouch()
+                paintingPath = false
+                fieldItems.removeAll(keepingCapacity: true)
+            }
+        }
+    }
+    var fieldStem = 1 { didSet { if oldValue != fieldStem { changed() } } }
+    private(set) var paintingPath = false
+    private var fieldItems = [SIMD4<Float>]()
+    private var fieldDown = false
+    private var fieldFinger: FieldVoice?
+    private var fieldBead: (FieldVoice, Int)?
+    private var fieldOrigin = SIMD2<Double>.zero
+    private var fieldOffset = SIMD2<Double>.zero
+    private var stroke = [SIMD2<Double>]()
+    private var fieldSketch: FieldPath?
+    private var priorField: (map: FieldMap, revision: UInt64)?
+    var chosenVoice: FieldVoice? { FieldVoice(rawValue: fieldStem - 3) }
+    var canUndoField: Bool { priorField?.revision == vm.fieldRevision }
     private(set) var unframed = false
     private(set) var transitionOrigin: SIMD2<Double>?
 
@@ -439,7 +460,7 @@ final class StarPerformance: ObservableObject {
 
     var imprint: StarImprint {
         let sky = atmosphere
-        return StarImprint(piece: conducting ? concertPiece : current, cut: cut, sun: sky.sun, intensity: sky.intensity, pitch: sky.pitch)
+        return StarImprint(piece: conducting ? concertPiece : current, cut: cut, sun: sky.sun, intensity: sky.intensity, pitch: sky.pitch, habitat: vm.fieldPrint)
     }
 
     func carryHome() {
@@ -536,15 +557,151 @@ final class StarPerformance: ObservableObject {
                 }
                 for i in 0..<4 { plate.pulses[i] = Float(exp(-5.8 * max(0, now - struckAt[i]))) }
             }
+            scenery(&plate, still: still)
             return plate
         }
-        return StarPlate(piece: preview ? composition : current, time: time, playhead: head,
+        let base: StarPiece = meadow && weatherVisible ? .meadow(StarScore()) : (preview ? composition : current)
+        var plate = StarPlate(piece: base, time: time, playhead: head,
                          touch: lastHit, age: now - lastStrike, tip: tip,
                          energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky,
                          destination: hovered, thread: thread, curtain: curtain, motif: variation?.score.staff ?? 0)
+        scenery(&plate, still: still)
+        return plate
     }
 
-    var interactive: Bool { drawing || (!playing && CACurrentMediaTime() - lastStrike < 0.55) }
+    private func scenery(_ plate: inout StarPlate, still: Bool) {
+        let listening = meadow && (unframed || vm.isTidestoneFullScreenPresented) && vm.isResonancePlaying && vm.fieldMix.audible
+        guard weatherVisible || listening else { return }
+        var snapshot = vm.synth.fieldSnapshot
+        if !vm.isResonancePlaying { snapshot.light = .zero }
+        var map = vm.fieldMap
+        if let fieldFinger, let fieldSketch { map[fieldFinger] = fieldSketch }
+        let drag = fieldFinger.flatMap { voice in stroke.last.map { (voice: voice, point: $0) } }
+        plate.paintField(vm.fieldMix, map: map, canvas: FieldCanvas(aspect: aspect),
+                         snapshot: !still && snapshot.revision == vm.fieldRevision ? snapshot : nil,
+                         selected: weatherVisible ? chosenVoice : nil, editing: weatherVisible, drag: drag)
+        if weatherVisible { fieldItems = plate.relics }
+    }
+
+    func togglePathBrush() {
+        cancelFieldTouch()
+        paintingPath.toggle()
+        changed()
+    }
+
+    func changeField(_ map: FieldMap) {
+        cancelFieldTouch()
+        let previous = vm.fieldMap
+        vm.putField(map)
+        priorField = (previous, vm.fieldRevision)
+        paintingPath = false
+        changed()
+    }
+
+    func undoField() {
+        guard let priorField, canUndoField else { return }
+        cancelFieldTouch()
+        vm.putField(priorField.map)
+        self.priorField = nil
+        paintingPath = false
+        changed()
+    }
+
+    func toggleBead(_ voice: FieldVoice, index: Int) {
+        var map = vm.fieldMap
+        guard map[voice].travels else { return }
+        map[voice].toggleBead(index)
+        fieldStem = voice.rawValue + 3
+        changeField(map)
+        if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+    }
+
+    func settleField(_ voice: FieldVoice) {
+        var map = vm.fieldMap
+        let snapshot = vm.synth.fieldSnapshot
+        let i = voice.rawValue
+        let position = snapshot.revision == vm.fieldRevision && vm.isResonancePlaying && vm.fieldMix[voice] > 0
+            ? SIMD2(snapshot.x[i], snapshot.y[i]) : map[voice].position(0)
+        map[voice] = FieldPath(at: position)
+        changeField(map)
+    }
+
+    // The touch follows the exact centre painted by Metal, including a moving
+    // or paused voice. Only the first contact and lift invalidate SwiftUI.
+    func traceField(_ point: CGPoint, in size: CGSize) {
+        guard weatherVisible, size.width > 0, size.height > 0 else { return }
+        let canvas = FieldCanvas(aspect: size.width / size.height)
+        let p = SIMD2<Double>(point.x / size.width, point.y / size.height)
+        if !fieldDown {
+            fieldDown = true
+            fieldOrigin = p
+            let hit = canvas.hit(p, items: fieldItems)
+            if !paintingPath && hit.map({ vm.fieldMix[$0] == 0 }) != false,
+               let bead = canvas.bead(at: p, mix: vm.fieldMix, map: vm.fieldMap, selected: chosenVoice) {
+                fieldBead = bead
+                return
+            }
+            let target = hit ?? (paintingPath ? (chosenVoice ?? vm.fieldMix.active.first ?? .birds) : nil)
+            guard let target else { return }
+            fieldFinger = target
+            fieldStem = target.rawValue + 3
+            fieldOffset = .zero
+            if hit != nil, let idx = stride(from: 0, to: fieldItems.count, by: 2).first(where: {
+                Int(fieldItems[$0].w) == target.rawValue
+            }) {
+                let item = fieldItems[idx]
+                fieldOffset = SIMD2(Double(item.x), Double(item.y)) - p
+            }
+            vm.callField(target)
+        }
+        guard let fieldFinger else { return }
+        let moved = hypot((p.x - fieldOrigin.x) * size.width, (p.y - fieldOrigin.y) * size.height)
+        guard moved > 5 || !stroke.isEmpty else { return }
+        if stroke.isEmpty { stroke.append(canvas.locate(fieldOrigin + fieldOffset)) }
+        let q = canvas.locate(p + fieldOffset)
+        let delta = q - stroke[stroke.count - 1]
+        guard hypot(delta.x, delta.y) > 0.004 else { return }
+        if paintingPath {
+            if stroke.count >= 256 { stroke = stride(from: 0, to: stroke.count, by: 2).map { stroke[$0] } }
+            stroke.append(q)
+            fieldSketch = FieldPath(drawing: stroke)
+        } else {
+            stroke[0] = q
+            fieldSketch = FieldPath(at: q)
+        }
+        vm.synth.dragField(fieldFinger, to: q)
+        if surface?.isPaused == true { surface?.setNeedsDisplay() }
+    }
+
+    /// A tap on the empty sky returns to the music. A cancelled touch never
+    /// replaces a saved path, even when the app is interrupted mid-stroke.
+    func endFieldTouch() -> Bool {
+        let dismiss = fieldDown && fieldFinger == nil && !paintingPath
+        if let (voice, index) = fieldBead {
+            toggleBead(voice, index: index)
+            return false
+        }
+        if let voice = fieldFinger, let fieldSketch {
+            var map = vm.fieldMap
+            map[voice] = fieldSketch
+            changeField(map)
+        } else {
+            cancelFieldTouch()
+        }
+        return dismiss
+    }
+
+    func cancelFieldTouch() {
+        if let fieldFinger, !stroke.isEmpty { vm.synth.dragField(fieldFinger, to: nil) }
+        fieldDown = false
+        fieldFinger = nil
+        fieldBead = nil
+        fieldSketch = nil
+        stroke.removeAll(keepingCapacity: true)
+        if surface?.isPaused == true { surface?.setNeedsDisplay() }
+    }
+
+    var interactive: Bool { fieldFinger != nil || drawing || (!playing && CACurrentMediaTime() - lastStrike < 0.55) }
 
     private func changed() {
         objectWillChange.send()
@@ -1393,6 +1550,9 @@ struct StarSurface: UIViewRepresentable {
         var stamp = 0.0
         private var nextCheck = 0.0
         private var budget = StarRenderBudget()
+        private var scale = StarFrameScale()
+        private var nextSample = 0.0
+        private var sample: MTLCommandBuffer?
         let transition = StarTransition()
 
         init(_ parent: StarSurface) {
@@ -1412,10 +1572,17 @@ struct StarSurface: UIViewRepresentable {
                 nextCheck = now + 3
                 let process = ProcessInfo.processInfo
                 budget = StarRenderBudget(thermal: process.thermalState, conserving: process.isLowPowerModeEnabled)
-                if let surface = view as? Surface, surface.ceiling != budget.ceiling {
-                    surface.ceiling = budget.ceiling
-                    surface.setNeedsLayout()
+            }
+            if let completed = sample, completed.status == .completed || completed.status == .error {
+                if completed.status == .completed {
+                    scale.observe(seconds: completed.gpuEndTime - completed.gpuStartTime, ceiling: budget.ceiling)
                 }
+                sample = nil
+            }
+            let ceiling = min(budget.ceiling, scale.scale)
+            if let surface = view as? Surface, surface.ceiling != ceiling {
+                surface.ceiling = ceiling
+                surface.setNeedsLayout()
             }
             let dt = stamp > 0 ? min(0.08, now - stamp) : 0
             stamp = now
@@ -1425,6 +1592,11 @@ struct StarSurface: UIViewRepresentable {
                                                    origin: performance.transitionOrigin, now: now) {
                 let fps = transition.isActive || performance.interactive ? budget.active : budget.idle
                 if view.preferredFramesPerSecond != fps { view.preferredFramesPerSecond = fps }
+                // No wait, readback or completion callback on the live path.
+                if motion && now >= nextSample && sample == nil {
+                    nextSample = now + 0.16
+                    sample = commands
+                }
                 commands.present(drawable)
                 commands.commit()
             }

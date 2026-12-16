@@ -177,7 +177,12 @@ struct WindWeather: View {
     let wide: Bool
     let presets: () -> Void
     let hum: () -> Void
-    @State private var stem = 1
+    @ObservedObject var session: StarPerformance
+    @State private var saved = false
+    private var stem: Int {
+        get { session.fieldStem }
+        nonmutating set { session.fieldStem = newValue }
+    }
     private var mint: Color { Color(red: 0.64, green: 0.945, blue: 0.868) }
 
     private var honey: Color { Color(red: 1, green: 0.83, blue: 0.53) }
@@ -202,6 +207,23 @@ struct WindWeather: View {
             Button(action: vm.rememberField) {
                 Label(String(localized: "field_save", defaultValue: "把当前组合存为我的声景"), systemImage: "bookmark")
             }.disabled(!vm.fieldMix.audible && vm.noiseLevel <= 0.02)
+            if vm.fieldMix.audible {
+                Button {
+                    saved = vm.keepField(session.imprint, night: session.night)
+                } label: {
+                    Label(String(localized: "field_keep", defaultValue: "把声音和路径收进留影册"), systemImage: "photo.on.rectangle")
+                }
+            }
+            if let selected, vm.fieldMap[selected].travels {
+                Button { session.settleField(selected) } label: {
+                    Label(String(localized: "field_stop_path", defaultValue: "让声音停在这里"), systemImage: "mappin")
+                }
+            }
+            if vm.fieldMap != FieldMap() {
+                Button { session.changeField(FieldMap()) } label: {
+                    Label(String(localized: "field_reset", defaultValue: "所有声音回到原位"), systemImage: "arrow.counterclockwise")
+                }
+            }
             Button { vm.clearField(); stem = 1 } label: {
                 Label(String(localized: "field_clear", defaultValue: "关掉全部自然声"), systemImage: "speaker.slash")
             }
@@ -225,8 +247,7 @@ struct WindWeather: View {
                     vm.toggleField(voice)
                 } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: voice.icon).font(.system(size: 16)).frame(height: 19)
-                        Text(voice.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.66)
+                        Text(voice.title).font(.system(size: 13, weight: on ? .semibold : .regular, design: .serif)).lineLimit(1).minimumScaleFactor(0.66)
                         Capsule().fill(honey).frame(width: 28 * level, height: 1.5).opacity(on ? 1 : 0)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -240,6 +261,17 @@ struct WindWeather: View {
                         vm.toggleField(voice, solo: true)
                     } label: {
                         Label(String(localized: "field_solo", defaultValue: "只听这一种"), systemImage: "ear")
+                    }
+                    Button {
+                        stem = 3 + voice.rawValue
+                        vm.callField(voice)
+                    } label: {
+                        Label(String(localized: "field_call", defaultValue: "唤一声"), systemImage: voice.icon)
+                    }
+                    if vm.fieldMap[voice].travels {
+                        Button { session.settleField(voice) } label: {
+                            Label(String(localized: "field_stop_path", defaultValue: "让声音停在这里"), systemImage: "mappin")
+                        }
                     }
                     Button { stem = 3 + voice.rawValue } label: {
                         Label(String(localized: "field_level", defaultValue: "调节音量"), systemImage: "slider.horizontal.3")
@@ -286,11 +318,14 @@ struct WindWeather: View {
     var body: some View {
         let layout = wide ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 3))
         layout {
-            VStack(spacing: 8) {
+            VStack(spacing: 1) {
                 weather
                 field
-                if !wide {
-                    Text(String(localized: "field_hint", defaultValue: "下排可叠加，长按独听，再点关闭"))
+                if !wide || saved {
+                    Text(saved ? String(localized: "field_saved", defaultValue: "已收进留影册")
+                         : session.paintingPath
+                            ? String(localized: "field_path_hint", defaultValue: "从微景起笔，画线往返，画圈环行")
+                            : pathHint)
                         .font(.system(size: 11)).foregroundStyle(.white.opacity(0.76))
                         .lineLimit(1).minimumScaleFactor(0.75)
                 }
@@ -337,8 +372,20 @@ struct WindWeather: View {
         .tint(selected == nil ? mint : honey)
         .frame(maxWidth: wide ? 744 : 402)
         .onAppear {
-            if let first = vm.fieldMix.active.first { stem = first.rawValue + 3 }
+            stem = vm.fieldMix.active.max { vm.fieldMix[$0] < vm.fieldMix[$1] }.map { $0.rawValue + 3 } ?? 1
         }
+        .task(id: saved) {
+            guard saved else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { saved = false }
+        }
+    }
+
+    private var pathHint: String {
+        if vm.fieldMix.active.contains(where: { vm.fieldMap[$0].travels }) {
+            return String(localized: "field_beads", defaultValue: "点亮路上的珠子，经过时会响，再点熄灭")
+        }
+        return String(localized: "field_hint", defaultValue: "点画中景物听回应，左右移动，向上推远")
     }
 
     private var stemName: String {
@@ -523,5 +570,28 @@ struct WindEdit: View {
                 context.fill(diamond, with: .color(dye.opacity(active ? 1 : 0.26)))
             }
         }
+    }
+}
+
+/// Clear hit surface over the Metal art, below the transport and voice controls.
+struct FieldTouchArea: View {
+    let session: StarPerformance
+    let close: () -> Void
+    @GestureState private var down = false
+
+    var body: some View {
+        GeometryReader { geo in
+            Color.clear.contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0)
+                    .updating($down) { _, down, _ in down = true }
+                    .onChanged { value in session.traceField(value.location, in: geo.size) }
+                    .onEnded { value in
+                        session.traceField(value.location, in: geo.size)
+                        if session.endFieldTouch() { close() }
+                    })
+        }
+        .onChange(of: down) { _, active in if !active { session.cancelFieldTouch() } }
+        .onDisappear { session.cancelFieldTouch() }
+        .accessibilityHidden(true)
     }
 }

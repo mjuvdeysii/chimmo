@@ -32,6 +32,10 @@ struct StarPlate {
     var inConcert = false
     var flight = [SIMD4<Float>]()
     var pausedPhase: Double = 0
+    var relics = [SIMD4<Float>]()
+    var ribbons = [SIMD4<Float>]()
+    var ribbonLights = SIMD8<UInt32>.zero
+    var chosenRibbon: Float = -1
 
     var projection: Self {
         guard case let .suite(work, scene) = piece else { return self }
@@ -188,7 +192,7 @@ private struct LoomFrame {
     let time: Float
     let energy: Float
     let light: SIMD4<Float>
-    let edition: SIMD4<Float>
+    var edition: SIMD4<Float>
     let blink: SIMD2<Float>
     let drift: SIMD2<Float>
     let climate: SIMD4<Float>
@@ -229,6 +233,8 @@ final class StarRenderer: @unchecked Sendable {
     private let rail: MTLRenderPipelineState
     private let house: MTLRenderPipelineState
     private let lake: MTLRenderPipelineState
+    private let relicInk: MTLRenderPipelineState
+    private let ribbonInk: MTLRenderPipelineState
     private let flightInk: MTLRenderPipelineState
     private let reef: MTLRenderPipelineState
     let transition: MTLRenderPipelineState?
@@ -240,7 +246,7 @@ final class StarRenderer: @unchecked Sendable {
         #if os(macOS)
         var source = try String(contentsOfFile: "Chimmo/Rendering/MeadowSkylightShaders.metal", encoding: .utf8)
         // makeLibrary(source:) has no include search path for local shader headers.
-        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h", "HarmonicHouse.h", "LakePavilion.h", "ScoreFlight.h"] {
+        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h", "HarmonicHouse.h", "LakePavilion.h", "ScoreFlight.h", "FieldRibbon.h", "FieldRelics.h"] {
             let token = "#include \"\(name)\""
             if source.contains(token) {
                 let header = try String(contentsOfFile: "Chimmo/Rendering/" + name, encoding: .utf8)
@@ -277,6 +283,8 @@ final class StarRenderer: @unchecked Sendable {
         house = try pipeline("meadowSkylightVertex", "harmonicHouseFragment", blend: false)
         lake = try pipeline("meadowSkylightVertex", "lakePavilionFragment", blend: false)
         reef = try pipeline("meadowSkylightVertex", "glassReefFragment", blend: false)
+        relicInk = try pipeline("fieldRelicVertex", "fieldRelicFragment", blend: true)
+        ribbonInk = try pipeline("fieldThreadVertex", "fieldThreadFragment", blend: true)
         flightInk = try pipeline("scoreFlightVertex", "scoreFlightFragment", blend: true)
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
         transition = try? pipeline("meadowSkylightVertex", "starTransitionFragment", blend: false)
@@ -388,6 +396,23 @@ final class StarRenderer: @unchecked Sendable {
             }
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: plate.flight.count)
         }
+        if !plate.relics.isEmpty, plate.relics.count <= 12, plate.ribbons.count <= 186 {
+            let style = plate.atmosphere.style
+            frame.edition = SIMD4(style == .dayPaper ? 0 : 1, style == .oledAmber ? 1 : 0, plate.chosenRibbon, 0)
+            encoder.setFragmentBytes(&frame, length: stride, index: 0)
+            encoder.setVertexBytes(&frame, length: stride, index: 0)
+            // Six complete paths use 2976 bytes, below Metal's inline limit.
+            if !plate.ribbons.isEmpty {
+                encoder.setRenderPipelineState(ribbonInk)
+                var beads = plate.ribbonLights
+                encoder.setVertexBytes(&beads, length: MemoryLayout<SIMD8<UInt32>>.stride, index: 2)
+                plate.ribbons.withUnsafeBytes { encoder.setVertexBytes($0.baseAddress!, length: $0.count, index: 1) }
+                encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: plate.ribbons.count)
+            }
+            encoder.setRenderPipelineState(relicInk)
+            plate.relics.withUnsafeBytes { encoder.setVertexBytes($0.baseAddress!, length: $0.count, index: 1) }
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: plate.relics.count / 2)
+        }
         encoder.endEncoding()
     }
 }
@@ -452,7 +477,11 @@ extension StarImprint {
         desc.usage = .renderTarget
         let sky = StarAtmosphere(style: night ? .nightBasalt : .dayPaper, sun: sun, weather: wash,
                                  intensity: intensity, pitch: pitch)
-        let plate = StarPlate(piece: piece, time: 7.25, playhead: nil, touch: nil, energy: 0.16, atmosphere: sky)
+        var plate = StarPlate(piece: piece, time: 7.25, playhead: nil, touch: nil, energy: 0.16, atmosphere: sky)
+        if let habitat, let mix = habitat.mix {
+            plate.paintField(mix, map: habitat.map ?? FieldMap(), canvas: FieldCanvas(aspect: Double(width) / Double(height)),
+                             snapshot: nil, selected: nil, editing: false)
+        }
         guard let texture = renderer.device.makeTexture(descriptor: desc),
               let commands = try? renderer.draw(plate, to: texture) else { return nil }
         commands.commit()

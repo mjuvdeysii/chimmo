@@ -144,6 +144,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var washMode: Int = 0
         var pendingWeather: Int?
         var field = FieldStage()
+        var journey = FieldJourney()
         var targetNoiseGain: Double = 0.0
         var currentNoiseGain: Double = 0.0
         var targetNoiseColor: Double = 0.25
@@ -319,6 +320,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     }
 
     private let dryTelemetryLock = OSAllocatedUnfairLock<AcousticEnvelopeSnapshot>(initialState: .silent)
+    private let fieldTelemetry = OSAllocatedUnfairLock(initialState: FieldSnapshot())
     private let wetTelemetryLock = OSAllocatedUnfairLock<AcousticEnvelopeSnapshot>(initialState: .silent)
     private let dryContinuity = RenderContinuityGuard()
     private let wetContinuity = RenderContinuityGuard()
@@ -652,6 +654,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
             st.targetNoiseGain = 0.0
             st.currentNoiseGain = 0.0
             st.field = FieldStage()
+            st.journey.levels = .zero
+            st.journey.drag = nil
             st.pendingWeather = nil
             st.targetFrissonTension = 0.0
             st.currentFrissonTension = 0.0
@@ -733,6 +737,26 @@ public final class FeltPianoSynth: @unchecked Sendable {
         wetTelemetryLock.withLockIfAvailable { $0 = .silent }
     }
 
+    func installField(_ map: FieldMap, revision: UInt64, restart: Bool) {
+        guard map.valid else { return }
+        chamberLock.withLock { state in
+            state.journey.install(map, revision: revision, restart: restart)
+            state.journey.advance(0)
+            let position = state.journey.snapshot
+            _ = fieldTelemetry.withLockIfAvailable { $0 = position }
+        }
+    }
+
+    func inviteField(_ voice: FieldVoice, strength: Double) {
+        chamberLock.withLock { $0.field.invite(voice.rawValue, strength: strength) }
+    }
+
+    func dragField(_ voice: FieldVoice, to point: SIMD2<Double>?) {
+        chamberLock.withLock { $0.journey.drag = point.map { (voice, $0) } }
+    }
+
+    var fieldSnapshot: FieldSnapshot { fieldTelemetry.withLock { $0 } }
+
     /// Starts or smoothly updates the dual-bus brainwave acoustic bed (or unmodulated pure wash when `pureWashOnly == true`).
     public func setBrainwaveBed(
         carrierHz: Double,
@@ -791,6 +815,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             }
             st.targetMuteRampGain = 1.0
             st.noiseActive = (safeNoiseGain > 0.0001 || safeFrisson > 0.001)
+            st.journey.levels = fieldLevels
             st.field.set(fieldLevels, sampleRate: st.sampleRate)
             if safeWashMode != st.washMode && st.currentNoiseGain > 0.0004 {
                 st.pendingWeather = safeWashMode
@@ -814,6 +839,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         chamberLock.withLock { st in
             st.noiseActive = false
             st.targetNoiseGain = 0.0
+            st.journey.levels = .zero
             st.field.set(.zero, sampleRate: st.sampleRate)
             st.targetFrissonTension = 0.0
         }
@@ -1578,6 +1604,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
     private func makeChamberSourceNode(format: AVAudioFormat) -> AVAudioSourceNode {
         let stateLock = chamberLock
         let tLock = wetTelemetryLock
+        let scenery = fieldTelemetry
         let continuity = wetContinuity
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
@@ -1593,6 +1620,17 @@ public final class FeltPianoSynth: @unchecked Sendable {
                 guard let leftPtr = UnsafeMutablePointer<Float>(bitPattern: leftAddr) else { return false }
                 let rightPtr = rightAddr.flatMap { UnsafeMutablePointer<Float>(bitPattern: $0) }
                 let fieldPeriod = 1.0 / max(8_000, state.sampleRate)
+                let fieldTime = Double(count) * fieldPeriod
+                let renderingField = state.field.active
+                if renderingField {
+                    var replies = state.journey.advance(fieldTime)
+                    while replies != 0 {
+                        state.field.invite(replies.trailingZeroBitCount, strength: 0.72)
+                        replies &= replies - 1
+                    }
+                    let position = state.journey.snapshot
+                    state.field.place(position.x * 2 - 1, distance: 1 - position.y, sampleRate: state.sampleRate)
+                }
                 let sr = max(22_050.0, state.sampleRate)
                 let invSR = 1.0 / sr
                 let dtNorm = min(2.5, max(0.25, 48_000.0 / sr))
@@ -2206,6 +2244,11 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     sumDiffSq += diff * diff
                 }
 
+                if renderingField {
+                    state.journey.measure(state.field.takePeaks(), dt: fieldTime)
+                    let light = state.journey.snapshot
+                    _ = scenery.withLockIfAvailable { $0 = light }
+                }
                 let finalL = Double(leftPtr[count - 1])
                 let finalR: Double
                 if let rPtr = rightPtr {

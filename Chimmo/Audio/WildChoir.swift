@@ -14,6 +14,22 @@ struct WildChoir: Sendable {
     private var marsh = Singer(.marsh, 0.889, 0x2c387d313aa98445)
     private var tree = Singer(.tree, 1.738, 0x751260c2d013a3cd)
 
+    // A guest can join a song without restarting any of its three residents.
+    private var visitor = Guest(.finch, 0x93052e4b7d2c19a5)
+    private var passing = Guest(.trill, 0x83bb55d49789fcc3)
+    private var duet = Guest(.marsh, 0x11c76523824a569f)
+
+    mutating func invite(_ index: Int, strength: Double) {
+        guard strength.isFinite, strength > 0 else { return }
+        let level = min(1, strength)
+        switch index {
+        case 0: visitor.call(level)
+        case 1: passing.call(level)
+        case 2: duet.call(level)
+        default: break
+        }
+    }
+
     mutating func sample(_ index: Int, dt: Double) -> SIMD2<Double> {
         guard dt >= 1 / 384_000, dt <= 1 / 8_000 else { return .zero }
         let pair: SIMD2<Double>
@@ -22,12 +38,15 @@ struct WildChoir: Sendable {
             let lead = thrush.step(dt)
             if thrush.finished { finch.answer(after: 0.17) }
             pair = lead + finch.step(dt) + dove.step(dt)
+                + visitor.step(dt, cue: finch.finished)
         case 1:
             pair = cricket.step(dt) + trill.step(dt) + cicada.step(dt)
+                + passing.step(dt, cue: cricket.finished)
         case 2:
             let lead = reed.step(dt)
             if reed.finished { marsh.answer(after: 0.26) }
             pair = lead + marsh.step(dt) + tree.step(dt)
+                + duet.step(dt, cue: reed.finished)
         default: return .zero
         }
         // The populations may occasionally sing together. Preserve the centre
@@ -39,6 +58,38 @@ struct WildChoir: Sendable {
     }
 
     private enum Kind: Sendable { case thrush, finch, dove, cricket, trill, cicada, reed, marsh, tree }
+
+    /// Once the habitat settles, the end of a resident's phrase occasionally
+    /// draws a softer reply. Each habitat counts only its own audible time.
+    private struct Guest: Sendable {
+        private var voice: Singer
+        private var returnAfter = 180.0
+        private var cooldown = 0.0
+        private var singing = false
+
+        init(_ kind: Kind, _ seed: UInt64) {
+            voice = Singer(kind, 0, seed)
+        }
+
+        mutating func call(_ strength: Double, spontaneous: Bool = false) {
+            guard !singing, cooldown <= 0 else { return }
+            singing = true
+            voice.respond(strength, spontaneous: spontaneous)
+            cooldown = voice.between(0.94, 1.53)
+            returnAfter = max(returnAfter, voice.between(5.5, 23.0))
+        }
+
+        @inline(__always)
+        mutating func step(_ dt: Double, cue: Bool) -> SIMD2<Double> {
+            returnAfter -= dt
+            if cooldown > 0 { cooldown -= dt }
+            if cue && returnAfter <= 0 { call(0.40, spontaneous: true) }
+            guard singing else { return .zero }
+            let sound = voice.step(dt)
+            if voice.finished { singing = false }
+            return sound
+        }
+    }
 
     /// Damped, unit-impulse resonator for a vocal sac or a wing membrane.
     /// Coefficients are computed only when a new syllable begins.
@@ -73,6 +124,7 @@ struct WildChoir: Sendable {
         private var span = 0.0
         private var count = 0, slot = 0, motif = 0
         private(set) var finished = false
+        private var reply = 0.0
         private var pitch = 1.0, pace = 1.0, power = 1.0
         private var level = 0.0, pan = 0.0, shade = 0.0
         private var attack = 0.0, release = 0.0
@@ -112,8 +164,13 @@ struct WildChoir: Sendable {
         }
 
         @inline(__always)
-        private mutating func between(_ low: Double, _ high: Double) -> Double {
+        mutating func between(_ low: Double, _ high: Double) -> Double {
             low + (high - low) * draw()
+        }
+
+        mutating func respond(_ strength: Double, spontaneous: Bool) {
+            reply = strength
+            age = spontaneous ? -between(0.079, 0.31) : -between(0.009, 0.023)
         }
 
         // A distant neighbour answers some calls, but an ongoing phrase
@@ -158,6 +215,24 @@ struct WildChoir: Sendable {
                 count = 3 + Int(draw() * 5)
                 pan = between(-0.28, 0.41)
             }
+            if reply > 0 {
+                power = (0.34 + 0.62 * reply) * between(0.93, 1.07)
+                pan = between(0.38, 0.68) * (draw() < 0.5 ? 1 : -1)
+                switch kind {
+                case .finch:
+                    count = 3 + Int(draw() * 2)
+                    pitch *= between(0.74, 0.92)
+                    pace *= 0.91
+                case .trill:
+                    count = 1
+                    pitch *= between(0.85, 1.07)
+                case .marsh:
+                    count = 2
+                    pitch *= between(0.89, 1.06)
+                    power *= 0.78
+                default: break
+                }
+            }
         }
 
         private mutating func rest() {
@@ -182,6 +257,12 @@ struct WildChoir: Sendable {
 
         private mutating func begin(_ dt: Double) {
             if slot == 0 { phrase() }
+            if reply > 0 && kind == .marsh && slot == 1 {
+                // The far bank replies in a lower register.
+                pan *= -0.87
+                pitch *= between(0.71, 0.83)
+                power *= 0.89
+            }
             phase = 0
             other = 0
             air = 0
@@ -204,7 +285,7 @@ struct WildChoir: Sendable {
             }
             span *= pace
             level *= power * between(0.84, 1.06)
-            if slot == count - 1 { level *= 0.79 }
+            if slot == count - 1 && (count > 1 || reply == 0) { level *= 0.79 }
         }
 
         /// Start, end, and arch in Hz. The shorter terminal notes repeat a
@@ -242,6 +323,20 @@ struct WildChoir: Sendable {
                 attack = 0.005
                 release = 0.015
                 shade = 0.11
+                if reply > 0 {
+                    // An upward pickup, one or two quick turns, a longer fall.
+                    if slot == 0 {
+                        hz = 1470
+                        end = 2540
+                        arch = 182
+                        span = 0.105
+                    } else if slot == count - 1 {
+                        hz = 2370
+                        end = 1390
+                        arch = 247
+                        span = 0.147
+                    }
+                }
             default:
                 hz = slot == 0 ? 541 : 428
                 end = hz * (slot == 0 ? 1.14 : 0.941)
@@ -306,6 +401,12 @@ struct WildChoir: Sendable {
                 attack = 0.048
                 release = 0.084
                 shade = 0.46
+                if reply > 0 {
+                    span = between(0.37, 0.57)
+                    attack = 0.024
+                    release = 0.141
+                    flutter = between(47, 69)
+                }
             default:
                 span = between(1.04, 2.49)
                 flutter = between(139, 196)
@@ -352,7 +453,8 @@ struct WildChoir: Sendable {
             if tooth == 0 { return 0 }
             let grit = turbulence()
             air += (grit - air) * min(1, 7300 * dt)
-            let hz = start + glide * (1 - stroke) + start * (0.024 * air + 0.016 * u)
+            let sweep = reply > 0 ? 168 * (1 - 2 * u) : 0
+            let hz = start + glide * (1 - stroke) + start * (0.024 * air + 0.016 * u) + sweep
             phase += 2 * Double.pi * hz * dt
             other += 2 * Double.pi * hz * (1.26 + 0.042 * air) * dt
             return (sin(phase) + shade * sin(other)) * (tooth * tooth * (3 - 2 * tooth)) * snap * (0.91 + air * 0.48)
@@ -437,6 +539,12 @@ struct WildChoir: Sendable {
             let amplitude = level * x * x * (3 - 2 * x)
             // A far ear hears the same call a fraction later, with the top
             // of the spectrum gently shadowed by the intervening foliage.
+            if reply > 0 && kind == .trill {
+                // A near wing crosses the listener instead of staying behind a leaf.
+                let sweep = u * u * (3 - 2 * u)
+                let flight = direction + (SIMD2(direction.y, direction.x) - direction) * sweep
+                return flight * (raw * amplitude)
+            }
             let delayed = Double(propagation[(cursor - lag) & 15])
             propagation[cursor] = Float(raw)
             cursor = (cursor + 1) & 15

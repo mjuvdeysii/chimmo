@@ -9,6 +9,17 @@ struct FieldObjects: Sendable {
 
     init() {}
 
+    mutating func invite(_ index: Int, strength: Double) {
+        guard strength.isFinite, strength > 0 else { return }
+        let level = min(1, strength)
+        switch index {
+        case 0: hearth.touch.start(level)
+        case 1: tubes.touch.start(level)
+        case 2: pool.touch.start(level)
+        default: break
+        }
+    }
+
     mutating func sample(_ index: Int, dt: Double) -> SIMD2<Double> {
         guard dt >= 1 / 384_000.0, dt <= 1 / 12_000.0 else { return .zero }
         let output: SIMD2<Double>
@@ -38,6 +49,49 @@ struct FieldObjects: Sendable {
         }
         @inline(__always)
         mutating func bipolar() -> Double { unit() * 2 - 1 }
+    }
+
+    /// A single gesture and its recoil. Each object owns its timing and
+    /// random stream, leaving the underlying event sequence untouched.
+    private struct Contact: Sendable {
+        var dice: Dice
+        let spacing: Double
+        var power = 0.0, side = 0.0
+        private var cooldown = 0.0, gap = 0.0, wait = 180.0
+        private var pending = 0
+
+        init(_ seed: UInt64, spacing: Double) {
+            dice = Dice(seed)
+            self.spacing = spacing
+        }
+
+        mutating func start(_ strength: Double) {
+            guard cooldown <= 0 else { return }
+            power = strength
+            side = dice.bipolar()
+            pending = 2
+            gap = 0.007 + 0.011 * dice.unit()
+            cooldown = 0.61 + 2.9 * spacing + dice.unit() * 0.37
+            wait = max(wait, 6.5 + 19 * dice.unit())
+        }
+
+        // After a few minutes a gust, a split log or a drop can prompt
+        // a smaller independent answer from just outside the foreground.
+        @inline(__always)
+        mutating func step(_ dt: Double, cue: Bool) -> Int {
+            if cooldown > 0 { cooldown -= dt }
+            wait -= dt
+            if cue && wait <= 0 {
+                start(0.32)
+                gap += spacing * (1.6 + dice.unit())
+            }
+            guard pending != 0 else { return 0 }
+            gap -= dt
+            guard gap <= 0 else { return 0 }
+            pending -= 1
+            gap = spacing * (0.63 + 0.83 * dice.unit())
+            return pending == 1 ? 1 : 2
+        }
     }
 
     // MARK: Fire
@@ -99,6 +153,9 @@ struct FieldObjects: Sendable {
         var air = Dice(0x4ac2_83f0_4628_bce5)
         var vent = Flue(), coals = Flue()
         var branch = Splinter(), spark = Splinter(), ember = Splinter()
+        var touch = Contact(0x419d_a725_7e2c_0d69, spacing: 0.067)
+        var twig = Splinter(), ash = Splinter()
+        var heat = 0.0
         var split = 0.074, fleck = 0.023, change = 0.0
         var draft = 0.0, target = 0.35, flare = 0.0, side = 0.0
         var alternate = false
@@ -114,6 +171,13 @@ struct FieldObjects: Sendable {
             draft += (target + 0.64 * flare - draft) * (dt * 9)
             flare *= 1 - dt * 9
             split -= dt
+            let action = touch.step(dt, cue: split <= 0)
+            if action == 1 {
+                twig.strike(0.066 + 0.105 * touch.power, 0.46 * touch.side, touch.dice.unit(), false)
+                heat = 0.23 + 0.51 * touch.power
+            } else if action == 2 {
+                ash.strike(0.042 + 0.086 * touch.power, 0.63 * touch.side, touch.dice.unit(), true)
+            }
             if split <= 0 {
                 let energy = dice.unit()
                 side = 0.45 * dice.bipolar()
@@ -141,7 +205,13 @@ struct FieldObjects: Sendable {
             let flow = (rush + 0.23 * hiss) * (draft * 1.1 / sqrt(dt * 48_000))
             let wood = branch.tick(air.bipolar(), dt)
             let sparks = spark.tick(air.bipolar(), dt) + ember.tick(air.bipolar(), dt)
-            let sound = 1.08 * flow + 1.13 * wood + 1.45 * sparks
+            var sound = 1.08 * flow + 1.13 * wood + 1.45 * sparks
+            if heat > 0.00001 {
+                // The log opens an air pocket, which feeds its falling ember.
+                let burst = twig.tick(touch.dice.bipolar(), dt) + ash.tick(touch.dice.bipolar(), dt)
+                sound += burst + rush * (0.58 * heat / sqrt(dt * 48_000))
+                heat *= 1 - 13 * dt
+            }
             pressure += (sound - pressure) * min(0.54, dt * 21_500)
             return pressure
         }
@@ -206,6 +276,9 @@ struct FieldObjects: Sendable {
         var next = 0.039, stride = 0.0, force = 0.0, dt = 0.0
         var left = 0, position = 0, direction = 1
         var tap = 0.0, angle = 0.0
+        var touch = Contact(0xe18a_7254_4c50_a017, spacing: 0.191)
+        var finger = 0
+        var brush = 1.0, brushForce = 0.0, brushEdge = 0.0
 
         mutating func contact() {
             if left == 0 {
@@ -219,14 +292,7 @@ struct FieldObjects: Sendable {
             let edge = 0.47 + 0.7 * dice.unit()
             tap = strength * (0.075 + edge * 0.11)
             angle = 0
-            switch position {
-            case 0: d.strike(strength, edge)
-            case 1: a.strike(strength, edge)
-            case 2: b.strike(strength, edge)
-            case 3: e.strike(0.78 * strength, edge)
-            case 4: f.strike(strength, edge)
-            default: octave.strike(0.87 * strength, edge)
-            }
+            excite(position, strength, edge)
             left -= 1
             let rebounds = dice.unit() < 0.33
             if rebounds { direction = -direction }
@@ -236,6 +302,17 @@ struct FieldObjects: Sendable {
             if rebounds { next *= 1.26 }
             stride *= 1.072
             force *= 0.78 + dice.unit() * 0.34
+        }
+
+        mutating func excite(_ pipe: Int, _ strength: Double, _ edge: Double) {
+            switch pipe {
+            case 0: d.strike(strength, edge)
+            case 1: a.strike(strength, edge)
+            case 2: b.strike(strength, edge)
+            case 3: e.strike(0.78 * strength, edge)
+            case 4: f.strike(strength, edge)
+            default: octave.strike(0.87 * strength, edge)
+            }
         }
 
         mutating func sample(_ period: Double) -> SIMD2<Double> {
@@ -249,6 +326,37 @@ struct FieldObjects: Sendable {
                 octave.tune(dt)
             }
             next -= dt
+            let action = touch.step(dt, cue: next <= 0 && left == 1)
+            if action == 1 {
+                // Brush a different pipe from the moving wooden clapper.
+                finger = (position + 1 + Int(5 * touch.dice.unit())) % 6
+                brush = 0
+                brushForce = 0.041 + 0.058 * touch.power
+                brushEdge = 1.13
+            } else if action == 2 {
+                // A soft sympathetic octave or fifth, with the original tail intact.
+                let partner: Int
+                switch finger {
+                case 0: partner = 5
+                case 1: partner = 3
+                case 2: partner = 4
+                case 3: partner = 1
+                case 4: partner = 2
+                default: partner = 0
+                }
+                finger = partner
+                brush = 0
+                brushForce = 0.017 + 0.028 * touch.power
+                brushEdge = 0.48
+            }
+            if brush < 1 {
+                // Spread the impulse over the contact patch of a fingertip.
+                // Integrating a smooth pulse avoids a step on a swinging tube.
+                let end = min(1, brush + 2600 * dt)
+                let impulse = end * end * (3 - 2 * end) - brush * brush * (3 - 2 * brush)
+                excite(finger, brushForce * impulse, brushEdge)
+                brush = end
+            }
             if next <= 0 { contact() }
             let west = d.tick(dt) + a.tick(dt) + b.tick(dt)
             let east = e.tick(dt) + f.tick(dt) + octave.tick(dt)
@@ -363,6 +471,8 @@ struct FieldObjects: Sendable {
     private struct Pool: Sendable {
         var dice = Dice(0x8953_6ad8_13b8_746e)
         var near = Drop(), far = Drop(), bead = Drop()
+        var touch = Contact(0x94a1_93b3_2f8e_62b1, spacing: 0.147)
+        var stone = Drop(), ripple = Drop()
         var closeTime = 0.052, farTime = 0.594, beadTime = 0.21
         var side = -0.31, arrival = 0.0
         var vault = Vault()
@@ -388,7 +498,13 @@ struct FieldObjects: Sendable {
                 bead.fall(0.33 * dice.unit(), 0.087 + 0.095 * dice.unit(), side + 0.07 * dice.bipolar())
                 beadTime = .infinity
             }
-            let front = near.tick(dt) + bead.tick(dt)
+            let action = touch.step(dt, cue: far.age == 0)
+            if action == 1 {
+                stone.fall(0.42 + 0.43 * touch.dice.unit(), 0.13 + 0.155 * touch.power, 0.42 * touch.side)
+            } else if action == 2 {
+                ripple.fall(0.08 + 0.28 * touch.dice.unit(), 0.058 + 0.074 * touch.power, -0.3 * touch.side)
+            }
+            let front = near.tick(dt) + bead.tick(dt) + stone.tick(dt) + ripple.tick(dt)
             let back = far.tick(dt)
             let wet = vault.echo(0.355 * (front.x + front.y) + 0.62 * (back.x + back.y), dt)
             arrival += (1 - arrival) * (4.1 * dt)

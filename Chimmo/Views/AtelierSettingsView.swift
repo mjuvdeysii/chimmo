@@ -881,7 +881,9 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                 recall(record)
                             } label: {
                                 let print = StarImprint.read(record.scoreData)
-                                if case .suite = print?.piece {
+                                if print?.habitat != nil {
+                                    Label(String(localized: "field_reopen", defaultValue: "重听画里的声景"), systemImage: "ear")
+                                } else if case .suite = print?.piece {
                                     Label(String(localized: "suite_reopen", defaultValue: "接着编写这版合奏"), systemImage: "music.quarternote.3")
                                 } else {
                                     Label(print?.melody != nil

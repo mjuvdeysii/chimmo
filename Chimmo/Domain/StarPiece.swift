@@ -233,10 +233,11 @@ struct StarImprint: Codable, Sendable {
     let sun: Double
     let intensity: Double
     let pitch: Double
+    var habitat: FieldBookmark? = nil
 
     private var valid: Bool {
         guard (0...1).contains(sun), (0...1).contains(intensity), (0...1).contains(pitch),
-              cut?.isValid != false else { return false }
+              (habitat == nil || habitat?.mix != nil), cut?.isValid != false else { return false }
         switch piece {
         case let .suite(work, _): return work.isValid
         case let .atlas(map): return map.isValid
@@ -253,7 +254,7 @@ struct StarImprint: Codable, Sendable {
         // Keep undo snapshots in the journal only. In particular a reef can
         // contain 24 earlier arrangements which do not belong in a keepsake.
         if case let .reef(garden) = piece {
-            print = Self(piece: .reef(garden.printCopy), cut: cut, sun: sun, intensity: intensity, pitch: pitch)
+            print = Self(piece: .reef(garden.printCopy), cut: cut, sun: sun, intensity: intensity, pitch: pitch, habitat: habitat)
         }
         guard print.valid, let bytes = try? encoder.encode(print), bytes.count <= print.byteLimit else { return nil }
         return bytes

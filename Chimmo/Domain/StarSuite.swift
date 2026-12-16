@@ -343,3 +343,32 @@ struct StarRenderBudget: Equatable {
         }
     }
 }
+
+/// A short window of completed GPU work. One slow frame (such as a transition)
+/// cannot soften the picture. Thermal and low power ceilings take precedence.
+struct StarFrameScale {
+    private var count = 0
+    private var slowest = 0.0
+    private var total = 0.0
+    private(set) var scale: CGFloat = 1.5
+
+    mutating func observe(seconds: Double, ceiling: CGFloat) {
+        guard seconds.isFinite, seconds > 0, ceiling > 0 else { return }
+        let ms = min(50, seconds * 1000)
+        slowest = max(slowest, ms)
+        total += ms
+        count += 1
+        guard count >= 12 else { return }
+        let mean = (total - slowest) / Double(count - 1)
+        count = 0
+        slowest = 0
+        total = 0
+        let effective = min(scale, ceiling)
+        if mean > 4.12 {
+            let requested = Double(effective) * sqrt(3.85 / mean)
+            scale = min(scale, CGFloat(max(1.0, (requested * 20).rounded() / 20)))
+        } else if mean < 2.65 && scale < ceiling {
+            scale = min(1.5, scale + 0.1)
+        }
+    }
+}

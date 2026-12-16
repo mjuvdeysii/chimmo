@@ -319,6 +319,20 @@ final class StarSuiteTests: XCTestCase {
 }
 
 extension StarSuiteTests {
+    func testScaleIgnoresSpikesAndRecoversWithoutExceedingCeilings() {
+        var scale = StarFrameScale()
+        for invalid in [Double.nan, Double.infinity, 0, -1] { scale.observe(seconds: invalid, ceiling: 1.5) }
+        scale.observe(seconds: 0.09, ceiling: 1.5)
+        for _ in 0..<11 { scale.observe(seconds: 0.003, ceiling: 1.5) }
+        XCTAssertEqual(scale.scale, 1.5)
+        for _ in 0..<12 { scale.observe(seconds: 0.0067, ceiling: 1.5) }
+        XCTAssertEqual(scale.scale, 1.15, accuracy: 0.001)
+        for _ in 0..<24 { scale.observe(seconds: 0.001, ceiling: 1) }
+        XCTAssertEqual(scale.scale, 1.15, accuracy: 0.001)
+        for _ in 0..<60 { scale.observe(seconds: 0.0018, ceiling: 1.5) }
+        XCTAssertEqual(scale.scale, 1.5)
+    }
+
     func testHeatAndPowerCapsNeverAffectScoreTime() {
         let live = StarRenderBudget()
         XCTAssertEqual(live.ceiling, 1.5)

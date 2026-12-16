@@ -16218,13 +16218,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Layer sounds below. Hold to solo. Tap again to stop."
+            "value": "Tap a miniature to hear it. Drag up to move it away."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下排可叠加，长按独听，再点关闭"
+            "value": "点画中景物听回应，左右移动，向上推远"
           }
         }
       }
@@ -16378,6 +16378,193 @@
           "stringUnit": {
             "state": "translated",
             "value": "从控制中心、锁定屏幕或操作按钮开关离线自然声。"
+          }
+        }
+      }
+    },
+    "field_call": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Call for a reply"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "唤一声"
+          }
+        }
+      }
+    },
+    "field_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收笔"
+          }
+        }
+      }
+    },
+    "field_draw": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画路"
+          }
+        }
+      }
+    },
+    "field_keep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the sounds and paths in the album"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把声音和路径收进留影册"
+          }
+        }
+      }
+    },
+    "field_path_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw from a miniature. Close the line for a loop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从微景起笔，画线往返，画圈环行"
+          }
+        }
+      }
+    },
+    "field_reopen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hear this scene again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重听画里的声景"
+          }
+        }
+      }
+    },
+    "field_reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return all sounds to their starting places"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有声音回到原位"
+          }
+        }
+      }
+    },
+    "field_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept in the album"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收进留影册"
+          }
+        }
+      }
+    },
+    "field_stop_path": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the sound here"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让声音停在这里"
+          }
+        }
+      }
+    },
+    "field_undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo the last move"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销上一次移动"
+          }
+        }
+      }
+    },
+    "field_beads": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a bead for a call on each pass. Tap again to turn it off."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点亮路上的珠子，经过时会响，再点熄灭"
           }
         }
       }

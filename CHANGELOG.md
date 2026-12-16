@@ -2,6 +2,14 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Where the Sound Goes · 给声音画一条路 (Build 360)
+
+- Touch a painted bird, reeds, a water lily, a hearth, a chime or a cave to hear an individual reply. Each voice also has longer variations that emerge during extended listening.
+- Drag a voice across the stereo field or push it towards the horizon. Draw a stroke for a return journey or join its ends to make an orbit. Six independent routes follow the audio clock, with distance, air absorption and early reflections.
+- Tap the seven beads along a route to compose calls and replies. Each crossing sounds a marked bead. Changing a bead leaves the voice in motion.
+- Hand-drawn routes, weather and levels stay with local keepsakes. Save a scene to the album directly, revisit it from its picture, or undo the most recent move. Previous bookmarks and prints still open.
+- The live Metal scene listens to each voice separately. Sustained GPU load can now lower the live render scale within the thermal budget. Offscreen prints retain their original resolution.
+
 ### A Song in the Mist · 雾里鲸歌 (Build 359)
 
 - Rebuilt the five weather voices around distinct attacks, distances, movement and silences. The former white noise position now sings a whale duet under the mist sky. Existing recorded weather selections still open.

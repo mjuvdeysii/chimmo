@@ -51,19 +51,21 @@ struct FieldMix: Equatable, Sendable {
 
 /// A bookmark for the natural layers only. It never restores transport,
 /// timers, the chamber score, microphone state or the wave generator.
-struct FieldBookmark: Codable, Equatable {
+struct FieldBookmark: Codable, Equatable, Sendable {
     let weather: AcousticWashKind
     let level: Double
     let voices: [Double]
+    let map: FieldMap?
 
-    init(_ mix: FieldMix, weather: AcousticWashKind, level: Double) {
+    init(_ mix: FieldMix, weather: AcousticWashKind, level: Double, map: FieldMap? = nil) {
+        self.map = map
         self.weather = weather
         self.level = level
         voices = FieldVoice.allCases.map { mix[$0] }
     }
 
     var mix: FieldMix? {
-        guard (0...1).contains(level), voices.count == FieldVoice.allCases.count,
+        guard map?.valid != false, (0...1).contains(level), voices.count == FieldVoice.allCases.count,
               voices.allSatisfy({ (0...1).contains($0) }) else { return nil }
         var mix = FieldMix()
         for voice in FieldVoice.allCases { mix.set(voice, to: voices[voice.rawValue]) }
@@ -86,30 +88,44 @@ enum FieldRecipe: Int, CaseIterable, Identifiable {
 
     var scene: FieldBookmark {
         var mix = FieldMix()
+        var map = FieldMap()
         let weather: AcousticWashKind
         let level: Double
         switch self {
         case .spring:
+            map[.birds] = FieldPath(drawing: [.init(0.09, 0.62), .init(0.34, 0.26), .init(0.69, 0.18), .init(0.92, 0.40)])
+            map[.birds].toggleBead(2)
+            map[.drops] = FieldPath(at: .init(0.28, 0.88))
             weather = .streamWater
             level = 0.16
             mix.set(.birds, to: 0.72)
             mix.set(.drops, to: 0.21)
         case .pond:
+            map[.insects] = FieldPath(drawing: (0...40).map { i in
+                let phase = Double(i) * Double.pi / 20
+                return SIMD2(0.49 - 0.39 * cos(phase), 0.53 - 0.24 * sin(phase) + 0.12 * cos(2 * phase))
+            })
+            map[.insects].toggleBead(1)
+            map[.insects].toggleBead(5)
             weather = .breezePink
             level = 0
             mix.set(.frogs, to: 0.68)
             mix.set(.insects, to: 0.28)
         case .loggia:
+            map[.bells] = FieldPath(at: .init(0.73, 0.43))
+            map[.drops] = FieldPath(at: .init(0.22, 0.82))
             weather = .rainBrown
             level = 0.23
             mix.set(.bells, to: 0.38)
             mix.set(.drops, to: 0.52)
         case .embers:
+            map[.fire] = FieldPath(at: .init(0.33, 0.93))
+            map[.insects] = FieldPath(drawing: [.init(0.11, 0.44), .init(0.53, 0.11), .init(0.89, 0.27)])
             weather = .mistWhite
             level = 0
             mix.set(.fire, to: 0.78)
             mix.set(.insects, to: 0.20)
         }
-        return FieldBookmark(mix, weather: weather, level: level)
+        return FieldBookmark(mix, weather: weather, level: level, map: map)
     }
 }

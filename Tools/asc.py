@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "点风车，试试重写的细雨、溪流、山风、远雷、海浪与鲸歌。下排六个声源可自由叠加，长按独听。试试声景里的夏夜荷塘，也可以保存自己的组合。\n"
-        "听到喜欢的一句，点合奏，再点谱成一曲。用上方谱线换段，点右上角演出键看乐音飞过五景。轻触画面回到原处，继续写，或用书签留下这一版。\n"
-        "左上角菜单可导出整曲 WAV。欢迎反馈自然声的层次、乐段衔接和设备温度。"
+        "点风车，轻触蓝鸟和风铃。戴上耳机，左右拖动，向上推远。下排点名字可关闭，长按可独听。\n"
+        "点「画路」，从蓝鸟身上画一道弧线，点亮珠子，听鸟飞过时的回应。再给风铃画个圈。关掉面板，轻点湖面看全幅草甸。\n"
+        "在「声景」里把声音和路径收进留影册，换一幅后试试从留影册重听。欢迎反馈耳机方位、远近感和长听温度。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Tap the windmill to hear the new weather sounds and whale calls. Layer the six voices below, hold one to hear it solo or try Summer Pond in Scenes. Save a mix to hear it again.\n"
-        "Tap Mix, then Compose to grow a phrase into five sections. Tap the score to change sections. Use the top right performance button to follow your music across the five landscapes. Tap anywhere to return to your score.\n"
-        "Export the complete piece as a stereo WAV from the top left menu. Tell us how the nature sounds blend and how the transitions feel."
+        "Tap the windmill, then the bluebird and the chime. With headphones on, drag each sound across the sky or upwards into the distance. Tap a name below to turn it off, or hold to solo.\n"
+        "Tap Draw and trace an arc from the bird. Tap a bead for a call each time the bird passes it. Draw a loop for the chime, close the panel and tap the lake for a wide view.\n"
+        "Keep your sounds and paths in the album from Scenes. Try another mix, then reopen your picture. Tell us about stereo position, distance and warmth after a long listen."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
