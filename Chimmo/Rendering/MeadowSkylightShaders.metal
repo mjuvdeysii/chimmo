@@ -20,7 +20,7 @@ struct MeadowUniforms {
 
     // Smooth crossfaded weather weights (summing to 1.0):
     // weatherA: x=rainBrown, y=streamWater, z=breezePink, w=distantThunder
-    // weatherB: x=kilnOvertone(sea), y=mistWhite, z=mieBlink(0..1), w=mouBlink(0..1)
+    // weatherB: x=kilnOvertone(sea), y=mistWhite, z,w reserved
     float4 weatherA;
     float4 weatherB;
 
@@ -332,523 +332,190 @@ static inline CloudSample sampleCloudField(
     return out;
 }
 
-// MARK: - 3D Signed Distance Field Primitives & Operations
+// Soft union of two signed distances.
 
 static inline float smin(float a, float b, float k) {
     float h = max(k - abs(a - b), 0.0) / k;
     return min(a, b) - h * h * k * 0.25;
 }
 
-static inline float smax(float a, float b, float k) {
-    return -smin(-a, -b, k);
-}
+// MARK: - Aeolian strings
 
-static inline float sdSphere(float3 p, float r) {
-    return length(p) - r;
-}
-
-static inline float sdEllipsoid(float3 p, float3 r) {
-    float k0 = length(p / r);
-    float k1 = length(p / (r * r));
-    return k0 * (k0 - 1.0) / max(k1, 1e-5);
-}
-
-static inline float sdCapsule(float3 p, float3 a, float3 b, float ra, float rb) {
-    float3 pa = p - a;
-    float3 ba = b - a;
-    float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
-    return length(pa - ba * h) - mix(ra, rb, h);
-}
-
-static inline float sdCurvedHorn(float3 p, float3 p0, float3 p1, float3 p2, float r0, float r1) {
-    float d = 1e5;
-    float3 prev = p0;
-    float prevR = r0;
-    const int SEGS = 8;
-    for (int i = 1; i <= SEGS; ++i) {
-        float t = float(i) / float(SEGS);
-        float omt = 1.0 - t;
-        float3 cur = omt * omt * p0 + 2.0 * omt * t * p1 + t * t * p2;
-        float curR = mix(r0, r1, pow(t, 0.85));
-        d = min(d, sdCapsule(p, prev, cur, prevR, curR));
-        prev = cur;
-        prevR = curR;
-    }
-    return d;
-}
-
-// MARK: - Sculpted 3D Dehua Porcelain "Mie" (Sheep) & Deep Indigo Kiln-Glaze "Mou" (Cow) SDF
-
-struct DuoHit {
-    float dist;
-    int matID;     // 1=MieWool, 2=MieFace, 3=InnerEar, 4=MieHorn, 5=MouBody, 6=MouMuzzle, 7=MouHorn, 8=MouEar
-    float3 localP;
+// In plan the two soundboards turn towards one another. Their backs face
+// the prevailing wind. Distances here use one common unit for the whole
+// installation, regardless of the camera or the aspect of the print.
+namespace aeolian {
+struct Light {
+    float px, time, energy, night, wet, sun;
 };
+constant float3 gold=float3(1.07,.495,.119);
+constant float3 straw=float3(1.57,1.11,.518);
+constant float3 pearl=float3(1.42,1.45,1.19);
+constant float3 slate=float3(.014,.046,.055);
+constant float3 coal=float3(.017,.009,.008);
 
-static inline DuoHit evalMieSDF(float3 p, float breath) {
-    float3 q = p;
-    q.y -= breath * 0.022;
-    q.x /= (1.0 + breath * 0.011);
-    q.y /= (1.0 - breath * 0.011);
-
-    // A slight inward turn lets each face look toward the other.
-    q.xz = float2(.994*q.x-.109*q.z, .109*q.x+.994*q.z);
-    float3 side = float3(abs(q.x),q.y,q.z);
-
-    // 1. Plump, softly rounded Dehua porcelain cloud-sheep body (round serene dome, NO pointy peak!)
-
-    float core = sdEllipsoid(q - float3(0.,-.045,-.016),float3(.49,.409,.425));
-    float crown = sdSphere(q - float3(0.,.331,.051),.212);
-    float tuft = sdSphere(side - float3(.262,.261,.038),.202);
-    float flank = sdSphere(side - float3(.367,.054,.0),.208);
-    float cheek = sdSphere(side - float3(.343,-.147,.064),.216);
-    float chin = sdSphere(side - float3(.191,-.232,.073),.216);
-    float fringeL = sdEllipsoid(q-float3(-.124,.267,.248),float3(.161,.145,.151));
-    float fringeR = sdEllipsoid(q-float3(.131,.276,.252),float3(.161,.141,.153));
-    float fringe = smin(fringeL,fringeR,.049);
-    float dWool = smin(core,crown,.057);
-    dWool = smin(dWool,tuft,.050);
-    dWool = smin(dWool,flank,.056);
-    dWool = smin(dWool,cheek,.068);
-    dWool = smin(dWool,chin,.086);
-    dWool = smin(dWool,fringe,.057);
-
-    // Soft cushioned base stays strictly anchored to meadow plane p.y = -0.44 while upper body breathes gently
-    dWool = smax(dWool, -(p.y + 0.44), 0.15);
-
-    // 2. Smooth satin porcelain face nestled cleanly into front wool (graceful seamless blend, zero awkward lower bulge!)
-    float dFace = sdEllipsoid(q - float3(0.,-.034,.207),float3(.381,.294,.295));
-    float dBody = smin(dWool,dFace,.039);
-
-    // 3. Cute clearly visible tucked drooping porcelain ears below the golden horns
-    float3 pe = float3(abs(q.x), q.y, q.z) - float3(.522,.107,.159);
-    float csE = 0.85, snE = 0.52;
-    float2 earXY = float2(csE * pe.x - snE * pe.y, snE * pe.x + csE * pe.y);
-    float3 peRot = float3(earXY.x, earXY.y, pe.z);
-    float dEar = sdEllipsoid(peRot, float3(0.165, 0.088, 0.078));
-    float dInnerEar = sdEllipsoid(peRot - float3(0.01, -0.004, 0.050), float3(0.105, 0.050, 0.042));
-    float dEarFinal = smax(dEar, -dInnerEar * .61, .018);
-
-    // 4. Iconic warm honey-gold curved arched horns matching AppIcon-Light.png!
-    float3 ph = float3(abs(q.x), q.y, q.z);
-    // Every capsule centre lies in the Bezier control hull, and its
-    // radius is at most the root radius. Only march the eight segments
-    // if this conservative bound can beat the nearer body or ear.
-    float3 gap = max(0.,max(float3(.224,.252,.171)-ph,ph-float3(.548,.596,.19)));
-    float dHorn = min(dBody,dEarFinal);
-    float reach = max(0.,dHorn)+.07601;
-    if (dot(gap,gap)<=reach*reach) {
-        dHorn = sdCurvedHorn(
-            ph,
-            float3(.224,.365,.171),
-            float3(.485,.596,.185),
-            float3(.548,.252,.190),
-            0.076,
-            0.044
-        );
-    }
-
-    DuoHit hit;
-    hit.dist = dBody;
-    hit.matID = (dFace < dWool + 0.018 && q.z > 0.14 && q.y < 0.23 && q.y > -0.28) ? 2 : 1;
-    hit.localP = q;
-
-    if (dEarFinal < hit.dist) {
-        hit.dist = dEarFinal;
-        hit.matID = (dInnerEar < .024 && peRot.z > 0.0) ? 3 : 1;
-    }
-    if (dHorn < hit.dist) {
-        hit.dist = dHorn;
-        hit.matID = 4;
-    }
-    return hit;
+static inline float line(float d,float width) {
+    return exp2(-meadowSquare(d/width));
+}
+static inline float cover(float d,float px) {
+    return 1.-smoothstep(-.614*px,.627*px,d);
+}
+// A rolled band has a broad satin face, a narrow bevel, and a darker
+// return on the inside. The high and low lobes reflect the sky and the
+// meadow separately. The reflected horizon follows the changing tangent.
+static inline float3 ribbon(float3 scene,float dist,float width,float slope,
+                            float along,bool brass,Light a) {
+    float d=abs(dist)-width;
+    if(d>a.px*1.6) return scene;
+    float z=clamp(dist/width,-1.,1.);
+    float sway=sin(along*6.6+1.57*slope);
+    float vertical=.24+.416*sin(along*4.03+.737*slope);
+    float turn=saturate(.44+.53*sway+.19*slope);
+    // The burnished face curves out of plane. Grazing rays see cold sky
+    // and direct sunlight. Along the heel the return shows reflected turf.
+    float roll=clamp(.683*z+.197*z*z*z+vertical*.287,-.996,.996);
+    float angle=.67*sin(3.91*along+1.17*slope)+.93*slope;
+    float2 ray=float2(sin(angle),cos(angle))*(2.*roll*sqrt(1.-roll*roll));
+    float horizon=ray.y+.136*sway;
+    float daylight=1.-.67*a.night-.193*a.wet;
+    float3 turf=mix(float3(.094,.113,.034),float3(.012,.063,.061),a.night);
+    float3 sky=mix(float3(.627,.855,.963),float3(.096,.264,.429),a.night);
+    float3 env=mix(turf,sky,smoothstep(-.11,.821,horizon));
+    env+=float3(.947,.712,.459)*line(horizon-.143,.163)*(.264+.492*turn)*daylight;
+    float spec=line(ray.x-a.sun*1.4,.393)*line(ray.y-.65,.21);
+    float3 alloy=brass ? float3(.858,.431,.102) : float3(.031,.175,.16);
+    float3 pale=brass ? straw : float3(.623,.819,.72);
+    float3 dark=brass ? float3(.063,.029,.012) : slate*.191;
+    float3 sheen=alloy*(.071+.147*turn+.789*env)+dark*.318;
+    // The slim chamfers catch a thread of white on top and a dark
+    // patinated fold underneath. A narrow groove holds the brass inlay.
+    float cold=line(z+.487-.226*sway,.149);
+    float edge=line(z-.738,.096);
+    float fold=smoothstep(-.89,-.43,z);
+    sheen*=.541+.459*fold;
+    sheen+=pale*(.071+.406*turn)*edge;
+    sheen+=pale*(.012+.089*turn)*cold;
+    sheen+=pearl*daylight*(.618*spec+.261*spec*line(horizon-.64,.073));
+    sheen+=straw*line(z+.759,.098)*(.076+.259*turn);
+    sheen+=pale*.071*line(z-.042-.321*sway,.117);
+    return mix(scene,sheen,cover(d,a.px));
 }
 
-static inline DuoHit evalMouSDF(float3 p, float breath) {
-    float3 q = p;
-    q.y -= breath * 0.018;
-    q.x /= (1.0 + breath * 0.009);
-    q.y /= (1.0 - breath * 0.009);
-
-    q.xz = float2(.994*q.x+.109*q.z, -.109*q.x+.994*q.z);
-
-    // 1. Iconic plump deep slate-indigo kiln-glazed dome body (anchored cleanly on meadow plane p.y = -0.47)
-    float dBody = sdEllipsoid(q - float3(0.0, 0.00, 0.0), float3(0.58, 0.49, 0.50));
-    dBody = smax(dBody, -(p.y + 0.47), 0.16);
-
-    // 2. Sculpted satin ivory-porcelain muzzle pillow
-    float dMuzzle = sdEllipsoid(q - float3(0.0, -0.14, 0.34), float3(.314,.179,.229));
-    float dMerged = smin(dBody, dMuzzle, 0.045);
-
-    // 3. Soft tucked glazed ceramic ears
-    float3 pe = float3(abs(q.x), q.y, q.z) - float3(.552,.159,.053);
-    float csE = 0.89, snE = 0.45;
-    float2 earXY = float2(csE * pe.x - snE * pe.y, snE * pe.x + csE * pe.y);
-    float3 peRot = float3(earXY.x, earXY.y, pe.z);
-    float dEar = sdEllipsoid(peRot, float3(0.155, 0.078, 0.072));
-    float dInnerEar = sdEllipsoid(peRot - float3(0.01, -0.004, 0.048), float3(0.090, 0.040, 0.035));
-    float dEarFinal = smax(dEar, -dInnerEar * .61, .018);
-
-    // 4. Signature upturned slender ivory-porcelain crescent horns
-    float3 ph = float3(abs(q.x), q.y, q.z);
-    // Every capsule centre lies in the Bezier control hull, and its
-    // radius is at most the root radius. Only march the eight segments
-    // if this conservative bound can beat the nearer body or ear.
-    float3 gap = max(0.,max(float3(.24,.41,.04)-ph,ph-float3(.58,.77,.11)));
-    float dHorn = min(dMerged,dEarFinal);
-    float reach = max(0.,dHorn)+.05601;
-    if (dot(gap,gap)<=reach*reach) {
-        dHorn = sdCurvedHorn(
-            ph,
-            float3(0.24, 0.41, 0.04),
-            float3(0.49, 0.50, 0.07),
-            float3(0.58, 0.77, 0.11),
-            0.056,
-            0.017
-        );
-    }
-
-    DuoHit hit;
-    hit.dist = dMerged;
-    hit.matID = (dMuzzle < dBody + 0.014 && q.z > 0.22 && q.y < 0.05) ? 6 : 5;
-    hit.localP = q;
-
-    if (dEarFinal < hit.dist) {
-        hit.dist = dEarFinal;
-        hit.matID = (dInnerEar < .022 && peRot.z > 0.0) ? 3 : 8;
-    }
-    if (dHorn < hit.dist) {
-        hit.dist = dHorn;
-        hit.matID = 7;
-    }
-    return hit;
+static inline float crown(float u,bool brass) {
+    float amp=brass ? .117 : .081;
+    return .931-.242*u+amp*sin(5.963*u+.259);
+}
+static inline float bridge(float u) {
+    return .086+u*(.141+u*(.143+.313*u));
 }
 
-static inline float3 calcMieNormal(float3 p, float breath) {
-    const float h = 0.0022;
-    const float2 k = float2(1.0, -1.0);
-    return normalize(
-        k.xyy * evalMieSDF(p + k.xyy * h, breath).dist +
-        k.yyx * evalMieSDF(p + k.yyx * h, breath).dist +
-        k.yxy * evalMieSDF(p + k.yxy * h, breath).dist +
-        k.xxx * evalMieSDF(p + k.xxx * h, breath).dist
-    );
+// Single-valued curves give the same anchor to each stretched wire and
+// its registration mark. Only the closest wire needs to be shaded.
+static inline float3 pavilion(float3 scene,float2 point,bool brass,Light a) {
+    if(abs(point.x)>.762 || point.y<-.341 || point.y>1.226) return scene;
+    float signX=brass ? 1. : -1.;
+    float height=brass ? 1.032 : .864;
+    float2 p=point*float2(signX,1./height);
+    float px=a.px;
+    float x=p.x,y=p.y;
+    float3 dark=brass ? coal : slate*.41;
+    float3 light=brass ? straw : float3(.58,.932,.791);
+    float2 foot=p-float2(-.244,.026);
+    float ground=length(foot*float2(.395,2.86));
+    if(y<.23) {
+        float cast=x+.198+y*a.sun*.82;
+        float shadow=line(cast,.352)*line(y+.021,.123);
+        float joint=exp2(-meadowSquare(ground/.127));
+        scene*=1.-.647*shadow;
+        scene*=1.-.804*joint;
+        scene+=light*line(x+.114,.29)*line(y,.101)*(.026+.074*a.night)*a.energy;
+    }
+    if(x<-.56 || x>.551 || y<-.079 || y>1.111) return scene;
+    float u=saturate((x+.318)/.742);
+    float top=crown(u,brass);
+    float bottom=bridge(u);
+    float tension=saturate((y-bottom)/max(.031,top-bottom));
+    float tuck=4.*tension*(1.-tension);
+    float energy=a.energy;
+    float power=.18+energy*.82;
+    float sweep=sin(a.time*.823+1.31*signX);
+    float3 filament=brass ? float3(1.51,.8,.238) : float3(.467,.937,.823);
+    float window=cover(abs(x-.034)-.348,px)*cover(max(y-top,bottom-y),px);
+    if(window>.0) {
+        float key=(x+.267)/.055;
+        float number=clamp(round(key),0.,11.);
+        float sounding=line(number-5.5-5.*sweep,1.41);
+        float voice=sounding*power;
+        float tremor=sin(a.time*15.81+number*1.547+signX);
+        float wire=(key-number)*.055-.0058*voice*tremor*tuck;
+        float distance=abs(wire);
+        float quiet=1.-smoothstep(.49,.74,sounding);
+        float weight=brass ? .00275 : .00327;
+        float amplitude=(.68+.146*sin(number*2.08))*(.847+.311*voice);
+        float aa=max(.0034,px);
+        float width=weight+.0013*voice;
+        float glow=.011+.118*voice;
+        float3 tint=mix(filament,pearl,.497*quiet+.271*tuck);
+        float shadow=cover(distance-width-.46*aa,aa);
+        scene=mix(scene,dark,.762*shadow*window);
+        scene=mix(scene,tint,cover(distance-width,aa)*amplitude*window);
+        float arc=.45+.311*sin(2.42*u+a.time*.968);
+        float strike=line(tension-arc,.043)*voice;
+        scene+=filament*(glow+1.541*strike)*line(wire,.023)*window;
+        float pointLight=line(tension-arc,.014)*line(wire,.009)*sounding;
+        scene+=pearl*pointLight*(.23+energy)*window;
+        scene+=light*.078*strike*window;
+    }
+    // The side spar bends into the wind and widens towards its foot.
+    float columnU=saturate((y-.076)/.883);
+    float bend=4.*columnU*(1.-columnU);
+    float spindle=-.318-.093*bend-.039*sin(6.283*columnU);
+    float column=x-spindle;
+    float gauge=.026+.016*(1.-columnU)+.016*line(columnU-.02,.163);
+    if(y<.966 && y>.041) {
+        float coupled=column-.092*bend;
+        scene=mix(scene,dark,cover(abs(coupled)-.006,px)*.78);
+        scene+=straw*(.127+.241*power)*line(coupled-.003,.004);
+        scene=ribbon(scene,-column,gauge,1.48*columnU-.74,columnU,brass,a);
+        float seam=column+gauge*.54;
+        scene+=gold*.079*line(seam,.003);
+    }
+    float along=x-clamp(x,-.318,.424);
+    float slope=(brass ? .941 : .651)*cos(5.963*u+.259)-.326;
+    float rise=.19+u*(.386+1.265*u);
+    float neck=(y-top)*rsqrt(1.+slope*slope);
+    float bowl=(y-bottom)*rsqrt(1.+rise*rise);
+    float waist=.023+.028*(1.-u)+.02*line(u-.074,.201);
+    if(x<-.318 || x>.424) {
+        bowl=copysign(length(float2(along,y-bottom)),bowl);
+        neck=copysign(length(float2(along,y-top)),neck);
+    }
+    scene=ribbon(scene,bowl,waist,atan(rise),u+.41,brass,a);
+    scene=ribbon(scene,neck,.026+.008*(1.-u),atan(slope),u-.091,brass,a);
+    if(x>-.296 && x<.331 && abs(neck)<.037) {
+        float tick=line(abs(fract((x+.267)/.055+.5)-.5),.083);
+        scene+=light*tick*line(neck+.011,.012)*(.346+.142*energy);
+    }
+    // A stone foundation lies flush with the knoll. Most of its front
+    // face is in shade, overgrown in the foreground grass.
+    if(abs(foot.x)<.31 && abs(foot.y)<.104) {
+        float inset=abs(foot.x)+.642*abs(foot.y);
+        float base=max(inset-.237,abs(foot.y)-.026);
+        float3 rock=mix(slate*.368,slate*1.46,smoothstep(-.026,.017,foot.y));
+        rock+=straw*.101*line(foot.y-.014,.005);
+        scene=mix(scene,rock,cover(base,px)*(.219+.599*line(foot.x,.132)));
+        float shoe=max(inset-.179,abs(foot.y-.038)-.021);
+        float3 mount=mix(dark,light,.017+.11*line(foot.y-.056,.014));
+        scene=mix(scene,mount,cover(shoe,px));
+    }
+    float glimmer=line(u-.391-.173*sweep,.067)*line(neck-.009,.042);
+    scene+=straw*glimmer*(.127+.331*energy);
+    // Air catches the reflected sun low in the grass around the soundboard.
+    float veil=line(foot.x,.267)*line(y-.106-.063*x,.117);
+    float3 haze=mix(float3(.847,.671,.364),float3(.071,.241,.296),a.night);
+    return mix(scene,haze,veil*(.072+.052*a.wet));
 }
-
-static inline float3 calcMouNormal(float3 p, float breath) {
-    const float h = 0.0022;
-    const float2 k = float2(1.0, -1.0);
-    return normalize(
-        k.xyy * evalMouSDF(p + k.xyy * h, breath).dist +
-        k.yyx * evalMouSDF(p + k.yyx * h, breath).dist +
-        k.yxy * evalMouSDF(p + k.yxy * h, breath).dist +
-        k.xxx * evalMouSDF(p + k.xxx * h, breath).dist
-    );
-}
-
-static inline float calcMieAO(float3 p, float3 n, float breath) {
-    const float h = 0.065;
-    float d = evalMieSDF(p + n * h, breath).dist;
-    return clamp(1.0 - max(0.0, h - d) * 5.2, 0.45, 1.0);
-}
-
-static inline float calcMouAO(float3 p, float3 n, float breath) {
-    const float h = 0.065;
-    float d = evalMouSDF(p + n * h, breath).dist;
-    return clamp(1.0 - max(0.0, h - d) * 5.2, 0.45, 1.0);
-}
-
-static inline float sdArc2D(float2 p, float r, float halfAngle) {
-    p.x = abs(p.x);
-    float2 sc = float2(sin(halfAngle), cos(halfAngle));
-    return (sc.y * p.x > sc.x * p.y)
-        ? length(p - sc * r)
-        : abs(length(p) - r);
-}
-
-// Unified PBR Ceramic / Dehua Porcelain Shading
-static inline float3 shadePorcelainCharacter(
-    int matID,
-    float3 localP,
-    float3 N,
-    float3 V,
-    float3 L,
-    float ao,
-    float blink,
-    float isNight,
-    float isOled,
-    float wetness,
-    float3 skyZenithLin,
-    float3 skyHorizonLin,
-    float3 celCoreLin,
-    float3 celHaloLin,
-    float3 meadowBounceLin,
-    float lightningPulse
-) {
-    float3 albedo;
-    float roughness = 0.26;
-    float clearcoat = 0.78;
-    float sssAmount = 0.34;
-    float3 sssTint = srgbToLinear(float3(1.0, 0.90, 0.76));
-
-    if (matID == 1) {
-        // Dehua White-Celadon Porcelain Wool ("德化白瓷", creamy ivory porcelain with rich 3D shading, zero clipping)
-        albedo = srgbToLinear(mix(float3(0.925, 0.945, 0.915), float3(0.78, 0.855, 0.835), isNight * 0.45));
-        roughness = 0.30;
-        clearcoat = 0.54;
-        sssAmount = 0.40;
-    } else if (matID == 2) {
-        // Mie Satin Porcelain Face
-        albedo = srgbToLinear(mix(float3(.988,.914,.804),float3(.796,.816,.838), isNight * 0.45));
-        roughness = 0.28;
-        clearcoat = 0.46;
-        sssAmount = 0.36;
-    } else if (matID == 3) {
-        // Translucent Rose-Porcelain Inner Ear
-        albedo = srgbToLinear(mix(float3(0.89, 0.71, 0.67), float3(0.64, 0.51, 0.51), isNight * 0.48));
-        roughness = 0.34;
-        clearcoat = 0.38;
-        sssAmount = 0.45;
-        sssTint = srgbToLinear(float3(1.0, 0.74, 0.68));
-    } else if (matID == 4) {
-        // Mie Warm Honey-Gold Ceramic Horns (AppIcon-Light/Dark warm amber glaze)
-        albedo = srgbToLinear(float3(0.89, 0.61, 0.27));
-        roughness = 0.22;
-        clearcoat = 0.72;
-        sssAmount = 0.24;
-        sssTint = srgbToLinear(float3(1.0, 0.78, 0.42));
-    } else if (matID == 5 || matID == 8) {
-        // Mou Deep Slate-Indigo Kiln-Glaze Ceramic ("青花霁蓝窑变瓷")
-        float zenithGrad = smoothstep(-0.45, 0.48, localP.y);
-        float3 botHex = srgbToLinear(float3(.064,.126,.229));
-        float3 topHex = srgbToLinear(float3(.232,.372,.554));
-        albedo = mix(botHex, topHex, zenithGrad);
-        roughness = 0.24;
-        clearcoat = 0.58;
-        sssAmount = 0.10;
-        sssTint = srgbToLinear(float3(0.55, 0.78, 0.88));
-    } else if (matID == 6) {
-        // Mou Luminous Milk-Porcelain Muzzle
-        albedo = srgbToLinear(mix(float3(.959,.873,.742), float3(.84,.816,.766), isNight * 0.45));
-        roughness = 0.28;
-        clearcoat = 0.44;
-        sssAmount = 0.32;
-    } else {
-        // Mou Slender Ivory-Porcelain Crescent Horns (matID == 7)
-        albedo = srgbToLinear(float3(.964,.952,.89));
-        roughness = 0.22;
-        clearcoat = 0.56;
-        sssAmount = 0.26;
-    }
-
-    // OLED Amber harmonic palette override
-    if (isOled > 0.5) {
-        float lum = dot(albedo, float3(0.2126, 0.7152, 0.0722));
-        float3 warmAmber = srgbToLinear(float3(0.86, 0.58, 0.25));
-        float3 deepAmber = srgbToLinear(float3(0.24, 0.14, 0.06));
-        albedo = mix(deepAmber, warmAmber, clamp(lum * 1.15, 0.0, 1.0));
-        if (matID == 5 || matID == 8) {
-            albedo *= 0.60;
-        }
-    }
-
-    bool isEyePixel = false;
-    bool isMieFace = matID == 2;
-    bool isMouFace = matID == 5 || matID == 6;
-    if ((isMieFace || isMouFace) && localP.z>.19) {
-        float2 pt = localP.xy;
-        float2 anchor = isMieFace ? float2(.153,.013) : float2(.192,.132);
-        float2 ep = float2(abs(pt.x),pt.y)-anchor;
-        float2 cheekPos = isMieFace ? float2(.226,-.070) : float2(.318,.019);
-        float2 cheek = (float2(abs(pt.x),pt.y)-cheekPos)/float2(.080,.044);
-        float blush = exp(-dot(cheek,cheek)*.89) * mix(.77,.45,isNight) * (1.-isOled*.83);
-        float3 rose = isMieFace ? float3(1.,.338,.291) : float3(.71,.238,.185);
-        albedo = mix(albedo,rose,blush);
-        if (blink < .38) {
-            float smile = sdArc2D(float2(ep.x,ep.y+.033),.057,.98);
-            float line = 1.-smoothstep(.009,.021,smile);
-            albedo = mix(albedo,isMieFace?float3(.009,.017,.018):float3(.85,.804,.62),line);
-        } else {
-            float2 pupil = float2(pt.x - sign(pt.x)*anchor.x,pt.y-anchor.y);
-            pupil.y /= max(.38,blink)*1.115;
-            float radius = length(pupil);
-            float iris = 1.-smoothstep(.055,.069,radius);
-            if (radius<.084) {
-                float edge = 1.-smoothstep(.061,.080,radius);
-                if (isMouFace) albedo = mix(albedo,float3(.846,.768,.604),edge*.79);
-                float3 eye = mix(float3(.004,.007,.012),float3(.067,.048,.038),smoothstep(.0,.06,-pupil.y));
-                albedo = mix(albedo,eye,iris);
-                isEyePixel = iris>.66;
-                float catchlight = 1.-smoothstep(.012,.024,length(pupil-float2(-.018,.022)));
-                float reflected = 1.-smoothstep(.002,.012,length(pupil-float2(.021,-.022)));
-                if (catchlight>.012 || reflected>.012) {
-                    float3 inlay = mix(float3(1.05),celCoreLin,isOled);
-                    float3 glass = mix(float3(.009,.018,.026),inlay,max(catchlight,reflected*.46));
-                    return glass;
-                }
-            }
-        }
-        if (isMieFace) {
-            float d = sdArc2D(float2(pt.x,-(pt.y+.046)),.058,.892);
-            float line = 1.-smoothstep(.009,.019,d);
-            albedo = mix(albedo,float3(.031,.041,.048),line);
-        } else if (matID==6) {
-            float2 np = float2(abs(pt.x)-.101,pt.y+.118)/float2(.030,.039);
-            float nostril = 1.-smoothstep(.62,1.16,length(np));
-            albedo = mix(albedo,float3(.073,.047,.044),nostril*.9);
-            float d = sdArc2D(float2(pt.x,-(pt.y+.157)),.064,.85);
-            albedo = mix(albedo,float3(.070,.061,.049),1.-smoothstep(.009,.020,d));
-        }
-    }
-
-    roughness = mix(roughness, roughness * 0.62, wetness * 0.7);
-    clearcoat = clamp(clearcoat + wetness * 0.18, 0.0, 0.92);
-
-    // 1. Energy-Conserving Wrapped Diffuse Key Light from live Sun / Moon
-    float NdotL = dot(N, L);
-    float wrapDiff = clamp((NdotL + 0.40) / 1.40, 0.0, 1.0);
-    float3 keyColor = mix(celCoreLin, celHaloLin, 0.22) * mix(0.84, 0.66, isNight) * (1.0 - isOled * 0.22);
-    keyColor += srgbToLinear(float3(1.0, 0.76, 0.46)) * lightningPulse * 0.40;
-
-    // 2. Warm Porcelain Subsurface Scattering
-    float sssBack = pow(clamp(dot(V, -L) * 0.5 + 0.5, 0.0, 1.0), 2.2) * (1.0 - abs(NdotL)) * 0.52;
-    float sssWrap = smoothstep(-0.45, 0.45, NdotL) * (1.0 - smoothstep(0.05, 0.85, NdotL));
-    float3 sss = sssTint * keyColor * (sssWrap * 0.20 + sssBack * 0.18) * sssAmount;
-
-    // 3. Hemisphere Environment Ambient (Sky overhead + Lush Meadow bounce underneath)
-    float up = N.y * 0.5 + 0.5;
-    float3 skyAmb = mix(skyHorizonLin, skyZenithLin, 0.42);
-    float3 ambient = mix(meadowBounceLin * 0.68, skyAmb * 0.76 + float3(0.035), up) * mix(0.49, 0.38, isNight);
-    if (isOled > 0.5) {
-        ambient = srgbToLinear(float3(0.18, 0.11, 0.04)) * mix(0.28, 0.55, up);
-    }
-
-    // 4. Dual-Lobe Ceramic Clearcoat Specular + Schlick Fresnel Sky Reflection
-    float3 H = normalize(L + V);
-    float NdotV = clamp(dot(N, V), 0.001, 1.0);
-    float NdotH = clamp(dot(N, H), 0.0, 1.0);
-
-    float fresnel = 0.045 + 0.955 * pow(1.0 - NdotV, 4.2);
-    float specBroad = pow(NdotH, mix(14.0, 48.0, 1.0 - roughness)) * (0.12 + clearcoat * 0.10);
-    float specSharp = pow(NdotH, mix(68.0, 190.0, clamp(clearcoat, 0.0, 1.0))) * (0.17 * clearcoat);
-
-    float3 Lsky = normalize(float3(-0.48, 0.72, 0.50));
-    float3 Hsky = normalize(Lsky + V);
-    float skyGlaze = pow(clamp(dot(N, Hsky), 0.0, 1.0), 28.0) * clearcoat * mix(0.09, 0.09, isNight);
-
-    float3 R = reflect(-V, N);
-    float3 envRefl = mix(meadowBounceLin * 0.45, mix(skyHorizonLin, celCoreLin, 0.35), smoothstep(-0.15, 0.65, R.y));
-    if (isOled > 0.5) {
-        envRefl = srgbToLinear(float3(0.82, 0.52, 0.18)) * smoothstep(0.0, 0.75, R.y) * 0.38;
-    }
-
-    float3 specColor = keyColor * (specBroad + specSharp) + mix(skyZenithLin, float3(1.0), 0.55) * skyGlaze * (1.0 - isOled * 0.65);
-    if (isEyePixel) specColor *= .05;
-
-    // 5. Delicate Back-Rim Light
-    float rim = pow(1.0 - NdotV, 3.0) * smoothstep(-0.35, 0.65, dot(N, normalize(float3(L.x, 0.65, -0.35))));
-    float3 rimLight = mix(celCoreLin, skyHorizonLin, 0.30) * rim * mix(0.18, 0.28, isNight) * (1.0 - isOled * 0.45);
-
-    float3 col = albedo * (ambient * ao + keyColor * wrapDiff * mix(0.76, 1.0, ao))
-               + sss * ao
-               + specColor * mix(0.68, 1.0, ao)
-               + envRefl * fresnel * clearcoat * mix(0.19, 0.26, isNight) * ao
-               + rimLight;
-
-    // Gentle soft-shoulder porcelain highlight compression preventing clipped flat white without muddying ivory tones
-    col = max(col, float3(0.0));
-    col = col / (1.0 + col * 0.08);
-    return col;
-}
-
-// Raymarch Mie or Mou inside tight bounding box with silky sub-pixel silhouette AA
-static inline float4 raymarchCharacter(
-    bool isMie,
-    float2 screenUV,
-    float2 charAnchorUV,
-    float unitV,
-    float aspect,
-    float breath,
-    float blink,
-    float2 celestialUV,
-    float isNight,
-    float isOled,
-    float wetness,
-    float3 skyZenithLin,
-    float3 skyHorizonLin,
-    float3 celCoreLin,
-    float3 celHaloLin,
-    float3 meadowBounceLin,
-    float lightningPulse
-) {
-    float2 dIso = (screenUV - charAnchorUV) * float2(aspect, 1.0);
-    float2 localXY = float2(dIso.x, -dIso.y) / max(unitV * 0.92, 1e-4);
-
-    float pixel = clamp(fwidth(screenUV.y) * 1.34 / max(unitV,.01),.002,.063);
-    float maxRadius = isMie ? .756 : .808;
-    if (abs(localXY.x) > maxRadius || localXY.y < -0.68 || localXY.y > (isMie ? 0.78 : 0.98)) {
-        return float4(0.0);
-    }
-
-    float3 ro = float3(localXY.x * 0.88, localXY.y * 0.88 + 0.08, 3.2);
-    float3 rd = normalize(float3(localXY.x * 0.12, localXY.y * 0.12 - 0.05, -1.0));
-
-    // Analytical bounding-sphere reject before raymarching (zero wasted march steps outside silhouette sphere)
-    float bSph = dot(ro, rd);
-    float cSph = dot(ro, ro) - (isMie ? 0.92 : 1.04);
-    float discSph = bSph * bSph - cSph;
-    if (discSph < 0.0) return float4(0.0);
-    float sqrtDisc = sqrt(discSph);
-
-    float t = max(1.65, -bSph - sqrtDisc);
-    float tMax = min(4.65, -bSph + sqrtDisc);
-    float hitT = -1.0;
-    float nearest = pixel*.78;
-    int hitMat = 0;
-    float3 hitLocalP = float3(0.0);
-
-    for (int i = 0; i < 30; ++i) {
-        float3 p = ro + rd * t;
-        DuoHit h = isMie ? evalMieSDF(p, breath) : evalMouSDF(p, breath);
-        if (h.dist < nearest) {
-            nearest = h.dist;
-            hitT = t;
-            hitMat = h.matID;
-            hitLocalP = h.localP;
-        }
-        if (h.dist < .00135) break;
-        t += h.dist * 0.95;
-        if (t > tMax) break;
-    }
-
-    if (hitT < 0.0) {
-        return float4(0.0);
-    }
-
-    float3 hitP = ro + rd * hitT;
-    float3 N = isMie ? calcMieNormal(hitP, breath) : calcMouNormal(hitP, breath);
-    float ao = isMie ? calcMieAO(hitP, N, breath) : calcMouAO(hitP, N, breath);
-
-    float2 celOff = (celestialUV - charAnchorUV) * float2(aspect, 1.0);
-    float3 L = normalize(float3(
-        clamp(celOff.x * 1.45, -0.85, 0.85),
-        clamp(-celOff.y * 1.25 + 0.35, 0.25, 0.95),
-        0.72
-    ));
-
-    float3 shaded = shadePorcelainCharacter(
-        hitMat, hitLocalP, N, -rd, L, ao, blink,
-        isNight, isOled, wetness,
-        skyZenithLin, skyHorizonLin, celCoreLin, celHaloLin, meadowBounceLin, lightningPulse
-    );
-
-    // For grazing rays fade the closest approach over one pixel. A direct
-    // intersection estimates the distance inside the edge from its normal.
-    float facing = saturate(dot(N,-rd));
-    float signedEdge = nearest<.00135 ? -.205*facing*facing : nearest;
-    float alpha = 1.-smoothstep(-.53*pixel,.69*pixel,signedEdge);
-    return float4(shaded, alpha);
-}
+} // namespace aeolian
 
 // MARK: - Organic Alpine Brook Center & Half-Width Helper (Shared by Brook Water & Bankside Grass)
 
@@ -1060,7 +727,7 @@ static inline float3 orchard(float3 col, float2 uv, float aspect, float px, floa
     return col;
 }
 
-// MARK: - Meadow, bay and porcelain figures
+// MARK: - Meadow, bay and wind harps
 
 fragment float4 meadowSkylightFragment(
     MeadowVertexOut in [[stage_in]],
@@ -1085,8 +752,6 @@ fragment float4 meadowSkylightFragment(
     float wThunder = u.weatherA.w;
     float wSea     = u.weatherB.x;
     float wMist    = u.weatherB.y;
-    float mieBlink = u.weatherB.z;
-    float mouBlink = u.weatherB.w;
 
     float wetness = clamp(wRain + wThunder * 0.9, 0.0, 1.0);
 
@@ -1553,21 +1218,15 @@ fragment float4 meadowSkylightFragment(
     float direct = .0;
     float waterCover = .0;
 
-    // Keep both figures in frame in the portrait print and square cover.
-    float duoUnitV = min(.209*aspect, .174) * (compact > .5 ? 1.10 : 1.0);
-    float duoAnchorU = mix(0.62, 0.698, smoothstep(0.55, 1.38, aspect));
-    float sepIso = duoUnitV * 1.095;
-    float mieU = duoAnchorU - (sepIso * 0.52) / aspect;
-    float mouU = duoAnchorU + (sepIso * 0.48) / aspect;
-    // Character seating directly on the knoll crest + exact analytical raymarched belly-bottom coordinates
-    float mieGroundV = foreMeadowV(mieU) + duoUnitV * .425;
-    float mouGroundV = foreMeadowV(mouU) + duoUnitV * .43;
-    float2 mieCenterUV = float2(mieU, mieGroundV - duoUnitV * 0.305);
-    float2 mouCenterUV = float2(mouU, mouGroundV - duoUnitV * 0.340);
-    // Exact screen-space UV y of Mie (p.y = -0.44) & Mou (p.y = -0.47) bottom rims -> zero floating gap!
-    float mieBottomV = mieCenterUV.y + duoUnitV * 0.246;
-    float mouBottomV = mouCenterUV.y + duoUnitV * 0.278;
-
+    // Keep both harps in frame in the portrait print and square cover.
+    float harpUnitV = min(.209*aspect, .174) * (compact > .5 ? 1.10 : 1.0);
+    float harpCenter = mix(0.62, 0.698, smoothstep(0.55, 1.38, aspect));
+    float sepIso = harpUnitV * 1.095;
+    float trebleU = harpCenter - (sepIso * 0.52) / aspect;
+    float bassU = harpCenter + (sepIso * 0.48) / aspect;
+    // Seat each sill directly on its local gradient, including square prints.
+    float trebleBase = foreMeadowV(trebleU) + harpUnitV * .366;
+    float bassBase = foreMeadowV(bassU) + harpUnitV * .368;
     if (foreMask > 0.001) {
         float localY = max(0.0, uv.y - foreV);
 
@@ -1661,7 +1320,7 @@ fragment float4 meadowSkylightFragment(
         float dy = uv.y-foreV;
         float x = uv.x * aspect;
         if (dy<.067) {
-            float skirt = saturate((abs(uv.x-duoAnchorU)*aspect/duoUnitV-1.07)*2.4);
+            float skirt = saturate((abs(uv.x-harpCenter)*aspect/harpUnitV-1.07)*2.4);
             for (int i=0; i<3; ++i) {
                 float fi = float(i);
                 float freq = 108.-fi*28.;
@@ -1695,80 +1354,40 @@ fragment float4 meadowSkylightFragment(
 
     // Breathing light behind the pair during playback.
     if (isPlaying > 0.01) {
-        float2 duoCenterUV = float2((mieU + mouU) * 0.5, min(mieBottomV, mouBottomV) - duoUnitV * 0.36);
-        float duoD = length((uv - duoCenterUV) * float2(aspect, 1.0));
+        float2 resonanceUV = float2((trebleU + bassU) * 0.5, min(trebleBase, bassBase) - harpUnitV * 0.36);
+        float radiusFromCenter = length((uv - resonanceUV) * float2(aspect, 1.0));
         float breathWave = 0.88 + 0.12 * sin(t * 1.35);
-        float auraGlow = exp(-meadowSquare(duoD / (duoUnitV * (1.35 + audio * 0.26) * breathWave))) * mix(.062,.048,isNight) * isPlaying;
+        float auraGlow = exp(-meadowSquare(radiusFromCenter / (harpUnitV * (1.35 + audio * 0.26) * breathWave))) * mix(.062,.048,isNight) * isPlaying;
         float3 warmBreathCol = mix(celHaloLin, celCoreLin, 0.52);
         col += warmBreathCol * auraGlow * (1.0 - isOled * 0.45);
 
         if (compact < 0.5) {
             for (int ri = 0; ri < 2; ++ri) {
                 float prog = fract(t * 0.24 + float(ri) * 0.5);
-                float rad = duoUnitV * (0.72 + prog * (0.92 + audio * 0.22));
-                // Broad gossamer Gaussian feathering (0.095*duoUnitV) -> soft dissolving breath mist instead of thin wireframe arc!
-                float ringMask = exp(-meadowSquare((duoD - rad) / (duoUnitV * 0.095)));
-                float upperArc = smoothstep(0.08, -0.08, uv.y - duoCenterUV.y);
+                float rad = harpUnitV * (0.72 + prog * (0.92 + audio * 0.22));
+                // Broad gossamer Gaussian feathering (0.095*harpUnitV) -> soft dissolving breath mist instead of thin wireframe arc!
+                float ringMask = exp(-meadowSquare((radiusFromCenter - rad) / (harpUnitV * 0.095)));
+                float upperArc = smoothstep(0.08, -0.08, uv.y - resonanceUV.y);
                 float fade = sin(prog * 3.14159265) * (1.0 - prog * 0.58) * isPlaying;
                 col += warmBreathCol * ringMask * upperArc * fade * mix(0.068, 0.052, isNight) * (1.0 - isOled * 0.40);
             }
         }
     }
 
-    if (uv.y>foreV-.05 && uv.y<foreV+.14) {
-        // Shadows are applied after the individual blades so the ground stays in contact.
-        // (a) Tight dark belly-contact AO crease directly hugging their true visual bottom rims
-        float2 aoMie = float2((uv.x - mieU) * aspect / (duoUnitV * 0.47), (uv.y - (mieBottomV - duoUnitV * 0.026)) / (duoUnitV * 0.087));
-        float2 aoMou = float2((uv.x - mouU) * aspect / (duoUnitV * 0.48), (uv.y - (mouBottomV - duoUnitV * 0.004)) / (duoUnitV * 0.068));
-        float contactAO = max(exp(-dot(aoMie, aoMie) * 1.55), exp(-dot(aoMou, aoMou) * 1.55));
-
-        // (b) Softer wider cast meadow shadow shifted subtly opposite the live sun
-        float castShiftX = clamp(-(celUV.x - duoAnchorU) * duoUnitV * 0.22, -0.025, 0.025);
-        float2 castMie = float2((uv.x - (mieU + castShiftX)) * aspect / (duoUnitV * 0.56), (uv.y - (mieBottomV + duoUnitV * 0.022)) / (duoUnitV * 0.115));
-        float2 castMou = float2((uv.x - (mouU + castShiftX)) * aspect / (duoUnitV * 0.62), (uv.y - (mouBottomV + duoUnitV * 0.024)) / (duoUnitV * 0.125));
-        float castShadow = max(exp(-dot(castMie, castMie) * 1.35), exp(-dot(castMou, castMou) * 1.35));
-
-        float combinedShadow = clamp(
-            contactAO * mix(.72, .75, isNight) + castShadow * mix(.41, .45, isNight) * (1.0 - contactAO * 0.55),
-            0.0, 0.78
-        );
-        col *= 1.-combinedShadow;
+    // The concert and the older print camera share the same instrument.
+    if (abs(uv.x-harpCenter)*aspect<1.32*harpUnitV) {
+        bool brass=uv.x<harpCenter;
+        float2 root=brass ? float2(trebleU,trebleBase) : float2(bassU,bassBase);
+        float2 p=(uv-root)*float2(aspect,-1.)/harpUnitV;
+        aeolian::Light light={pxY/harpUnitV,t,audio,isNight,wetness,celUV.x-harpCenter};
+        col=aeolian::pavilion(col,p,brass,light);
     }
 
-    // =========================================================================
-    // 8. Mie and Mou
-    // =========================================================================
-    float mieBreath = isPlaying * sin(t * 2.05) + (1.0 - isPlaying) * sin(t * 0.85) * 0.25;
-    float mouBreath = isPlaying * sin(t * 1.58 + 1.15) + (1.0 - isPlaying) * sin(t * 0.70 + 1.1) * 0.25;
-
-    float3 meadowBounce = mix(foreMdwLin, midRimLin, 0.38);
-    // Preserve calibrated daytime porcelain exposure; kiss Mie & Mou's sunlit rim with peach-rose alpenglow at Golden Hour!
-    float3 duoSkyZenith = mix(skyZenithLin, srgbToLinear(float3(0.28, 0.56, 0.70)), 0.14 * dayClarity);
-    float3 duoHalo = mix(celHaloLin, srgbToLinear(float3(1.0, 0.72, 0.50)), duskGold * 0.36);
-
-    float4 mouRGBA = raymarchCharacter(
-        false, uv, mouCenterUV, duoUnitV * 1.05, aspect,
-        mouBreath, mouBlink, celUV, isNight, isOled, wetness,
-        duoSkyZenith, skyHorizLin, celCoreLin, duoHalo, meadowBounce, lightningPulse
-    );
-    if (mouRGBA.a > 0.001) {
-        col = mix(col, mouRGBA.rgb, mouRGBA.a);
-    }
-
-    float4 mieRGBA = raymarchCharacter(
-        true, uv, mieCenterUV, duoUnitV * 0.96, aspect,
-        mieBreath, mieBlink, celUV, isNight, isOled, wetness,
-        duoSkyZenith, skyHorizLin, celCoreLin, duoHalo, meadowBounce, lightningPulse
-    );
-    if (mieRGBA.a > 0.001) {
-        col = mix(col, mieRGBA.rgb, mieRGBA.a);
-    }
-
-    // A few tips cross the contact line, leaving both faces undisturbed.
-    float nearSeat = abs((uv.x-duoAnchorU)*aspect)/duoUnitV;
-    if (compact<.5 && nearSeat<1.24 && abs(uv.y-mieBottomV)<duoUnitV*.30) {
-        float base = mix(mieBottomV,mouBottomV,smoothstep(mieU,mouU,uv.x));
-        float h = (uv.y-base) / duoUnitV;
+    // A few grass tips cross the contact line.
+    float nearSeat = abs((uv.x-harpCenter)*aspect)/harpUnitV;
+    if (compact<.5 && nearSeat<1.24 && abs(uv.y-trebleBase)<harpUnitV*.30) {
+        float base = mix(trebleBase,bassBase,smoothstep(trebleU,bassU,uv.x));
+        float h = (uv.y-base) / harpUnitV;
         float q = (uv.x*aspect + (uv.y-base)*(.38+.48*gustLocal))*158.;
         float2 seed = hash22(float2(floor(q),38.));
         float f = (.078+.024*seed.x-h) / (.089+.136*seed.y);
@@ -1780,7 +1399,7 @@ fragment float4 meadowSkylightFragment(
         col = mix(col,leaf,.87*cover);
     }
 
-    // 9. Blades at the very front catch a trace of light beside the duo.
+    // 9. Blades at the very front catch a trace of light beside the installation.
     // =========================================================================
     if (compact<.5 && uv.y>.76 && waterCover<.999) {
         float side = smoothstep(.22,.53,abs(uv.x-.49));
@@ -1819,10 +1438,10 @@ fragment float4 meadowSkylightFragment(
         float rib2 = exp(-meadowSquare((uv.y - (0.67 + 0.020 * cos(uv.x * 4.4 - t * 0.15))) / 0.082)) * fn2;
         float rib3 = exp(-meadowSquare((uv.y - (0.85 + 0.016 * sin(uv.x * 6.0 + t * 0.22))) / 0.072)) * fn1;
 
-        float duoClear = 1.0 - 0.65 * exp(-meadowSquare((uv.x - duoAnchorU) * aspect / (duoUnitV * 1.55))
-                                          -meadowSquare((uv.y - (mieGroundV - duoUnitV * 0.35)) / (duoUnitV * 1.05)));
-        float mistAlpha = smoothstep(.34,.40,uv.y) * (rib1 * 0.50 + rib2 * 0.42 + rib3 * 0.26 * duoClear) * wMist * mix(0.76, 0.52, isNight);
-        // Warm horizon-kissed porcelain mist (absorbs golden dusk glow beautifully!)
+        float harpClear = 1.0 - 0.65 * exp(-meadowSquare((uv.x - harpCenter) * aspect / (harpUnitV * 1.55))
+                                          -meadowSquare((uv.y - (trebleBase - harpUnitV * 0.35)) / (harpUnitV * 1.05)));
+        float mistAlpha = smoothstep(.34,.40,uv.y) * (rib1 * 0.50 + rib2 * 0.42 + rib3 * 0.26 * harpClear) * wMist * mix(0.76, 0.52, isNight);
+        // Warm mist carries the last light of the valley.
         float duskWarmth = smoothstep(0.65, 0.96, p) * (1.0 - isNight);
         float3 duskGlow = srgbToLinear(float3(0.96, 0.76, 0.56));
         float3 mistTint = mix(valleyMistLin, mix(celHaloLin, celCoreLin, 0.45), 0.28 + duskWarmth * 0.22);
@@ -1891,10 +1510,10 @@ fragment float4 meadowSkylightFragment(
                 float thickness = 0.0042 + 0.0058 * env;
                 float ribbon = exp(-meadowSquare(dv / thickness)) * env;
                 float halo = exp(-meadowSquare(dv / (thickness * 3.2))) * env * 0.22;
-                float duoYield = 1.0 - 0.85 * exp(-meadowSquare((uv.x - duoAnchorU) * aspect / (duoUnitV * 1.65))
-                                                  -meadowSquare((uv.y - (mieBottomV - duoUnitV * 0.30)) / (duoUnitV * 0.98)));
+                float harpYield = 1.0 - 0.85 * exp(-meadowSquare((uv.x - harpCenter) * aspect / (harpUnitV * 1.65))
+                                                  -meadowSquare((uv.y - (trebleBase - harpUnitV * 0.30)) / (harpUnitV * 0.98)));
                 float3 windCol = mix(celCoreLin, skyHorizLin, 0.34);
-                col += windCol * (ribbon * 0.095 + halo * 0.048) * duoYield * wBreeze * mix(1.0, 0.54, isNight) * (1.0 - isOled * 0.68) * oledZenithGate;
+                col += windCol * (ribbon * 0.095 + halo * 0.048) * harpYield * wBreeze * mix(1.0, 0.54, isNight) * (1.0 - isOled * 0.68) * oledZenithGate;
             }
         }
     }

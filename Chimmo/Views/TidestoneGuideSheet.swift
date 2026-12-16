@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Interactive Open-Vellum Editorial Monograph: `咩哞手记 · 天光与静听`
-/// Introduces Mie & Mou's 3-Stage Prairie Skylight time perception (`初晴 -> 云漫 -> 暮合`),
+/// Interactive Open-Vellum Editorial Monograph: `野序手记 · 天光与静听`
+/// Introduces Fieldscore's 3-Stage Prairie Skylight time perception (`初晴 -> 云漫 -> 暮合`),
 /// Calm Technology peripheral philosophy, Four Design Pillars, and Widget / Full-Screen usage.
 public struct TidestoneGuideSheet: View {
     @ObservedObject public var vm: ResonanceViewModel
@@ -37,7 +37,7 @@ public struct TidestoneGuideSheet: View {
                     .padding(.bottom, 38)
                 }
             }
-            .navigationTitle(String(localized: "ts_guide_nav_title", defaultValue: "咩哞手记 · 天光与静听"))
+            .navigationTitle(String(localized: "ts_guide_nav_title", defaultValue: "野序手记 · 天光与静听"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -55,7 +55,7 @@ public struct TidestoneGuideSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 9) {
                 TidestoneBrandCrestView(isNight: palette.isNight, size: 26)
-                Text("CALM TECHNOLOGY · MIE & MOU")
+                Text("CALM TECHNOLOGY · FIELDSCORE")
                     .font(ChimmoTypography.controlFixed(size: 11, weight: .bold))
                     .tracking(1.4)
                     .foregroundStyle(seaAccent)
@@ -163,7 +163,7 @@ public struct TidestoneGuideSheet: View {
                 usageRow(
                     symbol: .soundLibrary,
                     title: String(localized: "ts_guide_surf_widget_t", defaultValue: "桌面与待机交互小组件（Widget）"),
-                    body: String(localized: "ts_guide_surf_widget_b", defaultValue: "长按主屏幕，选择添加小组件，搜索「咩哞」。选好尺寸后，就能在主屏幕开启专注、切换番茄节律，或在细雨、溪流、山风、远雷、海浪和鲸歌之间切换。"),
+                    body: String(localized: "ts_guide_surf_widget_b", defaultValue: "长按主屏幕，选择添加小组件，搜索「野序」。选好尺寸后，就能在主屏幕开启专注、切换番茄节律，或在细雨、溪流、山风、远雷、海浪和鲸歌之间切换。"),
                     tint: palette.harmonyWash
                 )
 

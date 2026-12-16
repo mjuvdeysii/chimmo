@@ -455,7 +455,6 @@ static inline float3 loomHillside(float2 uv,float2 metric,float px,float3 col,co
     float x = (uv.x-alignX)*metric.x;
     float2 seat = float2(alignX,hillside(alignX)+unit*.125/metric.y);
     float height = (uv.y-seat.y)*metric.y;
-    float2 anchor = float2(unit*.621/metric.x,0.);
     float ink = smoothstep(.0,.27,v);
     v = mix(height+.015,v,smoothstep(unit,unit*2.1,abs(x)));
     float3 midnight = float3(.017,.057,.092);
@@ -470,20 +469,11 @@ static inline float3 loomHillside(float2 uv,float2 metric,float px,float3 col,co
         col = mix(col,ground,smoothstep(edge-px,edge+px,v));
     }
     if (abs(height)<unit*1.2 && abs(x)<unit*1.78) {
-        for (int j=0;j<2;++j) {
-            bool mie = j==1;
-            float scale = mie?.968:1.03;
-            float2 center = seat + (mie?-anchor:anchor);
-            center.y -= (mie?.246:.278)*unit*scale/metric.y;
-            float2 light = float2(.412+f.light.x*.24,.367);
-            float4 figure = raymarchCharacter(
-                mie,uv,center,unit*scale/metric.y,metric.x/metric.y,
-                sin(t*(mie?1.78:1.59))*.61+f.light.z*.38,mie?f.blink.x:f.blink.y,
-                light,.26,.0,.0,float3(.081,.19,.34),float3(.73,.634,.51),
-                float3(.928,.851,.745),float3(.75,.634,.48),grass*.43,0.);
-            float3 porcelain = linearToSrgb(filmicToneMap(figure.rgb));
-            col = mix(col,porcelain,figure.a);
-        }
+        bool brass=x<0.;
+        float2 p=float2(x/unit+(brass ? .621 : -.621),-height/unit);
+        aeolian::Light light={px/unit,t,saturate(f.energy+.4*f.light.z),.26,.0,.412+f.light.x*.24-alignX};
+        float3 cast=aeolian::pavilion(srgbToLinear(col),p,brass,light);
+        col=linearToSrgb(cast);
     }
     // Several depths of narrow stems, little brass seed heads and fireflies.
     if (v>-.15 && v<.33) {

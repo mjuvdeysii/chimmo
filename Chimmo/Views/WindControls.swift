@@ -195,6 +195,10 @@ struct WindWeather: View {
 
     private var scenes: some View {
         Menu {
+            ForEach(WildScene.allCases) { recipe in
+                Button(recipe.title) { choose(recipe.scene) }
+            }
+            Divider()
             ForEach(FieldRecipe.allCases) { recipe in
                 Button(recipe.title) { choose(recipe.scene) }
             }
@@ -237,47 +241,53 @@ struct WindWeather: View {
         }
     }
 
-    private var field: some View {
+    private func select(_ sound: FieldSound, solo: Bool = false) {
+        if let voice = vm.chooseField(sound, solo: solo) { stem = 3 + voice.rawValue }
+    }
+
+    private func sounds(_ sounds: [FieldSound]) -> some View {
         HStack(spacing: 0) {
-            ForEach(FieldVoice.allCases) { voice in
-                let level = vm.fieldMix[voice]
+            ForEach(sounds) { sound in
+                let lane = vm.fieldMix.lane(sound)
+                let level = lane.map { vm.fieldMix[$0] } ?? 0
                 let on = level > 0 && vm.isResonancePlaying
+                let full = lane == nil && vm.isResonancePlaying && vm.fieldMix.active.count == 6
                 Button {
-                    stem = 3 + voice.rawValue
-                    vm.toggleField(voice)
+                    select(sound)
                 } label: {
                     VStack(spacing: 3) {
-                        Text(voice.title).font(.system(size: 13, weight: on ? .semibold : .regular, design: .serif)).lineLimit(1).minimumScaleFactor(0.66)
+                        Text(sound.title)
+                            .font(.system(size: 13, weight: on ? .semibold : .regular, design: .serif))
+                            .lineLimit(1).minimumScaleFactor(0.66)
                         Capsule().fill(honey).frame(width: 28 * level, height: 1.5).opacity(on ? 1 : 0)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
-                    .foregroundStyle(on ? honey : .white.opacity(0.88))
+                    .foregroundStyle(on ? honey : .white.opacity(full ? 0.44 : 0.88))
                     .shadow(color: on ? honey.opacity(0.74) : .clear, radius: 7)
                     .contentShape(Rectangle())
                 }
                 .contextMenu {
-                    Button {
-                        stem = 3 + voice.rawValue
-                        vm.toggleField(voice, solo: true)
-                    } label: {
+                    Button { select(sound, solo: true) } label: {
                         Label(String(localized: "field_solo", defaultValue: "只听这一种"), systemImage: "ear")
                     }
-                    Button {
-                        stem = 3 + voice.rawValue
-                        vm.callField(voice)
-                    } label: {
-                        Label(String(localized: "field_call", defaultValue: "唤一声"), systemImage: voice.icon)
-                    }
-                    if vm.fieldMap[voice].travels {
-                        Button { session.settleField(voice) } label: {
-                            Label(String(localized: "field_stop_path", defaultValue: "让声音停在这里"), systemImage: "mappin")
+                    if let lane {
+                        Button {
+                            stem = 3 + lane.rawValue
+                            vm.callField(lane)
+                        } label: {
+                            Label(String(localized: "field_call", defaultValue: "唤一声"), systemImage: sound.icon)
+                        }
+                        if vm.fieldMap[lane].travels {
+                            Button { session.settleField(lane) } label: {
+                                Label(String(localized: "field_stop_path", defaultValue: "让声音停在这里"), systemImage: "mappin")
+                            }
+                        }
+                        Button { stem = 3 + lane.rawValue } label: {
+                            Label(String(localized: "field_level", defaultValue: "调节音量"), systemImage: "slider.horizontal.3")
                         }
                     }
-                    Button { stem = 3 + voice.rawValue } label: {
-                        Label(String(localized: "field_level", defaultValue: "调节音量"), systemImage: "slider.horizontal.3")
-                    }
                 }
-                .accessibilityLabel(voice.title)
+                .accessibilityLabel(sound.title)
                 .accessibilityValue(on ? level.formatted(.percent.precision(.fractionLength(0))) : "")
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
@@ -315,58 +325,72 @@ struct WindWeather: View {
         }
     }
 
-    var body: some View {
-        let layout = wide ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 3))
-        layout {
-            VStack(spacing: 1) {
-                weather
-                field
-                if !wide || saved {
-                    Text(saved ? String(localized: "field_saved", defaultValue: "已收进留影册")
-                         : session.paintingPath
-                            ? String(localized: "field_path_hint", defaultValue: "从微景起笔，画线往返，画圈环行")
-                            : pathHint)
-                        .font(.system(size: 11)).foregroundStyle(.white.opacity(0.76))
-                        .lineLimit(1).minimumScaleFactor(0.75)
+    private var adjustment: some View {
+        HStack(spacing: 7) {
+            Menu {
+                Button(String(localized: "wind_music", defaultValue: "乐曲")) { stem = 0 }
+                Button(vm.washKind.title) { stem = 1 }
+                ForEach(vm.fieldMix.active) { voice in
+                    Button(vm.fieldMix.sound(voice).title) { stem = 3 + voice.rawValue }
                 }
+                Button(String(localized: "wind_wave", defaultValue: "柔和声波")) { stem = 2 }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(stemName).lineLimit(1).minimumScaleFactor(0.62)
+                    Image(systemName: "chevron.down").font(.system(size: 9))
+                }
+                .frame(minWidth: 44, minHeight: 44)
             }
-            .frame(minWidth: 249)
-            HStack(spacing: 7) {
-                Menu {
-                    Button(String(localized: "wind_music", defaultValue: "乐曲")) { stem = 0 }
-                    Button(vm.washKind.title) { stem = 1 }
-                    ForEach(vm.fieldMix.active) { voice in
-                        Button(voice.title) { stem = 3 + voice.rawValue }
-                    }
-                    Button(String(localized: "wind_wave", defaultValue: "柔和声波")) { stem = 2 }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(stemName).lineLimit(1).minimumScaleFactor(0.62)
-                        Image(systemName: "chevron.down").font(.system(size: 9))
-                    }
-                    .frame(minWidth: 44, minHeight: 44)
-                }
-                Button(action: toggle) {
-                    Image(systemName: level > 0.02 ? "speaker.wave.2.fill" : "speaker.slash")
-                        .frame(width: 38, height: 44)
-                }
+            Button(action: toggle) {
+                Image(systemName: level > 0.02 ? "speaker.wave.2.fill" : "speaker.slash")
+                    .frame(width: 38, height: 44)
+            }
+            .accessibilityLabel(stemName)
+            .accessibilityAddTraits(level > 0.02 ? .isSelected : [])
+            Slider(value: Binding(get: { level }, set: adjust), in: 0...1)
                 .accessibilityLabel(stemName)
-                .accessibilityAddTraits(level > 0.02 ? .isSelected : [])
-                Slider(value: Binding(get: { level }, set: adjust), in: 0...1)
-                    .accessibilityLabel(stemName)
-                if stem == 2 {
-                    Button(action: vm.cycleWaveMood) {
-                        Text(vm.selectedBand.shortActionLabel).lineLimit(1).minimumScaleFactor(0.64)
-                            .frame(minWidth: 40, minHeight: 44)
-                    }
-                    Button(action: hum) { Image(systemName: "mic").frame(width: 40, height: 44) }
-                        .accessibilityLabel(String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"))
-                } else {
-                    scenes
+            if stem == 2 {
+                Button(action: vm.cycleWaveMood) {
+                    Text(vm.selectedBand.shortActionLabel).lineLimit(1).minimumScaleFactor(0.64)
+                        .frame(minWidth: 40, minHeight: 44)
                 }
+                Button(action: hum) { Image(systemName: "mic").frame(width: 40, height: 44) }
+                    .accessibilityLabel(String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"))
+            } else {
+                scenes
             }
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(mint)
+        }
+        .font(.system(size: 13, weight: .medium))
+        .foregroundStyle(mint)
+    }
+
+    private var hint: some View {
+        Text(saved ? String(localized: "field_saved", defaultValue: "已收进留影册")
+             : session.paintingPath
+                ? String(localized: "field_path_hint", defaultValue: "从微景起笔，画线往返，画圈环行")
+                : pathHint)
+            .font(.system(size: 11)).foregroundStyle(.white.opacity(0.76))
+            .lineLimit(1).minimumScaleFactor(0.75)
+    }
+
+    var body: some View {
+        let wild: [FieldSound] = [.owl, .cranes, .loon, .wolves, .ice, .springs]
+        let meadow: [FieldSound] = [.birds, .insects, .frogs, .fire, .bells, .drops]
+        VStack(spacing: 1) {
+            if wide {
+                if saved || vm.fieldMix.active.count == 6 { hint }
+                HStack(spacing: 12) {
+                    weather.frame(minWidth: 249)
+                    adjustment
+                }
+                sounds(wild + meadow)
+            } else {
+                weather
+                sounds(wild)
+                sounds(meadow)
+                hint
+                adjustment
+            }
         }
         .buttonStyle(.plain)
         .tint(selected == nil ? mint : honey)
@@ -382,6 +406,9 @@ struct WindWeather: View {
     }
 
     private var pathHint: String {
+        if vm.fieldMix.active.count == 6 {
+            return String(localized: "field_full", defaultValue: "已叠加六种声音，轻点关闭一种，或长按独听")
+        }
         if vm.fieldMix.active.contains(where: { vm.fieldMap[$0].travels }) {
             return String(localized: "field_beads", defaultValue: "点亮路上的珠子，经过时会响，再点熄灭")
         }
@@ -389,7 +416,7 @@ struct WindWeather: View {
     }
 
     private var stemName: String {
-        if let selected { return selected.title }
+        if let selected { return vm.fieldMix.sound(selected).title }
         return switch stem {
         case 0: String(localized: "wind_music", defaultValue: "乐曲")
         case 1: vm.washKind.title

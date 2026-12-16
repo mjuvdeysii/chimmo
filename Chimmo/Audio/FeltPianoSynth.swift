@@ -144,6 +144,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var washMode: Int = 0
         var pendingWeather: Int?
         var field = FieldStage()
+        var landscape = FieldReel()
         var journey = FieldJourney()
         var targetNoiseGain: Double = 0.0
         var currentNoiseGain: Double = 0.0
@@ -364,6 +365,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
         self.chamberLock = OSAllocatedUnfairLock(
             initialState: ChamberState(voices: Array(repeating: Voice(), count: 44))
         )
+        let seed = UInt64.random(in: 1...UInt64.max)
+        chamberLock.withLock { $0.field.seed = seed }
     }
 
     deinit {
@@ -653,7 +656,10 @@ public final class FeltPianoSynth: @unchecked Sendable {
             st.noiseActive = false
             st.targetNoiseGain = 0.0
             st.currentNoiseGain = 0.0
+            let seed = st.field.seed
             st.field = FieldStage()
+            st.field.seed = seed
+            st.landscape = FieldReel()
             st.journey.levels = .zero
             st.journey.drag = nil
             st.pendingWeather = nil
@@ -769,7 +775,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
         frissonTension: Double = 0.0,
         pureWashOnly: Bool = false,
         washMode: Int = 0,
-        fieldLevels: SIMD8<Double> = .zero
+        fieldLevels: SIMD8<Double> = .zero,
+        fieldSources: SIMD8<Int32> = SIMD8(0, 1, 2, 3, 4, 5, 0, 0)
     ) {
         ensureRunning(clearUserInterruption: true)
         let safeCarrier = carrierHz.isFinite ? max(80.0, min(440.0, carrierHz)) : 216.0
@@ -815,6 +822,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
             }
             st.targetMuteRampGain = 1.0
             st.noiseActive = (safeNoiseGain > 0.0001 || safeFrisson > 0.001)
+            st.field.assign(fieldSources)
             st.journey.levels = fieldLevels
             st.field.set(fieldLevels, sampleRate: st.sampleRate)
             if safeWashMode != st.washMode && st.currentNoiseGain > 0.0004 {
@@ -1605,6 +1613,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let stateLock = chamberLock
         let tLock = wetTelemetryLock
         let scenery = fieldTelemetry
+        let archive = FieldArchive.shared
         let continuity = wetContinuity
         return AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
@@ -1849,8 +1858,11 @@ public final class FeltPianoSynth: @unchecked Sendable {
                         if state.currentNoiseGain > 0.0004 && state.washMode == 5 {
                             // A voiced call needs no broadband carrier or weather filters.
                             let whales = state.whales.sample(dt: fieldPeriod) * state.currentNoiseGain
-                            washMixL += whales.x
-                            washMixR += whales.y
+                            let far = archive.available
+                                ? state.landscape.sample(15, from: archive, dt: fieldPeriod, seed: state.field.seed)
+                                    * (0.60 * state.currentNoiseGain) : .zero
+                            washMixL += whales.x + far.x
+                            washMixR += whales.y + far.y
                         } else if state.currentNoiseGain > 0.0004 {
                             var s = state.noiseSeed
                             s ^= s << 13; s ^= s >> 7; s ^= s << 17
@@ -2161,8 +2173,25 @@ public final class FeltPianoSynth: @unchecked Sendable {
                             state.washDcPrevOutR = max(-1.5, min(1.5, cleanR))
 
                             let nGain = state.currentNoiseGain * (0.92 + 0.08 * sin(state.phaseBreath))
-                            washMixL += state.washDcPrevOutL * nGain * (1.0 - panShift)
-                            washMixR += state.washDcPrevOutR * nGain * (1.0 + panShift)
+                            // Preserve the existing longer swells, drips and moving
+                            // stereo image. The close layer carries actual impacts,
+                            // splashes, branches and the grain of breaking waves.
+                            var distance = 1.0
+                            var close = SIMD2<Double>.zero
+                            if archive.available {
+                                let scale: Double
+                                switch state.washMode {
+                                case 0: (distance, scale) = (0.72, 0.95)
+                                case 1: (distance, scale) = (0.64, 1.14)
+                                case 2: (distance, scale) = (0.68, 1.04)
+                                case 3: (distance, scale) = (0.87, 0.95)
+                                default: (distance, scale) = (0.69, 1.08)
+                                }
+                                close = state.landscape.sample(10 + state.washMode, from: archive,
+                                                               dt: fieldPeriod, seed: state.field.seed) * scale
+                            }
+                            washMixL += (state.washDcPrevOutL * distance * (1.0 - panShift) + close.x) * nGain
+                            washMixR += (state.washDcPrevOutR * distance * (1.0 + panShift) + close.y) * nGain
                         }
 
                         let carrier = state.currentCarrierHz
@@ -2195,7 +2224,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     }
 
                     if state.field.active {
-                        let pair = state.field.sample(dt: fieldPeriod)
+                        let pair = state.field.sample(dt: fieldPeriod, archive: archive)
                         washMixL += pair.x
                         washMixR += pair.y
                     }

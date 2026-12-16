@@ -1,4 +1,4 @@
-# 咩哞 · Mie & Mou 声学工程与零依赖方法论
+# 野序 · Fieldscore 声学工程与零依赖方法论
 
 ## 一、严格半双工音频状态机（[`HalfDuplexAudioRouter`](../Chimmo/Audio/HalfDuplexAudioRouter.swift)）
 

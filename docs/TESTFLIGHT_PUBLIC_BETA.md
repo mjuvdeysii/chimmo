@@ -1,4 +1,4 @@
-# 咩哞 · Mie & Mou TestFlight 外测与公测发布指南
+# 野序 · Fieldscore TestFlight 外测与公测发布指南
 
 ## 一、发版前置自动化核验
 
@@ -32,4 +32,4 @@
 2. **外部测试审核与反馈联系人**：
    - `BETA_FEEDBACK_EMAIL` 与 `BETA_CONTACT_EMAIL`（用于 `BetaAppLocalizations` 双语反馈邮箱与审核联系邮箱，可在仓库 Secrets 中按需覆写）。
    - `BETA_CONTACT_FIRST`、`BETA_CONTACT_LAST`、`BETA_CONTACT_PHONE`（可选覆写；若目标 App 未填写且未配置独立 Secret，工具默认从同一开发者账号下已有 App 的审核联系人自动继承，且全程不向终端或日志打印任何个人联系字段值）。
-3. **App Store Connect 应用名称对齐**：建议确认 ASC 后台显示名已从早期旧名同步为「咩哞」/「Mie & Mou」，以与 [`InfoPlist.xcstrings`](../Chimmo/Resources/InfoPlist.xcstrings) 及官网保持一致。
+3. **App Store Connect 应用名称对齐**：建议确认 ASC 后台显示名已从早期旧名同步为「野序」/「Fieldscore」，以与 [`InfoPlist.xcstrings`](../Chimmo/Resources/InfoPlist.xcstrings) 及官网保持一致。

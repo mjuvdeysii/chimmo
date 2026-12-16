@@ -3,29 +3,29 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然声景与室内乐工坊</title>
-  <meta name="description" content="听细雨、溪流、山风、远雷、海浪与鲸歌。咩哞 App 内还有 6 种可独立叠加的前景声与 40 首完整双语室内乐，均在本机离线生成。" />
+  <title>野序 · Fieldscore｜磨石工坊的离线声景艺术应用</title>
+  <meta name="description" content="野序 · Fieldscore 是磨石工坊的离线声景艺术应用。为声音画路，搭配 6 种背景、12 种近景，聆听或改编 40 首室内乐。" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="磨石工坊 · Mosto Works">
-  <meta property="og:title" content="咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然声景与室内乐工坊">
-  <meta property="og:description" content="天苍苍，野茫茫，风吹草低见牛羊。支持桌面交互 Widget、满屏静观、专注时光、番茄节律与 40 首完整离线室内乐。">
+  <meta property="og:title" content="野序 · Fieldscore｜磨石工坊的离线声景艺术应用">
+  <meta property="og:description" content="给风画一行谱。用 6 种背景与 12 种近景编排自己的离线声景。">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://miemou.mostoworks.com/">
   <link rel="icon" type="image/png" href="assets/miemou-day.png" media="(prefers-color-scheme: light)">
   <link rel="icon" type="image/png" href="assets/miemou-dark.png" media="(prefers-color-scheme: dark)">
   <style>
     :root {
-      --bg: #F1F7F4;
-      --surface: #E1EFEA;
-      --mount: #FAFDFB;
-      --card: #FAFDFB;
-      --ink: #142824;
+      --bg: #F4F2EB;
+      --surface: #EAE9DD;
+      --mount: #FAF9F4;
+      --card: #FCFBF6;
+      --ink: #102E2B;
       --muted: #45605A;
       --border: rgba(33, 110, 97, 0.16);
       --btn-border: rgba(33, 110, 97, 0.28);
-      --accent: #216E61;
+      --accent: #1C6159;
       --accent-ink: #FAFDFB;
-      --rust: #8F5338;
+      --rust: #915B2A;
       --sand: #D5E8E1;
       --shadow: 0 20px 48px -12px rgba(20, 52, 45, 0.10), 0 4px 12px rgba(20, 52, 45, 0.05);
       --keycap-bg: linear-gradient(180deg, #FFFFFF 0%, #FAFDFB 58%, #EEF6F2 100%);
@@ -38,7 +38,7 @@
       --radius-stage: 24px;
       --radius-card: 18px;
       --radius-inner: 14px;
-      --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      --font-rounded: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
     }
 
     html[data-theme="night"] {
@@ -150,7 +150,7 @@
     /* Hero + Live Meadow Skylight Storybook Studio */
     .hero {
       padding: 36px 0 28px;
-      display: grid; grid-template-columns: 0.94fr 1.06fr; gap: 32px; align-items: start;
+      display: grid; grid-template-columns: minmax(0,0.85fr) minmax(0,1.15fr); gap: 36px; align-items: center;
     }
     @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 22px; } }
     .hero-icon-row { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 14px; }
@@ -163,7 +163,7 @@
       color: var(--accent); letter-spacing: 0.02em;
     }
     h1 {
-      margin: 0 0 14px; font-size: clamp(1.95rem, 3.8vw, 2.82rem);
+      margin: 0 0 14px; font-size: clamp(2.08rem, 4vw, 3.65rem); text-wrap: balance;
       line-height: 1.22; letter-spacing: -0.015em; font-weight: 700;
     }
     .lead { margin: 0 0 18px; color: var(--muted); font-size: 1.0rem; max-width: 52ch; }
@@ -531,18 +531,7 @@
       background: linear-gradient(180deg, #BEDDD8 0%, #F7EAD2 54%, #699B8C 55%, #3F7062 100%);
       margin-bottom: 8px; border: 1px solid var(--border);
     }
-    .widget-sun {
-      position: absolute; border-radius: 50%; background: #FFFDF5;
-      box-shadow: 0 0 18px 5px rgba(247, 208, 138, 0.65);
-    }
-    .widget-mie {
-      position: absolute; border-radius: 999px; background: #FCFBF7;
-      border: 1.2px solid rgba(31, 48, 43, 0.22);
-    }
-    .widget-mou {
-      position: absolute; border-radius: 999px; background: #46586B;
-      border: 1.2px solid rgba(252, 251, 247, 0.35);
-    }
+    .widget-mini-sea > canvas { width: 100%; height: 100%; display: block; }
     .mock-track-row {
       padding: 9px 11px; border-radius: 12px; background: var(--mount);
       border: 1.2px solid var(--btn-border); box-shadow: var(--keycap-shadow);
@@ -599,9 +588,9 @@
   <a class="skip-link" href="#tidestone">跳至山坡天光视窗</a>
   <header>
     <div class="wrap nav-bar">
-      <a class="brand" href="#tidestone" aria-label="咩哞 · Mie &amp; Mou">
-        <img class="miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞图标" width="30" height="30">
-        <span class="serif" data-i18n="brandTitle">咩哞 · Mie &amp; Mou</span>
+      <a class="brand" href="#tidestone" aria-label="野序 · Fieldscore">
+        <img class="fieldscore-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="野序图标" width="30" height="30">
+        <span class="serif" data-i18n="brandTitle">野序 · Fieldscore</span>
         <span class="chop-tag">SKYLIGHT</span>
       </a>
 
@@ -609,12 +598,12 @@
         <a class="nav-link" href="https://mostoworks.com/" style="font-weight:700;color:var(--ink);" data-i18n="navStudio">← 磨石工坊</a>
         <a class="nav-link active" href="#tidestone" data-i18n="navTide">山坡天光</a>
         <a class="nav-link" href="#surfaces" data-i18n="navSurfaces">组件与满屏</a>
-        <a class="nav-link" href="#calm" data-i18n="navCalm">平静技术</a>
+        <a class="nav-link" href="#calm" data-i18n="navCalm">画路</a>
         <a class="nav-link" href="#safety" data-i18n="navSafety">非医疗声明</a>
         <button id="langToggle" class="pill-btn" type="button" aria-label="Switch to English">EN</button>
         <button id="themeToggle" class="pill-btn" type="button" aria-pressed="false" aria-label="切换夜色主题">
           <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg>
-          <span data-i18n="themeBtn">夜窑青</span>
+          <span data-i18n="themeBtn">入夜</span>
         </button>
         <a class="pill-btn primary" href="https://testflight.apple.com/join/n47przmf" target="_blank" rel="noopener noreferrer">TestFlight</a>
       </nav>
@@ -625,26 +614,24 @@
     <section class="hero" id="tidestone">
       <div>
         <div class="hero-icon-row">
-          <img class="hero-app-icon miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞应用图标" width="54" height="54">
-          <div class="eyebrow"><span data-i18n="eyebrow">咩哞 v3.1 · 磨石薄荷青瓷绘本与 40 首离线室内乐</span></div>
+          <img class="hero-app-icon fieldscore-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="野序应用图标" width="54" height="54">
+          <div class="eyebrow"><span data-i18n="eyebrow">野序 · Fieldscore     /     离线声景艺术</span></div>
         </div>
-        <h1 class="serif" data-i18n="heroTitle">天苍苍，野茫茫，风吹草低见牛羊。</h1>
-        <p class="lead" data-i18n="heroLead">
-          山风吹过草坡，一声鲸歌从雾里传来。和咩、哞一起，听 6 种自然声与 40 首室内乐，也可以给一段专注时光添上自己的伴奏。所有声音都在 App 内离线生成。
-        </p>
+        <h1 class="serif" data-i18n="heroTitle">给风画一行谱。</h1>
+        <p class="lead" data-i18n="heroLead">让一声鸟鸣绕过湖面，在远处和风铃相遇。在野序里，你可以为声音画出行走的路线，也可以从 40 首室内乐中取一句，写成自己的四声部合奏。</p>
 
         <div class="three-stones-strip" aria-label="三段天光阶段">
-          <button type="button" class="stone-stage-chip active" data-jump-ebb="0.08">
+          <button type="button" class="stone-stage-chip" data-jump-ebb="0.08">
             <strong data-i18n="st1Title">01 初晴 · 晨光</strong>
-            <small data-i18n="st1Desc">晨光刚漫过远山，咩与哞在草坡安坐</small>
+            <small data-i18n="st1Desc">晨光越过山脊，照亮第一根弦</small>
           </button>
           <button type="button" class="stone-stage-chip" data-jump-ebb="0.54">
             <strong data-i18n="st2Title">02 云漫 · 流云</strong>
-            <small data-i18n="st2Desc">流云轻轻掠过半坡，时间已安稳行至中途</small>
+            <small data-i18n="st2Desc">云影缓缓掠过山谷</small>
           </button>
-          <button type="button" class="stone-stage-chip" data-jump-ebb="0.96">
+          <button type="button" class="stone-stage-chip active" data-jump-ebb="0.96">
             <strong data-i18n="st3Title">03 暮合 · 初星</strong>
-            <small data-i18n="st3Desc">暮光柔和落在草甸尽头，初星微亮等你抬眼</small>
+            <small data-i18n="st3Desc">暮色里，金色的弦还亮着</small>
           </button>
         </div>
 
@@ -661,10 +648,10 @@
 
       <!-- Live Interactive Meadow Skylight Vector Picture Book + Web Audio Soundscape -->
       <div class="studio-card" aria-labelledby="studioHeading">
-        <h2 id="studioHeading" class="sr-only">咩哞山坡天光绘本与离线声景台</h2>
+        <h2 id="studioHeading" class="sr-only">野序风弦 · 网页简化试听</h2>
         <div class="plate-topbar">
           <div class="plate-title-group">
-            <span class="serif" data-i18n="plateTitle">山坡与天光 · Meadow &amp; Skylight</span>
+            <span class="serif" data-i18n="plateTitle">风弦 · 网页试听</span>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button id="revealTimeBtn" class="chip-sm" type="button" aria-pressed="false" data-i18n="revealBtn">看余时</button>
@@ -683,8 +670,8 @@
           </div>
           <div class="plate-caption-bar">
             <div class="plate-stage-readout">
-              <span class="plate-stage-name serif" id="stageName">初晴</span>
-              <span class="plate-stage-desc serif" id="stageCaption">晨光刚漫过远山，咩与哞在草坡安坐。</span>
+              <span class="plate-stage-name serif" id="stageName">暮合</span>
+              <span class="plate-stage-desc serif" id="stageCaption">太阳沉进谷底，金色的弦还亮着。</span>
             </div>
             <span class="rem-badge" id="remainingBadge" style="display:none;">余 25 分</span>
           </div>
@@ -701,7 +688,7 @@
         </div>
 
         <!-- 3 Modes: Focus Ebb / Pomodoro Tide / Nature Sounds -->
-        <div class="mode-grid" role="tablist" aria-label="切换咩哞模式">
+        <div class="mode-grid" role="tablist" aria-label="切换野序模式">
           <button type="button" class="mode-btn" role="tab" data-mode="focus" aria-selected="true">
             <span data-i18n="modeFocus">专注时光</span>
             <small data-i18n="modeFocusSub">天光漫过山坡</small>
@@ -721,7 +708,7 @@
         <!-- Six simplified nature sound previews -->
         <div class="pebble-row" id="pebbleGroup" role="group" aria-label="6 种自然声简化试听（轻点开启，再次轻点关闭）"></div>
 
-        <p class="preview-note" data-i18n="naturePreview">网页仅提供 6 种自然声的简化试听。App 另有 6 种独立前景声，可自由叠加晨鸟、草虫、蛙塘、柴火、风铃与洞滴。</p>
+        <p class="preview-note" data-i18n="naturePreview">网页提供 6 种背景声的简化合成试听。App 另有 12 种近景声，可同时叠加其中 6 种。</p>
 
         <!-- Polyphonic Chamber Repertoire Selector (Symmetric On/Off Toggle) -->
         <div class="chamber-strip" id="chamberRow" role="group" aria-label="精选完整室内乐伴奏"></div>
@@ -746,34 +733,34 @@
     <!-- Primary Interaction Surfaces -->
     <section id="surfaces">
       <div class="sec-head">
-        <h2 data-i18n="surfTitle">以小组件与满屏静观为核心交互</h2>
-        <p data-i18n="surfLead">无需反复进出层级菜单：在桌面组件一键启停自然声与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。</p>
+        <h2 data-i18n="surfTitle">把天光留在桌边</h2>
+        <p data-i18n="surfLead">用小组件切换声音，或将手机横放，看光落在黄铜与深青的弦架上。</p>
       </div>
 
       <div class="preview-grid">
-        <div class="preview-tabs" role="tablist" aria-label="切换咩哞 iOS 交互形态预览">
+        <div class="preview-tabs" role="tablist" aria-label="切换野序 iOS 交互形态预览">
           <button type="button" class="preview-tab-card active" data-mock="widget" aria-selected="true">
-            <strong data-i18n="m1Title">01 桌面与待机交互小组件（Widget）</strong>
-            <span data-i18n="m1Desc">支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切换番茄节律或轮换自然声。</span>
+            <strong data-i18n="m1Title">01 主屏幕与待机显示</strong>
+            <span data-i18n="m1Desc">在小组件中切换自然声、专注或番茄节律。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="fullscreen" aria-selected="false">
-            <strong data-i18n="m2Title">02 屏幕满屏静观（横竖屏常亮）</strong>
-            <span data-i18n="m2Desc">90% 画面留给平滑矢量的山坡草甸、流云与咩哞双子，支持 15%–100% 床头光学调光与纯黑 OLED 琥珀模式。</span>
+            <strong data-i18n="m2Title">02 静观天光</strong>
+            <span data-i18n="m2Desc">静置四秒，控件隐去。横放或竖放，都能看到两座风弦和身后的山谷。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="library" aria-selected="false">
-            <strong data-i18n="m3Title">03 锁屏满幅绘本、灵动岛与 40 首完整室内乐</strong>
-            <span data-i18n="m3Desc">锁屏实时渲染 1024×1024 无框满幅草原封面与真实曲长；首页与曲库统一互通 40 首完整公版与原创室内乐。</span>
+            <strong data-i18n="m3Title">03 锁屏与曲库</strong>
+            <span data-i18n="m3Desc">锁屏显示正在听的曲目和天光封面。拖动进度，回到刚才那一小节。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="night" aria-selected="false">
-            <strong data-i18n="m4Title">04 纯黑 OLED 琥珀夜灯与草甸留影</strong>
-            <span data-i18n="m4Desc">夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将眼前山坡光影生成 1200×1540 静态草甸留影卡片。</span>
+            <strong data-i18n="m4Title">04 夜灯与留影</strong>
+            <span data-i18n="m4Desc">夜晚可切换琥珀暗屏。把声音和路线收入留影册，日后再听。导出的是静态图片。</span>
           </button>
         </div>
 
         <div class="ios-mock-wrap">
-          <div class="ios-device" aria-label="咩哞 iOS 交互预览">
+          <div class="ios-device" aria-label="野序 iOS 交互预览">
             <div class="ios-island" aria-hidden="true">
-              <span>咩哞</span>
+              <span>野序</span>
               <span class="island-dots" id="mockIslandDots"><i></i><i></i><i class="dim"></i></span>
             </div>
             <div class="ios-screen" id="iosMockScreen">
@@ -783,13 +770,11 @@
                 </div>
                 <div class="widget-mock-card">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:11px;font-weight:700;">
-                    <span class="serif">咩哞 · 云漫</span>
+                    <span class="serif">野序 · 云漫</span>
                     <span style="color:var(--rust);">番茄 第2节</span>
                   </div>
                   <div class="widget-mini-sea">
-                    <span class="widget-sun" style="width:15px;height:15px;left:46%;top:18%;"></span>
-                    <span class="widget-mie" style="width:14px;height:12px;left:62%;top:58%;"></span>
-                    <span class="widget-mou" style="width:16px;height:13px;left:73%;top:57%;"></span>
+                    <canvas class="wind-study" width="572" height="192" aria-hidden="true"></canvas>
                   </div>
                   <div style="display:flex;gap:5px;justify-content:space-between;">
                     <span class="chip-sm" style="min-height:26px;font-size:10.5px;padding:0 8px;">专注中</span>
@@ -808,11 +793,9 @@
                   <span>满屏静观 · 山坡视窗</span><span>横竖屏</span>
                 </div>
                 <div class="widget-mock-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
-                  <div style="font-size:11px;color:var(--muted);" class="serif">山坡与天光 · 绘本视窗</div>
+                  <div style="font-size:11px;color:var(--muted);" class="serif">山谷里的风弦</div>
                   <div class="widget-mini-sea" style="height:126px;background:linear-gradient(180deg,#677A96 0%,#F3BD86 52%,#4A6361 53%,#2C4845 100%);">
-                    <span class="widget-sun" style="width:18px;height:18px;left:74%;top:26%;"></span>
-                    <span class="widget-mie" style="width:16px;height:14px;left:60%;top:62%;"></span>
-                    <span class="widget-mou" style="width:18px;height:15px;left:72%;top:61%;"></span>
+                    <canvas class="wind-study" width="572" height="192" aria-hidden="true"></canvas>
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;">
                     <span>暮合 · 暮星微亮</span>
@@ -844,7 +827,7 @@
                   <span>琥珀夜灯 · #000000</span><span>低眩光</span>
                 </div>
                 <div style="border-radius:16px;padding:18px 12px;text-align:center;background:#090909;border:1px solid rgba(242,201,125,0.28);color:#F2C97D;margin:auto 0;">
-                  <img src="assets/miemou-dark.png" alt="咩哞夜灯图标" width="52" height="52" style="border-radius:13px;display:block;margin:0 auto 8px;">
+                  <img src="assets/miemou-dark.png" alt="野序夜灯图标" width="52" height="52" style="border-radius:13px;display:block;margin:0 auto 8px;">
                   <strong style="display:block;font-size:14.5px" class="serif">夜雨伴眠 · 渐弱定时</strong>
                   <small style="opacity:.82;font-size:11px">上下盲滑调节 · 1200×1540 草甸留影</small>
                 </div>
@@ -866,16 +849,16 @@
     <!-- Calm Technology & 4 Design Languages -->
     <section id="calm">
       <div class="sec-head">
-        <h2 data-i18n="calmTitle">平静技术（Calm Technology）与四维设计语言</h2>
-        <p data-i18n="calmLead">技术应该尽可能少地占据人的注意力，让人把注意力留给真正重要的事情。</p>
+        <h2 data-i18n="calmTitle">在 App 里，声音可以走动</h2>
+        <p data-i18n="calmLead">选「冰湖月引」，听近处冰层轻响，远处潜鸟拖长了尾音。然后，画一条自己的路。</p>
       </div>
       <div class="grid-4" id="calmGrid"></div>
     </section>
 
     <section id="details">
       <div class="sec-head">
-        <h2 data-i18n="craftTitle">纯本机声学工艺与隐私底线</h2>
-        <p data-i18n="craftLead">从连续平滑矢量天光绘本、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。</p>
+        <h2 data-i18n="craftTitle">山谷的声音从哪里来</h2>
+        <p data-i18n="craftLead">从户外录音到指尖的琴弦，聆听、改编和演奏全程离线。</p>
       </div>
       <div class="grid-3" id="craftGrid"></div>
     </section>
@@ -883,13 +866,13 @@
     <section id="safety">
       <div class="disclaimer-box">
         <strong data-i18n="safetyStrong">非医疗艺术边界与收听留意（App Store 1.4.1）：</strong>
-        <span data-i18n="safetyText">咩哞（Mie &amp; Mou）为基于平静技术的纯离线时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。</span>
+        <span data-i18n="safetyText">野序（Fieldscore）为基于平静技术的纯离线时间感知、自然声与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然声模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。</span>
       </div>
     </section>
   </main>
 
   <!-- Full-Screen Quiet Viewing Modal (4.0s Auto-Dissolving Zen HUD) -->
-  <div class="ambient-overlay" id="ambientOverlay" role="dialog" aria-modal="true" aria-label="咩哞满屏静观">
+  <div class="ambient-overlay" id="ambientOverlay" role="dialog" aria-modal="true" aria-label="野序满屏静观">
     <div class="ambient-top" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
       <div style="display:inline-flex;align-items:center;gap:8px;">
         <span class="chop-tag">SKYLIGHT</span>
@@ -928,8 +911,8 @@
   <footer>
     <div class="wrap footer-flex">
       <div style="display:inline-flex;align-items:center;gap:10px;">
-        <img class="miemou-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="咩哞图标" width="22" height="22" style="border-radius:6px;display:block;">
-        <span data-i18n="footerCopy">© 2026 磨石工坊 · Mosto Works · 咩哞 Mie &amp; Mou v3.1</span>
+        <img class="fieldscore-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="野序图标" width="22" height="22" style="border-radius:6px;display:block;">
+        <span data-i18n="footerCopy">© 2026 磨石工坊 · Mosto Works · 野序 Fieldscore v3.1</span>
       </div>
       <div class="footer-links">
         <a href="https://mostoworks.com/" data-i18n="linkStudio">← 磨石工坊总站</a>
@@ -1063,70 +1046,67 @@
 
       const CALM_PILLARS = [
         {
-          enKicker: "Humanistic Minimalism",
-          zhTitle: "人文主义极简", enTitle: "Humanistic Minimalism",
-          zhBody: "极简但不冰冷。以山坡草甸的天光云影、咩哞双子陪伴与 7 位音符朋友取代焦虑跳秒仪表。",
-          enBody: "Minimal yet warm—replacing anxious countdown gauges with hillside skylight, drifting clouds, and Mie & Mou."
+          enKicker: "01 / Place",
+          zhTitle: "先听远近", enTitle: "Place a sound",
+          zhBody: "轻点风车，选一只晨鸟。向远山推去，再轻轻拉近，听方位和回声一起变化。",
+          enBody: "Tap the windmill and choose a bird. Push it toward the ridge, then bring it back. Listen for shifts in direction and echo."
         },
         {
-          enKicker: "Storybook Breathing Room",
-          zhTitle: "绘本式留白", enTitle: "Storybook Breathing Room",
-          zhBody: "借鉴经典自然绘本与艺术画册的呼吸秩序，把大面积视觉空间留给平滑远山、流云与风。",
-          enBody: "Inspired by fine nature picture books, leaving generous visual breathing room for rolling hills, clouds, and wind."
+          enKicker: "02 / Trace",
+          zhTitle: "让它沿线飞行", enTitle: "Trace its flight",
+          zhBody: "点「画路」，从鸟身上画出弧线。松手，它沿原路飞回，再折返。画回起点，就能绕圈。",
+          enBody: "Draw an arc from the bird. Lift your finger and it retraces the arc, flying back and forth. Close the path to make a loop."
         },
         {
-          enKicker: "Mosshi Mint Celadon",
-          zhTitle: "沁透薄荷青瓷", enTitle: "Mosshi Mint Celadon",
-          zhBody: "融合磨石工坊标志性沁透薄荷青瓷釉色（#F1F7F4 / #216E61）、夜窑深青、晨昏暖霞与毛毡钢琴，塑造温润如玉的器物触感。",
-          enBody: "Infuses Mosto Works signature Mint-Celadon glaze (#F1F7F4 / #216E61), nocturnal kiln teal, warm dusk glow, and felt piano."
+          enKicker: "03 / Pulse",
+          zhTitle: "让风铃应答", enTitle: "Set a reply",
+          zhBody: "给风铃画第二条路。每条路上有七颗珠子，点亮一颗，声音经过时便应一声。",
+          enBody: "Give the chime a second path. Light any of the seven beads along it. Each time the chime passes a lit bead, it rings."
         },
         {
-          enKicker: "Symmetric Agency",
-          zhTitle: "有开必有合", enTitle: "Symmetric Agency",
-          zhBody: "每一枚立体青瓷按键一看便知可按，每一道自然声、琴音与定时能一键开启，再次轻点即刻安静合上。",
-          enBody: "Every tactile porcelain keycap invites touch, and every weather, chamber layer, or timer toggles cleanly on and off."
+          enKicker: "04 / Keep",
+          zhTitle: "收进留影册", enTitle: "Keep the moment",
+          zhBody: "把声音和路线一起存入本机留影册。再打开这幅画，就能听到熟悉的鸟鸣和铃声。",
+          enBody: "Save your mix and paths in the on-device journal. Open the picture again to hear the bird and the chime."
         }
       ];
 
       const CRAFT_CARDS = [
         {
-          zhTitle: "桌面交互 Widget + 灵动岛无读秒陪伴",
-          zhBody: "支持 iOS 桌面与待机屏小/中/大号交互组件、锁屏天光组件与控制中心开关；灵动岛紧凑态不跳秒催促，只以天光星点安静提示。",
-          enTitle: "Interactive Widgets & Non-Ticking Dynamic Island",
-          enBody: "Control focus spans, Pomodoro, and nature sounds right from Home Screen, StandBy, Lock Screen, or Control Center while Dynamic Island shows calm skylight pearls."
+          zhTitle: "六种背景", enTitle: "Six backgrounds",
+          zhBody: "细雨、溪流、山风、远雷、海浪或鲸歌。选一声铺在远处，再点一次，让近景独奏。",
+          enBody: "Choose rain, a stream, wind, thunder, waves or whale song. Tap again to leave the foreground on its own."
         },
         {
-          zhTitle: "六种自然声，六幅天光",
-          zhBody: "细雨、溪流、山风、远雷、海浪与鲸歌各有一幅天光。试着点一下鲸歌，看雾气漫过山谷，听远方轻轻回应。",
-          enTitle: "Six Sounds, Six Skies",
-          enBody: "Rain, stream, wind, thunder, waves and whale song each have a sky of their own. Tap Whale Song, watch mist fill the valley and listen for a distant reply."
+          zhTitle: "十二种近景", enTitle: "Twelve foregrounds",
+          zhBody: "晨鸟、草虫、蛙塘、柴火、风铃、洞滴、夜鸮、鹤群、潜鸟、狼谷、冰鸣、沸泉。最多六种同时响起，各有自己的音量和路线。",
+          enBody: "Birds, insects, frogs, fire, chimes, cave drips, owls, cranes, loons, wolves, ice and hot springs. Up to six can play at once, each with its own level and path."
         },
         {
-          zhTitle: "100% 本地离线 DSP 与轻哼找同频",
-          zhBody: "App 在本机合成 6 种自然声、6 种可独立调节的前景声和 40 首室内乐。轻哼定音与留影也全程离线。",
-          enTitle: "100% Offline 44-Voice Synth & Hum Tuning",
-          enBody: "The app synthesizes six nature sounds, six independently adjustable foreground sounds and 40 chamber works on device. Hum tuning and keepsakes work offline too."
+          zhTitle: "27 份自然录音", enTitle: "Twenty-seven field recordings",
+          zhBody: "磨石工坊把公共领域录音剪成 92 段，在本机与声学模型混合。录音随 App 安装，离线也能听。",
+          enBody: "Mosto Works edited 27 public-domain recordings into 92 clips. They ship with the app and blend with acoustic models on your device."
         }
       ];
 
       const COPY = {
         zh: {
-          brandTitle: "咩哞 · Mie & Mou",
-          navStudio: "← 磨石工坊", navTide: "山坡天光", navSurfaces: "组件与满屏", navCalm: "平静技术", navSafety: "非医疗声明",
-          themeBtn: "夜窑青", themeDayBtn: "青瓷昼",
-          eyebrow: "咩哞 v3.1 · 磨石薄荷青瓷绘本与 40 首离线室内乐",
-          heroTitle: "天苍苍，野茫茫，风吹草低见牛羊。",
-          heroLead: "山风吹过草坡，一声鲸歌从雾里传来。和咩、哞一起，听 6 种自然声与 40 首室内乐，也可以给一段专注时光添上自己的伴奏。所有声音都在 App 内离线生成。",
-          st1Title: "01 初晴 · 晨光", st1Desc: "晨光刚漫过远山，咩与哞在草坡安坐",
-          st2Title: "02 云漫 · 流云", st2Desc: "流云轻轻掠过半坡，时间已安稳行至中途",
-          st3Title: "03 暮合 · 初星", st3Desc: "暮光柔和落在草甸尽头，初星微亮等你抬眼",
+          brandTitle: "野序 · Fieldscore",
+          navStudio: "← 磨石工坊", navTide: "山坡天光", navSurfaces: "组件与满屏", navCalm: "画路", navSafety: "非医疗声明",
+          themeBtn: "入夜", themeDayBtn: "白昼",
+          eyebrow: "野序 · Fieldscore     /     离线声景艺术",
+          heroTitle: "给风画一行谱。",
+          heroLead: "让一声鸟鸣绕过湖面，在远处和风铃相遇。在野序里，你可以为声音画出行走的路线，也可以从 40 首室内乐中取一句，写成自己的四声部合奏。",
+          st1Title: "01 初晴 · 晨光", st1Desc: "晨光越过山脊，照亮第一根弦",
+          st2Title: "02 云漫 · 流云", st2Desc: "云影缓缓掠过山谷",
+          st3Title: "03 暮合 · 初星", st3Desc: "暮色里，金色的弦还亮着",
           metaWidget: "桌面 / 待机 / 灵动岛 Widget", metaFull: "横竖屏满屏床头调光", metaOffline: "100% 离线零追踪",
           tfBtn: "加入 iOS TestFlight 公测", fullHeroBtn: "开启网页满屏静观",
-          plateTitle: "山坡与天光 · Meadow & Skylight",
+          plateTitle: "风弦 · 网页试听",
           revealBtn: "看余时", demoBtn: "24秒试映", fullShortBtn: "满屏静观", exitFullBtn: "退出满屏",
           rulerLeft: "初晴（晨光）", rulerMid: "轻拂画布或天光轨预览晨昏光影", rulerRight: "暮合（初星）",
           rulerWnLeft: "晨光色温", rulerWnMid: "自然声 · 拨动天光色温", rulerWnRight: "暮色色温",
-          naturePreview: "网页仅提供 6 种自然声的简化试听。App 另有 6 种独立前景声，可自由叠加晨鸟、草虫、蛙塘、柴火、风铃与洞滴。",
+          naturePreview: "网页提供 6 种背景声的简化合成试听。App 另有 12 种近景声，可同时叠加其中 6 种。",
           natureGroup: "6 种自然声简化试听（轻点开启，再次轻点关闭）", mockNature: "不解锁即可启停自然声",
           modeFocus: "专注时光", modeFocusSub: "天光漫过山坡",
           modePomo: "番茄节律", modePomoSub: "天光专注 · 晴风小憩",
@@ -1135,42 +1115,42 @@
           chordBtn: "轻弹五度琴音", imprintBtn: "留影 · 草甸卡片",
           postcardLabel: "给此刻的天光留一句话（可选，最多 80 字，生成 1200×1540 离线草甸留影 PNG）：",
           downloadPostcard: "导出高清留影 PNG",
-          stage_flood: "初晴", stage_flood_cap: "晨光刚漫过远山，咩与哞在草坡安坐。",
-          stage_half: "云漫", stage_half_cap: "流云轻轻掠过半坡，风声与琴音正温润。",
-          stage_strand: "暮合", stage_strand_cap: "暮光柔和落在草甸尽头，初星微亮，等你抬眼。",
+          stage_flood: "初晴", stage_flood_cap: "晨光越过山脊，照亮第一根弦。",
+          stage_half: "云漫", stage_half_cap: "两道风弦之间，浮云慢慢掠过。",
+          stage_strand: "暮合", stage_strand_cap: "太阳沉进谷底，金色的弦还亮着。",
           stage_rest: "晴风小憩", stage_rest_cap: "天光正轻缓回舒，放松视线与肩膀，等下一段专注。",
-          surfTitle: "以小组件与满屏静观为核心交互",
-          surfLead: "无需反复进出层级菜单：在桌面组件一键启停自然声与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。",
-          m1Title: "01 桌面与待机交互小组件（Widget）", m1Desc: "支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切换番茄节律或轮换自然声。",
-          m2Title: "02 满屏静观（4 秒自动隐去浮层 + 床头调光）", m2Desc: "静止 4 秒自动隐去顶底浮层，仅留五层草原天光画卷与三珠铭文；支持 15%–100% 光学调光、纯黑 OLED 琥珀模式与防烧屏漂移。",
-          m3Title: "03 锁屏满幅绘本、灵动岛与 40 首完整室内乐", m3Desc: "锁屏实时渲染 1024×1024 无框满幅草原封面与真实曲长，灵动岛以 1–3 枚光珠安静提示；首页与曲库统一互通 40 首完整作品。",
-          m4Title: "04 纯黑 OLED 琥珀夜灯与草甸留影", m4Desc: "夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前山坡天光生成 1200×1540 静态草甸留影卡片。",
-          calmTitle: "平静技术（Calm Technology）与四维设计语言",
-          calmLead: "技术应该尽可能少地占据人的注意力，让人把注意力留给真正重要的事情。",
-          craftTitle: "纯本机声学工艺与隐私底线",
-          craftLead: "从连续矢量天光绘本、44 声部毛毡钢琴到 YIN-vDSP 轻哼定频，100% 离线原生运算。",
+          surfTitle: "把天光留在桌边",
+          surfLead: "用小组件切换声音，或将手机横放，看光落在黄铜与深青的弦架上。",
+          m1Title: "01 主屏幕与待机显示", m1Desc: "在小组件中切换自然声、专注或番茄节律。",
+          m2Title: "02 静观天光", m2Desc: "静置四秒，控件隐去。横放或竖放，都能看到两座风弦和身后的山谷。",
+          m3Title: "03 锁屏与曲库", m3Desc: "锁屏显示正在听的曲目和天光封面。拖动进度，回到刚才那一小节。",
+          m4Title: "04 夜灯与留影", m4Desc: "夜晚可切换琥珀暗屏。把声音和路线收入留影册，日后再听。导出的是静态图片。",
+          calmTitle: "在 App 里，声音可以走动",
+          calmLead: "选「冰湖月引」，听近处冰层轻响，远处潜鸟拖长了尾音。然后，画一条自己的路。",
+          craftTitle: "山谷的声音从哪里来",
+          craftLead: "从户外录音到指尖的琴弦，聆听、改编和演奏全程离线。",
           safetyStrong: "非医疗艺术边界与收听留意（App Store 1.4.1）：",
-          safetyText: "咩哞（Mie & Mou）为基于平静技术的纯离线时间感知、自然白噪音与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然白噪音模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。",
-          footerCopy: "© 2026 磨石工坊 · Mosto Works · 咩哞 Mie & Mou v3.1",
+          safetyText: "野序（Fieldscore）为基于平静技术的纯离线时间感知、自然声与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然声模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。",
+          footerCopy: "© 2026 磨石工坊 · Mosto Works · 野序 Fieldscore v3.1",
           linkStudio: "← 磨石工坊总站", linkPrivacy: "隐私声明", linkTerms: "使用条款", linkLicenses: "公版致谢"
         },
         en: {
-          brandTitle: "Mie & Mou",
-          navStudio: "← Mosto Works", navTide: "Meadow Skylight", navSurfaces: "Widgets & Full Screen", navCalm: "Calm Tech", navSafety: "Safety",
-          themeBtn: "Kiln Night", themeDayBtn: "Celadon Day",
-          eyebrow: "Mie & Mou v3.1 · Mosshi Mint-Celadon Storybook & 40 Chamber Works",
-          heroTitle: "Vast sky, boundless prairie—wind parts the tall reeds to reveal Mie & Mou.",
-          heroLead: "Wind crosses the meadow. A whale calls through the mist. Join Mie and Mou for six sounds of nature and 40 chamber works, or mix your own accompaniment for a stretch of focused time. The app generates every sound offline.",
-          st1Title: "01 Morning · First Light", st1Desc: "Morning light clears the distant ridge as Mie and Mou settle in",
-          st2Title: "02 Cloud Drift · Mid-Sky", st2Desc: "Soft clouds cross the middle hillside halfway through your span",
-          st3Title: "03 Amber Dusk · First Star", st3Desc: "Warm dusk settles across the meadow, waiting quietly for your gaze",
+          brandTitle: "Fieldscore",
+          navStudio: "← Mosto Works", navTide: "Meadow Skylight", navSurfaces: "Widgets & Full Screen", navCalm: "Sound paths", navSafety: "Safety",
+          themeBtn: "Night", themeDayBtn: "Day",
+          eyebrow: "Fieldscore     /     Soundscape studio",
+          heroTitle: "Draw a score for the wind.",
+          heroLead: "Send a birdcall across the lake to meet a wind chime. In Fieldscore, draw a path for each sound or borrow a phrase from one of 40 chamber works to write your own four-part score.",
+          st1Title: "01 Morning · First Light", st1Desc: "Morning light catches the first string",
+          st2Title: "02 Cloud Drift · Mid-Sky", st2Desc: "Cloud shadows cross the valley",
+          st3Title: "03 Amber Dusk · First Star", st3Desc: "The strings hold the last light",
           metaWidget: "Home / StandBy / Dynamic Island", metaFull: "Bedside Dimmer & Full Screen", metaOffline: "100% On-Device & Private",
           tfBtn: "Join iOS TestFlight Beta", fullHeroBtn: "Open Full-Screen Quiet View",
-          plateTitle: "Meadow & Skylight · Mie & Mou",
+          plateTitle: "Wind harps · Preview",
           revealBtn: "Remaining", demoBtn: "24s Preview", fullShortBtn: "Full Screen", exitFullBtn: "Exit Full Screen",
           rulerLeft: "Morning", rulerMid: "Drag meadow canvas or track to preview morning-to-dusk light", rulerRight: "Amber Dusk",
           rulerWnLeft: "Dawn Tint", rulerWnMid: "Nature Sounds · Scrub Skylight Tint", rulerWnRight: "Dusk Tint",
-          naturePreview: "This web player offers simplified previews of six nature sounds. The app adds six independent layers you can mix freely — morning birds, meadow insects, pond frogs, a fire, wind chimes and cave drips.",
+          naturePreview: "This web player offers simplified synth previews of six backgrounds. The app adds 12 foreground sounds. Layer up to six at once.",
           natureGroup: "Six simplified nature sound previews. Tap once to play and again to stop.", mockNature: "Start or stop nature sounds without unlocking",
           modeFocus: "Focus Span", modeFocusSub: "Morning to Amber Dusk",
           modePomo: "Pomodoro", modePomoSub: "Skylight Focus · Breeze Rest",
@@ -1179,23 +1159,23 @@
           chordBtn: "Play Fifth Chord", imprintBtn: "Meadow Keepsake",
           postcardLabel: "Leave an optional line for this skylight moment (exports a 1200×1540 Meadow Keepsake PNG):",
           downloadPostcard: "Download 1200×1540 PNG",
-          stage_flood: "Morning", stage_flood_cap: "Morning light clears the distant ridge as Mie and Mou settle on the grassy slope.",
-          stage_half: "Cloud Drift", stage_half_cap: "Soft clouds drift across the middle hillside while wind and felt piano breathe.",
-          stage_strand: "Amber Dusk", stage_strand_cap: "Warm dusk settles gently across the meadow with the first quiet star, waiting for your gaze.",
+          stage_flood: "Morning", stage_flood_cap: "Light crests the ridge and catches the first string.",
+          stage_half: "Cloud Drift", stage_half_cap: "Clouds pass between the two harps.",
+          stage_strand: "Amber Dusk", stage_strand_cap: "The sun sinks into the valley. Gold lingers on the strings.",
           stage_rest: "Breeze Rest", stage_rest_cap: "Skylight softens gently for a breather. Rest your eyes until the next focus span.",
-          surfTitle: "Built Around Widgets & Full-Screen Viewing",
-          surfLead: "Skip deep menus: start nature sounds or Pomodoro cycles straight from your Home Screen widget, or prop your phone sideways as an ambient meadow window.",
-          m1Title: "01 Interactive Home & StandBy Widgets", m1Desc: "Small, Medium, and Large interactive meadow windows let you start focus, switch Pomodoro, or cycle through nature sounds on your Home Screen.",
-          m2Title: "02 Full-Screen Quiet Viewing (4s Auto-Dissolving Zen HUD)", m2Desc: "Controls dissolve smoothly after 4 seconds of stillness, leaving pure 5-plane prairie skylight, 15%–100% bedside dimming, OLED amber mode, and burn-in drift.",
-          m3Title: "03 Full-Bleed Lock Artwork, Dynamic Island & 40 Complete Works", m3Desc: "Lock Screen renders 1024×1024 edge-to-edge meadow artwork and real track duration while Home and Library share all 40 full-length chamber works.",
-          m4Title: "04 Pure Black OLED Night Lamp & Meadow Keepsakes", m4Desc: "True #000000 low-glare bedside touch gestures and one-tap 1200×1540 offline Meadow Keepsake postcard rendering.",
-          calmTitle: "Calm Technology & Four Design Languages",
-          calmLead: "Technology should require the smallest possible amount of attention, leaving your mind free for what matters.",
-          craftTitle: "100% On-Device Acoustic Craft & Privacy",
-          craftLead: "Every vector hillside curve, 44-voice felt piano note, and YIN-vDSP vocal pitch match runs locally with zero network traffic.",
+          surfTitle: "A valley at your desk",
+          surfLead: "Switch sounds from a widget, or turn your phone sideways and watch the light fall on brass and deep teal.",
+          m1Title: "01 Home Screen and StandBy", m1Desc: "Choose nature sounds, focus or Pomodoro from the widget.",
+          m2Title: "02 Full screen", m2Desc: "Controls fade after four seconds. The harps and valley stay in view in either orientation.",
+          m3Title: "03 Lock Screen and library", m3Desc: "The Lock Screen shows artwork and the current piece. Drag the playhead to revisit a passage.",
+          m4Title: "04 Night lamp and keepsakes", m4Desc: "Use the amber display at night. Keep paths and sounds in the app’s journal to replay them. Exported images are stills.",
+          calmTitle: "Inside the app, sounds travel",
+          calmLead: "Try the ice lake scene. Ice resonates nearby while a loon calls in the distance. Then draw a route of your own.",
+          craftTitle: "Inside the soundscape",
+          craftLead: "Field recordings and instruments are built in. Listen, arrange and play offline.",
           safetyStrong: "Non-Medical Art Notice (App Store 1.4.1):",
-          safetyText: "Mie & Mou is an offline Calm Technology focus timer, white noise soundscape, and chamber music companion—not a medical device. Consult a clinician before 40 Hz listening or choose pure natural white noise if you have epilepsy, active tinnitus, or a hearing implant; never use sleep or Night Lamp modes while driving.",
-          footerCopy: "© 2026 Mosto Works · Mie & Mou v3.1",
+          safetyText: "Fieldscore is an offline Calm Technology focus timer, soundscape, and chamber music companion—not a medical device. Consult a clinician before 40 Hz listening or choose pure nature sounds if you have epilepsy, active tinnitus, or a hearing implant; never use sleep or Night Lamp modes while driving.",
+          footerCopy: "© 2026 Mosto Works · Fieldscore v3.1",
           linkStudio: "← Mosto Works", linkPrivacy: "Privacy Policy", linkTerms: "Terms", linkLicenses: "Credits"
         }
       };
@@ -1214,7 +1194,7 @@
         night: initNight,
         mode: "focus",
         phase: "ebb",
-        ebb: 0.08,
+        ebb: 1,
         focusMinutes: 25,
         pomoPreset: "25-5",
         pomoCycle: 1,
@@ -1274,14 +1254,6 @@
         [0.71, 0.93, 1.04, 1.2]
       ];
 
-      function blinkFactor(timeSec, period, offset) {
-        const cyc = ((timeSec + offset) % period + period) % period;
-        const dur = 0.22;
-        if (cyc < period - dur) return 1.0;
-        const norm = Math.max(0, Math.min(1, (cyc - (period - dur)) / dur));
-        return 0.5 + 0.5 * Math.cos(norm * Math.PI * 2);
-      }
-
       function fireflyIntensity(p, isNight, isAmber) {
         if (isAmber) return 0.48;
         if (isNight) return 0.72 + 0.20 * p;
@@ -1331,11 +1303,11 @@
         for (let idx = 0; idx < 84; idx++) {
           const u = 0.016 + (idx / 83) * 0.968 + (rnd() - 0.5) * 0.010;
           const isFore = (idx % 3 !== 0);
-          const inDuoWindow = (u > 0.585 && u < 0.825);
+          const inHarpWindow = (u > 0.585 && u < 0.825);
           const depthV = isFore
-            ? (inDuoWindow ? 0.048 + rnd() * 0.058 : 0.014 + rnd() * 0.085)
+            ? (inHarpWindow ? 0.048 + rnd() * 0.058 : 0.014 + rnd() * 0.085)
             : (-0.010 + rnd() * 0.018);
-          const hNorm = (inDuoWindow && isFore ? 0.068 : 0.082) + rnd() * (inDuoWindow ? 0.036 : 0.056);
+          const hNorm = (inHarpWindow && isFore ? 0.068 : 0.082) + rnd() * (inHarpWindow ? 0.036 : 0.056);
           const lean = 0.16 + rnd() * 0.28;
           const plume = (idx % 4 === 1);
           arr.push({ u, isFore, depthV, hNorm, lean, plume, phase: rnd() * Math.PI * 2 });
@@ -1506,7 +1478,7 @@
             mid: [80, 138, 125], midRim: [232, 226, 197], fore: [48, 102, 89], grass: [30, 74, 64]
           };
           const d = {
-            skyTop: [96, 126, 148], skyMid: [192, 152, 139], skyBot: [243, 191, 138],
+            skyTop: [54, 83, 108], skyMid: [198, 113, 116], skyBot: [248, 157, 83],
             celCore: [255, 236, 198], celHalo: [239, 158, 105],
             cloud: [236, 201, 178], cloudRim: [252, 226, 194], far: [90, 110, 128], mist: [231, 191, 157], bay: [102, 124, 140],
             mid: [68, 99, 95], midRim: [234, 183, 133], fore: [39, 71, 66], grass: [25, 51, 47]
@@ -1557,7 +1529,7 @@
         };
 
         const wt = WEATHER_TARGETS[soundId || "wind"];
-        return wt ? blendAtmObj(base, wt, wt.w) : base;
+        return wt ? blendAtmObj(base, wt, wt.w*(isNight ? 1 : 1-0.76*s*s)) : base;
       }
 
       const MEADOW_VERT_SRC = `
@@ -1580,7 +1552,6 @@
         uniform vec4 uWeatherA;
         uniform vec2 uWeatherB;
         uniform float uLightning;
-        uniform vec2 uBlink;
 
         uniform vec3 uSkyTop;
         uniform vec3 uSkyMid;
@@ -1601,12 +1572,6 @@
 
         vec3 srgbLin(vec3 c) {
           return pow(max(c, vec3(1e-5)), vec3(2.2));
-        }
-
-        mat2 rot2(float a) {
-          float c = cos(a);
-          float s = sin(a);
-          return mat2(c, -s, s, c);
         }
 
         float hash12(vec2 p) {
@@ -1665,7 +1630,9 @@
         }
 
         float farV(float u) {
-          return 0.502 - 0.068 * sin(u * 3.70708 + 0.18) - 0.026 * cos(u * 8.16814 - 0.5) - 0.009 * sin(u * 15.70796 + 1.2);
+          float ridge = fbm4(vec2(u*19.0,6.73));
+          return 0.435 + 0.070*sin(5.2*u-1.3) + 0.038*cos(13.4*u-2.0)
+               + 0.022*sin(20.0*u+1.4) - 0.102*abs(ridge-0.42);
         }
 
         float midV(float u) {
@@ -1673,52 +1640,20 @@
         }
 
         float footV(float u) {
-          return 0.48 * farV(u) + 0.52 * midV(u) + 0.012 * sin(u * 8.16814 + 0.7);
+          return 0.507+0.027*sin(12.2*u-0.62)+0.012*cos(34.3*u)+0.012*vnoise(vec2(u*33.0, 1.5));
         }
 
         float footTreeCanopy(float u) {
-          float pine1 = 0.5 + 0.5 * sin(u * 168.0 + 0.4);
-          float pine2 = 0.5 + 0.5 * sin(u * 294.0 + 1.9);
+          float pine1 = 0.5 + 0.5 * sin(u * 1133.0 + 0.4);
+          float pine2 = 0.5 + 0.5 * sin(u * 756.0 + 1.9);
           float spire = pow(pine1 * 0.62 + pine2 * 0.38, 1.35);
           float grove = smoothstep(0.18, 0.85, vnoise(vec2(u * 22.0 + 1.7, 3.9)));
-          return spire * grove * 0.0042;
+          return spire * (0.2+0.8*grove) * 0.0175;
         }
 
         float foreV(float u) {
           float du = (u - 0.71) / 0.22;
           return 0.774 + 0.050 * cos(u * 3.39292 + 0.35) - 0.036 * exp(-du * du);
-        }
-
-        float smin(float a, float b, float k) {
-          float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-          return mix(b, a, h) - k * h * (1.0 - h);
-        }
-
-        float smax(float a, float b, float k) {
-          return -smin(-a, -b, k);
-        }
-
-        float sdEllipsoid(vec3 p, vec3 r) {
-          float k0 = length(p / r);
-          float k1 = length(p / (r * r));
-          return k0 * (k0 - 1.0) / max(k1, 1e-4);
-        }
-
-        float sdTaperCapsule(vec3 p, vec3 a, vec3 b, float r1, float r2) {
-          vec3 pa = p - a;
-          vec3 ba = b - a;
-          float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0);
-          return length(pa - ba * h) - mix(r1, r2, h);
-        }
-
-        vec2 opU(vec2 a, vec2 b) {
-          return (a.x < b.x) ? a : b;
-        }
-
-        vec2 opSmoothU(vec2 a, vec2 b, float k) {
-          float d = smin(a.x, b.x, k);
-          float m = (a.x < b.x) ? a.y : b.y;
-          return vec2(d, m);
         }
 
         /* Volumetric Sculpted Miyazaki / Shinkai Cumulus & Diagonal Cirrus Field: returns vec3(density, thickness, crown) */
@@ -1892,410 +1827,83 @@
           return sum * (1.0 - uAmber) * (1.0 - uWeatherA.w * 0.8);
         }
 
-        vec2 mapMie(vec3 p) {
-          float breath = 1.0 + 0.015 * sin(uTime * 1.95);
-          vec3 q = p;
-          q.xz /= breath;
-
-          /* Sculpted scalloped cloud-wool ring framing Dehua porcelain face */
-          float dCore = sdEllipsoid(q - vec3(0.0, -0.055, -0.04), vec3(0.37, 0.31, 0.31));
-          float dCrown = sdEllipsoid(q - vec3(0.0, 0.245, 0.045), vec3(0.20, 0.165, 0.20));
-          float dCrownSide = sdEllipsoid(vec3(abs(q.x) - 0.185, q.y - 0.205, q.z - 0.055), vec3(0.165, 0.155, 0.175));
-          float dCheekWool = sdEllipsoid(vec3(abs(q.x) - 0.295, q.y - 0.035, q.z - 0.055), vec3(0.175, 0.185, 0.19));
-          float dHaunch = sdEllipsoid(vec3(abs(q.x) - 0.245, q.y + 0.170, q.z - 0.035), vec3(0.205, 0.175, 0.21));
-          float dBelly = sdEllipsoid(q - vec3(0.0, -0.175, 0.025), vec3(0.30, 0.18, 0.26));
-
-          float dWool = smin(dCore, dCrown, 0.085);
-          dWool = smin(dWool, dCrownSide, 0.080);
-          dWool = smin(dWool, dCheekWool, 0.075);
-          dWool = smin(dWool, dHaunch, 0.085);
-          dWool = smin(dWool, dBelly, 0.090);
-          dWool = smax(dWool, -(q.y + 0.345), 0.075);
-
-          vec2 res = vec2(dWool, 1.0);
-
-          /* Gently nestled satin porcelain face (smoothly flush inside cloud-wool puffs) */
-          float dFace = sdEllipsoid(q - vec3(0.0, 0.005, 0.088), vec3(0.245, 0.195, 0.228));
-          res = opSmoothU(res, vec2(dFace, 2.0), 0.058);
-
-          /* Cute tucked porcelain ears with translucent rose inner dish */
-          vec3 qe = vec3(abs(q.x) - 0.388, q.y - 0.095, q.z - 0.052);
-          qe.xy = rot2(-0.34) * qe.xy;
-          float dEarOuter = sdEllipsoid(qe, vec3(0.118, 0.058, 0.054));
-          float dEarInner = sdEllipsoid(qe - vec3(0.008, -0.004, 0.028), vec3(0.074, 0.032, 0.038));
-          res = opSmoothU(res, vec2(dEarOuter, 1.0), 0.020);
-          if (dEarInner < res.x + 0.010) {
-            res = opU(res, vec2(max(dEarOuter - 0.002, dEarInner), 4.0));
-          }
-
-          /* Prominent warm burnished-gold glazed curved ram/sheep horns */
-          vec3 qh = vec3(abs(q.x), q.y, q.z);
-          float h1 = sdTaperCapsule(qh, vec3(0.135, 0.295, 0.045), vec3(0.295, 0.425, 0.032), 0.056, 0.046);
-          float h2 = sdTaperCapsule(qh, vec3(0.295, 0.425, 0.032), vec3(0.375, 0.255, 0.088), 0.046, 0.028);
-          float dHorn = smin(h1, h2, 0.040);
-          res = opSmoothU(res, vec2(dHorn, 3.0), 0.014);
-
-          return res;
+        // A folded strip of brass catches a narrow line of sky on its rolled edge.
+        float foilCoverage(float d, float width, float aa) {
+          return 1.0 - smoothstep(max(0.0, width - aa), width + aa, abs(d));
         }
-
-        vec3 calcNormalMie(vec3 p) {
-          vec2 e = vec2(0.0026, -0.0026);
-          return normalize(
-            e.xyy * mapMie(p + e.xyy).x +
-            e.yyx * mapMie(p + e.yyx).x +
-            e.yxy * mapMie(p + e.yxy).x +
-            e.xxx * mapMie(p + e.xxx).x
-          );
+        float crownY(float t) {
+          return 0.984 - 0.565*t - 0.105*sin(2.0*PI*t) + 0.038*sin(PI*t);
         }
-
-        float calcAoMie(vec3 p, vec3 n) {
-          float h = 0.062;
-          float d = mapMie(p + h * n).x;
-          return clamp(1.0 - max(0.0, h - d) * 5.2, 0.42, 1.0);
+        float keelY(float t) {
+          return 0.034 + 0.385*t*t - 0.031*sin(PI*t);
         }
+        vec3 windHarp(vec3 field, vec2 q, float size, float side, float px) {
+          vec2 p = q / size;
+          p.x *= side;
+          if (p.x < -0.27 || p.x > 0.98 || p.y < -0.13 || p.y > 1.12) return field;
+          float aa = px / size;
+          float patina = step(side, 0.0);
+          float sun = 1.0 - 0.57*uNight - 0.20*uAmber;
+          vec3 shadow = mix(vec3(0.057,0.019,0.009),vec3(0.002,0.012,0.017),patina);
+          vec3 metal = mix(vec3(0.67,0.259,0.054),vec3(0.009,0.115,0.117),patina);
+          vec3 edge = mix(vec3(1.50,0.91,0.34),vec3(0.24,0.70,0.60),patina);
+          vec3 gold = mix(vec3(1.6,0.91,0.27),vec3(1.1,0.44,0.067),uAmber);
+          vec2 contact = vec2((p.x-0.12)/0.31,(p.y+0.001)/0.030);
+          field *= 1.0 - 0.83*exp(-dot(contact,contact));
+          vec2 castFall = vec2((p.x-0.19)/0.48,(p.y+0.024)/0.055);
+          field *= 1.0 - 0.38*exp(-dot(castFall,castFall));
 
-        vec2 mapMou(vec3 p) {
-          float breath = 1.0 + 0.013 * sin(uTime * 1.48 + 1.1);
-          vec3 q = p;
-          q.xz /= breath;
-
-          float dDome = sdEllipsoid(q - vec3(0.0, -0.015, -0.025), vec3(0.435, 0.372, 0.355));
-          float dBase = sdEllipsoid(q - vec3(0.0, -0.155, -0.005), vec3(0.465, 0.245, 0.375));
-          float dBody = smin(dDome, dBase, 0.14);
-          dBody = smax(dBody, -(q.y + 0.355), 0.082);
-
-          vec3 qe = vec3(abs(q.x) - 0.398, q.y - 0.152, q.z - 0.032);
-          qe.xy = rot2(-0.22) * qe.xy;
-          float dEar = sdEllipsoid(qe, vec3(0.125, 0.060, 0.054));
-          dBody = smin(dBody, dEar, 0.034);
-
-          vec2 res = vec2(dBody, 11.0);
-
-          /* Proud sculpted wide satin-celadon ceramic muzzle */
-          float dMuzzle = sdEllipsoid(q - vec3(0.0, -0.118, 0.275), vec3(0.258, 0.132, 0.185));
-          res = opSmoothU(res, vec2(dMuzzle, 12.0), 0.024);
-
-          /* Graceful upward-sweeping satin ivory crescent horns */
-          vec3 qh = vec3(abs(q.x), q.y, q.z);
-          float h1 = sdTaperCapsule(qh, vec3(0.152, 0.292, 0.028), vec3(0.305, 0.388, 0.048), 0.054, 0.036);
-          float h2 = sdTaperCapsule(qh, vec3(0.305, 0.388, 0.048), vec3(0.342, 0.542, 0.068), 0.036, 0.016);
-          float dHorn = smin(h1, h2, 0.034);
-          res = opSmoothU(res, vec2(dHorn, 13.0), 0.015);
-
-          return res;
-        }
-
-        vec3 calcNormalMou(vec3 p) {
-          vec2 e = vec2(0.0026, -0.0026);
-          return normalize(
-            e.xyy * mapMou(p + e.xyy).x +
-            e.yyx * mapMou(p + e.yyx).x +
-            e.yxy * mapMou(p + e.yxy).x +
-            e.xxx * mapMou(p + e.xxx).x
-          );
-        }
-
-        float calcAoMou(vec3 p, vec3 n) {
-          float h = 0.062;
-          float d = mapMou(p + h * n).x;
-          return clamp(1.0 - max(0.0, h - d) * 5.2, 0.42, 1.0);
-        }
-
-        vec3 shadeCeramic(
-          vec3 albedo, vec3 N, vec3 V, vec3 Lkey,
-          vec3 keyCol, vec3 skyFill, vec3 groundFill,
-          float ao, float clearcoat, float sssStr, float rimStr, float rainWet
-        ) {
-          float ndl = max(0.0, dot(N, Lkey));
-          float wrapDiff = clamp((dot(N, Lkey) + 0.38) / 1.38, 0.0, 1.0);
-          float ndv = max(0.0, dot(N, V));
-          vec3 H = normalize(Lkey + V);
-
-          float hemi = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
-          vec3 amb = mix(groundFill, skyFill, hemi) * ao;
-
-          vec3 diff = albedo * (keyCol * mix(ndl, wrapDiff, 0.52) * (0.82 + 0.18 * ao) + amb * 0.64);
-
-          float fresnel = pow(1.0 - ndv, 3.8);
-          float backScatter = pow(clamp(dot(V, -Lkey) * 0.5 + 0.5, 0.0, 1.0), 2.2);
-          vec3 sss = albedo * mix(keyCol, vec3(1.0, 0.86, 0.72), 0.35) * (sssStr * 0.58) * (0.45 + 0.55 * backScatter) * (0.35 + 0.65 * fresnel);
-
-          float broadSpec = pow(max(0.0, dot(N, H)), 24.0) * (0.10 + rainWet * 0.06);
-          float crispSpec = pow(max(0.0, dot(N, H)), 112.0) * (clearcoat * 0.34 + rainWet * 0.20);
-          vec3 specCol = mix(vec3(1.0), keyCol, 0.36);
-
-          vec3 rim = mix(skyFill, keyCol, 0.45) * fresnel * (rimStr * 0.52) * (0.55 + 0.45 * clamp(N.y + 0.4, 0.0, 1.0));
-
-          vec3 col = max(vec3(0.0), diff + sss + specCol * (broadSpec + crispSpec) + rim);
-          return col / (1.0 + col * 0.22);
-        }
-
-        vec4 renderMie(vec2 pos, vec2 basePos, float scale, vec2 celPos, vec3 keyCol, vec3 skyFill, vec3 groundFill, float rainWet, float px) {
-          float bob = sin(uTime * 1.95) * scale * 0.008;
-          /* Seated cleanly with belly bottom resting directly on basePos.y + 0.012 * scale (zero floating gap!) */
-          vec2 center = basePos + vec2(0.0, scale * 0.292 + bob);
-          vec2 local = (pos - center) / scale;
-          if (abs(local.x) > 0.74 || local.y < -0.52 || local.y > 0.68) return vec4(0.0);
-
-          float pxL = px / max(scale, 1e-4);
-          vec3 ro = vec3(local.x * 0.88, local.y * 0.88 + 0.05, 2.25);
-          vec3 rd = normalize(vec3(local.x * 0.12, local.y * 0.12 - 0.03, -1.0));
-          mat2 turn = rot2(-0.11);
-          ro.xz = turn * ro.xz;
-          rd.xz = turn * rd.xz;
-
-          float bSph = dot(ro, rd);
-          float cSph = dot(ro, ro) - 0.65;
-          float discSph = bSph * bSph - cSph;
-          if (discSph < 0.0) return vec4(0.0);
-          float sqrtDisc = sqrt(discSph);
-
-          float t = max(1.25, -bSph - sqrtDisc);
-          float tMax = min(3.15, -bSph + sqrtDisc);
-          float minRatio = 1e6;
-          float bestT = 1.8;
-          float hitT = -1.0;
-          float matId = 1.0;
-
-          for (int i = 0; i < 22; i++) {
-            vec3 p = ro + rd * t;
-            vec2 h = mapMie(p);
-            float ratio = h.x / max(pxL * 1.45, 1e-4);
-            if (ratio < minRatio) {
-              minRatio = ratio;
-              bestT = t;
-              matId = h.y;
-            }
-            if (h.x < 0.0018) {
-              hitT = t;
-              matId = h.y;
-              break;
-            }
-            t += h.x * 0.92;
-            if (t > tMax) break;
+          float t = clamp(p.x/0.74,0.0,1.0);
+          float lower = keelY(t), upper = crownY(t);
+          float y = clamp(p.y/0.984,0.0,1.0);
+          float arm = 0.044*sin(PI*2.0*y)-0.092*sin(PI*y);
+          float r = p.x - arm;
+          float rWidth = 0.024 + 0.016*y*y + 0.056*pow(1.0-y,4.0);
+          float staff = max(length(vec2(r, p.y-0.984*y))-rWidth, -0.004-p.y);
+          float neck = length(vec2(p.x-t*0.74, (p.y-upper)/
+            length(vec2(1.0,(-0.565-0.66*cos(2.0*PI*t)+0.119*cos(PI*t))/0.74)))) - 0.029;
+          float keel = max(-0.002-p.y,length(vec2(p.x-t*0.74, (p.y-lower)*0.88)) - mix(0.052,0.030,t));
+          float pedestal = max(abs(p.x-0.094)-0.203,abs(p.y-0.014)-0.020);
+          float distanceToFrame = min(min(staff,neck),min(keel,pedestal));
+          float course = clamp(floor(p.x/0.054+0.5),1.0,13.0);
+          float anchorX = course*0.054;
+          float high = crownY(anchorX/0.74), low = keelY(anchorX/0.74);
+          float along = clamp((p.y-low)/(high-low),0.0,1.0);
+          float resonance = sin(uTime*2.8-course*0.64+side)*0.5+0.5;
+          float shimmer = pow(resonance,6.0)*uPlaying;
+          float bend = 0.005*sin(PI*along)*sin(course+uTime*6.0)*shimmer;
+          float wire = p.x-anchorX-bend;
+          float glint = exp(-abs(along-0.56-0.32*sin(uTime*0.79-course*0.51))*29.0);
+          if (p.y > low && p.y < high) {
+            vec3 filament = gold*(0.72+glint+shimmer*0.58)*sun;
+            field *= 1.0-0.32*foilCoverage(wire-0.004,0.004,aa);
+            field = mix(field,filament,foilCoverage(wire,0.0026+shimmer*0.0015,aa));
+            field += gold*glint*exp(-abs(wire)*110.0)*0.34;
           }
 
-          float cov = 0.0;
-          if (hitT > 0.0) {
-            cov = 1.0;
-          } else if (minRatio < 1.0) {
-            cov = smoothstep(1.0, 0.0, minRatio);
-            hitT = bestT;
+          float turn = sin(19.0*t+3.0*side+0.21*sin(uTime*0.6));
+          float polish = (keel < neck ? 0.32:0.55)+0.26*turn;
+          if (staff < min(keel,neck)) {
+            float bevel = clamp(r/rWidth,-1.0,1.0);
+            polish = 0.34+0.28*sin(y*9.2)+0.27*bevel;
+            polish += 0.65*exp(-abs(bevel-0.42)*8.0);
           }
-          if (cov <= 0.002) return vec4(0.0);
-
-          vec3 hp = ro + rd * hitT;
-          vec3 N = calcNormalMie(hp);
-          float ao = calcAoMie(hp, N);
-
-          vec3 V = -rd;
-          vec3 Lsun = normalize(vec3((celPos.x - center.x) * 1.45, max(0.38, (celPos.y - center.y) * 1.35 + 0.38), 0.72));
-          vec3 Lkey = normalize(mix(Lsun, vec3(-0.46, 0.68, 0.56), 0.38));
-          Lkey.xz = turn * Lkey.xz;
-
-          vec3 woolDay = vec3(0.79, 0.84, 0.79);
-          vec3 woolNight = vec3(0.55, 0.67, 0.63);
-          vec3 woolAmber = vec3(0.58, 0.36, 0.12);
-          vec3 woolCol = mix(mix(woolDay, woolNight, uNight), woolAmber, uAmber);
-
-          vec3 faceDay = vec3(0.75, 0.80, 0.76);
-          vec3 faceNight = vec3(0.50, 0.62, 0.59);
-          vec3 faceAmber = vec3(0.48, 0.29, 0.09);
-          vec3 faceCol = mix(mix(faceDay, faceNight, uNight), faceAmber, uAmber);
-
-          vec3 hornDay = vec3(0.68, 0.28, 0.043);
-          vec3 hornNight = vec3(0.58, 0.26, 0.055);
-          vec3 hornAmber = vec3(0.66, 0.38, 0.09);
-          vec3 hornCol = mix(mix(hornDay, hornNight, uNight), hornAmber, uAmber);
-
-          vec3 earCol = mix(mix(vec3(0.70, 0.41, 0.36), vec3(0.42, 0.26, 0.26), uNight), vec3(0.46, 0.25, 0.08), uAmber);
-
-          vec3 albedo = woolCol;
-          float clearcoat = 0.36;
-          float sssStr = 0.28;
-          float rimStr = 0.36;
-
-          if (matId > 1.5 && matId < 2.5) {
-            albedo = faceCol;
-            clearcoat = 0.26;
-            sssStr = 0.22;
-            if (hp.z > 0.16) {
-              vec2 cheekP = vec2(abs(hp.x) - 0.136, hp.y + 0.044);
-              float blush = exp(-dot(cheekP * vec2(1.0, 1.55), cheekP * vec2(1.0, 1.55)) * 360.0) * (1.0 - uAmber) * (0.44 - uNight * 0.14);
-              albedo = mix(albedo, vec3(0.84, 0.29, 0.24), blush);
-            }
-          } else if (matId > 2.5 && matId < 3.5) {
-            albedo = hornCol;
-            clearcoat = 0.62;
-            sssStr = 0.14;
-            rimStr = 0.42;
-          } else if (matId > 3.5) {
-            albedo = earCol;
-            clearcoat = 0.20;
-            sssStr = 0.34;
-          }
-
-          vec3 col = shadeCeramic(albedo, N, V, Lkey, keyCol, skyFill, groundFill, ao, clearcoat, sssStr, rimStr, rainWet);
-
-          if (matId > 1.5 && matId < 2.5 && hp.z > 0.20) {
-            float sx = hp.x >= 0.0 ? 1.0 : -1.0;
-            vec2 ep = vec2(hp.x - sx * 0.096, hp.y - 0.016);
-            float blk = uBlink.x;
-            if (blk < 0.38) {
-              float arcY = 0.010 - ep.x * ep.x * 7.0;
-              float dArc = abs(ep.y - arcY);
-              float mArc = smoothstep(0.010 + pxL, 0.0045, dArc) * smoothstep(0.042, 0.028, abs(ep.x));
-              vec3 lidCol = mix(vec3(0.03, 0.055, 0.05), vec3(0.16, 0.08, 0.02), uAmber);
-              col = mix(col, lidCol, mArc * 0.92);
-            } else {
-              float squeeze = mix(0.28, 1.0, smoothstep(0.38, 0.92, blk));
-              vec2 eScaled = vec2(ep.x, ep.y / max(squeeze, 0.2));
-              float dEye = length(eScaled);
-              float mEye = smoothstep(0.035 + pxL * 0.9, 0.031 - pxL * 0.4, dEye);
-              vec3 obsCol = mix(vec3(0.014, 0.030, 0.028), vec3(0.06, 0.03, 0.01), uAmber);
-              float c1 = smoothstep(0.013, 0.0038, length(ep - vec2(-0.010, 0.010 * squeeze)));
-              float c2 = smoothstep(0.007, 0.002, length(ep - vec2(0.009, -0.009 * squeeze))) * 0.42;
-              vec3 eyeShade = obsCol + vec3(1.04, 1.02, 0.98) * (c1 + c2) * (1.0 - uAmber * 0.45);
-              col = mix(col, eyeShade, mEye);
-            }
-            float smileY = -0.050 + 0.012 * cos(hp.x * 52.0);
-            float dSmile = abs(hp.y - smileY);
-            float mSmile = smoothstep(0.0065 + pxL * 0.6, 0.0025, dSmile) * smoothstep(0.036, 0.020, abs(hp.x));
-            col = mix(col, mix(vec3(0.11, 0.17, 0.15), vec3(0.24, 0.13, 0.04), uAmber), mSmile * 0.60);
-          }
-
-          return vec4(col, cov);
-        }
-
-        vec4 renderMou(vec2 pos, vec2 basePos, float scale, vec2 celPos, vec3 keyCol, vec3 skyFill, vec3 groundFill, float rainWet, float px) {
-          float bob = sin(uTime * 1.48 + 1.1) * scale * 0.006;
-          /* Seated cleanly with belly bottom resting directly on basePos.y + 0.015 * scale (zero floating gap!) */
-          vec2 center = basePos + vec2(0.0, scale * 0.298 + bob);
-          vec2 local = (pos - center) / scale;
-          if (abs(local.x) > 0.76 || local.y < -0.52 || local.y > 0.74) return vec4(0.0);
-
-          float pxL = px / max(scale, 1e-4);
-          vec3 ro = vec3(local.x * 0.88, local.y * 0.88 + 0.04, 2.28);
-          vec3 rd = normalize(vec3(local.x * 0.12, local.y * 0.12 - 0.03, -1.0));
-          mat2 turn = rot2(0.13);
-          ro.xz = turn * ro.xz;
-          rd.xz = turn * rd.xz;
-
-          float bSph = dot(ro, rd);
-          float cSph = dot(ro, ro) - 0.72;
-          float discSph = bSph * bSph - cSph;
-          if (discSph < 0.0) return vec4(0.0);
-          float sqrtDisc = sqrt(discSph);
-
-          float t = max(1.25, -bSph - sqrtDisc);
-          float tMax = min(3.18, -bSph + sqrtDisc);
-          float minRatio = 1e6;
-          float bestT = 1.8;
-          float hitT = -1.0;
-          float matId = 11.0;
-
-          for (int i = 0; i < 22; i++) {
-            vec3 p = ro + rd * t;
-            vec2 h = mapMou(p);
-            float ratio = h.x / max(pxL * 1.45, 1e-4);
-            if (ratio < minRatio) {
-              minRatio = ratio;
-              bestT = t;
-              matId = h.y;
-            }
-            if (h.x < 0.0018) {
-              hitT = t;
-              matId = h.y;
-              break;
-            }
-            t += h.x * 0.92;
-            if (t > tMax) break;
-          }
-
-          float cov = 0.0;
-          if (hitT > 0.0) {
-            cov = 1.0;
-          } else if (minRatio < 1.0) {
-            cov = smoothstep(1.0, 0.0, minRatio);
-            hitT = bestT;
-          }
-          if (cov <= 0.002) return vec4(0.0);
-
-          vec3 hp = ro + rd * hitT;
-          vec3 N = calcNormalMou(hp);
-          float ao = calcAoMou(hp, N);
-
-          vec3 V = -rd;
-          vec3 Lsun = normalize(vec3((celPos.x - center.x) * 1.35, max(0.38, (celPos.y - center.y) * 1.30 + 0.40), 0.56));
-          vec3 Lkey = normalize(mix(Lsun, vec3(-0.74, 0.78, 0.30), 0.58));
-          Lkey.xz = turn * Lkey.xz;
-
-          float mouGrad = smoothstep(-0.34, 0.36, hp.y);
-          vec3 bodyDay = mix(vec3(0.018, 0.044, 0.112), vec3(0.082, 0.175, 0.335), mouGrad);
-          vec3 bodyNight = mix(vec3(0.014, 0.036, 0.095), vec3(0.056, 0.132, 0.265), mouGrad);
-          vec3 bodyAmber = vec3(0.14, 0.076, 0.022);
-          vec3 bodyCol = mix(mix(bodyDay, bodyNight, uNight), bodyAmber, uAmber);
-
-          vec3 muzDay = vec3(0.76, 0.81, 0.77);
-          vec3 muzNight = vec3(0.52, 0.63, 0.60);
-          vec3 muzAmber = vec3(0.52, 0.32, 0.10);
-          vec3 muzCol = mix(mix(muzDay, muzNight, uNight), muzAmber, uAmber);
-
-          vec3 hornDay = vec3(0.70, 0.76, 0.725);
-          vec3 hornNight = vec3(0.54, 0.66, 0.63);
-          vec3 hornAmber = vec3(0.64, 0.41, 0.14);
-          vec3 hornCol = mix(mix(hornDay, hornNight, uNight), hornAmber, uAmber);
-
-          vec3 albedo = bodyCol;
-          float clearcoat = 0.52;
-          float sssStr = 0.08;
-          float rimStr = 0.52;
-
-          if (matId > 11.5 && matId < 12.5) {
-            albedo = muzCol;
-            clearcoat = 0.30;
-            sssStr = 0.22;
-            rimStr = 0.32;
-          } else if (matId > 12.5) {
-            albedo = hornCol;
-            clearcoat = 0.54;
-            sssStr = 0.16;
-            rimStr = 0.44;
-          }
-
-          vec3 col = shadeCeramic(albedo, N, V, Lkey, keyCol, skyFill, groundFill, ao, clearcoat, sssStr, rimStr, rainWet);
-
-          if (matId < 11.5 && hp.z > 0.18) {
-            float sx = hp.x >= 0.0 ? 1.0 : -1.0;
-            vec2 ep = vec2(hp.x - sx * 0.138, hp.y - 0.086);
-            float blk = uBlink.y;
-            if (blk < 0.38) {
-              float arcY = -0.008 + ep.x * ep.x * 7.2;
-              float dArc = abs(ep.y - arcY);
-              float mArc = smoothstep(0.010 + pxL, 0.0045, dArc) * smoothstep(0.044, 0.030, abs(ep.x));
-              vec3 lidCol = mix(vec3(0.84, 0.90, 0.89), vec3(0.86, 0.58, 0.22), uAmber);
-              col = mix(col, lidCol, mArc * 0.85);
-            } else {
-              float squeeze = mix(0.28, 1.0, smoothstep(0.38, 0.92, blk));
-              vec2 eScaled = vec2(ep.x, ep.y / max(squeeze, 0.2));
-              float dEye = length(eScaled);
-              float mEye = smoothstep(0.037 + pxL * 0.9, 0.032 - pxL * 0.4, dEye);
-              vec3 eyeBase = mix(mix(vec3(0.012, 0.025, 0.028), vec3(0.88, 0.64, 0.26), uNight * 0.85), vec3(0.85, 0.56, 0.20), uAmber);
-              float c1 = smoothstep(0.0135, 0.004, length(ep - vec2(-0.010, 0.011 * squeeze)));
-              float c2 = smoothstep(0.0075, 0.002, length(ep - vec2(0.010, -0.010 * squeeze))) * 0.42;
-              vec3 eyeShade = eyeBase + vec3(1.18, 1.15, 1.08) * (c1 + c2);
-              col = mix(col, eyeShade, mEye);
-            }
-          }
-
-          if (matId > 11.5 && matId < 12.5 && hp.z > 0.32) {
-            vec2 np = vec2(abs(hp.x) - 0.086, hp.y + 0.105);
-            float dNos = length(np * vec2(1.0, 1.4));
-            float mNos = smoothstep(0.024 + pxL * 0.6, 0.012, dNos);
-            col = mix(col, col * 0.44, mNos * 0.72);
-          }
-
-          return vec4(col, cov);
+          vec3 strip = mix(shadow,metal,clamp(polish*1.55,0.0,1.0));
+          strip = mix(strip,edge,smoothstep(0.58,1.02,polish)*0.85);
+          float thread = foilCoverage(distanceToFrame+0.011,0.0032,aa);
+          strip = mix(strip,edge,thread*0.86);
+          float trim = smoothstep(-0.008,-0.001,distanceToFrame);
+          strip = mix(strip,shadow,trim*0.79);
+          vec2 pin = vec2(wire, p.y-high);
+          float fastener = length(pin);
+          strip = mix(strip,shadow,foilCoverage(fastener,0.013,aa));
+          strip = mix(strip,gold,foilCoverage(length(pin-vec2(-0.002,0.003)),0.007,aa));
+          if (pedestal < 0.0) strip = mix(shadow,metal,smoothstep(0.0,0.037,p.y));
+          strip = mix(strip,vec3(0.72,0.29,0.041)*dot(strip,vec3(1.3)),uAmber);
+          field = mix(field,strip*sun,1.0-smoothstep(-aa,aa,distanceToFrame));
+          float rim = foilCoverage(distanceToFrame,0.0025,aa);
+          field += gold*rim*(0.18+0.56*smoothstep(0.18,0.94,p.y))*sun;
+          return field;
         }
 
         float windDep(float u, float t, float windAmt, float stormAmt) {
@@ -2319,12 +1927,12 @@
           for (int s = 0; s < 2; s++) {
             if (s >= strataCount) break;
             float fs = float(s);
-            float cols = foreLayer ? (74.0 - fs * 6.0) : 76.0;
+            float cols = foreLayer ? (115.0 - fs * 5.0) : 134.0;
             float depthOff = foreLayer ? (0.036 + fs * 0.104) : 0.002;
             float depthSpan = foreLayer ? (0.062 + fs * 0.044) : 0.048;
             float baseId = floor(u * cols);
 
-            for (int dx = -1; dx <= 1; dx++) {
+            for (int dx = -3; dx <= 1; dx++) {
               float cid = baseId + float(dx);
               vec2 h = hash22(vec2(cid, fs * 17.3 + (foreLayer ? 51.0 : 11.0)));
               float rootU = (cid + 0.08 + h.x * 0.84) / cols;
@@ -2333,8 +1941,8 @@
               float clumpField = vnoise(vec2(rootU * 11.5 + fs * 2.7, fs * 5.3 + (foreLayer ? 7.1 : 1.3)));
               if (clumpField < 0.14 && h.y < 0.30) continue;
 
-              float inDuoWin = smoothstep(0.565, 0.615, rootU) * smoothstep(0.845, 0.795, rootU);
-              float localDepth = depthOff + (foreLayer && s == 0 ? inDuoWin * 0.018 : 0.0) + (h.y - 0.5) * depthSpan;
+              float inHarpWin = smoothstep(0.36, 0.47, rootU) * (1.0-smoothstep(0.82, 0.92, rootU));
+              float localDepth = depthOff + (foreLayer && s == 0 ? inHarpWin * 0.018 : 0.0) + (h.y - 0.5) * depthSpan;
               float rootV = foreV(rootU) + localDepth;
 
               /* Part blades naturally out of the center of the alpine brook while letting bank grass overhang */
@@ -2348,17 +1956,17 @@
               float rootY = 1.0 - rootV;
               float dep = windDep(rootU, t, windAmt, stormAmt);
               float sunBacklit = exp(-abs(rootU - celPos.x / max(aspect, 1e-4)) * 1.75);
-              float duoFloorY = 1.0 - (foreV(0.705) + 0.010);
+              float harpFoot = 1.0 - (foreV(rootU) - 0.004);
 
               /* Two-blade organic grass tuft per cell for lush Ghibli meadow density */
               for (int k = 0; k < 2; k++) {
                 float fk = float(k);
                 float hRand = hash12(vec2(cid + fk * 13.7, fs * 31.1 + 4.7 + fk * 9.3));
-                float bladeH = mix(0.074, 0.130, hRand) * (k == 0 ? 1.0 : 0.80);
-                if (foreLayer && s == 0 && inDuoWin > 0.06) {
-                  /* Gently nestle around bottom 8-12% of Mie & Mou's bellies strictly below smile & muzzle */
-                  float maxRise = max(0.010, duoFloorY - rootY);
-                  bladeH = min(bladeH * mix(1.0, 0.58, inDuoWin), maxRise * 1.06);
+                float bladeH = min(1.0,0.37+0.47*aspect)*mix(0.044, 0.103, hRand) * (k == 0 ? 1.0 : 0.80);
+                if (foreLayer && s == 0 && inHarpWin > 0.06) {
+                  /* Keep the grass at the foot of the soundboard */
+                  float maxRise = max(0.010, harpFoot - rootY);
+                  bladeH = min(bladeH * mix(1.0, 0.58, inHarpWin), maxRise * 1.06);
                 }
 
                 float flutter = sin(t * (2.25 + fk * 0.45) + h.x * 19.0 + fs * 2.1 + fk * 2.7) * (0.035 + windAmt * 0.038);
@@ -2367,14 +1975,14 @@
                 float localT = (pos.y - (rootY - fk * 0.006)) / max(effH, 1e-4);
                 if (localT < -0.02 || localT > 1.16) continue;
 
-                float lean = (0.16 + h.y * 0.24 + dep * 0.54 + flutter) * (k == 0 ? 1.0 : 0.82);
+                float lean = (0.085 + h.y * 0.14 + dep * 0.34 + flutter) * (k == 0 ? 1.0 : 0.82);
                 float rootX = (rootU + (fk - 0.5) * 0.0052) * aspect;
                 float bendX = lean * bladeH * localT * localT;
                 float cx = rootX + bendX;
                 float slope = 2.0 * lean * bladeH * localT / max(effH, 1e-4);
                 float perpDist = abs(pos.x - cx) / sqrt(1.0 + slope * slope);
 
-                float baseW = (foreLayer ? (0.0033 + fs * 0.0006) : 0.0029) * (k == 0 ? 1.0 : 0.86);
+                float baseW = (foreLayer ? (0.0024 + fs * 0.0004) : 0.0020) * (k == 0 ? 1.0 : 0.86);
                 float halfW = baseW * pow(max(0.0, 1.0 - localT * 0.91), 0.82) * smoothstep(1.02, 0.88, localT);
                 /* Seamless turf-matched root emergence */
                 float rootBlend = smoothstep(0.0, 0.42, localT);
@@ -2394,7 +2002,7 @@
                 float tipBacklit = pow(clamp(localT, 0.0, 1.0), 2.15) * smoothstep(0.66, 1.0, localT);
                 vec3 sssTip = mix(tipLeaf, mix(uCelHalo, srgbLin(vec3(0.95, 0.90, 0.42)), 0.46 * daySun), 0.50);
                 bCol += sssTip * tipBacklit * (0.24 + 0.38 * sunBacklit) * (1.0 - uWeatherB.y * 0.38);
-                bCol *= (0.90 + h.x * 0.20 + dep * 0.08);
+                bCol *= (0.58 + h.x * 0.28 + dep * 0.14);
 
                 if (bladeCov > 0.001) {
                   float a = bladeCov * (foreLayer ? (0.86 - fk * 0.12) : 0.60);
@@ -2402,8 +2010,8 @@
                   accumAlpha = a + accumAlpha * (1.0 - a);
                 }
 
-                /* Delicate painterly daytime meadow wildflowers (tiny warm ivory daisies & buttercup-gold specks, outside Mie & Mou, zero night/OLED!) */
-                if (foreLayer && k == 0 && uNight < 0.30 && uAmber < 0.5 && inDuoWin < 0.22 && hRand > 0.84 && clumpField > 0.40) {
+                /* Delicate painterly daytime meadow wildflowers (tiny warm ivory daisies & buttercup-gold specks, outside the harps) */
+                if (foreLayer && k == 0 && uNight < 0.30 && uAmber < 0.5 && inHarpWin < 0.22 && hRand > 0.84 && clumpField > 0.40) {
                   float flS = 0.52 + h.x * 0.30;
                   float flX = rootX + lean * bladeH * flS * flS;
                   float flY = (rootY - fk * 0.006) + effH * flS;
@@ -2522,16 +2130,16 @@
           float mistW = uWeatherB.y;
           float rainAmt = clamp(rainW + stormW, 0.0, 1.0);
 
-          float celU = 0.17 + 0.66 * uEbb;
-          float celV = 0.335 - sin(uEbb * PI) * 0.160 + sin(uTime * 0.65) * 0.003;
+          float celU = 0.17 + 0.47 * uEbb;
+          float celV = 0.345 - sin(uEbb * PI) * 0.160 + sin(uTime * 0.65) * 0.003;
           vec2 celPos = vec2(celU * aspect, 1.0 - celV);
           float dCel = length(pos - celPos);
-          float celR = 0.056;
+          float celR = 0.069;
 
           /* Precompute prairie ridges once for lossless opaque topography early-out */
           float vFar = farV(u);
           float vMid = midV(u);
-          float vFoot = 0.48 * vFar + 0.52 * vMid + 0.012 * sin(u * 8.16814 + 0.7);
+          float vFoot = footV(u);
           float vFore = foreV(u);
           bool skyVisible = (v <= vFar + px * 3.5);
           bool behindMid = (v <= vMid + px * 3.5);
@@ -2690,10 +2298,11 @@
             /* Plane 1: Far Alpine Ridge (Cool Aerial Cerulean-Indigo Shadows vs Subtle Warm Peach-Gold Sunlit Ridge Rims) */
             float farMask = smoothstep(vFar - px * 1.4, vFar + px * 1.4, v);
             if (farMask > 0.001) {
-              float dv = (farV(u + 0.003) - vFar) / 0.003;
+              float shoulder = u+0.31*(v-0.42);
+              float dv = (farV(shoulder+0.033)-farV(shoulder-0.033))/0.066;
               float depth = max(0.0, v - vFar);
               float micro = (fbm2(vec2(u * 14.0 + depth * 5.0, depth * 18.0)) - 0.5) * 0.62;
-              vec3 nFar = normalize(vec3(dv * 2.6 + micro, 1.0, 0.68));
+              vec3 nFar = normalize(vec3(dv * 0.8 + micro, 1.0, 0.68));
               float ndl = clamp(dot(nFar, L3) * 0.72 + 0.42, 0.0, 1.0);
               vec3 farBase = mix(uFar, srgbLin(vec3(0.28, 0.49, 0.65)), 0.40 * dayClarity * (1.0 - duskGold * 0.55));
               vec3 mtnShadow = mix(farBase * 0.54, srgbLin(vec3(0.18, 0.35, 0.54)), 0.44 * dayClarity * (1.0 - duskGold * 0.40));
@@ -2701,14 +2310,14 @@
               if (uNight > 0.5 || uAmber > 0.5) {
                 mtnShadow = mix(uFar * 0.62, uSkyTop * 0.58, 0.22 * (1.0 - uAmber));
               }
-              vec3 mtnSun = mix(farBase * 1.18, mix(uCloudRim, srgbLin(vec3(1.0, 0.88, 0.70)), 0.52 * dayClarity), 0.28 * (1.0 - uNight * 0.5));
+              vec3 mtnSun = mix(farBase * 0.77, mix(uCloudRim, srgbLin(vec3(1.0, 0.88, 0.70)), 0.52 * dayClarity), 0.28 * (1.0 - uNight * 0.5));
               mtnSun = mix(mtnSun, srgbLin(vec3(0.96, 0.66, 0.48)), duskGold * 0.38);
-              vec3 farCol = mix(mtnShadow, mtnSun, smoothstep(0.18, 0.90, ndl));
+              vec3 farCol = mix(mtnShadow, mtnSun, 0.72*smoothstep(0.45,1.12,ndl));
               float crestGlow = exp(-depth * 52.0) * (0.28 + 0.72 * ndl);
               float sunProx = exp(-abs(u - celU) * 1.85);
               vec3 farRimCol = mix(mix(uCloudRim, uCelHalo, 0.46), srgbLin(vec3(1.0, 0.85, 0.62)), 0.56 * dayClarity);
               farRimCol = mix(farRimCol, srgbLin(vec3(1.0, 0.66, 0.46)), duskGold * 0.56);
-              farCol += farRimCol * crestGlow * (0.22 + 0.30 * sunProx) * (1.0 - uAmber * 0.45);
+              farCol += farRimCol * crestGlow * (0.025 + 0.064 * sunProx) * (1.0 - uAmber * 0.45);
               farCol += vec3(1.1, 0.68, 0.32) * exp(-depth * 42.0) * stormRidgeFlash;
               float valleyFog = smoothstep(0.0, 0.18, depth) * (0.40 - uNight * 0.12 + mistW * 0.32) * (1.0 - uAmber * 0.55);
               vec3 farMist = mix(uMist, srgbLin(vec3(0.76, 0.87, 0.93)), 0.34 * dayClarity * (1.0 - duskGold * 0.60));
@@ -2731,8 +2340,8 @@
             float vFootTree = vFoot - footTreeCanopy(u);
             float footMask = smoothstep(vFootTree - px * 1.4, vFootTree + px * 1.4, v);
             if (footMask > 0.001 && oceanW < 0.995) {
-              float dv = (footV(u + 0.003) - vFoot) / 0.003;
-              float depth = max(0.0, v - vFootTree);
+              float dv = (footV(u+0.041)-footV(u-0.041))/0.082;
+              float depth = max(0.0, v - vFoot);
               float footFacet = (vnoise(vec2(u * 14.0 - depth * 4.0, depth * 14.0 + 4.1)) - 0.5) * 0.48;
               vec3 nFoot = normalize(vec3(dv * 2.2 + footFacet, 1.0, 0.78));
               float ndl = clamp(dot(nFoot, L3) * 0.64 + 0.44, 0.0, 1.0);
@@ -2744,10 +2353,10 @@
               }
               vec3 footSun = mix(footCool * 1.16, mix(uMidRim, srgbLin(vec3(0.96, 0.88, 0.70)), 0.32 * dayClarity), 0.18 * (1.0 - uNight * 0.5));
               footSun = mix(footSun, srgbLin(vec3(0.90, 0.66, 0.50)), duskGold * 0.30);
-              vec3 footCol = mix(footShadow, footSun, smoothstep(0.18, 0.92, ndl));
+              vec3 footCol = mix(footShadow, footSun, 0.56*smoothstep(0.36,1.12,ndl));
               vec3 footRimCol = mix(mix(uMidRim, uCelHalo, 0.35), srgbLin(vec3(1.0, 0.88, 0.68)), 0.36 * dayClarity);
               footRimCol = mix(footRimCol, srgbLin(vec3(1.0, 0.68, 0.48)), duskGold * 0.48);
-              footCol += footRimCol * exp(-depth * 48.0) * (0.20 - uAmber * 0.08);
+              footCol += footRimCol * exp(-depth * 48.0) * (0.06 - uAmber * 0.03);
               float fFog = smoothstep(0.0, 0.15, depth) * (0.34 + mistW * 0.38) * (1.0 - uAmber * 0.55);
               footCol = mix(footCol, uMist, clamp(fFog, 0.0, 0.84));
               col = mix(col, footCol, footMask * (1.0 - oceanW));
@@ -2886,6 +2495,7 @@
               foreCol += uCelCore * ripSum * rainAmt * (0.20 - uAmber * 0.10);
             }
 
+            foreCol *= 1.0 - 0.68*smoothstep(0.01,0.27,depth);
             col = mix(col, foreCol, foreMask);
           }
 
@@ -2923,61 +2533,42 @@
             float fogBandC = exp(-pow((v - 0.72) / (0.055 + mistW * 0.042), 2.0));
             if (fogBandC > 0.005) {
               float fogNoiseC = smoothstep(0.28, 0.78, fbm2(vec2(u * 3.0 - mistDriftA * 1.15, v * 8.5 + 9.1)));
-              float duoClear = 1.0 - smoothstep(0.55, 0.64, u) * smoothstep(0.86, 0.77, u) * 0.65;
-              float fogAlphaC = fogBandC * fogNoiseC * duoClear * (mistW * 0.52) * (1.0 - uAmber * 0.75);
+              float harpClear = 1.0 - smoothstep(0.55, 0.64, u) * smoothstep(0.86, 0.77, u) * 0.65;
+              float fogAlphaC = fogBandC * fogNoiseC * harpClear * (mistW * 0.52) * (1.0 - uAmber * 0.75);
               col = mix(col, mix(uMist, uCelCore, 0.24), clamp(fogAlphaC, 0.0, 0.72));
             }
           }
 
-          /* 7. Back Meadow Grass Layer (behind Mie & Mou) */
+          /* 7. Back Meadow Grass Layer (behind the harps) */
           vec4 backGrass = evalGrassLayer(pos, aspect, px, uTime, windW, stormW, streamW, celPos, false);
           col = col * (1.0 - backGrass.a) + backGrass.rgb;
 
-          /* 8. 3D Raymarched Sculpted Dehua Porcelain Mie & Deep Indigo Kiln-Glaze Mou */
-          vec2 mieBase = vec2(0.642 * aspect, 1.0 - (foreV(0.642) + 0.015));
-          vec2 mouBase = vec2(0.768 * aspect, 1.0 - (foreV(0.768) + 0.019));
-          float mieScale = 0.122;
-          float mouScale = 0.130;
-
-          /* Whisper-Soft Volumetric Porcelain Luminescence behind Mie & Mou when playing */
-          if (uPlaying > 0.01) {
-            vec2 duoMid = mix(mieBase, mouBase, 0.5) + vec2(0.0, 0.052);
-            float dAura = length(pos - duoMid);
-            float pulse = 0.85 + 0.15 * sin(uTime * 1.45);
-            float aura = exp(-dAura * 6.5) * uPlaying * pulse * (0.11 - uAmber * 0.05);
-            col += mix(uCelHalo, uCelCore, 0.5) * aura;
-          }
-
-          /* Dual-Lobe Grounded Seating Shadow under Mie & Mou (ZERO floating shadow gap!) */
-          /* (a) Tight dark belly-contact AO crease hugging their true visual bottom rims */
-          vec2 mieContactPos = mieBase + vec2(0.0, mieScale * 0.012);
-          vec2 mouContactPos = mouBase + vec2(0.0, mouScale * 0.014);
-          vec2 dAoMie = (pos - mieContactPos) / vec2(mieScale * 0.42, mieScale * 0.068);
-          vec2 dAoMou = (pos - mouContactPos) / vec2(mouScale * 0.48, mouScale * 0.068);
-          float contactAO = max(exp(-dot(dAoMie, dAoMie) * 1.55), exp(-dot(dAoMou, dAoMou) * 1.55));
-
-          /* (b) Softer wider cast meadow shadow shifted subtly opposite the live sun */
-          float castShiftX = clamp(-(celU - 0.705) * 0.032, -0.025, 0.025) * aspect;
-          vec2 dCastMie = (pos - (mieContactPos + vec2(castShiftX, -mieScale * 0.022))) / vec2(mieScale * 0.56, mieScale * 0.115);
-          vec2 dCastMou = (pos - (mouContactPos + vec2(castShiftX, -mouScale * 0.024))) / vec2(mouScale * 0.62, mouScale * 0.125);
-          float castShadow = max(exp(-dot(dCastMie, dCastMie) * 1.35), exp(-dot(dCastMou, dCastMou) * 1.35));
-
-          float groundShadow = clamp(
-            contactAO * mix(0.56, 0.70, uNight) + castShadow * mix(0.28, 0.36, uNight) * (1.0 - contactAO * 0.55),
-            0.0, 0.78
-          );
-          col *= (1.0 - groundShadow);
-
-          vec3 duoHalo = mix(uCelHalo, srgbLin(vec3(1.0, 0.72, 0.50)), duskGold * 0.36);
-          vec3 figKey = mix(mix(uCelCore, duoHalo, 0.26), uCelCore, 0.45) * (0.82 - uNight * 0.18 - uAmber * 0.14);
-          vec3 figSky = mix(mix(uSkyMid, srgbLin(vec3(0.28, 0.56, 0.70)), 0.14 * dayClarity), uSkyBot, 0.45) * (0.56 - uNight * 0.14);
-          vec3 figGround = mix(uFore, uGrass, 0.4) * 0.52;
-
-          vec4 mouPix = renderMou(pos, mouBase, mouScale, celPos, figKey, figSky, figGround, rainAmt, px);
-          col = mix(col, mouPix.rgb, mouPix.a);
-
-          vec4 miePix = renderMie(pos, mieBase, mieScale, celPos, figKey, figSky, figGround, rainAmt, px);
-          col = mix(col, miePix.rgb, miePix.a);
+          // The bronze frame sits slightly behind the taller brass harp.
+          float span = min(0.334,aspect*0.42);
+          float centre = mix(0.620,0.66,smoothstep(0.52,1.28,aspect));
+          float leftU = centre - span*0.55/aspect;
+          float rightU = centre + span*0.56/aspect;
+          vec2 leftFoot = vec2(leftU*aspect,1.0-foreV(leftU)-0.019);
+          vec2 rightFoot = vec2(rightU*aspect,min(1.0-foreV(rightU)-0.016,leftFoot.y+span*0.115));
+          // Wind writes a short phrase in the air before it reaches the strings.
+          float staffU = clamp(u/leftU,0.0,1.0);
+          float sway = 0.048*sin(staffU*6.4+uTime*0.45);
+          float staffY = mix(0.505+sway,leftFoot.y+span*0.46,staffU)
+                       + 0.079*sin(staffU*PI)*sin(staffU*4.0-0.58+0.11*sin(uTime));
+          float staffSpace = 0.004 + 0.007*sin(PI*staffU);
+          float line = clamp(floor((pos.y-staffY)/staffSpace+0.5),-2.0,2.0);
+          float air = abs(pos.y-staffY-line*staffSpace);
+          float vanishing = smoothstep(0.0,0.23,staffU)*(1.0-smoothstep(0.84,1.0,staffU));
+          vec3 filament = vec3(1.0,0.69,0.29)*(1.0-0.62*uAmber);
+          col += filament * vanishing * (1.0-smoothstep(0.0,px*1.25,air))*(0.19-0.057*abs(line));
+          float place = staffU*8.0-uTime*0.36;
+          float knot = floor(place+0.5);
+          float staffNote = floor(hash12(vec2(knot,2.0))*5.0)-2.0;
+          vec2 glimmer = vec2((place-knot)*leftU*aspect/8.0,pos.y-staffY-staffNote*staffSpace);
+          float dust = length(glimmer);
+          col += filament*vanishing*(0.3+0.4*uPlaying)*(exp(-dust*127.0)+1.6*exp(-dust*dust*105000.0));
+          col = windHarp(col,pos-rightFoot,span*0.786,-1.0,px);
+          col = windHarp(col,pos-leftFoot,span,1.0,px);
 
           /* 9. Foreground Wind-Swept Meadow Grass & Plumes + Defocused Corner Framing Reeds */
           vec4 foreGrass = evalGrassLayer(pos, aspect, px, uTime, windW, stormW, streamW, celPos, true);
@@ -3003,12 +2594,12 @@
                 ribSum += (exp(-(dy * dy) / (sigma * sigma)) + 0.22 * exp(-(dy * dy) / (sigma * sigma * 9.0))) * env;
               }
             }
-            float duoYield = 1.0 - 0.85 * exp(-pow((u - 0.705) * aspect / 0.21, 2.0) - pow((pos.y - (mieBase.y + 0.04)) / 0.12, 2.0));
-            col += mix(uCelCore, uSkyBot, 0.34) * ribSum * duoYield * windW * (0.11 - uNight * 0.04) * (1.0 - uAmber * 0.68) * oledZenithGate;
+            float harpYield = 1.0 - 0.85 * exp(-pow((u - 0.705) * aspect / 0.21, 2.0) - pow((pos.y - (leftFoot.y + 0.04)) / 0.12, 2.0));
+            col += mix(uCelCore, uSkyBot, 0.34) * ribSum * harpYield * windW * (0.11 - uNight * 0.04) * (1.0 - uAmber * 0.68) * oledZenithGate;
           }
 
           /* 11. Sunlit Dandelion / Reed Fluff Bokeh Motes (airy unobtrusive pollen) */
-          float seedPower = (0.22 + windW * 0.52) * (1.0 - rainAmt * 0.65) * (1.0 - uAmber * 0.75);
+          float seedPower = (0.18 + windW * 0.24) * (1.0 - rainAmt * 0.65) * (1.0 - uAmber * 0.75);
           if (seedPower > 0.01) {
             float moteSum = 0.0;
             float spdMul = 1.0 + windW * 1.15;
@@ -3079,6 +2670,7 @@
           if (uAmber > 0.5) {
             col *= oledZenithGate;
           }
+          col *= 1.0-0.20*smoothstep(0.67,1.0,v);
           col = filmicToneMap(col);
           col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 
@@ -3206,7 +2798,7 @@
 
           const uNames = [
             "uRes", "uTime", "uEbb", "uNight", "uAmber", "uStars", "uPlaying",
-            "uWeatherA", "uWeatherB", "uLightning", "uBlink",
+            "uWeatherA", "uWeatherB", "uLightning",
             "uSkyTop", "uSkyMid", "uSkyBot", "uCelCore", "uCelHalo",
             "uCloud", "uCloudRim", "uFar", "uMist", "uBay", "uMid", "uMidRim", "uFore", "uGrass"
           ];
@@ -3268,7 +2860,6 @@
           gl.uniform4f(u.uWeatherA, params.weights[0], params.weights[1], params.weights[2], params.weights[3]);
           gl.uniform2f(u.uWeatherB, params.weights[4], params.weights[5]);
           gl.uniform1f(u.uLightning, params.lightning);
-          gl.uniform2f(u.uBlink, params.mieBlink, params.mouBlink);
 
           gl.uniform3fv(u.uSkyTop, params.atm.skyTop);
           gl.uniform3fv(u.uSkyMid, params.atm.skyMid);
@@ -3296,7 +2887,7 @@
       const renderSmooth = {
         initialized: false,
         lastMs: 0,
-        ebb: 0.08,
+        ebb: 1,
         night: initNight ? 1 : 0,
         amber: 0,
         playing: 0,
@@ -3392,6 +2983,72 @@
         }
       }
 
+      function drawFieldscoreHarps(ctx, w, h, night, amber, time) {
+        const size = Math.min(h*0.334, w*0.42);
+        const mix = Math.min(1, Math.max(0, (w/h-0.52)/0.76));
+        const centre = w*(0.620 + 0.040*mix*mix*(3-2*mix));
+        const x1 = centre - size*0.55, x2 = centre + size*0.56;
+        const y1 = h*(foreMeadowV(x1/w)+0.019);
+        const y2 = Math.max(h*(foreMeadowV(x2/w)+0.016), y1-size*0.115);
+        const gold = amber ? "#D08941" : night ? "#EDB965" : "#FFDF8E";
+        const upper = t => 0.984-0.565*t-0.105*Math.sin(2*Math.PI*t)+0.038*Math.sin(Math.PI*t);
+        const lower = t => 0.034+0.385*t*t-0.031*Math.sin(Math.PI*t);
+        function harp(x,y,span,side) {
+          ctx.save();
+          ctx.translate(x,y);
+          ctx.scale(side*span,-span);
+          ctx.beginPath();
+          ctx.ellipse(0.09,0,0.36,0.045,0,0,2*Math.PI);
+          ctx.fillStyle="rgba(3,19,20,0.45)";
+          ctx.fill();
+          ctx.strokeStyle=gold;
+          ctx.lineWidth=Math.max(0.005,0.75/span);
+          for (let i=1; i<=13; i++) {
+            const u = i*0.054, t=u/0.74;
+            ctx.beginPath();
+            ctx.moveTo(u,lower(t));
+            ctx.quadraticCurveTo(u+0.005*Math.sin(3*time+i),0.5*(upper(t)+lower(t)),u,upper(t));
+            ctx.stroke();
+          }
+          const foil=ctx.createLinearGradient(0,0,0.13,1);
+          const palette=side>0 || amber ? ["#593621","#D39346","#874721",gold] : ["#092C36","#408174","#163E47","#79A99D"];
+          palette.forEach((c,i)=>foil.addColorStop(i/3,c));
+          ctx.beginPath();
+          ctx.moveTo(0,0.034);
+          ctx.bezierCurveTo(0.02,0.29,-0.23,0.76,0,0.984);
+          for (let i=1; i<=60; i++) ctx.lineTo(0.74*i/60,upper(i/60));
+          for (let i=60; i>=0; i--) ctx.lineTo(0.74*i/60,lower(i/60));
+          ctx.closePath();
+          ctx.lineJoin="round";
+          for(const [width,ink] of [[0.069,gold],[0.060,"#412C20"],[0.048,foil]]) {
+            ctx.strokeStyle=ink;
+            ctx.lineWidth=width;
+            ctx.stroke();
+          }
+          ctx.fillStyle=foil;
+          ctx.fillRect(-0.093,-0.002,0.374,0.054);
+          ctx.fillStyle=gold;
+          for (let i=1; i<=13; i++) {
+            ctx.beginPath();
+            ctx.arc(0.054*i,upper(0.054*i/0.74),0.01,0,2*Math.PI);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.strokeStyle=gold;
+        for (let line=-2; line<=2; line++) {
+          ctx.globalAlpha=0.52-0.13*Math.abs(line);
+          ctx.beginPath();
+          ctx.moveTo(0,h*0.51+size*line*0.015);
+          ctx.bezierCurveTo(x1*0.5,0.34*h+size*0.045*line,x1*0.5,0.56*h+size*line*0.02,x1,y1-size*0.48);
+          ctx.stroke();
+        }
+        ctx.restore();
+        harp(x2,y2,size*0.786,-1);
+        harp(x1,y1,size,1);
+      }
+
       function renderMeadowPlate2D(canvas, ebbVal, timeSec, opts) {
         if (!canvas) return;
         const ctx = canvas.getContext("2d");
@@ -3440,7 +3097,7 @@
         }
 
         const breath = liveActive ? Math.sin(timeSec * 0.72) * 0.004 : 0;
-        const celU = 0.17 + 0.66 * p;
+        const celU = 0.17 + 0.47 * p;
         const celV = 0.345 - Math.sin(p * Math.PI) * 0.165 + breath;
         const cx = celU * w, cy = celV * h;
         const cr = Math.min(w, h) * 0.062;
@@ -3541,139 +3198,7 @@
 
         drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, soundId, false);
 
-        const unit = Math.min(w, h) * 0.132;
-        const sheepX = 0.642 * w, cowX = 0.768 * w;
-        const sheepBaseY = foreMeadowV(0.642) * h + unit * 0.16;
-        const cowBaseY = foreMeadowV(0.768) * h + unit * 0.20;
-        const bobS = liveActive ? Math.sin(timeSec * 1.95) * unit * 0.026 : 0;
-        const bobC = liveActive ? Math.sin(timeSec * 1.48 + 1.1) * unit * 0.020 : 0;
-
-        [[sheepX, sheepBaseY, unit * 0.38], [cowX, cowBaseY, unit * 0.44]].forEach(([sx, sy, sr]) => {
-          const sh = ctx.createRadialGradient(sx, sy, sr * 0.1, sx, sy, sr);
-          sh.addColorStop(0, isNight ? "rgba(4,10,12,0.52)" : "rgba(12,28,24,0.28)");
-          sh.addColorStop(1, "rgba(12,28,24,0)");
-          ctx.fillStyle = sh;
-          ctx.beginPath(); ctx.ellipse(sx, sy, sr, sr * 0.22, 0, 0, Math.PI * 2); ctx.fill();
-        });
-
-        /* Sculpted Kiln-Glaze Mou (2D Fallback) */
-        const cowY = cowBaseY - unit * 0.40 + bobC;
-        const mouGrad = ctx.createRadialGradient(cowX - unit * 0.13, cowY - unit * 0.18, unit * 0.04, cowX, cowY + unit * 0.08, unit * 0.50);
-        if (atm.amber) {
-          mouGrad.addColorStop(0, "#6E4F2C"); mouGrad.addColorStop(0.55, "#422E17"); mouGrad.addColorStop(1, "#21160A");
-        } else if (isNight) {
-          mouGrad.addColorStop(0, "#6384A2"); mouGrad.addColorStop(0.52, "#3C556C"); mouGrad.addColorStop(1, "#20303F");
-        } else {
-          mouGrad.addColorStop(0, "#6F89A2"); mouGrad.addColorStop(0.52, "#465D73"); mouGrad.addColorStop(1, "#2A3A4A");
-        }
-        ctx.fillStyle = mouGrad;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(cowX - unit * 0.36, cowY - unit * 0.28, unit * 0.72, unit * 0.60, unit * 0.28);
-        else ctx.ellipse(cowX, cowY + unit * 0.02, unit * 0.36, unit * 0.30, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const mouSpec = ctx.createRadialGradient(cowX - unit * 0.14, cowY - unit * 0.18, 0, cowX - unit * 0.14, cowY - unit * 0.18, unit * 0.22);
-        mouSpec.addColorStop(0, rgbCss(atm.celCore, isNight ? 0.18 : 0.24));
-        mouSpec.addColorStop(1, rgbCss(atm.celCore, 0));
-        ctx.fillStyle = mouSpec;
-        ctx.beginPath(); ctx.ellipse(cowX - unit * 0.10, cowY - unit * 0.18, unit * 0.20, unit * 0.10, -0.25, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = atm.amber ? "#D8AE6A" : "#DCEAE6";
-        [-1, 1].forEach((sd) => {
-          ctx.beginPath();
-          ctx.moveTo(cowX + sd * unit * 0.13, cowY - unit * 0.25);
-          ctx.quadraticCurveTo(cowX + sd * unit * 0.28, cowY - unit * 0.28, cowX + sd * unit * 0.31, cowY - unit * 0.43);
-          ctx.quadraticCurveTo(cowX + sd * unit * 0.22, cowY - unit * 0.35, cowX + sd * unit * 0.19, cowY - unit * 0.23);
-          ctx.closePath();
-          ctx.fill();
-        });
-        const muzG = ctx.createRadialGradient(cowX - unit * 0.05, cowY + unit * 0.08, unit * 0.02, cowX, cowY + unit * 0.12, unit * 0.24);
-        muzG.addColorStop(0, atm.amber ? "#DFB46E" : "#EBF4F1");
-        muzG.addColorStop(1, atm.amber ? "#AA7F40" : "#B8CFC9");
-        ctx.fillStyle = muzG;
-        ctx.beginPath(); ctx.ellipse(cowX, cowY + unit * 0.12, unit * 0.21, unit * 0.11, 0, 0, Math.PI * 2); ctx.fill();
-
-        /* Sculpted Dehua Porcelain Mie (2D Fallback) */
-        const sheepY = sheepBaseY - unit * 0.38 + bobS;
-        [-1, 1].forEach((sd) => {
-          ctx.save();
-          ctx.translate(sheepX + sd * unit * 0.25, sheepY - unit * 0.08);
-          ctx.rotate(sd * 0.38);
-          ctx.fillStyle = atm.amber ? "#D8AE6A" : (isNight ? "#C6DDD7" : "#DCEBE6");
-          ctx.beginPath(); ctx.ellipse(0, 0, unit * 0.085, unit * 0.048, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = atm.amber ? "rgba(182,126,64,0.45)" : "rgba(220,164,154,0.56)";
-          ctx.beginPath(); ctx.ellipse(sd * unit * 0.01, 0, unit * 0.048, unit * 0.024, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-        });
-        const mieGrad = ctx.createRadialGradient(sheepX - unit * 0.12, sheepY - unit * 0.16, unit * 0.04, sheepX, sheepY + unit * 0.08, unit * 0.46);
-        if (atm.amber) {
-          mieGrad.addColorStop(0, "#EBC886"); mieGrad.addColorStop(0.6, "#CC9F5B"); mieGrad.addColorStop(1, "#9B7134");
-        } else if (isNight) {
-          mieGrad.addColorStop(0, "#DDEEE8"); mieGrad.addColorStop(0.62, "#C0DAD3"); mieGrad.addColorStop(1, "#8EB0A8");
-        } else {
-          mieGrad.addColorStop(0, "#EDF6F3"); mieGrad.addColorStop(0.62, "#D8EAE4"); mieGrad.addColorStop(1, "#AFCBC2");
-        }
-        ctx.fillStyle = mieGrad;
-        [[-0.13, 0.04, 0.20, 0.20], [0.13, 0.04, 0.20, 0.20], [0.0, -0.11, 0.26, 0.22], [0.0, 0.14, 0.30, 0.22]].forEach(([dx, dy, rx, ry]) => {
-          ctx.beginPath(); ctx.ellipse(sheepX + unit * dx, sheepY + unit * dy, unit * rx, unit * ry, 0, 0, Math.PI * 2); ctx.fill();
-        });
-        const faceG = ctx.createRadialGradient(sheepX - unit * 0.05, sheepY - unit * 0.04, unit * 0.02, sheepX, sheepY + unit * 0.02, unit * 0.22);
-        faceG.addColorStop(0, atm.amber ? "#D8AE6A" : "#E8F3EF");
-        faceG.addColorStop(1, atm.amber ? "#A87E3E" : "#BED5CE");
-        ctx.fillStyle = faceG;
-        ctx.beginPath(); ctx.ellipse(sheepX, sheepY + unit * 0.01, unit * 0.19, unit * 0.15, 0, 0, Math.PI * 2); ctx.fill();
-
-        if (!atm.amber) {
-          ctx.fillStyle = isNight ? "rgba(235,176,166,0.22)" : "rgba(238,176,164,0.34)";
-          [-1, 1].forEach((sd) => {
-            ctx.beginPath();
-            ctx.ellipse(sheepX + sd * unit * 0.125, sheepY + unit * 0.042, unit * 0.036, unit * 0.022, 0, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        }
-        ctx.lineCap = "round";
-        [-1, 1].forEach((sd) => {
-          ctx.strokeStyle = "#DFA032";
-          ctx.lineWidth = Math.max(1.5, unit * 0.074);
-          ctx.beginPath();
-          ctx.moveTo(sheepX + sd * unit * 0.10, sheepY - unit * 0.26);
-          ctx.quadraticCurveTo(sheepX + sd * unit * 0.26, sheepY - unit * 0.44, sheepX + sd * unit * 0.29, sheepY - unit * 0.22);
-          ctx.stroke();
-        });
-
-        const er = Math.max(1.35, unit * 0.043);
-        const mieBlink = liveActive ? blinkFactor(timeSec, 4.8, 0.0) : 1.0;
-        const mouBlink = liveActive ? blinkFactor(timeSec, 5.7, 2.3) : 1.0;
-        [-1, 1].forEach((sd) => {
-          const ex = sheepX + sd * unit * 0.095;
-          if (mieBlink < 0.35) {
-            ctx.strokeStyle = "#1A2422";
-            ctx.lineWidth = Math.max(1.1, unit * 0.036);
-            ctx.beginPath();
-            ctx.moveTo(ex - er * 1.1, sheepY - unit * 0.01);
-            ctx.quadraticCurveTo(ex, sheepY - unit * 0.065, ex + er * 1.1, sheepY - unit * 0.01);
-            ctx.stroke();
-          } else {
-            ctx.fillStyle = "#172421";
-            ctx.beginPath(); ctx.arc(ex, sheepY - unit * 0.018, er, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "rgba(255,255,255,0.92)";
-            ctx.beginPath(); ctx.arc(ex - er * 0.28, sheepY - unit * 0.018 - er * 0.28, Math.max(0.65, er * 0.34), 0, Math.PI * 2); ctx.fill();
-          }
-          const cex = cowX + sd * unit * 0.11;
-          if (mouBlink < 0.35) {
-            ctx.strokeStyle = "#EEF4F2";
-            ctx.lineWidth = Math.max(1.1, unit * 0.036);
-            ctx.beginPath();
-            ctx.moveTo(cex - er * 1.1, cowY - unit * 0.085);
-            ctx.quadraticCurveTo(cex, cowY - unit * 0.035, cex + er * 1.1, cowY - unit * 0.085);
-            ctx.stroke();
-          } else {
-            ctx.fillStyle = isNight ? "#F5D28C" : "#152220";
-            ctx.beginPath(); ctx.arc(cex, cowY - unit * 0.08, er, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "rgba(255,255,255,0.90)";
-            ctx.beginPath(); ctx.arc(cex - er * 0.28, cowY - unit * 0.08 - er * 0.28, Math.max(0.65, er * 0.34), 0, Math.PI * 2); ctx.fill();
-          }
-        });
+        drawFieldscoreHarps(ctx, w, h, isNight, atm.amber, liveActive ? timeSec : 0);
 
         drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, soundId, true);
 
@@ -3751,8 +3276,6 @@
               weights,
               atm,
               lightning: computeStormLightning(tAnim, liveActive),
-              mieBlink: liveActive ? blinkFactor(tAnim, 4.8, 0.0) : 1.0,
-              mouBlink: liveActive ? blinkFactor(tAnim, 5.7, 2.3) : 1.0,
               logicalW: opts && opts.logicalW,
               logicalH: opts && opts.logicalH,
               dprCap: (opts && opts.dprCap) || 1.5,
@@ -3851,7 +3374,7 @@
         if (state.playing || state.demo24s) {
           const elapsed = (performance.now() - state.phaseStartMs) / 1000;
           rem = Math.max(0, Math.ceil(total - elapsed));
-        } else if (state.mode !== "whitenoise") {
+        } else if (state.mode !== "whitenoise" && state.ebb < 0.99) {
           const frac = state.phase === "floodRest" ? state.ebb : (1 - state.ebb);
           rem = Math.max(0, Math.ceil(total * frac));
         }
@@ -4371,7 +3894,14 @@
       }
 
       function syncIcons() {
-        document.querySelectorAll(".miemou-icon-sync").forEach((img) => {
+        document.querySelectorAll(".wind-study").forEach((canvas, i) => {
+          const mode = state.night ? "night" : "day";
+          if (canvas.dataset.palette === mode) return;
+          canvas.height = i ? 314 : 192;
+          renderMeadowPlate2D(canvas, i ? 0.96 : 0.48, 3.1, { night: state.night, sound: "wind" });
+          canvas.dataset.palette = mode;
+        });
+        document.querySelectorAll(".fieldscore-icon-sync").forEach((img) => {
           img.src = state.night ? img.getAttribute("data-dark") : img.getAttribute("data-day");
         });
       }
@@ -4388,6 +3918,7 @@
         if ($("rulerHintText")) $("rulerHintText").textContent = isWn ? dict.rulerWnMid : dict.rulerMid;
         if ($("rulerRightLabel")) $("rulerRightLabel").textContent = isWn ? dict.rulerWnRight : dict.rulerRight;
 
+        document.title = state.lang === "zh" ? "野序 · Fieldscore｜磨石工坊的离线声景艺术应用" : "Fieldscore · Offline soundscapes by Mosto Works";
         $("langToggle").textContent = state.lang === "zh" ? "EN" : "中文";
         $("themeToggle").setAttribute("aria-pressed", String(state.night));
         $("themeToggle").querySelector("span").textContent = state.night ? dict.themeDayBtn : dict.themeBtn;
@@ -4589,7 +4120,7 @@
 
         ctx.fillStyle = isNight ? "#8FAEA7" : "#45605A";
         ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(state.lang === "zh" ? "咩哞 · 草甸留影" : "MIE & MOU · MEADOW KEEPSAKE", 116, 134);
+        ctx.fillText(state.lang === "zh" ? "野序 · 草甸留影" : "FIELDSCORE · MEADOW KEEPSAKE", 116, 134);
 
         if (!exportPlateCanvas) {
           exportPlateCanvas = document.createElement("canvas");
@@ -4649,10 +4180,10 @@
 
         ctx.fillStyle = isNight ? "#9AAAB8" : "#5A6861";
         ctx.font = '600 21px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText("咩哞 · Mie & Mou · 100% 本地离线山坡天光与自然声景", 116, 1396);
+        ctx.fillText(state.lang === "zh" ? "野序 · Fieldscore     /     磨石工坊" : "Fieldscore     /     Mosto Works", 116, 1396);
 
         const link = document.createElement("a");
-        link.download = `miemou-meadow-${dateStr}.png`;
+        link.download = `fieldscore-meadow-${dateStr}.png`;
         link.href = exp.toDataURL("image/png");
         link.click();
       }
@@ -4679,7 +4210,7 @@
               scheduleChamberNotes();
             }
           }
-          if (state.ebb >= 0.99 && state.mode !== "whitenoise") state.ebb = 0.04;
+          if (state.ebb >= 0.99 && state.mode !== "whitenoise") state.ebb = 0.0;
           const dur = currentPhaseSeconds();
           state.phaseStartMs = performance.now() - (state.mode === "whitenoise" ? 0 : state.ebb * dur * 1000);
         } else {

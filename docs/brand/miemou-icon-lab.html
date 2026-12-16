@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咩哞 · Mie &amp; Mou 图标工艺检验室（方向 B）</title>
+  <title>野序 · Fieldscore 图标与尺寸</title>
   <style>
     :root {
       --bg: #F5F7FA;
@@ -84,8 +84,8 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>咩哞 · Mie &amp; Mou 图标工艺检验室（方向 B · 冷白瓷窑陶驻波调谐盘）</h1>
-        <div class="sub">1024×1024 8-bit 不透明 RGB · 日间冷白瓷 / 夜间深靛黑瓷 / 无彩色 Tinted 三态实装验收</div>
+        <h1>野序 · Fieldscore 图标与尺寸</h1>
+        <div class="sub">1024×1024 8-bit 不透明 RGB · 日间 / 夜间 / 染色</div>
       </div>
       <button id="toggleBtn" type="button">切换深色画布</button>
     </header>
@@ -93,18 +93,18 @@
     <div class="grid-3">
       <div class="card">
         <div class="squircle"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" alt="Light Icon" /></div>
-        <div class="label">Light · 冷白瓷盘</div>
-        <div class="meta">#F5F7FA 建筑冷白瓷 · 钴蓝赤陶釉珠</div>
+        <div class="label">Light · 日间</div>
+        <div class="meta">天光与风弦</div>
       </div>
       <div class="card">
         <div class="squircle"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Dark.png" alt="Dark Icon" /></div>
-        <div class="label">Dark · 深夜黑瓷盘</div>
-        <div class="meta">#080B12 深夜黑瓷 · 亮钴青瓷釉珠</div>
+        <div class="label">Dark · 夜间</div>
+        <div class="meta">深青与弦光</div>
       </div>
       <div class="card">
         <div class="squircle"><img src="../../Chimmo/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-Tinted.png" alt="Tinted Icon" /></div>
-        <div class="label">Tinted · 无彩色浮雕</div>
-        <div class="meta">纯灰阶浮雕 · 适配 iOS 主屏染色</div>
+        <div class="label">Tinted · 系统染色</div>
+        <div class="meta">灰阶轮廓 · 适配 iOS 主屏染色</div>
       </div>
     </div>
 
@@ -121,6 +121,14 @@
     </div>
   </div>
   <script>
+    document.querySelectorAll("img").forEach(img => {
+      img.addEventListener("error", () => {
+        const dark = img.src.includes("AppIcon-Dark");
+        if (img.src.includes("Tinted")) img.style.filter = "grayscale(1)";
+        img.src = dark ? "../assets/miemou-dark.png" : "../assets/miemou-day.png";
+      }, { once: true });
+      if (img.complete && !img.naturalWidth) img.dispatchEvent(new Event("error"));
+    });
     const btn = document.getElementById("toggleBtn");
     let dark = false;
     btn.addEventListener("click", () => {

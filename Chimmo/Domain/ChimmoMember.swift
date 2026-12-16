@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Seven kiln ceramic-glaze scale members (1-7) with shape, numeral, and name encodings.
+/// Seven scale degrees. Stable raw values retain existing scores and drawings.
 public enum ChimmoMember: Int, CaseIterable, Identifiable, Codable, Hashable, Sendable {
     case taono = 1
     case doko = 2
@@ -15,37 +15,37 @@ public enum ChimmoMember: Int, CaseIterable, Identifiable, Codable, Hashable, Se
 
     public var chineseName: String {
         switch self {
-        case .taono: return "陶诺"
-        case .doko: return "豆叩"
-        case .plokko: return "拍咯"
-        case .udo: return "呜嘟"
-        case .corllo: return "壳咯"
-        case .bomo: return "钵莫"
-        case .tinki: return "叮尖"
+        case .taono: return "主音"
+        case .doko: return "上主音"
+        case .plokko: return "中音"
+        case .udo: return "下属音"
+        case .corllo: return "属音"
+        case .bomo: return "下中音"
+        case .tinki: return "导音"
         }
     }
 
     public var englishName: String {
         switch self {
-        case .taono: return "Taono"
-        case .doko: return "Doko"
-        case .plokko: return "Plokko"
-        case .udo: return "Udo"
-        case .corllo: return "Corllo"
-        case .bomo: return "Bomo"
-        case .tinki: return "Tinki"
+        case .taono: return "Tonic"
+        case .doko: return "Supertonic"
+        case .plokko: return "Mediant"
+        case .udo: return "Subdominant"
+        case .corllo: return "Dominant"
+        case .bomo: return "Submediant"
+        case .tinki: return "Leading-tone"
         }
     }
 
     public var localizedName: String {
         switch self {
-        case .taono: return String(localized: "member_name_taono", defaultValue: "陶诺")
-        case .doko: return String(localized: "member_name_doko", defaultValue: "豆叩")
-        case .plokko: return String(localized: "member_name_plokko", defaultValue: "拍咯")
-        case .udo: return String(localized: "member_name_udo", defaultValue: "呜嘟")
-        case .corllo: return String(localized: "member_name_corllo", defaultValue: "壳咯")
-        case .bomo: return String(localized: "member_name_bomo", defaultValue: "钵莫")
-        case .tinki: return String(localized: "member_name_tinki", defaultValue: "叮尖")
+        case .taono: return String(localized: "member_name_taono", defaultValue: "主音")
+        case .doko: return String(localized: "member_name_doko", defaultValue: "上主音")
+        case .plokko: return String(localized: "member_name_plokko", defaultValue: "中音")
+        case .udo: return String(localized: "member_name_udo", defaultValue: "下属音")
+        case .corllo: return String(localized: "member_name_corllo", defaultValue: "属音")
+        case .bomo: return String(localized: "member_name_bomo", defaultValue: "下中音")
+        case .tinki: return String(localized: "member_name_tinki", defaultValue: "导音")
         }
     }
 

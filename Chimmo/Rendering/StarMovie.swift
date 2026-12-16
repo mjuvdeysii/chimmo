@@ -12,7 +12,7 @@ enum StarMovie {
     private static let samplesPerFrame = sampleRate / fps
     private static let bytesPerSample = MemoryLayout<Float>.stride * 2
     private static let directoryPrefix = "app.chimmo.star."
-    private static let filename = "Mie-Mou-Star-Loom.mp4"
+    private static let filename = "Fieldscore-Star-Loom.mp4"
 
     private enum Failure: Error {
         case invalidInput, unsupportedTracks, writer, pixelBuffer, pcm(OSStatus)

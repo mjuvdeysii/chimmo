@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Mie & Mou · Mosto Works "沁透薄荷青瓷" (Translucent Mint-Celadon) & Nocturnal Kiln Palette:
+/// Fieldscore · Mosto Works "沁透薄荷青瓷" (Translucent Mint-Celadon) & Nocturnal Kiln Palette:
 /// Day Mint-Celadon porcelain vellum (#F1F7F4 / #FAFDFB), deep pine-charcoal ink (#142824),
 /// Mosto Works signature Mint-Celadon jade (#216E61 / #7AD4C2), warm kiln bisque-amber (#8F5338 / #E3AD7B),
 /// and nocturnal celadon-obsidian (#0A1315 / #101E20) — all WCAG AA (>= 5.2:1) verified.

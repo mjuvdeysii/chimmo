@@ -268,7 +268,7 @@ struct ResonanceCardShareSheet: View {
                                     .scaledToFit()
                                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                                     .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
-                                    .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "咩哞草甸留影卡片预览"))
+                                    .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "野序草甸留影卡片预览"))
                             } else {
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                                     .fill(palette.cardSurface)

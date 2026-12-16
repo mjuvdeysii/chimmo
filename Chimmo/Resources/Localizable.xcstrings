@@ -194,13 +194,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou"
+            "value": "Fieldscore"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞"
+            "value": "野序"
           }
         }
       }
@@ -653,13 +653,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the 7 note friends to hear piano tones or play a chord"
+            "value": "Tap or strum in the key of the current piece."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "听 7 位音符朋友的琴声，还能一起合奏"
+            "value": "轻点或扫过琴弦，随当前曲调演奏。"
           }
         }
       }
@@ -959,13 +959,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "独立手作慢节奏草原声景与室内乐器物工坊，薄荷青瓷釉色本机离线打磨。"
+            "value": "独立设计与制作声音、乐器和风景。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Independent slow-crafted prairie soundscape and chamber music studio, polished offline in Mint-Celadon glaze."
+            "value": "An independent studio making sounds, instruments and landscapes."
           }
         }
       }
@@ -1078,13 +1078,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou %@ · 100%% Offline"
+            "value": "Fieldscore %@ · 100%% Offline"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · Mie & Mou %@ · 100%% 本地离线"
+            "value": "野序 · Fieldscore %@ · 100%% 本地离线"
           }
         }
       }
@@ -1316,13 +1316,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou"
+            "value": "Fieldscore"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · Mie & Mou"
+            "value": "野序 · Fieldscore"
           }
         }
       }
@@ -1418,13 +1418,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minimal yet warm—replacing anxious countdown gauges with hillside skylight, drifting clouds, and Mie & Mou."
+            "value": "Read the passing hours in the light on the hills and strings."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "极简但不冰冷。以山坡草甸的天光云影与咩哞陪伴取代焦虑跳秒仪表。"
+            "value": "远山的明暗与弦上的光，让人抬眼就能读出时间。"
           }
         }
       }
@@ -1928,13 +1928,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MIE & MOU"
+            "value": "FIELDSCORE"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · MIE & MOU"
+            "value": "野序 · FIELDSCORE"
           }
         }
       }
@@ -2183,13 +2183,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Put on headphones or set it beside you to begin."
+            "value": "Settle into a landscape and listen."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "戴上耳机或放在枕边，咩哞陪你安静听一会儿。"
+            "value": "选一处风景，慢慢听。"
           }
         }
       }
@@ -2914,13 +2914,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otto 来时的声波山谷 · 七位音符朋友"
+            "value": "山谷风弦"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otto's Sound Valley · Seven Note Friends"
+            "value": "Wind Harp Valley"
           }
         }
       }
@@ -2948,13 +2948,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note Friends Chamber Room"
+            "value": "Seven strings"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "音符朋友的室内乐房"
+            "value": "七弦风琴"
           }
         }
       }
@@ -3390,13 +3390,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou operates strictly offline: zero analytics SDKs, zero ads, zero crash telemetry, zero accounts, and zero outbound network requests. All settings stay inside local device storage."
+            "value": "Fieldscore operates strictly offline: zero analytics SDKs, zero ads, zero crash telemetry, zero accounts, and zero outbound network requests. All settings stay inside local device storage."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "「咩哞 · Mie & Mou」运行于完全本地离线架构：不集成任何第三方统计、广告、崩溃追踪 SDK，不包含账户体系或服务器同步，您的所有设置与声场参数只保存在本机系统存储中。"
+            "value": "「野序 · Fieldscore」运行于完全本地离线架构：不集成任何第三方统计、广告、崩溃追踪 SDK，不包含账户体系或服务器同步，您的所有设置与声场参数只保存在本机系统存储中。"
           }
         }
       }
@@ -3407,7 +3407,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Microphone access is used strictly on-demand during Hum Pitch Tuning to compute vocal fundamental (Hz) in RAM—never written to disk or uploaded.\n2. Photos add-only access is used strictly when you tap Save Keepsake to write a locally rendered 1200x1540 static PNG Meadow Keepsake, never reading existing photos.\n3. Both the main app and Mie & Mou Widget declare only Required Reason APIs CA92.1 (app preferences), 1C8F.1 (on-device App Group progress sync), and 35F9.1 (monotonic timer calibration)."
+            "value": "1. Microphone access is used strictly on-demand during Hum Pitch Tuning to compute vocal fundamental (Hz) in RAM—never written to disk or uploaded.\n2. Photos add-only access is used strictly when you tap Save Keepsake to write a locally rendered 1200x1540 static PNG Meadow Keepsake, never reading existing photos.\n3. Both the main app and Fieldscore Widget declare only Required Reason APIs CA92.1 (app preferences), 1C8F.1 (on-device App Group progress sync), and 35F9.1 (monotonic timer calibration)."
           }
         },
         "zh-Hans": {
@@ -3560,13 +3560,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou is an offline sensory sound-art and quiet companionship tool. It is NOT a medical device or clinical software and does not diagnose, treat, cure, or prevent insomnia, neurological conditions, tinnitus, or any health disorder. Consult a qualified physician for medical care."
+            "value": "Fieldscore is an offline sensory sound-art and quiet companionship tool. It is NOT a medical device or clinical software and does not diagnose, treat, cure, or prevent insomnia, neurological conditions, tinnitus, or any health disorder. Consult a qualified physician for medical care."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "「咩哞 · Mie & Mou」是专注聆听放松、规律呼吸陪伴与和声体验的离线声学艺术工具，不属于医疗器械或临床诊疗软件，不用于诊断、治疗、治愈或预防任何身体或心理疾病（含失眠障碍、神经系统疾病、耳鸣治疗或注意缺陷等）。如有健康困扰请及时咨询专业执业医师。"
+            "value": "「野序 · Fieldscore」是专注聆听放松、规律呼吸陪伴与和声体验的离线声学艺术工具，不属于医疗器械或临床诊疗软件，不用于诊断、治疗、治愈或预防任何身体或心理疾病（含失眠障碍、神经系统疾病、耳鸣治疗或注意缺陷等）。如有健康困扰请及时咨询专业执业医师。"
           }
         }
       }
@@ -3968,13 +3968,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meet seven note companions across registers — tap to audition or play together, tap again to hush"
+            "value": "Pluck the seven strings to write a phrase."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "认识七位住在不同音区的小伙伴，轻点试听与合奏，再点即可收声"
+            "value": "轻拨七弦，写下一段旋律。"
           }
         }
       }
@@ -3985,13 +3985,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Note Friends (7)"
+            "value": "Seven strings"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "音符朋友（7 位）"
+            "value": "七弦风琴"
           }
         }
       }
@@ -4189,13 +4189,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bomo"
+            "value": "Submediant"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "钵莫"
+            "value": "下中音"
           }
         }
       }
@@ -4206,13 +4206,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Corllo"
+            "value": "Dominant"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "壳咯"
+            "value": "属音"
           }
         }
       }
@@ -4223,13 +4223,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doko"
+            "value": "Supertonic"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "豆叩"
+            "value": "上主音"
           }
         }
       }
@@ -4240,13 +4240,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plokko"
+            "value": "Mediant"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "拍咯"
+            "value": "中音"
           }
         }
       }
@@ -4257,13 +4257,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taono"
+            "value": "Tonic"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "陶诺"
+            "value": "主音"
           }
         }
       }
@@ -4274,13 +4274,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tinki"
+            "value": "Leading-tone"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "叮尖"
+            "value": "导音"
           }
         }
       }
@@ -4291,13 +4291,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Udo"
+            "value": "Subdominant"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "呜嘟"
+            "value": "下属音"
           }
         }
       }
@@ -4852,13 +4852,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou · 100% Offline"
+            "value": "Fieldscore · 100% Offline"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 100% 本地离线"
+            "value": "野序 · 100% 本地离线"
           }
         }
       }
@@ -6184,7 +6184,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞提供的 Delta / Theta / Alpha / Gamma 声场、轻哼定频共振与睡眠渐弱定时均属于纯粹离线感官艺术与放松陪伴体验，不构成医疗诊断、康复介入或疾病治疗手段。"
+            "value": "野序提供的 Delta / Theta / Alpha / Gamma 声场、轻哼定频共振与睡眠渐弱定时均属于纯粹离线感官艺术与放松陪伴体验，不构成医疗诊断、康复介入或疾病治疗手段。"
           }
         }
       }
@@ -8014,13 +8014,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open fifths paint the boundless sky and bowing reed waves where Mie & Mou rest peacefully on the sunlit knoll."
+            "value": "The piece begins with open fifths. A long cello bow draws the reeds down in one direction."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "以开阔纯五度勾勒『天苍苍，野茫茫，风吹草低见牛羊』的苍茫与温情，大提琴长弓如风拂芦苇。"
+            "value": "先听空旷的纯五度。大提琴拉起长弓，芦苇向同一侧低下去。"
           }
         }
       }
@@ -8031,13 +8031,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou Prairie Theme · Open Fifth Horizons & Pastoral Singing Cello"
+            "value": "Fieldscore Prairie Theme · Open Fifth Horizons & Pastoral Singing Cello"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞草原主题曲 · 开阔纯五度长风与大提琴牧歌"
+            "value": "野序草原主题曲 · 开阔纯五度长风与大提琴牧歌"
           }
         }
       }
@@ -8456,13 +8456,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leading-Tone Homeward (Original)"
+            "value": "Homeward Cadence (Original)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "叮尖回家（原创）"
+            "value": "归音（原创）"
           }
         }
       }
@@ -9799,13 +9799,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou"
+            "value": "Fieldscore"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞"
+            "value": "野序"
           }
         }
       }
@@ -9867,13 +9867,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou Focus"
+            "value": "Fieldscore Focus"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞专注时光"
+            "value": "野序专注时光"
           }
         }
       }
@@ -9918,13 +9918,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou Nature Sounds"
+            "value": "Fieldscore Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞自然声"
+            "value": "野序自然声"
           }
         }
       }
@@ -10240,13 +10240,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou Guide · Skylight & Calm"
+            "value": "Fieldscore Guide · Skylight & Calm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞手记 · 天光与静听"
+            "value": "野序手记 · 天光与静听"
           }
         }
       }
@@ -10359,13 +10359,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touch and hold the Home Screen, choose Add Widget and search for “Mie & Mou”. Pick a size to start focus, switch to Pomodoro or cycle through rain, stream, wind, thunder, waves and whale song."
+            "value": "Touch and hold the Home Screen, choose Add Widget and search for “Fieldscore”. Pick a size to start focus, switch to Pomodoro or cycle through rain, stream, wind, thunder, waves and whale song."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "长按主屏幕，选择添加小组件，搜索「咩哞」。选好尺寸后，就能在主屏幕开启专注、切换番茄节律，或在细雨、溪流、山风、远雷、海浪和鲸歌之间切换。"
+            "value": "长按主屏幕，选择添加小组件，搜索「野序」。选好尺寸后，就能在主屏幕开启专注、切换番茄节律，或在细雨、溪流、山风、远雷、海浪和鲸歌之间切换。"
           }
         }
       }
@@ -10495,13 +10495,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No countdown. Choose a sound from nature and listen with Mie & Mou."
+            "value": "Choose a landscape and listen for as long as you like."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不设倒计时。选一段喜欢的自然声，和咩哞一起听。"
+            "value": "选一处风景，听多久都好。"
           }
         }
       }
@@ -10733,13 +10733,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meadow & Skylight"
+            "value": "Wind Harp Valley"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "山坡与天光"
+            "value": "山谷风弦"
           }
         }
       }
@@ -10767,13 +10767,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou meadow skylight storybook window"
+            "value": "Fieldscore, Wind Harp Valley"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞山坡草甸天光绘本视窗"
+            "value": "野序，山谷风弦"
           }
         }
       }
@@ -10988,13 +10988,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou · 100% On-Device Meadow Skylight & Natural Soundscapes"
+            "value": "Fieldscore     Mosto Works"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · Mie & Mou · 100% 本地离线山坡天光与自然声景"
+            "value": "野序 · Fieldscore     磨石工坊"
           }
         }
       }
@@ -11005,13 +11005,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "MIE & MOU · MEADOW KEEPSAKE"
+            "value": "FIELDSCORE · MEADOW KEEPSAKE"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 草甸留影"
+            "value": "野序 · 草甸留影"
           }
         }
       }
@@ -11124,13 +11124,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou Meadow Keepsake Preview"
+            "value": "Fieldscore Meadow Keepsake Preview"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞草甸留影卡片预览"
+            "value": "野序草甸留影卡片预览"
           }
         }
       }
@@ -11379,13 +11379,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Morning light clears the distant ridge as Mie and Mou settle on the grassy slope."
+            "value": "Morning light crosses the valley and catches the first string."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "晨光刚漫过远山，咩与哞在草坡安坐。"
+            "value": "晨光越过山谷，照亮第一根弦。"
           }
         }
       }
@@ -11832,13 +11832,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Watch clouds drift over the meadow. Start focus, switch to Pomodoro or play offline nature sounds from the Home Screen or StandBy."
+            "value": "Listen to nature, change soundscapes, or start a focus session from the Home Screen or StandBy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "看流云掠过山坡，在主屏幕或待机显示中开启专注、切换番茄节律，或听一段离线自然声。"
+            "value": "在主屏幕或待机显示里听自然声、切换声景，或开始一段专注。"
           }
         }
       }
@@ -11849,13 +11849,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou · Meadow & Nature Sounds"
+            "value": "Fieldscore · Wind Harp"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 草甸天光与自然声"
+            "value": "野序 · 山谷风弦"
           }
         }
       }
@@ -11866,13 +11866,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read focus and Pomodoro progress quietly from skylight pearls on your Lock Screen, and tap to open Full-Screen Quiet View."
+            "value": "Three strings light up as you focus. Tap to open the full-screen view."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在锁屏以天光星点安静读出专注与番茄进度，点击直达满屏静观。"
+            "value": "三根弦依次亮起，记录专注进度。轻点进入满屏静观。"
           }
         }
       }
@@ -11883,13 +11883,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou · Lock Screen Skylight"
+            "value": "Fieldscore · Wind Harp Progress"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 锁屏天光进度"
+            "value": "野序 · 风弦进度"
           }
         }
       }
@@ -14093,13 +14093,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie, recall a drawing"
+            "value": "Left harp, recall a drawing"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩，找回手绘"
+            "value": "左琴，找回手绘"
           }
         }
       }
@@ -14110,13 +14110,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mou, play it backwards"
+            "value": "Right harp, reverse the phrase"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "哞，倒着演奏"
+            "value": "右琴，倒放旋律"
           }
         }
       }
@@ -14144,13 +14144,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap Mie to hear an earlier drawing. Tap Mou to play the phrase backwards and again to turn it round. Tap the windmill to choose the weather, or drag sideways from it and release. Tap the lake to hide or bring back the controls. Slide across the water to move the light."
+            "value": "Tap the left harp for an earlier drawing. The right harp reverses a phrase. Tap it again to restore it. Open the windmill for sounds. Tap the lake to hide or show the controls, or slide across it to move the light."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点咩听以前的手绘，点哞让旋律倒着走。再点哞，旋律就回来了。点风车选天气，也可以从风车横划，松手让天气落下来。轻点湖面藏起或唤回控件，横划湖面推移天光。"
+            "value": "点左琴重听手绘，点右琴倒放旋律。再点右琴还原。点风车选择声景。轻点湖面藏起或唤回控件，横划湖面推移天光。"
           }
         }
       }
@@ -14161,13 +14161,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the title to pick music, or the scissors to take a phrase. Slide from Mie to Mou to summon the seven friends. Play a melody and tap the arrow to lift it into the sky. Tap the clock and slide along the arc to set the time. Keep a postcard in any scene to bring its tune back later."
+            "value": "Slide between the two harps to open seven strings. Pluck one or sweep across several, then tap the arrow to send the phrase into the sky. Tap the title to change music, the scissors to take a phrase or the clock for a timer. A picture saves the melody."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点曲名换曲，点剪刀留下这一句。从咩划到哞，唤来七位音符朋友。弹一串音，点箭头送上天空。点时钟，沿光弧选时长。每一幕都可以留影，日后还能从留影里取回旋律。"
+            "value": "从一座琴划向另一座，展开七弦。轻点或扫过琴弦，点箭头把乐句送上天空。点曲名换曲，点剪刀截取一句。点时钟调整时长。留影能记住这一幕的旋律。"
           }
         }
       }
@@ -14212,13 +14212,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide from Mie to Mou to wake the seven friends"
+            "value": "Slide across both harps to open the strings"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从咩划到哞，唤来七位音符朋友"
+            "value": "划过两座风琴，展开七弦"
           }
         }
       }
@@ -14314,13 +14314,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play a few notes for the sky"
+            "value": "Pluck or sweep the strings"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "敲一串音，放到天上"
+            "value": "轻拨或横扫琴弦"
           }
         }
       }
@@ -14824,13 +14824,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou · Star Loom"
+            "value": "Fieldscore · Star Loom"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 星弦留影"
+            "value": "野序 · 星弦留影"
           }
         }
       }
@@ -16280,19 +16280,19 @@
         }
       }
     },
-    "切换咩哞自然声": {
+    "切换野序自然声": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Switch Mie & Mou Nature Sounds"
+            "value": "Switch Fieldscore Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换咩哞自然声"
+            "value": "切换野序自然声"
           }
         }
       }
@@ -16314,19 +16314,19 @@
         }
       }
     },
-    "咩哞自然声开关": {
+    "野序自然声开关": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toggle Mie & Mou Nature Sounds"
+            "value": "Toggle Fieldscore Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞自然声开关"
+            "value": "野序自然声开关"
           }
         }
       }
@@ -16348,19 +16348,19 @@
         }
       }
     },
-    "咩哞自然声": {
+    "野序自然声": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou Nature Sounds"
+            "value": "Fieldscore Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞自然声"
+            "value": "野序自然声"
           }
         }
       }
@@ -16565,6 +16565,210 @@
           "stringUnit": {
             "state": "translated",
             "value": "点亮路上的珠子，经过时会响，再点熄灭"
+          }
+        }
+      }
+    },
+    "field_owl": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owl"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜鸮"
+          }
+        }
+      }
+    },
+    "field_cranes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cranes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鹤群"
+          }
+        }
+      }
+    },
+    "field_loon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潜鸟"
+          }
+        }
+      }
+    },
+    "field_wolves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolves"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狼谷"
+          }
+        }
+      }
+    },
+    "field_ice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lake ice"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰鸣"
+          }
+        }
+      }
+    },
+    "field_springs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Springs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沸泉"
+          }
+        }
+      }
+    },
+    "field_full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Six sounds are on. Tap one to stop or hold to solo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已叠加六种声音，轻点关闭一种，或长按独听"
+          }
+        }
+      }
+    },
+    "wild_ice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moon over the frozen lake"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰湖月引"
+          }
+        }
+      }
+    },
+    "wild_reed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cranes on the shallows"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鹤过浅滩"
+          }
+        }
+      }
+    },
+    "wild_timber": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beyond the timberline"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "林线以北"
+          }
+        }
+      }
+    },
+    "wild_steam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Night by the springs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "泉边夜宿"
+          }
+        }
+      }
+    },
+    "field_recording_credit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Public domain recordings from the National Park Service Sound Gallery and Yellowstone Sound Library. Thanks to NPS, MSU Acoustic Atlas, Jennifer Jerrett, Peter Comley, Shan Burson, Theresa Thom and Neal Herbert."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自然录音选自美国国家公园管理局与黄石国家公园的公有领域声音库，致谢 NPS、MSU Acoustic Atlas、Jennifer Jerrett、Peter Comley、Shan Burson、Theresa Thom 与 Neal Herbert。"
           }
         }
       }

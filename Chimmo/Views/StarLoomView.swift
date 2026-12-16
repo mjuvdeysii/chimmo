@@ -360,8 +360,8 @@ struct StarLoomView: View {
                         ForEach(StarMovement.allCases, id: \.rawValue) { world in
                             Button(world.worldName) { session.visit(world) }
                         }
-                        Button(String(localized: "pass_mie", defaultValue: "咩，找回手绘")) { session.recall() }
-                        Button(String(localized: "pass_mou", defaultValue: "哞，倒着演奏")) { session.turnAround() }
+                        Button(String(localized: "pass_mie", defaultValue: "左琴，找回手绘")) { session.recall() }
+                        Button(String(localized: "pass_mou", defaultValue: "右琴，倒放旋律")) { session.turnAround() }
                         Button(lift, action: collect)
                         Button(String(localized: "pass_frame", defaultValue: "隐藏或显示控件")) { session.toggleFrame() }
                     }
@@ -421,8 +421,8 @@ struct StarLoomView: View {
                     } else if session.meadow {
                         Text(String(localized: "suite_intro", defaultValue: "点右上角「合奏」，把天空中的旋律交给四个声部。下次听到同一首曲子，还能接着编。"))
                         Text(String(localized: "pass_guide", defaultValue: "一只风筝就是一个音。沿线滑过几只，或从空白的天空起笔。拖到星盘、火车或水母上松手，旋律就跟你走。也可以直接点它们，继续上次的旅程。"))
-                        Text(String(localized: "pass_duo", defaultValue: "点咩听以前的手绘，点哞让旋律倒着走。再点哞，旋律就回来了。点风车选天气，也可以从风车横划，松手让天气落下来。轻点湖面藏起或唤回控件，横划湖面推移天光。"))
-                        Text(String(localized: "pass_cut", defaultValue: "点曲名换曲，点剪刀留下这一句。从咩划到哞，唤来七位音符朋友。弹一串音，点箭头送上天空。点时钟，沿光弧选时长。每一幕都可以留影，日后还能从留影里取回旋律。"))
+                        Text(String(localized: "pass_duo", defaultValue: "点左琴重听手绘，点右琴倒放旋律。再点右琴还原。点风车选择声景。轻点湖面藏起或唤回控件，横划湖面推移天光。"))
+                        Text(String(localized: "pass_cut", defaultValue: "从一座琴划向另一座，展开七弦。轻点或扫过琴弦，点箭头把乐句送上天空。点曲名换曲，点剪刀截取一句。点时钟调整时长。留影能记住这一幕的旋律。"))
                     } else {
                         Text(session.sketching
                             ? String(localized: "stage_sketch_guide", defaultValue: "在天空中画一段旋律，越高音越高。松手时，最后几颗星会倒着回应。在空白的天空点播放，可以听这一幕的序曲。三片天空各自保存你的手绘。")
@@ -549,7 +549,7 @@ struct StarLoomView: View {
             }
             if session.meadow {
                 Button { open(.choir) } label: {
-                    Label(String(localized: "lib_friends_title", defaultValue: "音符朋友（7 位）"), systemImage: "pianokeys")
+                    Label(String(localized: "lib_friends_title", defaultValue: "七弦风琴"), systemImage: "pianokeys")
                 }
             }
             Button { vm.isCardSharePresented = true } label: { Label(photoTitle, systemImage: "camera") }
@@ -568,7 +568,7 @@ struct StarLoomView: View {
             HStack(spacing: 8) {
                 TidestoneBrandCrestView(isNight: true, size: 24)
                 if !session.conducting {
-                    Text(String(localized: "ts_brand_short", defaultValue: "咩哞"))
+                    Text(String(localized: "ts_brand_short", defaultValue: "野序"))
                         .font(.system(size: 21, weight: .medium, design: .serif))
                         .tracking(1.6)
                 }
@@ -578,7 +578,7 @@ struct StarLoomView: View {
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(String(localized: "ts_brand_short", defaultValue: "咩哞"))
+        .accessibilityLabel(String(localized: "ts_brand_short", defaultValue: "野序"))
         .disabled(!live)
     }
 
@@ -629,7 +629,7 @@ struct StarLoomView: View {
     }
 
     private var weatherSymbol: String {
-        if vm.isResonancePlaying, let voice = vm.fieldMix.active.first { return voice.icon }
+        if vm.isResonancePlaying, let voice = vm.fieldMix.active.first { return vm.fieldMix.sound(voice).icon }
         return vm.isWeatherWashActivelyPlaying(vm.washKind) ? vm.washKind.iconName : "cloud.sun"
     }
 

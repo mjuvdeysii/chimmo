@@ -352,7 +352,7 @@ final class StarPerformance: ObservableObject {
             }
             return
         case .mie, .mou:
-            // A stroke between the two figures invites all seven friends.
+            // A sweep between the two harps opens the seven playable strings.
             // Keep the original tap actions and cancel an incomplete crossing.
             if moved > 0.118 || greeting {
                 let hit = MeadowTouch.start(p, aspect: aspect, score: visibleNotes)
@@ -635,7 +635,7 @@ final class StarPerformance: ObservableObject {
         if !fieldDown {
             fieldDown = true
             fieldOrigin = p
-            let hit = canvas.hit(p, items: fieldItems)
+            let hit = canvas.hit(p, items: fieldItems, mix: vm.fieldMix)
             if !paintingPath && hit.map({ vm.fieldMix[$0] == 0 }) != false,
                let bead = canvas.bead(at: p, mix: vm.fieldMix, map: vm.fieldMap, selected: chosenVoice) {
                 fieldBead = bead
@@ -647,7 +647,7 @@ final class StarPerformance: ObservableObject {
             fieldStem = target.rawValue + 3
             fieldOffset = .zero
             if hit != nil, let idx = stride(from: 0, to: fieldItems.count, by: 2).first(where: {
-                Int(fieldItems[$0].w) == target.rawValue
+                Int(fieldItems[$0].w) == vm.fieldMix.sound(target).rawValue
             }) {
                 let item = fieldItems[idx]
                 fieldOffset = SIMD2(Double(item.x), Double(item.y)) - p

@@ -27,7 +27,7 @@ internal struct MeadowMetalUniforms: Sendable {
     var fireflyIntensity: Float
 
     // weatherA: x=rainBrown, y=streamWater, z=breezePink, w=distantThunder
-    // weatherB: x=kilnOvertone, y=mistWhite, z=mieBlink, w=mouBlink
+    // weatherB: x=kilnOvertone, y=mistWhite, zw=reserved
     var weatherA: SIMD4<Float>
     var weatherB: SIMD4<Float>
 
@@ -85,8 +85,6 @@ internal struct MeadowMetalUniforms: Sendable {
         let cel = MeadowSkylightScene.celestialCenter(forProgress: clampedP, breathOffset: breath)
         let firefly = MeadowSkylightScene.fireflyIntensity(forProgress: clampedP, style: style)
         let (wA, wB2) = weatherWeights(for: wash)
-        let mieBlink = isPlaying ? MeadowSkylightScene.blinkFactor(at: clampedTime, period: 4.8, phaseOffset: 0.0) : 1.0
-        let mouBlink = isPlaying ? MeadowSkylightScene.blinkFactor(at: clampedTime, period: 5.7, phaseOffset: 2.3) : 1.0
 
         return MeadowMetalUniforms(
             resolution: SIMD2<Float>(max(1.0, pixelWidth), max(1.0, pixelHeight)),
@@ -101,7 +99,7 @@ internal struct MeadowMetalUniforms: Sendable {
             isCrescentMoon: atm.isCrescentMoon ? 1.0 : 0.0,
             fireflyIntensity: Float(firefly),
             weatherA: wA,
-            weatherB: SIMD4<Float>(wB2.x, wB2.y, Float(mieBlink), Float(mouBlink)),
+            weatherB: SIMD4<Float>(wB2.x, wB2.y, 0, 0),
             skyZenith: simd4(atm.skyZenith),
             skyMid: simd4(atm.skyMid),
             skyHorizon: simd4(atm.skyHorizon),
@@ -599,12 +597,6 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
         let breath = Double(currentIsPlaying) * sin(elapsedTime * 0.72) * (0.008 + Double(currentAudioEnergy) * 0.006)
         let cel = MeadowSkylightScene.celestialCenter(forProgress: currentEbbProgress, breathOffset: breath)
 
-        let mieBlink = (targetIsAnimating && !reduceMotion)
-            ? MeadowSkylightScene.blinkFactor(at: elapsedTime, period: 4.8, phaseOffset: 0.0)
-            : 1.0
-        let mouBlink = (targetIsAnimating && !reduceMotion)
-            ? MeadowSkylightScene.blinkFactor(at: elapsedTime, period: 5.7, phaseOffset: 2.3)
-            : 1.0
 
         let isSquare = abs(pixelWidth - pixelHeight) < max(pixelWidth, pixelHeight) * 0.08
 
@@ -621,7 +613,7 @@ internal final class MeadowMetalLiveCoordinator: NSObject, MTKViewDelegate {
             isCrescentMoon: currentCrescent,
             fireflyIntensity: currentFirefly,
             weatherA: currentWeatherA,
-            weatherB: SIMD4<Float>(currentWeatherB2.x, currentWeatherB2.y, Float(mieBlink), Float(mouBlink)),
+            weatherB: SIMD4<Float>(currentWeatherB2.x, currentWeatherB2.y, 0, 0),
             skyZenith: currentPalette[0],
             skyMid: currentPalette[1],
             skyHorizon: currentPalette[2],

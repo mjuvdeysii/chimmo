@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-// MARK: - Core Calm Technology & Mie & Mou Meadow Skylight Domain Models
+// MARK: - Core Calm Technology & Fieldscore Meadow Skylight Domain Models
 
 /// Three primary operational modes unifying Nature Sounds, Focus Skylight, and Pomodoro Cycles.
 public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable {
@@ -40,7 +40,7 @@ public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable
         case .pomodoro:
             return String(localized: "ts_invite_pomodoro", defaultValue: "天光移步时专注手边事，晴风回舒时松肩歇口气。")
         case .whiteNoise:
-            return String(localized: "ts_invite_whitenoise", defaultValue: "不设倒计时。选一段喜欢的自然声，和咩哞一起听。")
+            return String(localized: "ts_invite_whitenoise", defaultValue: "选一处风景，听多久都好。")
         }
     }
 }
@@ -90,7 +90,7 @@ public enum TidestoneStage: String, CaseIterable, Codable, Sendable, Identifiabl
     public var readingCaption: String {
         switch self {
         case .flood:
-            return String(localized: "ts_stage_flood_caption", defaultValue: "晨光刚漫过远山，咩与哞在草坡安坐。")
+            return String(localized: "ts_stage_flood_caption", defaultValue: "晨光越过山谷，照亮第一根弦。")
         case .halfEbb:
             return String(localized: "ts_stage_half_caption", defaultValue: "流云轻轻掠过半坡，风声与琴音正温润。")
         case .lowStrand:
@@ -118,7 +118,7 @@ public enum TidestoneStage: String, CaseIterable, Codable, Sendable, Identifiabl
     }
 }
 
-/// Lifecycle phase of the Mie & Mou skylight span clock.
+/// Lifecycle phase of the Fieldscore skylight span clock.
 public enum TidestonePhase: String, Codable, Sendable {
     case idle
     case runningEbb
@@ -528,7 +528,7 @@ public struct CalmAestheticPillar: Identifiable, Sendable {
             id: "humanistic",
             englishTitle: "Humanistic Minimalism",
             chineseTitle: String(localized: "calm_pillar_human_zh", defaultValue: "人文主义极简"),
-            essence: String(localized: "calm_pillar_human_desc", defaultValue: "极简但不冰冷。以山坡草甸的天光云影与咩哞陪伴取代焦虑跳秒仪表。")
+            essence: String(localized: "calm_pillar_human_desc", defaultValue: "远山的明暗与弦上的光，让人抬眼就能读出时间。")
         ),
         CalmAestheticPillar(
             id: "editorial",

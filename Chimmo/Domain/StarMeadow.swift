@@ -1,6 +1,6 @@
 import Foundation
 
-/// Locked when a finger touches the painting. Moving across the characters
+/// Locked when a finger touches the painting. Moving across the two harps
 /// while carrying a kite must never switch the track or the weather.
 enum MeadowTouch: Equatable {
     case blank, draw, play, mie, mou, mill, lake, visit(StarMovement)
@@ -24,8 +24,14 @@ enum MeadowTouch: Equatable {
         if score.notes.contains(where: { near($0.x, $0.y, 0.073) }) { return .play }
         if near(0.134 + 0.108 * wide - 0.003 * scale / a, 0.565 - 0.059 * scale, 0.10) { return .mill }
         let r = min(0.128, 0.54 * unit / min(1, a))
-        if near(center - 0.548 * unit / a, seat - 0.246 * unit, r) { return .mie }
-        if near(center + 0.548 * unit / a, seat - 0.278 * unit, r) { return .mou }
+        // Keep the original low finger positions and follow the rising spines.
+        // The capsule test keeps the gap and the lake available to other gestures.
+        func harp(_ side: Double, crown: Double) -> Bool {
+            let y = min(seat - 0.246 * unit, max(seat - crown * unit, p.y))
+            return near(center + side * unit / a, y, r)
+        }
+        if harp(-0.548, crown: 0.55) { return .mie }
+        if harp(0.548, crown: 0.41) { return .mou }
         if (0.485...0.55).contains(p.y) { return .lake }
         return (0.10..<0.485).contains(p.y) ? .draw : .blank
     }
@@ -44,5 +50,25 @@ extension StarCut {
         }
         let result = StarCut(score: StarScore(notes: line), track: track, sketch: sketch, offset: offset)
         return result.isValid ? result : self
+    }
+}
+
+/// Discrete plucks between finger samples. A small dead band keeps a
+/// stationary finger on the boundary from oscillating between strings.
+struct HarpSweep {
+    private(set) var last: Int?
+
+    mutating func cross(_ x: Double, pluck: (Int) -> Void) {
+        guard x.isFinite, (0...1).contains(x) else { return }
+        let position = x * 7
+        let degree = min(7, Int(position) + 1)
+        if let last {
+            guard degree != last, abs(position - (Double(last) - 0.5)) > 0.56 else { return }
+            let direction = degree > last ? 1 : -1
+            for step in stride(from: last + direction, through: degree, by: direction) { pluck(step) }
+        } else {
+            pluck(degree)
+        }
+        last = degree
     }
 }

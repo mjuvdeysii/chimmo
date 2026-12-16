@@ -396,7 +396,7 @@ static inline float3 concertBay(ConcertView c, constant MeadowUniforms &u) {
 static inline float3 concertSkiff(float3 lake, ConcertView c, constant MeadowUniforms &u) {
     if (c.uv.y<.461 || c.uv.y>.566) return lake;
     float phase = c.t*.057;
-    float track = .405-.052*c.wide+.072*sin(phase-.92);
+    float track = mix(.552,.34,c.wide)+.047*sin(phase-.92);
     float scale = .043*min(1.,c.aspect*2.15);
     float2 p = (c.uv-float2(track,.517))*float2(c.aspect,1.)/scale;
     if (abs(p.x)>1.48) return lake;
@@ -694,46 +694,13 @@ static inline float3 concertMeadow(float3 rgb, ConcertView c, float rise) {
     return rgb;
 }
 
-static inline float4 concertDuo(ConcertView c, constant MeadowUniforms &u) {
-    float2 pos = (c.uv - float2(c.center, c.seat)) * float2(c.aspect, 1.) / c.unit;
-    if (abs(pos.x)>1.18 || pos.y< -1.076 || pos.y>.08) return 0.;
-    float4 clay = 0.;
-    float t = c.t;
-    float3 sky = srgbToLinear(u.skyZenith.rgb);
-    float3 horizon = srgbToLinear(u.skyHorizon.rgb);
-    float3 core = srgbToLinear(u.celestialCore.rgb);
-    float3 halo = srgbToLinear(u.celestialHalo.rgb);
-    float3 bounce = srgbToLinear(mix(u.foreMeadow.rgb, u.midHillRim.rgb, .38));
-    float moonlight = c.night;
-    core = mix(core,float3(.833,1.036,1.128),.82*moonlight);
-    halo = mix(halo,float3(.27,.821,1.006),.64*moonlight);
-    horizon = mix(horizon,float3(.25,.596,.859),.71*moonlight);
-    float motion = .34 + .66*u.isPlaying + .21*u.audioEnergy;
-    if (abs(pos.x - .548) < .628 && pos.y > -1.076 && pos.y < .08) {
-        float2 anchor = float2(c.center + .548*c.unit/c.aspect, c.seat - .278*c.unit);
-        float4 coat = raymarchCharacter(false,c.uv,anchor,c.unit*1.05,c.aspect,
-            motion*sin(1.58*t+1.15),u.weatherB.w,c.sun,c.night,0.,c.wet,sky,horizon,core,halo,bounce,c.gleam);
-        clay = float4(coat.rgb*coat.a,coat.a);
-    }
-    if (abs(pos.x + .548) < .586 && pos.y > -.769 && pos.y < .08) {
-        float2 anchor = float2(c.center - .548*c.unit/c.aspect, c.seat - .246*c.unit);
-        float4 coat = raymarchCharacter(true,c.uv,anchor,c.unit*.96,c.aspect,
-            motion*sin(2.05*t),u.weatherB.z,c.sun,c.night,0.,c.wet,sky,horizon,core,halo,bounce,c.gleam);
-        clay = mix(clay,float4(coat.rgb,1.),coat.a);
-    }
-    return clay;
-}
-
-static inline float3 concertShadows(float3 rgb, ConcertView c) {
-    float2 pos = (c.uv - float2(c.center, c.seat)) * float2(c.aspect, 1.) / c.unit;
-    if (abs(pos.x) > 1.68 || pos.y < -1.12 || pos.y > .54) return rgb;
-    float2 seat = float2(abs(pos.x) - .548, pos.y);
-    float2 tight = seat * float2(2.76, 13.);
-    float2 soft = float2(abs(pos.x - .113) - .548, pos.y - .036) * float2(1.77, 6.8);
-    float shade = exp(-dot(soft,soft))*.55;
-    float contact = exp(-dot(tight,tight))*.68;
-    rgb *= (1.-shade) * (1.-contact);
-    return rgb;
+static inline float3 concertHarps(float3 rgb,ConcertView c,constant MeadowUniforms &u) {
+    float2 p=(c.uv-float2(c.center,c.seat))*float2(c.aspect,-1.)/c.unit;
+    if (abs(p.x)>1.32 || p.y>1.214 || p.y<-.349) return rgb;
+    bool brass=p.x<0.;
+    p.x+=brass ? .548 : -.548;
+    aeolian::Light light={c.px/c.unit,c.t,saturate(u.audioEnergy),c.night,c.wet,c.sun.x-c.center};
+    return aeolian::pavilion(rgb,p,brass,light);
 }
 
 // Cupped anemones seen obliquely. Each corolla, stem and pair of leaves
@@ -796,7 +763,7 @@ static inline float3 concertAnemones(float3 rgb, ConcertView c, constant MeadowU
 }
 
 // Silhouettes form a shallow near plane. The darker blades blur slightly and
-// turn inwards at the edge of the frame, like a lens focused on the singers.
+// turn inwards at the edge of the frame, like a lens focused on the harps.
 static inline float3 concertLeaves(float3 rgb, ConcertView c) {
     if (c.uv.y<.695) return rgb;
     float border = smoothstep(.256,.514,abs(c.uv.x-.51));
@@ -904,7 +871,7 @@ static inline float3 concertPollen(float3 rgb, ConcertView c, constant MeadowUni
 static inline float3 concertWeather(float3 rgb, ConcertView c, constant MeadowUniforms &u) {
     float2 uv = c.uv;
     float2 iso = float2(uv.x*c.aspect,uv.y);
-    // Shade the valley in wet weather, leaving the porcelain in soft fill.
+    // Shade the valley in wet weather, leaving the instruments in soft fill.
     if (c.wet>.001) {
         float cloudCover = smoothstep(.33,.572,uv.y)*c.wet;
         rgb *= 1.-float3(.498,.382,.262)*cloudCover;
@@ -941,7 +908,7 @@ static inline float3 concertWeather(float3 rgb, ConcertView c, constant MeadowUn
 
 #include "MeadowPassage.h"
 
-// Wind puts a little slack in the travelling thread. Paint it behind the duo
+// Wind puts a little slack in the travelling thread. Paint it behind the harps
 // but in front of the lake. The moving flecks keep the direction legible.
 static inline float3 concertTether(float3 color, ConcertView c, float4 ends) {
     float2 measure = float2(c.aspect, 1.);
@@ -967,20 +934,14 @@ fragment float4 meadowConcertFragment(MeadowVertexOut in [[stage_in]], constant 
                                       constant float4 &tether [[buffer(1)]]) {
     if (u.isOledAmber>.5 && in.uv.y<=.082) return float4(0.,0.,0.,1.);
     ConcertView c = concertCamera(in.uv,u);
-    // The opaque ceramic cores fully replace water, clouds and grass.
-    // Only translucent silhouette texels still need the landscape below.
-    float4 coat = concertDuo(c,u);
-    float3 rgb = coat.rgb;
-    if (coat.a<1.) {
-        float rise = c.uv.y<.428 ? -.28 : c.uv.y-concertCrest(c);
-        rgb = rise < .006 ? concertValley(c,u) : float3(0.);
-        if (c.uv.y < .439) rgb = concertFlight(rgb,c,u);
-        if (rise > -.098) rgb = concertMeadow(rgb,c,rise);
-        rgb = concertBrook(rgb,c,u);
-        rgb = concertWeather(rgb,c,u);
-        if (tether.y > 0.) rgb = concertTether(rgb,c,tether);
-        rgb = coat.rgb + (1.-coat.a)*concertShadows(rgb,c);
-    }
+    float rise=c.uv.y<.428 ? -.28 : c.uv.y-concertCrest(c);
+    float3 rgb=rise<.006 ? concertValley(c,u) : float3(0.);
+    if (c.uv.y < .439) rgb=concertFlight(rgb,c,u);
+    if (rise>-.098) rgb=concertMeadow(rgb,c,rise);
+    rgb=concertBrook(rgb,c,u);
+    rgb=concertWeather(rgb,c,u);
+    if (tether.y>0.) rgb=concertTether(rgb,c,tether);
+    rgb=concertHarps(rgb,c,u);
     rgb = concertFootlight(rgb,c);
     rgb = concertAnemones(rgb,c,u);
     rgb = concertLeaves(rgb,c);

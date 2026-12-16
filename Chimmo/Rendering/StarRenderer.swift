@@ -210,10 +210,7 @@ private struct LoomFrame {
         light = SIMD4(point.x, point.y, pulse, reveal)
         let train = (time * 0.032 + 0.652).truncatingRemainder(dividingBy: 1.55) - 0.60
         edition = SIMD4(plate.movement, train)
-        blink = SIMD2(
-            Float(MeadowSkylightScene.blinkFactor(at: plate.time, period: 5.2)),
-            Float(MeadowSkylightScene.blinkFactor(at: plate.time, period: 6.1, phaseOffset: 1.9))
-        )
+        blink = .zero // Retain the uniform layout for saved render configurations.
         drift = (point - SIMD2(repeating: 0.5)) * (0.006 * pulse)
     }
 }

@@ -124,7 +124,7 @@ public enum ResonanceCardExporter {
         }
         let stamp = Int(date.timeIntervalSince1970)
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MieAndMou-Meadow-\(band.rawValue)-\(stamp).png")
+            .appendingPathComponent("Fieldscore-Meadow-\(band.rawValue)-\(stamp).png")
         do {
             try data.write(to: url, options: .atomic)
             return url
@@ -203,8 +203,8 @@ public enum ResonanceCardExporter {
             drawMosshiCeladonEmblem(in: cg, center: CGPoint(x: 132, y: 125), side: 38, isNight: night)
 
             let headerLeft = spec.scoreData == nil
-                ? String(localized: "ts_postcard_header", defaultValue: "咩哞 · 草甸留影")
-                : String(localized: "sky_print", defaultValue: "咩哞 · 星弦留影")
+                ? String(localized: "ts_postcard_header", defaultValue: "野序 · 草甸留影")
+                : String(localized: "sky_print", defaultValue: "野序 · 星弦留影")
             drawText(
                 headerLeft,
                 font: serifFont(size: 27, weight: .semibold),
@@ -265,7 +265,7 @@ public enum ResonanceCardExporter {
             plateOutline.stroke()
 
             drawText(
-                imprint?.title ?? String(localized: "ts_plate_title", defaultValue: "山坡与天光"),
+                imprint?.title ?? String(localized: "ts_plate_title", defaultValue: "山谷风弦"),
                 font: serifFont(size: 22, weight: .medium),
                 color: inkSecondary,
                 in: CGRect(x: 116, y: 868, width: 380, height: 32),
@@ -273,7 +273,7 @@ public enum ResonanceCardExporter {
                 kern: 0.8
             )
             drawText(
-                imprint == nil ? "Mie & Mou · Meadow & Skylight" : "Mie & Mou · Star Loom",
+                imprint == nil ? "Fieldscore · Meadow & Skylight" : "Fieldscore · Star Loom",
                 font: UIFont.italicSystemFont(ofSize: 19.5),
                 color: celadonJade.withAlphaComponent(0.90),
                 in: CGRect(x: 620, y: 868, width: 422, height: 32),
@@ -372,7 +372,7 @@ public enum ResonanceCardExporter {
             )
 
             drawText(
-                String(localized: "ts_postcard_footer_brand", defaultValue: "咩哞 · Mie & Mou · 磨石工坊 100% 本地离线山坡天光与室内乐"),
+                String(localized: "ts_postcard_footer_brand", defaultValue: "野序 · Fieldscore     磨石工坊"),
                 font: serifFont(size: 20, weight: .regular),
                 color: inkSecondary.withAlphaComponent(0.84),
                 in: CGRect(x: 112, y: 1408, width: 976, height: 32),
@@ -459,7 +459,7 @@ public enum ResonanceCardExporter {
 
             drawMosshiCeladonEmblem(in: cg, center: CGPoint(x: 138, y: 136), side: 44, isNight: night)
 
-            let brandText = String(localized: "card_brand_header", defaultValue: "咩哞 · MIE & MOU")
+            let brandText = String(localized: "card_brand_header", defaultValue: "野序 · FIELDSCORE")
             drawText(
                 brandText,
                 font: serifFont(size: 24, weight: .bold),

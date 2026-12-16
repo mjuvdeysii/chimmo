@@ -219,7 +219,7 @@ extension StarInstrument {
         try Task.checkCancellation()
         guard work.isValid else { throw WaveFailure.invalid }
         let directory = URL.temporaryDirectory.appending(path: "app.chimmo.wave." + UUID().uuidString, directoryHint: .isDirectory)
-        let url = directory.appending(path: "Mie-Mou.wav")
+        let url = directory.appending(path: "Fieldscore.wav")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         do {
             // Reserve the RIFF header. The temporary file remains private until
@@ -375,7 +375,7 @@ extension StarInstrument {
         let directory = url.deletingLastPathComponent()
         let name = directory.lastPathComponent
         let prefix = "app.chimmo.wave."
-        guard url.isFileURL, url.lastPathComponent == "Mie-Mou.wav",
+        guard url.isFileURL, url.lastPathComponent == "Fieldscore.wav",
               name.hasPrefix(prefix), UUID(uuidString: String(name.dropFirst(prefix.count))) != nil,
               directory.deletingLastPathComponent().standardizedFileURL == URL.temporaryDirectory.standardizedFileURL else { return }
         try? FileManager.default.removeItem(at: directory)

@@ -169,9 +169,6 @@ struct MeadowKeys: View {
     let accent: Color
     let done: (StarCut) -> Void
     @State private var choir = MeadowChoir()
-    @State private var struck: Int?
-    @State private var stroke = 0
-    @Environment(\.accessibilityReduceMotion) private var still
     private var music: MeadowChoir { choir.notes.isEmpty ? .welcome(vm.activeTrackDocument) : choir }
     private var clip: StarCut { StarCut(score: music.score, track: nil, sketch: nil, offset: 0) }
 
@@ -183,47 +180,21 @@ struct MeadowKeys: View {
                     choir.undo()
                 }.disabled(choir.notes.isEmpty)
                 Spacer()
-                Text(choir.notes.isEmpty ? String(localized: "sky_choir", defaultValue: "敲一串音，放到天上")
+                Text(choir.notes.isEmpty ? String(localized: "sky_choir", defaultValue: "轻拨或横扫琴弦")
                      : String(format: String(localized: "loom_step", defaultValue: "第 %d 音"), choir.notes.count))
                     .font(.subheadline).lineLimit(1).minimumScaleFactor(0.65)
                 Spacer()
                 SkyButton("arrow.up.right", String(localized: "sky_send", defaultValue: "放上天空")) { done(clip) }
                     .foregroundStyle(accent)
             }
-            TimelineView(.animation(minimumInterval: 1 / 16, paused: !session.listeningToCut || still)) { _ in
-                let notes = music.notes
-                let head = session.selectionTime ?? -1
-                let sounding = notes.last { $0.time <= head }.map { Int(($0.x * 8).rounded()) }
-                let live = session.listeningToCut && !still ? sounding : struck
-                GeometryReader { geo in
-                    let slot = geo.size.width / CGFloat(ChimmoMember.allCases.count)
-                    let scale = min(1, slot / 58)
-                    HStack(spacing: 0) {
-                        ForEach(ChimmoMember.allCases) { member in
-                            Button {
-                                let now = CACurrentMediaTime()
-                                if let note = choir.press(member.degree, in: vm.activeTrackDocument, at: now) {
-                                    session.playKey(note)
-                                    struck = member.degree
-                                    stroke += 1
-                                }
-                            } label: {
-                                VStack(spacing: 4) {
-                                    ChimmoFigureView(member: member, isNight: true,
-                                        isMinor: vm.activeTrackDocument.scaleMode.isMinorFlavored,
-                                        isSinging: live == member.degree, focusedDegree: live, time: max(0, head))
-                                        .scaleEffect(scale)
-                                        .frame(width: slot, height: 64 * scale)
-                                        .offset(y: live == member.degree && !still ? -5 : 0)
-                                    Text(member.solfege).font(.caption2)
-                                }
-                                .frame(width: slot).frame(minHeight: 60).contentShape(Rectangle())
-                            }
-                            .accessibilityLabel("\(member.localizedName) · \(member.solfege)")
-                        }
-                    }
-                }.frame(height: 84)
+            WindHarpKeys(session: session, notes: music.notes, accent: accent) { degree in
+                if let note = choir.press(degree, in: vm.activeTrackDocument, at: CACurrentMediaTime()) {
+                    session.playKey(note)
+                    return true
+                }
+                return false
             }
+            .frame(height: 84)
             HStack {
                 SkyButton(session.listeningToCut ? "stop.fill" : "play.fill", session.listeningToCut
                           ? String(localized: "stage_stop", defaultValue: "停止")
@@ -244,10 +215,6 @@ struct MeadowKeys: View {
             }
         }
         .frame(maxWidth: 492)
-        .task(id: stroke) {
-            do { try await Task.sleep(for: .milliseconds(340)) } catch { return }
-            struck = nil
-        }
         .onChange(of: music.score, initial: true) { _, score in session.projectKeys(score) }
         .onDisappear {
             session.projectKeys(nil)

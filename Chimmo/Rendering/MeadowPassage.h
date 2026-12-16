@@ -475,13 +475,13 @@ static inline float3 passage(float3 rgb, ConcertView c, constant MeadowUniforms 
     float2 plane = float2((c.uv.x-.5)*c.aspect/unit,y);
     float travel = (c.uv.x-.5)/spacing;
     float envelope = 1.-smoothstep(1.227,1.631,max(abs(x),abs(y)));
-    float3 tint = side<-.5 ? float3(1.,.631,.196) : side<.5 ? float3(1.,.322,.053) : float3(.134,.517,1.);
+    float3 tint = side<-.5 ? float3(.91,.642,.352) : side<.5 ? float3(.92,.542,.254) : float3(.27,.707,.75);
     float edge = bloom(x,1.021)*envelope;
     float h = side<-.5 ? .863 : side<.5 ? .583+.062*x : .952;
     float haze = edge*bloom(y,.863);
-    rgb *= 1.-haze*.697;
+    rgb *= 1.-haze*.53;
     rgb += tint*haze*(.032+focus*.137);
-    float3 lamp = tint*bloom(x,1.192)*envelope*(.874+.916*focus);
+    float3 lamp = tint*bloom(x,1.192)*envelope*(.48+1.22*focus);
     if (y>-.196) {
         rgb = trail(rgb,plane,travel,px,c);
         float flicker = .691+.139*sin(c.t*1.527+.92*side);
@@ -497,8 +497,8 @@ static inline float3 passage(float3 rgb, ConcertView c, constant MeadowUniforms 
     }
 
     float2 offset = float2(0.,focus*.081);
-    float zoom = 1.+.094*focus;
-    float2 local = (p+offset)/zoom;
+    float zoom = mix(.84,1.056,focus);
+    float2 local = (p+offset-float2(0.,h*(1.-zoom)))/zoom;
     if (abs(local.x)<1.55 && abs(local.y)<1.53) {
         float3 base = rgb;
         if (side<-.5) rgb = astrolabe(rgb,local,px/zoom,c.t,focus);
@@ -509,7 +509,24 @@ static inline float3 passage(float3 rgb, ConcertView c, constant MeadowUniforms 
         float3 tinting = float3(1.)+float3(.074,-.071,-.129)*c.late;
         tinting += float3(-.164,-.067,.053)*c.night+float3(.117,.179,.224)*c.gleam;
         float light = (1.-.139*c.night-.062*c.wet)*(1.-.078*saturate(y));
-        rgb = mix(base,rgb,fade*mix(light*tinting,float3(1.),focus));
+        // Patinated brass, lacquered spruce and sea glass share the light
+        // of the valley. The moving score brings their original colour back.
+        float grain = dot(rgb, float3(.245,.66,.095));
+        float3 metal = side < -.5 ? float3(1.,.785,.493) :
+                       side < .5 ? float3(.68,.83,.78) : float3(.475,.898,1.);
+        float3 glaze = mix(rgb, grain * metal, .64) * .68;
+        if (side == 0.) {
+            float enamel = saturate((rgb.r - rgb.g) * 1.4);
+            glaze = mix(glaze, float3(.059,.291,.285)*grain + float3(.014,.028,.024),
+                        enamel*(1.-smoothstep(.23,.68,grain)));
+        }
+        float glint = smoothstep(.49,1.5,grain);
+        // The model routines return the meadow unchanged outside their
+        // silhouettes. Never apply patina to those background pixels.
+        float matte = smoothstep(.004,.052,length(rgb-base));
+        fade *= matte * (1.-smoothstep(1.24,1.522,max(abs(local.x),abs(local.y))));
+        float3 burnished = mix(glaze, rgb * .81, glint);
+        rgb = mix(base,mix(burnished,rgb,focus),fade*mix(light*tinting,float3(1.),focus));
     }
     float depth = 1.057-.132*edge*float(side==0.);
     float trim = (side<-.5 ? .847 : side<.5 ? .571 : .936)*edge;

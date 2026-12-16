@@ -145,7 +145,7 @@ public final class NowPlayingResonanceController {
             centerCmd.changePlaybackPositionCommand.isEnabled = canScrubPosition && (durationSeconds ?? 0) > 1.0
         }
 
-        let resolvedArtist = artist ?? String(localized: "brand_full_title", defaultValue: "咩哞 · Mie & Mou")
+        let resolvedArtist = artist ?? String(localized: "brand_full_title", defaultValue: "野序 · Fieldscore")
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: title,
             MPMediaItemPropertyArtist: resolvedArtist,

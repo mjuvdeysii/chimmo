@@ -2,6 +2,15 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Fieldscore · 野序 (Build 361)
+
+- The new identity follows the curves of a wind harp from the app icon to the valley, widgets, keepsakes, night view and website. The application identifier, shared storage and existing musical works stay in place.
+- Touch the brass harp to recall a drawing or the green harp to reverse the phrase. Slide between the frames to open a continuous, playable bridge. A sweep catches the strings between successive finger positions. The seven notes follow the key of the current work.
+- Listen for a loon over resonant lake ice, cranes passing above a shallow stream, wolves answering an owl across the timberline, or hot springs bubbling beneath a chorus of insects. Four new scenes open from the windmill.
+- Combine any six of twelve foreground voices with one optional background. Owl, cranes, loon, wolves, lake ice and springs each have their own painted miniature. Opening a saved picture restores the sound identities as well as the paths, including pictures made with the original six voices.
+- Mix 92 edited passages from 27 public domain field recordings with the local acoustic models. Different takes, pauses and distances vary over time. Shore birds can now fall silent while the waves continue. Reworked whale calls, dry firewood, wind chime decay and the individual strikes of cave drops.
+- Load the PCM master when preparing the audio graph. Playback needs no network connection or file decoding on the render thread. See [recording credits and edit points](FIELD_RECORDINGS.md).
+
 ### Where the Sound Goes · 给声音画一条路 (Build 360)
 
 - Touch a painted bird, reeds, a water lily, a hearth, a chime or a cave to hear an individual reply. Each voice also has longer variations that emerge during extended listening.

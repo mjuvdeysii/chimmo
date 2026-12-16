@@ -661,7 +661,7 @@ public enum ResonanceKinematics {
         favoriteBand: BrainwaveBand
     ) -> String {
         if totalMinutes <= 0 {
-            return String(localized: "companion_first_welcome", defaultValue: "戴上耳机或放在枕边，咩哞陪你开启第一段安静共鸣。")
+            return String(localized: "companion_first_welcome", defaultValue: "选一处风景，慢慢听。")
         }
         if frissonCount > 0 {
             return String(

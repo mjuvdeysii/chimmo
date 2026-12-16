@@ -18,11 +18,102 @@ struct FieldStage: Sendable {
     private var bells = FieldSpace()
     private var drops = FieldSpace()
     private var peaks = SIMD8<Float>.zero
+    private var sources = SIMD8<Int32>(0, 1, 2, 3, 4, 5, 0, 0)
+    private var requested = SIMD8<Int32>(0, 1, 2, 3, 4, 5, 0, 0)
+    private var fader = SIMD8<Double>(repeating: 1)
+    private var waiting = SIMD8<Double>.zero
+    private var changing: UInt8 = 0
+    private var lane0 = FieldReel(), lane1 = FieldReel(), lane2 = FieldReel()
+    private var lane3 = FieldReel(), lane4 = FieldReel(), lane5 = FieldReel()
+    var seed: UInt64 = 0x31d8_76a2_7d99_a48b
+
+    // A lane may change instruments even while the outgoing tail is sounding.
+    // Dip just that lane to zero before putting the next take on its path.
+    mutating func assign(_ ids: SIMD8<Int32>) {
+        for i in 0..<6 {
+            guard (0..<12).contains(ids[i]) else { return }
+            for prior in 0..<i where ids[prior] == ids[i] { return }
+        }
+        guard requested != ids else { return }
+        changing = 0
+        var releasing = false
+        for i in 0..<6 {
+            if requested[i] != ids[i] { waiting[i] = 0 }
+            if ids[i] != sources[i] {
+                changing |= 1 << i
+                if current[i] > 0.00001 { releasing = true } else { fader[i] = 0 }
+            }
+        }
+        requested = ids
+        if !releasing {
+            sources = ids
+            changing = 0
+            fader = .init(repeating: 1)
+        }
+    }
+
+    private mutating func fieldRecording(_ index: Int, _ family: Int, _ tape: FieldArchive, _ dt: Double) -> SIMD2<Double> {
+        switch index {
+        case 0: return lane0.sample(family, from: tape, dt: dt, seed: seed)
+        case 1: return lane1.sample(family, from: tape, dt: dt, seed: seed)
+        case 2: return lane2.sample(family, from: tape, dt: dt, seed: seed)
+        case 3: return lane3.sample(family, from: tape, dt: dt, seed: seed)
+        case 4: return lane4.sample(family, from: tape, dt: dt, seed: seed)
+        default: return lane5.sample(family, from: tape, dt: dt, seed: seed)
+        }
+    }
+
+    private mutating func voice(_ i: Int, _ tape: FieldArchive?, _ dt: Double) -> SIMD2<Double> {
+        if changing == 0 && fader[i] < 1 { fader[i] = min(1, fader[i] + dt * 10) }
+        let id = Int(sources[i])
+        var pair = SIMD2<Double>.zero
+        if id < 6 {
+            pair = id < 3 ? life.sample(id, dt: dt) : objects.sample(id - 3, dt: dt)
+        }
+        if let tape, tape.available, id != 4 {
+            let family = id == 5 ? 16 : (id < 4 ? id : id - 2)
+            let recorded = fieldRecording(i, family, tape, dt)
+            switch id {
+            case 0: pair = pair * 0.47 + recorded * 0.89
+            case 1: pair = pair * 0.32 + recorded * 0.95
+            case 2: pair = pair * 0.54 + recorded * 0.72
+            case 3: pair = pair * 0.35 + recorded * 0.67
+            case 5: pair = pair * 0.68 + recorded * 0.70
+            case 6: pair = recorded * 0.96
+            case 7: pair = recorded * 0.93
+            case 8: pair = recorded * 0.98
+            case 9: pair = recorded * 0.89
+            case 10: pair = recorded * 0.90
+            default: pair = recorded * 0.65
+            }
+        }
+        let crest = max(abs(pair.x), abs(pair.y))
+        if crest > 0.37 {
+            let above = crest - 0.37
+            pair *= (0.37 + above / (1 + 5.4 * above)) / crest
+        }
+        return pair * fader[i]
+    }
 
     mutating func invite(_ index: Int, strength: Double) {
-        guard (0..<6).contains(index) else { return }
-        if index < 3 { life.invite(index, strength: strength) }
-        else { objects.invite(index - 3, strength: strength) }
+        guard (0..<6).contains(index), strength.isFinite, strength > 0 else { return }
+        if sources[index] != requested[index] {
+            waiting[index] = strength
+            return
+        }
+        let id = Int(sources[index])
+        if id < 3 { life.invite(id, strength: strength) }
+        else if id < 6 { objects.invite(id - 3, strength: strength) }
+        else {
+            switch index {
+            case 0: lane0.invite(strength)
+            case 1: lane1.invite(strength)
+            case 2: lane2.invite(strength)
+            case 3: lane3.invite(strength)
+            case 4: lane4.invite(strength)
+            default: lane5.invite(strength)
+            }
+        }
     }
 
     /// Pan goes from -1 (left) to +1 (right), depth from 0 (near) to 1 (far).
@@ -71,6 +162,15 @@ struct FieldStage: Sendable {
         // an existing chamber piece and an independently chosen weather bed.
         next *= 0.50 / sqrt(max(1, power))
         guard next != target else { return }
+        // An explicit restart should be heard even if the previous pass
+        // was paused between calls.
+        let fresh = bits & ~destination
+        if fresh & 1 != 0 { lane0.resume() }
+        if fresh & 2 != 0 { lane1.resume() }
+        if fresh & 4 != 0 { lane2.resume() }
+        if fresh & 8 != 0 { lane3.resume() }
+        if fresh & 16 != 0 { lane4.resume() }
+        if fresh & 32 != 0 { lane5.resume() }
         destination = bits
         mask |= bits
         target = next
@@ -78,7 +178,7 @@ struct FieldStage: Sendable {
         delta = (target - current) / Double(steps)
     }
 
-    mutating func sample(dt: Double) -> SIMD2<Double> {
+    mutating func sample(dt: Double, archive: FieldArchive? = nil) -> SIMD2<Double> {
         if steps > 0 {
             current += delta
             steps -= 1
@@ -87,12 +187,29 @@ struct FieldStage: Sendable {
                 mask = destination
             }
         }
+        if changing != 0 {
+            // Switch all reassigned lanes together. Even when a saved scene
+            // exchanges two sources, no generator advances twice in a frame.
+            var ready = true
+            for i in 0..<6 where changing & (1 << i) != 0 {
+                fader[i] = current[i] < 0.00001 ? 0 : max(0, fader[i] - dt * 17)
+                if fader[i] > 0 { ready = false }
+            }
+            if ready {
+                sources = requested
+                changing = 0
+                for i in 0..<6 where waiting[i] > 0 {
+                    invite(i, strength: waiting[i])
+                    waiting[i] = 0
+                }
+            }
+        }
         var remaining = mask
         var mix = SIMD2<Double>.zero
         while remaining != 0 {
             let index = remaining.trailingZeroBitCount
             remaining &= remaining - 1
-            let pair = index < 3 ? life.sample(index, dt: dt) : objects.sample(index - 3, dt: dt)
+            let pair = voice(index, archive, dt)
             let contribution = placeSample(pair, at: index) * current[index]
             let peak = Float(max(abs(contribution.x), abs(contribution.y)))
             peaks[index] = max(peaks[index], peak)

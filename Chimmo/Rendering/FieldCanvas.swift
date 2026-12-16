@@ -48,7 +48,7 @@ struct FieldCanvas {
         return result
     }
 
-    func hit(_ p: Point, items: [SIMD4<Float>]) -> FieldVoice? {
+    func hit(_ p: Point, items: [SIMD4<Float>], mix: FieldMix) -> FieldVoice? {
         var winner: FieldVoice?
         var best = Double.infinity
         for i in stride(from: 0, to: items.count, by: 2) {
@@ -58,7 +58,7 @@ struct FieldCanvas {
             // Near the same centre, prefer the one painted in front.
             if d <= max(0.084, Double(item.z) * 0.93), d < best + 0.013 {
                 best = d
-                winner = FieldVoice(rawValue: Int(item.w))
+                winner = FieldSound(rawValue: Int(item.w)).flatMap(mix.lane)
             }
         }
         return winner
@@ -85,7 +85,7 @@ extension StarPlate {
                 else { point = path.position(0) }
                 let xy = SIMD2<Float>(canvas.project(point))
                 let size = Float(canvas.radius(point)) * (editing ? (on || focus ? 1 : 0.84) : 0.74)
-                relics.append(SIMD4(xy.x, xy.y, size, Float(i)))
+                relics.append(SIMD4(xy.x, xy.y, size, Float(mix.sound(voice).rawValue)))
                 relics.append(SIMD4(level, on ? snapshot?.light[i] ?? 0 : 0,
                                      focus ? 1 : 0, on ? 1 : 0.62))
                 if editing && on && path.travels {

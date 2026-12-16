@@ -1,7 +1,7 @@
 import Foundation
 
-/// Independent foreground voices. Weather remains a separate six-position
-/// selector shared with the widget, older cards and Live Activities.
+/// Six independent spatial lanes. Their original names are retained for
+/// old maps and the four original arrangements.
 enum FieldVoice: Int, CaseIterable, Sendable, Identifiable {
     case birds, insects, frogs, fire, bells, drops
     var id: Int { rawValue }
@@ -27,9 +27,69 @@ enum FieldVoice: Int, CaseIterable, Sendable, Identifiable {
     }
 }
 
+enum FieldSound: Int, Codable, CaseIterable, Identifiable, Sendable {
+    case birds, insects, frogs, fire, bells, drops
+    case owl, cranes, loon, wolves, ice, springs
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .owl: String(localized: "field_owl", defaultValue: "夜鸮")
+        case .cranes: String(localized: "field_cranes", defaultValue: "鹤群")
+        case .loon: String(localized: "field_loon", defaultValue: "潜鸟")
+        case .wolves: String(localized: "field_wolves", defaultValue: "狼谷")
+        case .ice: String(localized: "field_ice", defaultValue: "冰鸣")
+        case .springs: String(localized: "field_springs", defaultValue: "沸泉")
+        default: FieldVoice(rawValue: rawValue)!.title
+        }
+    }
+    var icon: String {
+        switch self {
+        case .owl: "moon.stars.fill"
+        case .cranes: "bird"
+        case .loon: "water.waves"
+        case .wolves: "mountain.2.fill"
+        case .ice: "snowflake"
+        case .springs: "bubbles.and.sparkles"
+        default: FieldVoice(rawValue: rawValue)!.icon
+        }
+    }
+}
+
 struct FieldMix: Equatable, Sendable {
     private(set) var levels = SIMD8<Double>.zero
-    private var remembered = SIMD8<Double>(repeating: 0.62)
+    private var remembered = SIMD16<Double>(repeating: 0.62)
+    private(set) var sources = SIMD8<Int32>(0, 1, 2, 3, 4, 5, 0, 0)
+
+    static var wilderness: Self {
+        var mix = Self()
+        mix.sources = SIMD8(6, 7, 8, 9, 10, 11, 0, 0)
+        return mix
+    }
+
+    func sound(_ voice: FieldVoice) -> FieldSound {
+        FieldSound(rawValue: Int(sources[voice.rawValue]))!
+    }
+
+    func lane(_ sound: FieldSound) -> FieldVoice? {
+        FieldVoice.allCases.first { sources[$0.rawValue] == sound.rawValue }
+    }
+
+    /// Keep a sounding neighbour and its path intact. A new sound only takes
+    /// an empty seat. A previously muted take keeps its own fader setting.
+    mutating func place(_ sound: FieldSound) -> FieldVoice? {
+        if let assigned = lane(sound) { return assigned }
+        let home = FieldVoice(rawValue: sound.rawValue % 6)!
+        guard let lane = self[home] == 0 ? home : FieldVoice.allCases.first(where: { self[$0] == 0 }) else { return nil }
+        sources[lane.rawValue] = Int32(sound.rawValue)
+        return lane
+    }
+
+    fileprivate mutating func restore(_ sounds: [FieldSound]) -> Bool {
+        guard sounds.count == 6, Set(sounds).count == 6 else { return false }
+        for i in 0..<6 { sources[i] = Int32(sounds[i].rawValue) }
+        return true
+    }
 
     var audible: Bool { levels.max() > 0.02 }
     subscript(_ voice: FieldVoice) -> Double { levels[voice.rawValue] }
@@ -39,11 +99,11 @@ struct FieldMix: Equatable, Sendable {
         guard value.isFinite else { return }
         let level = value <= 0.02 ? 0 : min(1, value)
         levels[voice.rawValue] = level
-        if level > 0.05 { remembered[voice.rawValue] = level }
+        if level > 0.05 { remembered[sound(voice).rawValue] = level }
     }
 
     mutating func toggle(_ voice: FieldVoice) {
-        set(voice, to: self[voice] > 0 ? 0 : remembered[voice.rawValue])
+        set(voice, to: self[voice] > 0 ? 0 : remembered[sound(voice).rawValue])
     }
 
     mutating func clear() { levels = .zero }
@@ -56,8 +116,10 @@ struct FieldBookmark: Codable, Equatable, Sendable {
     let level: Double
     let voices: [Double]
     let map: FieldMap?
+    let sounds: [FieldSound]?
 
     init(_ mix: FieldMix, weather: AcousticWashKind, level: Double, map: FieldMap? = nil) {
+        sounds = mix.sources == FieldMix().sources ? nil : FieldVoice.allCases.map(mix.sound)
         self.map = map
         self.weather = weather
         self.level = level
@@ -68,6 +130,7 @@ struct FieldBookmark: Codable, Equatable, Sendable {
         guard map?.valid != false, (0...1).contains(level), voices.count == FieldVoice.allCases.count,
               voices.allSatisfy({ (0...1).contains($0) }) else { return nil }
         var mix = FieldMix()
+        if let sounds, !mix.restore(sounds) { return nil }
         for voice in FieldVoice.allCases { mix.set(voice, to: voices[voice.rawValue]) }
         return level > 0.02 || mix.audible ? mix : nil
     }
@@ -125,6 +188,54 @@ enum FieldRecipe: Int, CaseIterable, Identifiable {
             level = 0
             mix.set(.fire, to: 0.78)
             mix.set(.insects, to: 0.20)
+        }
+        return FieldBookmark(mix, weather: weather, level: level, map: map)
+    }
+}
+
+/// Recorded locations recast as small, deliberately sparse listening scenes.
+enum WildScene: Int, Identifiable, CaseIterable {
+    case ice, reed, timber, steam
+
+    var id: Int { rawValue }
+    var title: String {
+        switch self {
+        case .ice: String(localized: "wild_ice", defaultValue: "冰湖月引")
+        case .reed: String(localized: "wild_reed", defaultValue: "鹤过浅滩")
+        case .timber: String(localized: "wild_timber", defaultValue: "林线以北")
+        case .steam: String(localized: "wild_steam", defaultValue: "泉边夜宿")
+        }
+    }
+
+    var scene: FieldBookmark {
+        var mix = FieldMix.wilderness
+        var map = FieldMap()
+        var weather = AcousticWashKind.breezePink
+        var level = 0.0
+        func set(_ sound: FieldSound, _ volume: Double, _ x: Double, _ y: Double) {
+            guard let lane = mix.place(sound) else { return }
+            mix.set(lane, to: volume)
+            map[lane] = FieldPath(at: .init(x, y))
+        }
+        switch self {
+        case .ice:
+            set(.ice, 0.66, 0.49, 0.82)
+            set(.loon, 0.50, 0.76, 0.36)
+        case .reed:
+            set(.cranes, 0.72, 0.33, 0.22)
+            set(.frogs, 0.31, 0.67, 0.78)
+            if let lane = mix.lane(.cranes) {
+                map[lane] = FieldPath(drawing: [.init(0.12, 0.44), .init(0.38, 0.12), .init(0.92, 0.38)])
+            }
+            weather = .streamWater
+            level = 0.13
+        case .timber:
+            set(.owl, 0.60, 0.28, 0.56)
+            set(.wolves, 0.51, 0.75, 0.16)
+            level = 0.09
+        case .steam:
+            set(.springs, 0.59, 0.61, 0.87)
+            set(.insects, 0.24, 0.24, 0.42)
         }
         return FieldBookmark(mix, weather: weather, level: level, map: map)
     }

@@ -51,41 +51,29 @@ SUPPORT_URL = "https://miemou.mostoworks.com/"
 
 PUBLIC_BETA_APP_DESCRIPTIONS = {
     "zh-Hans": (
-        "「咩哞（Mie & Mou）」是磨石工坊（Mosto Works）基于平静技术（Calm Technology）打造的 100% 本地离线山坡天光自然绘本、自然声与室内乐创作工具"
-        "（纯粹感官声音体验，非医疗器械，不用于诊断、治疗、治愈或预防任何疾病）。无需账号、不联网、零追踪、零广告。"
-        "核心以纯矢量微缩自然绘本《山坡与天光》取代跳动催促的数字秒表：初晴晨光、午后流云、暮合初星，白瓷小羊「咩」与釉陶小牛「哞」在草坡听雨听风，让时间安静停在视野外周；"
-        "支持一键切换专注时光、番茄节律（天光专注·晴风小憩）与常伴自然声，轻点山坡视窗直入横竖屏自适应常亮的「满屏静观」桌边陪伴，"
-        "并提供桌面与待机交互小组件、锁屏天光小组件、灵动岛无读秒星点提示及控制中心快捷开关。"
-        "完整内置 12 种本机合成自然声（细雨、溪流、山风、远雷、海浪、鲸歌、晨鸟、草虫、蛙塘、柴火、风铃、洞滴）、温和立体声/外放柔波、7 位音符朋友与 40 首完整双语室内乐、"
-        "本机轻哼调频、纯黑 OLED 琥珀夜灯与 1200x1540 离线草甸留影卡片导出。"
-        "收听留意：若有癫痫病史、耳鸣或佩戴助听植入装置，请选用无脉冲纯自然声床或遵医嘱收听 40 Hz 频段；驾驶及高警觉作业时切勿开启睡前伴眠或夜灯模式。"
+        "野序 · Fieldscore 是磨石工坊的离线声音工作室。听一座正在共鸣的冰湖，给掠过浅滩的鹤群画一条飞行路线，或把一段室内乐改写成自己的合奏。"
+        "在风车里任选十二种近景中的六种，再添一层自然背景。实地录音与本机声学模型共同构成十八种声音。"
+        "在山谷里拨动七弦，写下旋律。从 40 首室内乐中截取乐句，编排声部，导出本机合成的立体声 WAV。"
+        "支持定时、桌面与锁屏小组件、灵动岛与夜间暗屏。无需账户，离线运行，无广告和追踪。"
     ),
     "en-US": (
-        "Mie & Mou by Mosto Works is a 100% offline Meadow & Skylight picture-book focus companion, nature soundscape, and chamber music studio built on Calm Technology principles "
-        "(sensory audio art only, not a medical device; not intended to diagnose, treat, cure, or prevent any condition). No account, no internet connection, no tracking, no ads. "
-        "Instead of ticking countdown digits, time unfolds peripherally across a smooth vector hillside scene (Meadow & Skylight) from Morning Glow to Drifting Cloud and Amber Dusk alongside Mie and Mou. "
-        "Switch effortlessly between Focus Spans, Pomodoro Cycles, and continuous Nature Sounds via Full-Screen Quiet Viewing (portrait & landscape desk window) "
-        "or interactive Home Screen, StandBy, Lock Screen, Dynamic Island, and Control Center widgets. "
-        "Includes 12 synthesized nature sounds with independent foreground voices, optional Pure Ambient Wash (No Pulse), 7 note friends, 40 full-length bilingual chamber works, on-device hum pitch matching, pure black OLED amber Night Lamp, and 1200x1540 offline Meadow Keepsake postcard export. "
-        "Safety Notice: Consult a physician before 40 Hz listening if you have epilepsy, active tinnitus, or a hearing implant; never use bedtime or Night Lamp modes while driving."
+        "Fieldscore by Mosto Works is an offline sound studio. Listen to a frozen lake resonate, draw a flight path "
+        "for cranes over the shallows or turn a chamber phrase into your own arrangement. "
+        "Mix up to six of twelve foreground sounds over an optional backdrop. Field recordings and local acoustic models "
+        "give each of the eighteen sounds a distinct voice. Sweep the seven strings, take a phrase from forty works "
+        "and export a stereo WAV. Includes timers, Home and Lock Screen widgets, Live Activities and a dark night view. "
+        "No account, ads or tracking."
     ),
 }
 
 PUBLIC_BETA_REVIEW_NOTES_TEMPLATE = (
-    "Thank you for reviewing Mie & Mou (咩哞, v{version}, by Mosto Works) for TestFlight External Beta.\n\n"
-    "1. Non-Medical Calm Technology Positioning (Guideline 1.4.1):\n"
-    "   Mie & Mou is strictly an offline meadow skylight focus timer, nature soundscape, and chamber music relaxation companion. "
-    "It is NOT a medical device and makes zero diagnostic, therapeutic, or clinical claims.\n\n"
-    "2. Zero Login & 100% Offline Verification:\n"
-    "   No sign-in, account, tracking, or network access is required. All audio synthesis (AVAudioEngine), WidgetKit / Live Activity state, CoreHaptics, "
-    "lock-screen Now Playing controls, offline 1200x1540 Meadow Keepsake PNG rendering, 7-day local listening footprint, and on-device pitch detection "
-    "run strictly locally without outbound network requests.\n\n"
-    "3. How to Test Key Features in External Beta:\n"
-    "   - Listen Tab (聆听 / Listen, default home): Read time peripherally across the vector Meadow & Skylight window (Morning -> Cloud Drift -> Amber Dusk). "
-    "Switch between Focus Span, Pomodoro (25/5, 45/10, 15/3 focus & breeze rest), and continuous Nature Sounds; scrub the Skylight Track, tap '看余时' / 'Remaining' for on-demand minutes, or tap '24秒试映' / '24s Preview'.\n"
-    "   - Full-Screen Quiet Viewing (满屏静观): Tap the meadow window to enter Portrait/Landscape full-screen desk view; swipe vertically to dim 15%-100% or export a 1200x1540 '草甸留影' / 'Meadow Keepsake'.\n"
-    "   - Interactive Widgets & Dynamic Island: Add the '咩哞 · 草甸天光与自然声' Home Screen or Lock Screen widgets to toggle focus, Pomodoro, or 6 background soundscapes directly without opening the app; verify Dynamic Island shows peripheral skylight pearls without ticking seconds.\n"
-    "   - Soundscape Mixer, Pure Ambient Wash & Night Lamp: Expand the 3-track mixer or top-bar chamber music picker to balance 12 synthesized nature sounds with independent foreground voices, Pure Ambient Wash (No Pulse) / gentle stereo waves, and 40 full-length bilingual chamber works, or tap the top-right crescent icon for pure #000000 OLED Night Lamp bedside control."
+    "Fieldscore (野序), v{version}, Mosto Works. The new display name and wind harp artwork retain the existing app identity and saved work.\n\n"
+    "The app is for music, listening and creative work. It has no medical purpose. No sign-in or internet access is needed. "
+    "The microphone is used only for optional on-device hum pitch detection. Photos access is add-only when saving an image.\n\n"
+    "Tap the windmill, then Scenes to hear a preset. Tap a sound name to toggle it or hold to solo. Pure Ambient Wash plays natural sounds without a pulse. "
+    "Drag between the two harps to play seven strings. Tap the title to choose a piece. "
+    "The clock opens the timer. The top-left menu opens the album, full-screen landscape and night view. "
+    "The background audio session supports listening with the screen locked. Widgets and Live Activities use shared local state."
 )
 
 
@@ -348,7 +336,7 @@ def check_app(client: ASCClient, bundle_id: str) -> int:
     if not app:
         print(
             f"::warning title=App Store Connect App 未创建::尚未在 App Store Connect 找到 {bundle_id} 的 App 记录。"
-            "请到 App Store Connect -> 我的 App -> + 新建 App（iOS，套装 ID 选 app.chimmo，中文名 咩哞），"
+            "请到 App Store Connect -> 我的 App -> + 新建 App（iOS，套装 ID 选 app.chimmo，中文名 野序），"
             "完成后重新运行工作流即可自动上传 TestFlight。"
         )
         return 2
@@ -408,9 +396,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "点风车，轻触蓝鸟和风铃。戴上耳机，左右拖动，向上推远。下排点名字可关闭，长按可独听。\n"
-        "点「画路」，从蓝鸟身上画一道弧线，点亮珠子，听鸟飞过时的回应。再给风铃画个圈。关掉面板，轻点湖面看全幅草甸。\n"
-        "在「声景」里把声音和路径收进留影册，换一幅后试试从留影册重听。欢迎反馈耳机方位、远近感和长听温度。"
+        "野序 · 山谷风弦。左琴找回手绘，右琴倒放旋律。从一座琴扫向另一座，展开七弦。点风车，打开「声景」，听「冰湖月引」与「泉边夜宿」。\n"
+        "戴上耳机，听「鹤过浅滩」里的鹤群掠过溪水，再去「林线以北」听夜鸮和狼群。十二种近景可以任选六种搭配，再加一个背景。点名字可关闭，长按可独听。\n"
+        "试试从留影册重听上一版存下的声景。欢迎反馈哪些声音容易听出重复、音量起伏和长听温度。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +408,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Tap the windmill, then the bluebird and the chime. With headphones on, drag each sound across the sky or upwards into the distance. Tap a name below to turn it off, or hold to solo.\n"
-        "Tap Draw and trace an arc from the bird. Tap a bead for a call each time the bird passes it. Draw a loop for the chime, close the panel and tap the lake for a wide view.\n"
-        "Keep your sounds and paths in the album from Scenes. Try another mix, then reopen your picture. Tell us about stereo position, distance and warmth after a long listen."
+        "Fieldscore. The left harp recalls a drawing, the right reverses a phrase. Slide across both to open seven playable strings. Tap the windmill and try Moon over the frozen lake and Night by the springs in Scenes.\n"
+        "With headphones on, follow Cranes on the shallows across the stream. Try Beyond the timberline for owls and wolves. Mix up to six of twelve voices with an optional background. Tap a name to turn it off or hold to solo.\n"
+        "Reopen a picture from an earlier build. Tell us about audible repetition, changes in volume and device warmth after a long listen."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -1022,10 +1010,10 @@ def audit_beta_readiness(
     print(f"[AUDIT] App: {app_name} ({bundle_id}, id={app_id})")
 
     missing_blockers: list[str] = []
-    if app_name not in {"咩哞", "Mie & Mou", "咩哞 · Mie & Mou"}:
+    if app_name not in {"野序", "Fieldscore", "野序 · Fieldscore"}:
         print(
             f"::warning title=ASC App Name Drift::Current ASC App Name is '{app_name}', "
-            "consider updating it to '咩哞' (zh-Hans) / 'Mie & Mou' (en-US) in App Store Connect."
+            "consider updating it to '野序' (zh-Hans) / 'Fieldscore' (en-US) in App Store Connect."
         )
 
     locs = client.request("GET", f"/apps/{app_id}/betaAppLocalizations").get("data", [])

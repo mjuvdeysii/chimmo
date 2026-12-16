@@ -99,7 +99,7 @@ public final class TrackPlaybackClock: ObservableObject {
     }
 }
 
-/// Unified single-source-of-truth ViewModel for Mie & Mou v3.1:
+/// Unified single-source-of-truth ViewModel for Fieldscore v3.1:
 /// Coordinates the 3-stage prairie skylight clock (Focus, Pomodoro, Nature Sounds),
 /// unified 40-piece full-length chamber music catalog shared across Home, Full-Screen & Library,
 /// universal symmetric On/Off toggles across every layer and preset,
@@ -116,7 +116,7 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var beatHz: Double = BrainwaveBand.alpha.defaultBeatHz
     @Published public var carrierHz: Double = BrainwaveBand.alpha.defaultCarrierHz
     @Published public var washKind: AcousticWashKind = .kilnOvertone
-    @Published private(set) var fieldMix = FieldMix()
+    @Published private(set) var fieldMix = FieldMix.wilderness
     @Published private(set) var fieldMap = FieldMap()
     private(set) var fieldRevision: UInt64 = 0
     @Published private(set) var fieldBookmark: FieldBookmark?
@@ -1823,7 +1823,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     var fieldTitle: String {
-        var parts = fieldMix.active.map(\.title)
+        var parts = fieldMix.active.map { fieldMix.sound($0).title }
         if noiseLevel > 0.02 { parts.insert(washKind.title, at: 0) }
         if musicLevel > 0.02 { parts.insert(currentAmbientSpecimen.shortDisplayTitle, at: 0) }
         return parts.joined(separator: " · ")
@@ -1857,12 +1857,19 @@ public final class ResonanceViewModel: ObservableObject {
         }
     }
 
-    func toggleField(_ voice: FieldVoice, solo: Bool = false) {
+    @discardableResult
+    func chooseField(_ sound: FieldSound, solo: Bool = false) -> FieldVoice? {
         if solo || !isResonancePlaying { prepareFieldSolo() }
+        guard let lane = fieldMix.place(sound) else { return nil }
         startedFromWeatherTapWhileIdle = false
-        fieldMix.toggle(voice)
+        fieldMix.toggle(lane)
         applyFieldChange(true)
         if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+        return lane
+    }
+
+    func toggleField(_ voice: FieldVoice, solo: Bool = false) {
+        chooseField(fieldMix.sound(voice), solo: solo)
     }
 
     func setField(_ voice: FieldVoice, level: Double) {
@@ -3044,7 +3051,7 @@ public final class ResonanceViewModel: ObservableObject {
                 frissonTension: 0.0,
                 pureWashOnly: true,
                 washMode: washKind.synthModeIndex,
-                fieldLevels: fieldMix.levels
+                fieldLevels: fieldMix.levels, fieldSources: fieldMix.sources
             )
             return
         }
@@ -3068,7 +3075,7 @@ public final class ResonanceViewModel: ObservableObject {
             frissonTension: frissonCharge,
             pureWashOnly: false,
             washMode: washKind.synthModeIndex,
-            fieldLevels: fieldMix.levels
+            fieldLevels: fieldMix.levels, fieldSources: fieldMix.sources
         )
     }
 
@@ -3181,7 +3188,7 @@ public final class ResonanceViewModel: ObservableObject {
         }()
 
         let isNight = resolvedDarkMode
-        let brandShort = String(localized: "ts_brand_short", defaultValue: "咩哞")
+        let brandShort = String(localized: "ts_brand_short", defaultValue: "野序")
 
         let lockTitle: String = {
             if isSpecimenPlaying, let spec = activeSpecimen {

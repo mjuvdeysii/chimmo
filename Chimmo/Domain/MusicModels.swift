@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// 五色天光调式光谱（严格遵循五度圈明暗顺序，每相邻两片天空只挪动 1 只咩哞半步）：
+/// 五色天光调式光谱（严格遵循五度圈明暗顺序，每相邻两片天空只挪动 一个音级半步）：
 /// 云端失重 (#4) -> 晴空晨光 (标准大调) -> 落日余晖 (b7) -> 森林晨雾 (b3 #6 b7) -> 暮色夜曲 (自然小调 b3 b6 b7)
 public enum ScaleMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case cloudLydian      // 云端失重（Lydian: #4 梦境悬浮）

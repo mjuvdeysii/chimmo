@@ -340,7 +340,7 @@ public struct NightLampTactileSheet: View {
                             )
                         }
 
-                        // 3. Softly glowing horizon crest & sculpted amber ceramic sleeping Mie & Mou silhouettes
+                        // 3. Horizon and amber wind harps
                         let hillY = ch * 0.885 + drift.height * 0.4
                         let crestControl = CGPoint(x: cw * 0.50, y: hillY - 18)
 
@@ -401,44 +401,26 @@ public struct NightLampTactileSheet: View {
                             style: StrokeStyle(lineWidth: 1.0, lineCap: .round)
                         )
 
-                        // Soft luminous hearth aura behind the sleeping pair
-                        let duoGlowCenter = CGPoint(x: cw * 0.505 + drift.width * 0.5, y: hillY - 8)
-                        let duoGlowR: CGFloat = 58
+                        // Amber light along the lower rim
+                        let horizonGlowCenter = CGPoint(x: cw * 0.505 + drift.width * 0.5, y: hillY - 8)
+                        let horizonGlowR: CGFloat = 58
                         ctx.fill(
-                            Path(ellipseIn: CGRect(x: duoGlowCenter.x - duoGlowR, y: duoGlowCenter.y - duoGlowR * 0.72, width: duoGlowR * 2, height: duoGlowR * 1.44)),
+                            Path(ellipseIn: CGRect(x: horizonGlowCenter.x - horizonGlowR, y: horizonGlowCenter.y - horizonGlowR * 0.72, width: horizonGlowR * 2, height: horizonGlowR * 1.44)),
                             with: .radialGradient(
                                 Gradient(colors: [
                                     amberGlow.opacity(0.12 * activeBoost + 0.04),
                                     deepEmber.opacity(0.03),
                                     Color.clear
                                 ]),
-                                center: duoGlowCenter,
+                                center: horizonGlowCenter,
                                 startRadius: 4,
-                                endRadius: duoGlowR
+                                endRadius: horizonGlowR
                             )
                         )
 
-                        // Sculpted Amber Ceramic Sleeping "Mie" (left, smooth curved cloud-wool silhouette)
-                        let mieBase = CGPoint(x: cw * 0.432 + drift.width * 0.5, y: hillY + 2)
-                        drawSculptedSleepingMie(
-                            in: &ctx,
-                            base: mieBase,
-                            beaconCenter: beaconCenter,
-                            amberGlow: amberGlow,
-                            amberCore: amberCore,
-                            activeBoost: activeBoost
-                        )
-
-                        // Sculpted Amber Ceramic Sleeping "Mou" (right, serene rounded dome & graceful curved horn)
-                        let mouBase = CGPoint(x: cw * 0.576 + drift.width * 0.5, y: hillY + 2)
-                        drawSculptedSleepingMou(
-                            in: &ctx,
-                            base: mouBase,
-                            beaconCenter: beaconCenter,
-                            amberGlow: amberGlow,
-                            amberCore: amberCore,
-                            activeBoost: activeBoost
-                        )
+                        drawWindStrings(in: &ctx, origin: CGPoint(x: cw * 0.5 + drift.width * 0.5, y: hillY - 2),
+                                        scale: min(1.3, cw / 350, ch / 240), time: t,
+                                        brass: amberCore, reflected: amberGlow)
 
                         // 4. Long-press hold-charge luminous amber arc + pearl tip
                         if holdCharge > 0.01 {
@@ -618,228 +600,37 @@ public struct NightLampTactileSheet: View {
         }
     }
 
-    private func drawSculptedSleepingMie(
-        in ctx: inout GraphicsContext,
-        base: CGPoint,
-        beaconCenter: CGPoint,
-        amberGlow: Color,
-        amberCore: Color,
-        activeBoost: Double
-    ) {
-        let rimStrength = 0.28 + activeBoost * 0.24
-        let lightBiasX: CGFloat = (beaconCenter.x >= base.x) ? 4.0 : -4.0
-
-        // Soft grounded contact shadow onto crest
-        ctx.fill(
-            Path(ellipseIn: CGRect(x: base.x - 16, y: base.y - 2.5, width: 32, height: 6.5)),
-            with: .color(Color.black.opacity(0.75))
-        )
-
-        // Smooth curved ceramic cloud-wool silhouette for sleeping Mie
-        var wool = Path()
-        wool.move(to: CGPoint(x: base.x - 14.5, y: base.y + 0.5))
-        wool.addCurve(
-            to: CGPoint(x: base.x - 7.5, y: base.y - 14.0),
-            control1: CGPoint(x: base.x - 16.5, y: base.y - 8.5),
-            control2: CGPoint(x: base.x - 12.5, y: base.y - 14.5)
-        )
-        wool.addCurve(
-            to: CGPoint(x: base.x + 5.5, y: base.y - 15.2),
-            control1: CGPoint(x: base.x - 3.5, y: base.y - 18.2),
-            control2: CGPoint(x: base.x + 2.5, y: base.y - 18.4)
-        )
-        wool.addCurve(
-            to: CGPoint(x: base.x + 15.5, y: base.y - 2.0),
-            control1: CGPoint(x: base.x + 12.0, y: base.y - 15.0),
-            control2: CGPoint(x: base.x + 16.5, y: base.y - 9.0)
-        )
-        wool.addQuadCurve(
-            to: CGPoint(x: base.x - 14.5, y: base.y + 0.5),
-            control: CGPoint(x: base.x + 0.5, y: base.y + 3.2)
-        )
-        wool.closeSubpath()
-
-        // Ceramic interior shading catching warm overhead ember illumination
-        ctx.fill(
-            wool,
-            with: .radialGradient(
-                Gradient(stops: [
-                    .init(color: Color(hex: 0x3D2612).opacity(0.95), location: 0.0),
-                    .init(color: Color(hex: 0x1A1008).opacity(0.98), location: 0.52),
-                    .init(color: Color(hex: 0x070402), location: 1.0)
-                ]),
-                center: CGPoint(x: base.x + lightBiasX, y: base.y - 14.5),
-                startRadius: 1,
-                endRadius: 22
-            )
-        )
-
-        // Soft upper rim illumination along Mie's sculpted wool crown
-        ctx.stroke(
-            wool,
-            with: .linearGradient(
-                Gradient(stops: [
-                    .init(color: amberCore.opacity(rimStrength), location: 0.0),
-                    .init(color: amberGlow.opacity(rimStrength * 0.48), location: 0.45),
-                    .init(color: Color.clear, location: 0.85)
-                ]),
-                startPoint: CGPoint(x: base.x + lightBiasX, y: base.y - 18),
-                endPoint: CGPoint(x: base.x, y: base.y + 2)
-            ),
-            style: StrokeStyle(lineWidth: 1.35, lineCap: .round, lineJoin: .round)
-        )
-
-        // Tucked serene sleeping head resting gently to the left
-        let headRect = CGRect(x: base.x - 19.5, y: base.y - 10.5, width: 11.5, height: 9.2)
-        let headPath = Path(ellipseIn: headRect)
-        ctx.fill(
-            headPath,
-            with: .radialGradient(
-                Gradient(colors: [Color(hex: 0x362210), Color(hex: 0x0B0603)]),
-                center: CGPoint(x: headRect.midX + 1.5, y: headRect.minY + 1.5),
-                startRadius: 0.5,
-                endRadius: 8.5
-            )
-        )
-        ctx.stroke(
-            headPath,
-            with: .linearGradient(
-                Gradient(colors: [amberCore.opacity(rimStrength * 0.88), Color.clear]),
-                startPoint: CGPoint(x: headRect.midX, y: headRect.minY),
-                endPoint: CGPoint(x: headRect.midX, y: headRect.maxY)
-            ),
-            lineWidth: 1.05
-        )
-
-        // Graceful curved golden ceramic horn tucked beside Mie's brow
-        var mieHorn = Path()
-        mieHorn.move(to: CGPoint(x: base.x - 11.5, y: base.y - 9.8))
-        mieHorn.addCurve(
-            to: CGPoint(x: base.x - 17.5, y: base.y - 8.2),
-            control1: CGPoint(x: base.x - 13.0, y: base.y - 14.0),
-            control2: CGPoint(x: base.x - 17.6, y: base.y - 12.2)
-        )
-        ctx.stroke(
-            mieHorn,
-            with: .color(amberCore.opacity(rimStrength * 0.92)),
-            style: StrokeStyle(lineWidth: 1.5, lineCap: .round)
-        )
-
-        // Quiet closed sleeping eye arc
-        var eye = Path()
-        eye.move(to: CGPoint(x: base.x - 16.5, y: base.y - 5.6))
-        eye.addQuadCurve(
-            to: CGPoint(x: base.x - 13.0, y: base.y - 5.6),
-            control: CGPoint(x: base.x - 14.8, y: base.y - 4.2)
-        )
-        ctx.stroke(eye, with: .color(amberGlow.opacity(0.34)), style: StrokeStyle(lineWidth: 0.85, lineCap: .round))
-    }
-
-    private func drawSculptedSleepingMou(
-        in ctx: inout GraphicsContext,
-        base: CGPoint,
-        beaconCenter: CGPoint,
-        amberGlow: Color,
-        amberCore: Color,
-        activeBoost: Double
-    ) {
-        let rimStrength = 0.28 + activeBoost * 0.24
-        let lightBiasX: CGFloat = (beaconCenter.x <= base.x) ? -5.0 : 4.0
-
-        // Soft grounded contact shadow onto crest
-        ctx.fill(
-            Path(ellipseIn: CGRect(x: base.x - 19, y: base.y - 2.5, width: 38, height: 7.0)),
-            with: .color(Color.black.opacity(0.78))
-        )
-
-        // Serene rounded kiln-ceramic dome silhouette for sleeping Mou
-        var body = Path()
-        body.move(to: CGPoint(x: base.x - 17.5, y: base.y + 0.5))
-        body.addCurve(
-            to: CGPoint(x: base.x - 2.0, y: base.y - 19.5),
-            control1: CGPoint(x: base.x - 18.8, y: base.y - 11.5),
-            control2: CGPoint(x: base.x - 11.5, y: base.y - 19.8)
-        )
-        body.addCurve(
-            to: CGPoint(x: base.x + 17.5, y: base.y - 1.5),
-            control1: CGPoint(x: base.x + 9.5, y: base.y - 19.4),
-            control2: CGPoint(x: base.x + 18.5, y: base.y - 11.0)
-        )
-        body.addQuadCurve(
-            to: CGPoint(x: base.x - 17.5, y: base.y + 0.5),
-            control: CGPoint(x: base.x, y: base.y + 3.2)
-        )
-        body.closeSubpath()
-
-        ctx.fill(
-            body,
-            with: .radialGradient(
-                Gradient(stops: [
-                    .init(color: Color(hex: 0x332213).opacity(0.95), location: 0.0),
-                    .init(color: Color(hex: 0x150E08).opacity(0.98), location: 0.50),
-                    .init(color: Color(hex: 0x060402), location: 1.0)
-                ]),
-                center: CGPoint(x: base.x + lightBiasX, y: base.y - 16.5),
-                startRadius: 1.5,
-                endRadius: 26
-            )
-        )
-
-        // Silky radial-lit rim glow catching overhead amber beacon along Mou's porcelain dome
-        ctx.stroke(
-            body,
-            with: .linearGradient(
-                Gradient(stops: [
-                    .init(color: amberCore.opacity(rimStrength * 0.96), location: 0.0),
-                    .init(color: amberGlow.opacity(rimStrength * 0.45), location: 0.48),
-                    .init(color: Color.clear, location: 0.86)
-                ]),
-                startPoint: CGPoint(x: base.x + lightBiasX, y: base.y - 20.5),
-                endPoint: CGPoint(x: base.x, y: base.y + 2)
-            ),
-            style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round)
-        )
-
-        // Graceful sweeping upward crescent horns
-        var leftHorn = Path()
-        leftHorn.move(to: CGPoint(x: base.x + 6.5, y: base.y - 14.8))
-        leftHorn.addQuadCurve(
-            to: CGPoint(x: base.x + 4.2, y: base.y - 22.8),
-            control: CGPoint(x: base.x + 3.2, y: base.y - 17.5)
-        )
-        var rightHorn = Path()
-        rightHorn.move(to: CGPoint(x: base.x + 12.2, y: base.y - 12.8))
-        rightHorn.addQuadCurve(
-            to: CGPoint(x: base.x + 19.6, y: base.y - 19.6),
-            control: CGPoint(x: base.x + 17.6, y: base.y - 14.5)
-        )
-        ctx.stroke(
-            leftHorn,
-            with: .linearGradient(
-                Gradient(colors: [amberCore.opacity(rimStrength), amberGlow.opacity(rimStrength * 0.55)]),
-                startPoint: CGPoint(x: base.x + 4.2, y: base.y - 22.8),
-                endPoint: CGPoint(x: base.x + 6.5, y: base.y - 14.8)
-            ),
-            style: StrokeStyle(lineWidth: 1.55, lineCap: .round)
-        )
-        ctx.stroke(
-            rightHorn,
-            with: .linearGradient(
-                Gradient(colors: [amberCore.opacity(rimStrength * 1.05), amberGlow.opacity(rimStrength * 0.58)]),
-                startPoint: CGPoint(x: base.x + 19.6, y: base.y - 19.6),
-                endPoint: CGPoint(x: base.x + 12.2, y: base.y - 12.8)
-            ),
-            style: StrokeStyle(lineWidth: 1.65, lineCap: .round)
-        )
-
-        // Subtle serene resting eye arc on Mou's right cheek
-        var eye = Path()
-        eye.move(to: CGPoint(x: base.x + 8.5, y: base.y - 7.6))
-        eye.addQuadCurve(
-            to: CGPoint(x: base.x + 12.4, y: base.y - 7.6),
-            control: CGPoint(x: base.x + 10.5, y: base.y - 6.1)
-        )
-        ctx.stroke(eye, with: .color(amberGlow.opacity(0.32)), style: StrokeStyle(lineWidth: 0.85, lineCap: .round))
+    /// Two tapered sweeps on the ridge. Each bridge is sampled from the
+    /// same quadratic as its strings so the silhouette holds at any scale.
+    private func drawWindStrings(in ctx: inout GraphicsContext, origin: CGPoint, scale: CGFloat,
+                                 time: Double, brass: Color, reflected: Color) {
+        for index in 0...1 {
+            let left = index == 0
+            let height: CGFloat = (left ? 39 : 27) * scale
+            let width: CGFloat = (left ? 41 : -35) * scale
+            let foot = CGPoint(x: origin.x + (left ? -3 : 4) * scale, y: origin.y)
+            func bridge(_ u: CGFloat) -> CGPoint {
+                CGPoint(x: foot.x - width * (1 - u * u), y: foot.y - height * (2 * u - u * u))
+            }
+            let top = bridge(1)
+            var arc = Path()
+            arc.move(to: bridge(0))
+            arc.addQuadCurve(to: top, control: CGPoint(x: foot.x - width, y: top.y))
+            arc.addQuadCurve(to: bridge(0), control: CGPoint(x: foot.x - 0.73 * width, y: top.y + 1))
+            let edge = left ? brass : reflected
+            ctx.fill(arc, with: .linearGradient(Gradient(colors: [reflected.opacity(0.40), edge.opacity(0.84)]),
+                                               startPoint: bridge(0), endPoint: top))
+            for i in 1...7 {
+                let u = CGFloat(i) / 7
+                let peg = bridge(u.squareRoot())
+                var string = Path()
+                string.move(to: peg)
+                let wave = 0.5 + 0.5 * sin(time * 1.2 - Double(i) * 0.49)
+                string.addQuadCurve(to: CGPoint(x: peg.x, y: foot.y),
+                                    control: CGPoint(x: peg.x + wave * 1.1, y: (foot.y + peg.y) / 2))
+                ctx.stroke(string, with: .color(edge.opacity(0.20 + wave * 0.38)), lineWidth: i == 7 ? 1.2 : 0.65)
+            }
+        }
     }
 
     private var footerQuickControls: some View {

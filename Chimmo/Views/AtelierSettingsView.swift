@@ -37,7 +37,7 @@ struct AtelierSettingsView: View {
 
     private var appVersionLabel: String {
         let short = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "3.1.0"
-        return String(format: String(localized: "atelier_version_fmt", defaultValue: "咩哞 · Mie & Mou %@ · 100%% 本地离线"), short)
+        return String(format: String(localized: "atelier_version_fmt", defaultValue: "野序 · Fieldscore %@ · 100%% 本地离线"), short)
     }
 
     public var body: some View {
@@ -519,7 +519,7 @@ struct AtelierSettingsView: View {
                 } label: {
                     hubRow(
                         icon: .readingGuide,
-                        title: String(localized: "ts_guide_nav_title", defaultValue: "咩哞手记 · 天光与静听"),
+                        title: String(localized: "ts_guide_nav_title", defaultValue: "野序手记 · 天光与静听"),
                         subtitle: String(localized: "ts_atelier_guide_sub", defaultValue: "三段天光感知、平静技术美学与桌面/锁屏小组件安放指南"),
                         tint: accent
                     )
@@ -640,6 +640,13 @@ struct AtelierSettingsView: View {
                 }
 
                 Text(String(localized: "atelier_studio_desc", defaultValue: "这里是学会用自然天光与琴声陪伴日常的声波山谷，由磨石工坊独立设计与研发；同门作品包括《Mosto 键盘》。"))
+                    .font(ChimmoTypography.body(.caption))
+                    .lineSpacing(3.6)
+                    .foregroundStyle(palette.secondaryInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(String(localized: "field_recording_credit", defaultValue: "自然录音选自美国国家公园管理局与黄石国家公园的公有领域声音库，致谢 NPS、MSU Acoustic Atlas、Jennifer Jerrett、Peter Comley、Shan Burson、Theresa Thom 与 Neal Herbert。"))
                     .font(ChimmoTypography.body(.caption))
                     .lineSpacing(3.6)
                     .foregroundStyle(palette.secondaryInk)
@@ -808,7 +815,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                         .scaledToFit()
                                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                         .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
-                                        .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "咩哞草甸留影卡片预览"))
+                                        .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "野序草甸留影卡片预览"))
                                         .accessibilityHint(String(localized: "ts_postcard_zoom_hint", defaultValue: "轻点卡片可全屏放大静观"))
                                         .onTapGesture {
                                             if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }

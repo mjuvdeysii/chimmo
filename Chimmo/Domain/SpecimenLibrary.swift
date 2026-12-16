@@ -989,7 +989,7 @@ public enum SpecimenLibrary {
     public static var tinkiResolution: MelodyDocument {
         makeSpecimen(
             keyPrefix: "orig_tinki",
-            defaultTitle: "叮尖回家（原创）",
+            defaultTitle: "归音（原创）",
             defaultSubtitle: "磨石声学工坊原创整曲 · 导音悬停与归家释然",
             era: .original,
             defaultCategory: "原创青瓷室内乐",
@@ -1169,10 +1169,10 @@ public enum SpecimenLibrary {
         makeSpecimen(
             keyPrefix: "orig_prairie_wind",
             defaultTitle: "风吹草低（原创）",
-            defaultSubtitle: "咩哞草原主题曲 · 开阔纯五度长风与大提琴牧歌",
+            defaultSubtitle: "野序草原主题曲 · 开阔纯五度长风与大提琴牧歌",
             era: .original,
             defaultCategory: "原创青瓷室内乐",
-            defaultInsight: "以开阔纯五度勾勒『天苍苍，野茫茫，风吹草低见牛羊』的苍茫与温情，大提琴长弓如风拂芦苇。",
+            defaultInsight: "先听空旷的纯五度。大提琴拉起长弓，芦苇向同一侧低下去。",
             rootMIDI: 55,
             mode: .brightMajor,
             harmony: .feltSun,

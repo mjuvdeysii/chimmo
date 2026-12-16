@@ -1,9 +1,9 @@
-# 咩哞 · Mie & Mou (`app.chimmo`) App Store 审核与上架核对单
+# 野序 · Fieldscore (`app.chimmo`) App Store 审核与上架核对单
 
 ## 一、元数据与分类定位
 
 - **Bundle ID**: `app.chimmo`
-- **产品名称**: 简体中文 `咩哞` / English `Mie & Mou`
+- **产品名称**: 简体中文 `野序` / English `Fieldscore`
 - **App Store 分类**:
   - **Primary Category**: `Music`（音乐）
   - **Secondary Category**: `Lifestyle`（生活）

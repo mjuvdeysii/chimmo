@@ -29,7 +29,7 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
             return [
                 (
                     String(localized: "legal_p_h1", defaultValue: "一、100% 本地离线，无网络请求"),
-                    String(localized: "legal_p_b1", defaultValue: "「咩哞 · Mie & Mou」运行于完全本地离线架构：不集成任何第三方统计、广告、崩溃追踪 SDK，不包含账户体系或服务器同步，您的所有设置与声场参数只保存在本机系统存储中。")
+                    String(localized: "legal_p_b1", defaultValue: "「野序 · Fieldscore」运行于完全本地离线架构：不集成任何第三方统计、广告、崩溃追踪 SDK，不包含账户体系或服务器同步，您的所有设置与声场参数只保存在本机系统存储中。")
                 ),
                 (
                     String(localized: "legal_p_h2", defaultValue: "二、麦克风与照片权限边界"),
@@ -48,7 +48,7 @@ public enum ChimmoLegalDocumentKind: String, Identifiable, Sendable {
             return [
                 (
                     String(localized: "legal_t_h1", defaultValue: "一、非医疗健康与声学边界"),
-                    String(localized: "legal_t_b1", defaultValue: "「咩哞 · Mie & Mou」是专注聆听放松、规律呼吸陪伴与和声体验的离线声学艺术工具，不属于医疗器械或临床诊疗软件，不用于诊断、治疗、治愈或预防任何身体或心理疾病（含失眠障碍、神经系统疾病、耳鸣治疗或注意缺陷等）。如有健康困扰请及时咨询专业执业医师。")
+                    String(localized: "legal_t_b1", defaultValue: "「野序 · Fieldscore」是专注聆听放松、规律呼吸陪伴与和声体验的离线声学艺术工具，不属于医疗器械或临床诊疗软件，不用于诊断、治疗、治愈或预防任何身体或心理疾病（含失眠障碍、神经系统疾病、耳鸣治疗或注意缺陷等）。如有健康困扰请及时咨询专业执业医师。")
                 ),
                 (
                     String(localized: "legal_t_h2", defaultValue: "二、导出分享授权"),
@@ -150,7 +150,7 @@ public struct ChimmoAcousticSafetyView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     safetyCard(
                         title: String(localized: "safety_title_boundary", defaultValue: "声学艺术边界（非医疗软件）"),
-                        detail: String(localized: "safety_body_boundary", defaultValue: "咩哞提供的 Delta / Theta / Alpha / Gamma 声场、轻哼定频共振与睡眠渐弱定时均属于纯粹离线感官艺术与放松陪伴体验，不构成医疗诊断、康复介入或疾病治疗手段。"),
+                        detail: String(localized: "safety_body_boundary", defaultValue: "野序提供的 Delta / Theta / Alpha / Gamma 声场、轻哼定频共振与睡眠渐弱定时均属于纯粹离线感官艺术与放松陪伴体验，不构成医疗诊断、康复介入或疾病治疗手段。"),
                         tint: seaAccent
                     )
                     safetyCard(
