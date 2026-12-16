@@ -177,8 +177,8 @@ static inline float3 lake(float2 uv,Air a,float4 touch) {
     float broad=1.-smoothstep(.246,.964,1.247*footprint);
     float lace=1.-smoothstep(.241,.989,2.67*footprint);
     float wave=wash(p*float2(.623,.511)+float2(-.37*t,.467*forward));
-    float chop=mix(.32+.36*wave,wash(p*float2(1.167,1.247)+float2(.011*t,-1.13*forward)+wave*.732),broad);
-    float fine=mix(.42+.16*wave,wash(p*float2(1.77,2.67)+float2(.171*t,1.42*forward)+chop*.719),lace);
+    float chop=broad==0. ? .32+.36*wave : mix(.32+.36*wave,wash(p*float2(1.167,1.247)+float2(.011*t,-1.13*forward)+wave*.732),broad);
+    float fine=lace==0. ? .42+.16*wave : mix(.42+.16*wave,wash(p*float2(1.77,2.67)+float2(.171*t,1.42*forward)+chop*.719),lace);
     float ripple=(wave-.5)*.466+(chop-.5)*.347+(fine-.5)*.187;
     float strike=.0;
     float crest=.0;
@@ -278,6 +278,96 @@ static inline float3 skiff(float3 col,float2 uv,Air a) {
     return mix(col,boat,y>.0 ? .389*silk(y,.461) : .936);
 }
 
+// Elliptical floating leaves. The gap between the lobes casts its own
+// small shadow into the water and interrupts the bright rim.
+static inline float3 pad(float3 water,float2 p,float scale,float yaw,float3 reed,float e) {
+    p/=scale;
+    if(abs(p.x)>1.22 || abs(p.y)>.487) return water;
+    e/=scale;
+    float2 q=float2(p.x,4.11*p.y-.231*p.x);
+    float r=length(q);
+    float wedge=p.x*.249-abs(q.y-yaw*p.x);
+    float d=max(r-1.,wedge);
+    float shade=length(q-float2(.02,-.423));
+    float cover=stroke(d,3.7*e);
+    water*=1.-.393*stroke(shade-.968,3.7*e);
+    float3 leaf=mix(float3(.029,.152,.165),reed,saturate(.483+.193*q.x+.287*q.y));
+    float vein=silk(q.y+.527*p.x,.031+e)*saturate(1.-r);
+    leaf+=float3(.044,.122,.07)*vein;
+    water=mix(water,leaf,.962*cover);
+    float edge=silk(d+.041,.05+e)*smoothstep(-.11,.67,q.y);
+    return water+reed*(.521*edge);
+}
+
+// A ring from a played note slowly opens the nearer lily. Distance is
+// measured in the same compressed plane as the wake, not screen units.
+static inline float3 lilies(float3 water,float2 uv,Air a,float4 touch) {
+    if(uv.y<.556 || uv.y>.671) return water;
+    bool west=uv.x<.5;
+    float size=min(.047*a.aspect,.029)*(west?1.:.743);
+    float2 center=west ? float2(.222,.623) : float2(.861,.606);
+    float2 p=(uv-center)*float2(west?a.aspect:-a.aspect,-1.)/size;
+    if(abs(p.x)>2.87 || abs(p.y)>1.49) return water;
+    float e=min(.132,a.px/size);
+    float time=a.t*(.873+.097*a.swell)+(west?.53:5.61);
+    p+=float2(.079*sin(.463*time),.031*sin(1.53*time));
+    float dusk=.463*a.night+.177*a.wet;
+    float3 reed=mix(float3(.257,.466,.298),float3(.693,.456,.193),a.late)*(1.-dusk);
+    float wake=length(float2(p.x*.638,p.y*2.69));
+    float gloss=silk(wake-1.142-.092*sin(1.4*time),.044+e)+.371*silk(wake-1.361,.044+e);
+    water=mix(water,a.veil,gloss*(.031+.117*silk(p.x-.329,1.15)));
+    if(west) {
+        water=pad(water,p-float2(-1.268,.127),.747,-.41,reed,e);
+        water=pad(water,p-float2(.951,.246),.673,.221,reed*.93,e);
+        water=pad(water,p-float2(-.312,-.158),1.12,-.396,reed*1.091,e);
+    } else {
+        water=pad(water,p-float2(.112,.107),1.072,.431,reed*.839,e);
+        water=pad(water,p-float2(1.361,-.226),.788,-.272,reed,e);
+        water=pad(water,p-float2(-1.872,-.326),.493,-.169,reed*.94,e);
+        p.x+=.271;
+    }
+    if(abs(p.x)>1.334 || abs(p.y)>.989) return water;
+    float bloom=0.;
+    if(touch.w>.001 && touch.y>=.478) {
+        float distance=length((center-touch.xy)*float2(a.aspect,2.37));
+        float age=touch.z-min(1.17,distance*2.8);
+        bloom=touch.w*smoothstep(-.08,.26,age)*(1.-smoothstep(.53,1.77,age))*silk(distance,.216);
+    }
+    float wind=.089*sin(time*.761)+.101*a.wind;
+    p.x+=wind*p.y;
+    float sun=.423+.161*sin(time*.384)+.119*a.energy+.301*bloom;
+    float fold=saturate(sun-.273*a.night+.084*a.swell-(west?0.:.317));
+    float3 ivory=mix(float3(.991,.897,.693),float3(.718,.846,1.),a.night);
+    float3 petal=mix(float3(.842,.432,.324),float3(.766,.731,.933),a.night);
+    float3 dye=mix(petal,ivory,west?.264:.536)*(1.-.427*a.night-.13*a.wet);
+    float lamp=.43*a.night+.58*bloom+.114*a.energy;
+    float rad=length(float2(p.x,p.y*2.74+.31));
+    water+=ivory*(.074+.167*lamp)*silk(rad-.817,.138);
+    water+=dye*.219*silk(rad,.511);
+    if(p.y<-.126) return water;
+    // Inner cup and two successively wider whorls. Each petal has a
+    // tapered tip, a dark fold at the base and a translucent sunward rim.
+    float2 b=float2(p.x,p.y+.041);
+    if(!west) b.x=1.26*b.x+.34*b.y;
+    for(int i=0;i<3;i++) {
+        float k=float(i);
+        float spread=(.17+.329*k)*(.654+.572*fold);
+        float2 axis=float2(spread,.762-.214*k-.102*fold);
+        float2 v=float2(abs(b.x+.046*k*b.y),b.y);
+        float h=saturate(dot(axis,v)/dot(axis,axis));
+        float dist=length(v-axis*h);
+        float width=(.66+.33*fold)*(.158-.022*k)*h*(1.-h)*(5.83-3.051*h);
+        float edge=dist-width;
+        float3 silkTone=mix(dye*.433,ivory*(.934-.226*a.night),smoothstep(.066,.967,h));
+        silkTone+=dye*.27*silk(edge+.018,.013+e);
+        silkTone+=ivory*lamp*.53*silk(h-.493,.365);
+        water=mix(water,silkTone,stroke(edge,e));
+    }
+    float heart=length(b-float2(.0,.189));
+    water+=float3(1.,.649,.291)*(.499+lamp)*silk(heart,.136);
+    return water+ivory*(.038+.233*lamp)*silk(heart,.373);
+}
+
 // Foreshortened silvergrass. Each blade bends from a fixed root into
 // the wind. The upper rachis carries staggered, backlit sprays of seed.
 struct Bank {
@@ -303,6 +393,9 @@ static inline float3 grass(float3 col,float2 uv,Air a,Bank ground) {
     float mud=smoothstep(shore-.079,shore+.015,y);
     col=mix(col,green*(.67+.299*fog),mud);
     if(y>.837 || abs(uv.x-.5)<.054) return col;
+    // Both limits of a blade vary linearly with the bank index.
+    float span=.059+.094*border;
+    if(y>shore+.0931 || y<shore-.0171-max(.53*span,.988*span-.036)) return col;
     // Each patch has its own height and lean. The stem and its plume
     // share a moving centreline to keep the seed head attached in the wind.
     float breeze=.343+.266*a.wind+.164*sin(.754*a.t+x*7.);
@@ -427,7 +520,10 @@ static inline float3 render(float2 uv,Air a,float4 touch,float amber,float2 pixe
         Bank ground=(uv.y>.549 && uv.y<.84) ? bank(uv,a) : Bank{0.,0.,.721};
         col=uv.y<ground.shore+.015 ? lake(uv,a,touch) : blueInk;
         if(uv.y<.632) col=skiff(col,uv,a);
-        if(uv.y>.549) col=grass(col,uv,a,ground);
+        if(uv.y>.549) {
+            col=lilies(col,uv,a,touch);
+            col=grass(col,uv,a,ground);
+        }
     }
     col=shower(col,uv,a);
     float2 lens=(uv-.5)*float2(.833,.991);

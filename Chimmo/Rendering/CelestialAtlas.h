@@ -101,7 +101,13 @@ static inline float3 atlasMedallion(float r, float angle,
     float blade = max(abs(v.y)+.164*v.x-.131,.24-v.x);
     float side = smoothstep(-px,px,q.y);
     float mask = 1.-smoothstep(-px,px,blade);
-    float3 c = metal*mask*(.023+.068*side+.042*silk(r-.56,.206));
+    // Counter-cut bands share the cusp of each brass blade. Project
+    // the groove width through the blade's slope to keep one unbroken cut.
+    float roll=.196*sin(a*n+.637*r);
+    float band=r+.154*roll;
+    float carve=abs(fract(13.*band+.5)-.5)/13.;
+    float fleck=atlasRule(carve,px*1.29)*smoothstep(.346,.77,r);
+    float3 c = metal*mask*(.012+.079*side+.054*silk(r-.56,.206)+.174*fleck);
     c += metal*(.19*atlasRule(blade,px)+.113*atlasRule(q.y,px)*mask);
     float opening = min(.4,wind.x+wind.y);
     // Convert a radial error into normal distance at each point on the
@@ -132,6 +138,69 @@ static inline float3 atlasBrass(float angle,float radial,float t) {
     float3 metal=mix(float3(.221,.114,.061),float3(.894,.626,.317),.21+.72*facing);
     metal+=float3(.204,.269,.287)*silk(key+.76,.367);
     return mix(metal,float3(1.,.953,.779),flash*.626);
+}
+
+// A low world slowly precesses just beyond the quadrant. The front
+// and back of the same inclined ring have opposite occlusion orders.
+// Rotate in a physical coordinate frame so a wide view keeps a round limb.
+static inline float3 atlasOccultation(float3 sky,float2 uv,float aspect,float pixel,
+                                       float t,float sheet,float progress,float pulse) {
+    float wide=smoothstep(.49,1.77,aspect);
+    float2 root=float2(.188+.068*wide,.228+.081*wide);
+    float size=min(.103*aspect,.088);
+    float2 p=(uv-root)*float2(aspect,1.)/size;
+    if(abs(p.x)>2.283 || abs(p.y)>1.932) return sky;
+    float e=pixel*min(1.,aspect)/size;
+    float tilt=-.348+.115*sin(.083*t+.94*sheet);
+    float2 axis=float2(cos(tilt),sin(tilt));
+    float2 q=float2(dot(p,axis),dot(p,float2(-axis.y,axis.x)));
+    float d2=dot(q,q);
+    float r=sqrt(d2);
+    float limb=1.-smoothstep(1.-e,1.+e,r);
+    float phase=.53*sin(.38*sheet+.127*t)+.33*progress;
+    float3 light=normalize(float3(.809,-.703,phase));
+    float3 copper=float3(.953,.592,.348);
+    float3 pearl=float3(1.,.964,.852);
+    float3 blue=float3(.253,.685,.837);
+    float exposure=saturate(.54+.51*dot(q,light.xy));
+    // Keep the arc cool near the dark pole. Together the collar and its
+    // broad scattering veil cover the AA transition at the terminator.
+    float halo=silk(r-1.,.162)+.466*silk(r-.91,.479);
+    sky+=mix(blue,copper,exposure)*halo*(.093+.21*exposure);
+    if(limb>0.) {
+        float z=sqrt(max(0.,1.-d2));
+        float3 normal=float3(q,z);
+        float lit=dot(normal,light);
+        float day=smoothstep(-.08,.932,lit);
+        float belt=q.y-.239*z+.054*sin(2.7*q.x+t*.264+.71*sin(7.83*q.y));
+        float winds=sin(belt*16.46)+.36*sin(48.2*belt+.17*sin(t*.83));
+        float3 shadow=float3(.043,.089,.207)+blue*.131*(1.-z);
+        float3 high=mix(copper,pearl,.417+.203*winds);
+        high=mix(high,float3(.409,.417,.678),smoothstep(.01,.677,belt+.077*winds)*.721);
+        float3 rock=mix(shadow,high,day);
+        float umbra=(q.y+.176*z);
+        float occlusion=smoothstep(.117,.196,umbra)*(1.-smoothstep(.229,.313,umbra));
+        rock*=1.-.292*occlusion*smoothstep(-.036,.37,lit);
+        rock+=blue*.146*silk(lit-.061,.243);
+        rock+=mix(blue,pearl,exposure)*(.14+.37*day)*silk(r-1.,.014+.81*e);
+        sky=mix(sky,rock,limb);
+    }
+    if(abs(q.y)<.571) {
+        float ring=length(float2(q.x,q.y*4.63));
+        float width=e*(1.+3.63*saturate(abs(q.y)*2.61));
+        float dust=filament(ring-1.442,.202,width);
+        float fine=(.014+.194*e)/(.014+.867*width);
+        float veins=silk(ring-1.722,.011+.642*width)+.53*silk(ring-1.929,.016+.636*width);
+        float density=dust*(.52+.213*cos(ring*34.)-.254*silk(ring-1.426,.061));
+        float eclipse=smoothstep(-.97,-.257,q.x-.17*q.y);
+        float gleam=silk(ring-1.595,.128)*(.43+.34*pulse);
+        float3 hue=mix(blue,pearl,.178+.79*eclipse);
+        float front=smoothstep(-e,e,q.y);
+        float backlit=1.-limb*(1.-front);
+        sky=mix(sky,hue,saturate(density+veins*fine)*backlit);
+        sky+=copper*gleam*(.347+.351*eclipse)*backlit;
+    }
+    return sky;
 }
 
 static inline float3 atlasSky(float2 uv,float2 p,float r,float px,float aspect,float solved,
@@ -332,6 +401,9 @@ static inline float3 atlasSky(float2 uv,float2 p,float r,float px,float aspect,f
         float2 metric = f.resolution/min(f.resolution.x,f.resolution.y);
         float pixel = 1./min(f.resolution.x,f.resolution.y);
         float2 carrier = (uv-float2(.5,.175))*metric;
+        if (uv.y<.499) {
+            sky=atlasOccultation(sky,uv,aspect,pixel,t,sheet,settings[0].z,f.light.z);
+        }
         if (f.climate.y>0.) {
             float outside = smoothstep(.761,1.12,r);
             float tint = .23+.77*outside;
@@ -361,7 +433,9 @@ static inline float3 atlasSky(float2 uv,float2 p,float r,float px,float aspect,f
                 sky = mix(sky,float3(.744,.811,.893),air.fog*.74*haze*tint);
             }
         }
-        if (p.y < .137) {
+        // The highest possible base is -.624. Above this bound the
+        // curtain has no body, and its soft hem is less than 1/65535.
+        if (p.y<-.39 && r>.68) {
             sky += .74*atlasCurtain(p,t,sheet,voices.xy,px)*smoothstep(.68,1.19,r)*smoothstep(.137,-.37,p.y);
         }
         sky *= smoothstep(0.,.16,uv.y)*.76+.24;
@@ -426,7 +500,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
         float k = length(q);
         float latitude = abs(fract(k*3.2+.5)-.5)/3.2;
         float veil = smoothstep(.12,.29,uv.y)*(1.-smoothstep(.44,.62,uv.y));
-        float meridians = atlasRule(latitude,px)*.146 + atlasRule(k-1.56,px)*.183;
+        float meridians = atlasRule(latitude,px)*.116 + atlasRule(k-1.56,px)*.163;
         float engraving = atlasRule(abs(q.x)*.863-abs(q.y)*.505,px) + atlasRule(q.x,px);
         sky += brass * (meridians + engraving*.116)*veil;
     }
@@ -454,7 +528,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
         float3 low = float3(.457,.403,.934);
         float3 patina = mix(float3(.019,.137,.192),float3(.204,.065,.081),voices.x);
         patina = mix(patina,float3(.069,.052,.223),voices.y);
-        float3 disk = mix(night,patina,smoothstep(.22,1.04,r));
+        float3 disk = mix(night,patina,smoothstep(.239,1.04,r));
         disk+=float3(.073,.094,.148)*(.715-.314*p.y+.328*p.x);
         disk*=1.-.28*smoothstep(.71,.884,r);
         float light = sin(6.2831853*(angle+.16*sheet));
@@ -466,7 +540,19 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
             float curved=g+.214*r*r;
             disk+=float3(.122,.186,.269)*(.197*silk(curved+.573,.32)+.09*silk(curved-.341,.123));
             disk+=float3(.019,.092,.102)*silk(p.y-.643,.387);
-            disk+=float3(.097,.129,.196)*silk(r-.811,.078)*(.32-.19*p.y);
+            // A bevel on the inner glass catches the light from the low
+            // planet. A touch sends one reflection across the enamel.
+            float lowLight=saturate(.528-.684*p.x-.201*p.y);
+            float3 glass=mix(float3(.079,.141,.312),float3(.423,.897,1.),lowLight);
+            float lip=silk(r-.846,.015)+.43*silk(r-.831,.061);
+            disk+=glass*lip*(.141+.204*lowLight);
+            float shoulder=smoothstep(-.052,.046,curved+.511);
+            disk+=glass*(1.-shoulder)*.078;
+            if(f.light.z>.002) {
+                float2 source=(f.light.xy-float2(.5,.424))*float2(aspect,1.)/radius;
+                float ring=length(p-source)-1.692*(1.-sqrt(f.light.z));
+                disk+=mix(leaf,glass,.48)*f.light.z*(.141*silk(ring,.071)+.213*silk(ring,.016));
+            }
             disk += float3(.145,.348,.524)*(.104*silk(g+.62,.085)+.046*silk(g+.76,.022));
         } else {
             float band = smoothstep(.851,.882,r)*smoothstep(.994,.962,r);
@@ -573,7 +659,7 @@ fragment float4 atlasInkFragment(LoomInk in [[stage_in]], constant LoomFrame &f 
     float d = length(q);
     float theta = 0.;
     if (locator>.5 || d<1.44) theta = atan2(q.y,q.x)/6.283185307;
-    float3 light = mix(float3(.128,.883,1.),gold,visited);
+    float3 light = mix(float3(.196,.809,.893),gold,visited);
     if (trill) light = float3(1.,.468,.185);
     if (echo) light = float3(.638,.544,1.);
     float3 col = light;
@@ -622,10 +708,18 @@ fragment float4 atlasInkFragment(LoomInk in [[stage_in]], constant LoomFrame &f 
         float rim = saturate(.4+.43*facet+.22*cos(theta*18.85));
         float3 brass = mix(float3(.418,.174,.034),ivory,rim);
         float3 body = mix(navy,brass,smoothstep(.83,.93,d)*smoothstep(1.21,1.09,d));
-        float3 jewel = light*(.244+.328*side+.31*saturate(q.y)+.121*facet);
-        jewel += light*.32*silk(d-.72,.107);
-        jewel += frost*.68*silk(length(q+float2(.32,.37)),.17);
-        jewel += ivory*.27*silk(length(q-float2(.28,.47)),.29);
+        // A polished crown over a darker pavilion. Eight planes catch
+        // moving light, with a narrow caustic on the transmitted side.
+        float turn=theta*6.2831853;
+        float facetAngle=floor(8.*theta+.5)*.785398;
+        float briolette=.5+.5*cos(facetAngle+2.521+.267*sin(.37*f.time));
+        float crown=d*cos(turn-facetAngle);
+        float3 jewel=mix(navy,light,.197+.214*side+.266*briolette);
+        jewel*=1.-.491*silk(crown-.507,.082);
+        jewel+=light*(.107+.262*briolette)*silk(crown-.718,.119);
+        jewel+=frost*.62*silk(length(q+float2(.307,.416)),.129);
+        jewel+=ivory*.329*silk(length(q-float2(.183,.512)),.257);
+        jewel+=ivory*.22*silk(crown-.661,.038+.31*scale)*briolette;
         float2 a = abs(q);
         float star = a.x*a.y+.055*a.x+.039*a.y;
         float flame = (1.-smoothstep(.035,.059+scale*.13,star))*smoothstep(.77,.47,d);

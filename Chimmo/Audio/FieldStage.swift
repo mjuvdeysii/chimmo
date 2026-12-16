@@ -46,9 +46,48 @@ struct FieldStage: Sendable {
         }
         requested = ids
         if !releasing {
-            sources = ids
-            changing = 0
-            fader = .init(repeating: 1)
+            changeSources()
+            // A cancelled crossfade must climb back from its present level.
+            // Restarting every fader at unity can click in a sounding lane.
+            for i in 0..<6 where current[i] <= 0.00001 { fader[i] = 1 }
+        }
+    }
+
+    private mutating func changeSources() {
+        // Commit only the lanes that reached silence. A chime has no tape
+        // reader, so a later return to the same recording would otherwise
+        // resume its old reply. A cancelled handoff keeps its running heads.
+        if changing & 1 != 0 {
+            birds.clearReturn()
+            lane0 = FieldReel()
+        }
+        if changing & 2 != 0 {
+            insects.clearReturn()
+            lane1 = FieldReel()
+        }
+        if changing & 4 != 0 {
+            frogs.clearReturn()
+            lane2 = FieldReel()
+        }
+        if changing & 8 != 0 {
+            fire.clearReturn()
+            lane3 = FieldReel()
+        }
+        if changing & 16 != 0 {
+            bells.clearReturn()
+            lane4 = FieldReel()
+        }
+        if changing & 32 != 0 {
+            drops.clearReturn()
+            lane5 = FieldReel()
+        }
+        sources = requested
+        changing = 0
+        // Revoking a neighbouring release can make this handoff immediate.
+        // Both paths must deliver the invitation to the new reader once.
+        for i in 0..<6 where waiting[i] > 0 {
+            invite(i, strength: waiting[i])
+            waiting[i] = 0
         }
     }
 
@@ -64,7 +103,7 @@ struct FieldStage: Sendable {
     }
 
     private mutating func voice(_ i: Int, _ tape: FieldArchive?, _ dt: Double) -> SIMD2<Double> {
-        if changing == 0 && fader[i] < 1 { fader[i] = min(1, fader[i] + dt * 10) }
+        if fader[i] < 1 && changing & (1 << i) == 0 { fader[i] = min(1, fader[i] + dt * 10) }
         let id = Int(sources[i])
         var pair = SIMD2<Double>.zero
         if id < 6 {
@@ -92,13 +131,13 @@ struct FieldStage: Sendable {
             let above = crest - 0.37
             pair *= (0.37 + above / (1 + 5.4 * above)) / crest
         }
-        return pair * fader[i]
+        return pair
     }
 
     mutating func invite(_ index: Int, strength: Double) {
         guard (0..<6).contains(index), strength.isFinite, strength > 0 else { return }
         if sources[index] != requested[index] {
-            waiting[index] = strength
+            waiting[index] = requested[index] >= 6 ? max(waiting[index], min(1, strength)) : strength
             return
         }
         let id = Int(sources[index])
@@ -195,14 +234,7 @@ struct FieldStage: Sendable {
                 fader[i] = current[i] < 0.00001 ? 0 : max(0, fader[i] - dt * 17)
                 if fader[i] > 0 { ready = false }
             }
-            if ready {
-                sources = requested
-                changing = 0
-                for i in 0..<6 where waiting[i] > 0 {
-                    invite(i, strength: waiting[i])
-                    waiting[i] = 0
-                }
-            }
+            if ready { changeSources() }
         }
         var remaining = mask
         var mix = SIMD2<Double>.zero
@@ -210,7 +242,7 @@ struct FieldStage: Sendable {
             let index = remaining.trailingZeroBitCount
             remaining &= remaining - 1
             let pair = voice(index, archive, dt)
-            let contribution = placeSample(pair, at: index) * current[index]
+            let contribution = placeSample(pair, at: index) * (current[index] * fader[index])
             let peak = Float(max(abs(contribution.x), abs(contribution.y)))
             peaks[index] = max(peaks[index], peak)
             mix += contribution
@@ -241,6 +273,15 @@ private struct FieldSpace: Sendable {
     private var writeIndex = 0
     private var clock = 0.0, interval = 0.0
     private var previous = SIMD2<Double>.zero, returnPath = SIMD2<Double>.zero
+
+    mutating func clearReturn() {
+        filtered = .zero
+        low = 0
+        head = .zero
+        banks = .zero
+        previous = .zero
+        returnPath = .zero
+    }
 
     mutating func move(_ pan: Double, _ distance: Double, _ sampleRate: Double, _ sound: Int32) {
         let x = pan.isFinite ? max(-1, min(1, pan)) : 0

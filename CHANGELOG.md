@@ -2,6 +2,34 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Across the water · 回声织谱 (Build 366)
+
+- Let one voice answer another by dragging between the five engraved symbols. Repeat to reverse the melodic contour, then release the thread. The answer follows the harmony and the sounding level of the caller. Loops cannot feed themselves. Each section remembers its own arrangement, including in saved editions, recitals and audio exports.
+- Sweep completed constellations and railway bells in one gesture, trade two flowers' chords and openings, or pass the lead between two lanterns. A withdrawn gesture restores the previous envelopes. Earlier scores open with their original notes and no links.
+- Light the landing and its reflection, open water lilies under a passing ripple, follow a planet across the dial and a balloon above the railway. A shoal moves through the bells, a butterfly visits the conservatory and curtains of light gather over the lake organ.
+- Shape the onset and body of glass, chime and wood separately. Give six recorded sounds their own replies, positions and tails with 42 cues from the existing local master. Only an audible sound can join a lake reply. Changing a sound preserves other lanes and clears the outgoing echo.
+- Cull hidden ridges, reeds, petal layers and transparent parts of the bells. Draw each moving answer as a narrow strip over the resolved scene. Reproject it on rotation, clear it on interruption and check its removal against a clean Metal frame. Hold paired detail through brief GPU pressure while retaining the power and heat limits.
+
+<details>
+<summary>Build 366 local rendering measurements</summary>
+
+Apple M1, macOS Metal, synthetic 390 × 844 point portrait surface, thermal state fair and Low Power Mode off. Each fixed run alternated the two shader revisions in a common renderer with the same score, no answer links, 585 × 1266 paint and 878 × 1899 presentation. The 60 Hz test submits frames on a timer. The continuous test submits the next frame immediately after completion. Each uses 400 frames per scene and omits the first quarter and the first two frames of each ten-frame block.
+
+| Scene | 60 Hz fixed 365 | 60 Hz fixed 366 | Continuous 365 | Continuous 366 | 60 Hz adaptive 366 | Adaptive p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stillwater | 4.047 | 4.253 | 2.116 | 1.885 | 4.004 | 6.247 |
+| Atlas | 5.243 | 5.194 | 2.165 | 1.897 | 3.587 | 6.274 |
+| Rail | 5.121 | 5.089 | 2.093 | 2.187 | 3.800 | 6.163 |
+| Tide | 5.053 | 5.057 | 2.594 | 2.219 | 3.892 | 5.617 |
+| Conservatory | 5.604 | 5.739 | 2.359 | 2.194 | 3.922 | 4.822 |
+| Lake Pavilion | 3.919 | 4.332 | 2.301 | 2.411 | 4.480 | 7.460 |
+
+Times are GPU milliseconds, means except for p95. The adaptive run used the nominal frame budget and dynamic scaling for 372 frames per scene, measuring the last 248. Fixed 60 Hz means still exceed the 4 ms goal. GPU clock changes affect the measurements. These short tests cannot establish sustained device temperature or iPhone frame rate.
+
+Eighteen paired stills before and after the final culling pass showed a maximum channel difference of 1/255. Both sample phases matched across all six frozen scenes. A folded reply appeared and cleared without leaving pixels behind. The cached Tide path stayed within 1/255 of full redraw across rotations, weather and bell drags.
+
+</details>
+
 ### Stillwater · Six landscapes at play (Build 365)
 
 - Tide now separates the stationary basalt reflections and transmission from the moving water. Two cropped, private half-float surfaces follow the existing samples. Dragging repaints one in place. Resizing, switching scenes and power limits release the cache.

@@ -27,6 +27,13 @@ struct StarResonator: Sendable {
         let width: Double
         let tension: Double
         let rise: Double
+        // A strike propagates from the contact point into the rest of the
+        // instrument. Each column controls a different group of existing modes:
+        // coupled string, underside, octave and the upper wall respectively.
+        let transferRate: Double
+        let initial: SIMD4<Double>
+        let bloom: SIMD4<Double>
+        let radiation: SIMD2<Double>
         var position = SIMD8<Double>.zero
         var velocity: SIMD8<Double>
         var cosine = SIMD8<Double>.zero
@@ -71,6 +78,12 @@ struct StarResonator: Sendable {
                 fall = SIMD8(1, 1.19, 1.27, 1.57, 3.43, 2.56, 4.19, 10.7)
                 contact = 0.107 * brilliance
                 rise = 1 / (0.0046 * touch)
+                // First the felt lights the struck string. The soundboard
+                // and the neighbouring string open up behind it.
+                transferRate = 1 / (0.094 * touch)
+                initial = SIMD4(-0.64, -0.52, 0.07, 0.04)
+                bloom = SIMD4(0.17, 0.49, 0.12, -0.12)
+                radiation = SIMD2(-0.27, 0.26)
             case .chime:
                 // Two bending axes separate slowly. The upper wall modes
                 // radiate only briefly, leaving the warmer octave to ring.
@@ -80,7 +93,13 @@ struct StarResonator: Sendable {
                                0.151 * edge, 0.144 * edge, 0.078 * edge * brilliance, 0.089)
                 fall = SIMD8(1, 1.22, 1.19, 1.69, 2.55, 3.23, 5.49, 13.2)
                 contact = 0.068 * brilliance
-                rise = 1 / (0.0054 * touch)
+                rise = 1 / (0.0042 * touch)
+                // The struck edge speaks first. As the energy reaches
+                // the opposite rim the lower octave radiates into the room.
+                transferRate = 1 / (0.147 * touch)
+                initial = SIMD4(-0.58, -0.71, 0.22, 0.42 * force)
+                bloom = SIMD4(0.53, 0.55, -0.22, 0.02)
+                radiation = SIMD2(-0.32, 0.43)
             case .wood:
                 // A soft mallet on a tuned bar. The low cavity speaks past
                 // the short fourth and sixth partials of the bar itself.
@@ -90,7 +109,13 @@ struct StarResonator: Sendable {
                                0.334 * edge, 0.148 * edge, 0.066 * edge * brilliance, 0.258)
                 fall = SIMD8(1, 1.82, 1.15, 1.72, 2.58, 4.04, 5.8, 6.75)
                 contact = 0.207 * brilliance
-                rise = 1 / (0.0031 * touch)
+                rise = 1 / (0.0026 * touch)
+                // Brief rebound of a hard mallet, then a short hollow
+                // vowel from the resonator below the bar.
+                transferRate = 1 / (0.038 * touch)
+                initial = SIMD4(-0.38, -0.76, 0.39, 0.19 * force)
+                bloom = SIMD4(0.07, 0.83, -0.22, 0.31 * force)
+                radiation = SIMD2(0.12, 0.34)
             case .glass:
                 // A gentler bowing pressure brings out the lower half of the
                 // bowl before the split rim begins to beat across the image.
@@ -100,7 +125,13 @@ struct StarResonator: Sendable {
                                0.076 * edge, 0.079 * edge, 0.044 * brilliance * edge, 0.041)
                 fall = SIMD8(1, 1.08, 1.04, 1.69, 2.41, 2.13, 3.16, 2.86)
                 contact = 0
-                rise = 1 / (0.078 * touch)
+                rise = 1 / (0.068 * touch)
+                // Bow pressure first wakes the bowl. Bright partials swell
+                // after the lower tone has formed, even under a single touch.
+                transferRate = 1 / ((0.29 - 0.062 * force) * touch)
+                initial = SIMD4(-0.59, 0.41, -0.68, -0.85)
+                bloom = SIMD4(0.32, 0.20, 0.59, 1.07 * force)
+                radiation = SIMD2(-0.58, 0.34)
             }
 
             frequencies = modes * hz
@@ -150,8 +181,20 @@ struct StarResonator: Sendable {
             let t = min(1, age * rise)
             let attack = t * t * (3 - 2 * t)
             let body = (x[0] + x[1]) + (x[2] + x[3])
-            let partials = (x[4] + x[5]) + (x[6] + x[7])
-            var centre = body + partials
+            let upper = (x[4] + x[5]) + x[6]
+            var centre = body + (upper + x[7])
+            var opening = width
+            let stage = age * transferRate
+            if stage < 1 {
+                // Zero slope at the two ends. Widen the radiating image
+                // independently of the player's pan as the body starts to sing.
+                let motion = stage * stage * (3 - 2 * stage)
+                let start = 1 - motion
+                let peak = 4 * motion * start
+                let shape = initial * start + bloom * peak
+                centre += (SIMD4(x[1], x[2], x[3], upper) * shape).sum()
+                opening *= 1 + radiation.x * start + radiation.y * peak
+            }
             if age < 0.071 && tension > 0 {
                 // Immediately after a harder stroke the string relaxes
                 // towards its stable pitch. Shape a small phase displacement
@@ -167,7 +210,7 @@ struct StarResonator: Sendable {
                 let lift = 1 - age / 0.023
                 centre += (fibre - felt) * (contact * lift * lift)
             }
-            let side = width * (0.63 * y[1] - 0.36 * y[3] + 0.42 * x[5] - 0.29 * x[7])
+            let side = opening * (0.63 * y[1] - 0.36 * y[3] + 0.42 * x[5] - 0.29 * x[7])
             age += dt
             if damping || age > 2.065 { release = max(0, release - 32 * dt) }
             last = stereo * SIMD2(centre - side, centre + side) * (attack * release)

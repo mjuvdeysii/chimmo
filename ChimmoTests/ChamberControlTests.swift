@@ -21,6 +21,62 @@ final class ChamberControlTests: XCTestCase {
         try exercise(vm, store)
     }
 
+    func testGestureUndoCancellationAndCounterpointRestoration() throws {
+        try withMixer { vm, store in
+            let session = StarPerformance(vm: vm, preferences: store)
+            session.showMeadow()
+            session.conduct(.house, play: false)
+            defer { session.stop() }
+            guard let original = session.work else { return XCTFail("Missing score") }
+            for size in [CGSize(width: 390, height: 844), CGSize(width: 844, height: 390)] {
+                @MainActor func stroke(_ a: Int, _ b: Int, returning: Bool = false, accept: Bool = true) {
+                    guard let mix = session.work?.mix else { return XCTFail("Missing mix") }
+                    @MainActor func point(_ i: Int) -> CGPoint {
+                        let p = mix.position(session.room, index: i, aspect: size.width / size.height, phase: session.suitePhase)
+                        return CGPoint(x: p.x * size.width, y: p.y * size.height)
+                    }
+                    let start = point(a), end = point(b)
+                    session.trace(start, in: size)
+                    session.trace(end, in: size)
+                    if returning { session.trace(start, in: size) }
+                    session.finishStroke(answer: accept)
+                }
+                session.go(.house)
+                stroke(1, 3)
+                XCTAssertEqual(session.work?.mix.chords[3], original.mix.chords[1])
+                XCTAssertEqual(session.work?.mix.bloom[1], original.mix.bloom[3])
+                session.undoSuite()
+                XCTAssertEqual(session.work, original)
+                stroke(1, 3, accept: false)
+                XCTAssertEqual(session.work, original)
+                session.go(.lake)
+                stroke(0, 2)
+                let written = session.work
+                XCTAssertEqual(written?.mix.curves[0].count, 32)
+                stroke(0, 1, returning: true)
+                XCTAssertEqual(session.work, written)
+                session.undoSuite()
+                XCTAssertEqual(session.work, original)
+            }
+            session.previewThread(SuiteThread(from: .house, to: .reef))
+            session.stop()
+            XCTAssertNil(session.relayPreview)
+            XCTAssertEqual(session.work, original)
+            session.cross(.house, to: .reef)
+            session.stop()
+            XCTAssertEqual(session.room, .reef)
+            XCTAssertEqual(session.work?.mix.threads.first?.contrary, false)
+            session.cross(.house, to: .reef)
+            session.stop()
+            let restored = StarPerformance(vm: vm, preferences: store)
+            XCTAssertEqual(restored.work?.mix.threads.first?.contrary, true)
+            XCTAssertEqual(restored.work, session.work)
+            XCTAssertEqual(restored.cut, original.source)
+            session.cross(.house, to: .reef)
+            XCTAssertEqual(session.work, original)
+        }
+    }
+
     func testMusicFaderAfterWeatherStartKeepsItsPlayheadWhenRainIsRemoved() throws {
         try withMixer { vm, store in
             vm.setMusicLevel(0)

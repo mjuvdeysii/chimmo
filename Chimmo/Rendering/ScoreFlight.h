@@ -210,3 +210,67 @@ fragment float4 scoreFlightFragment(ScoreFlight in [[stage_in]],constant LoomFra
     float lateral=1.-smoothstep(.898,.998,abs(p.y)/(in.profile.x*narrowing));
     return float4(col.rgb/col.a,col.a*opacity*lateral);
 }
+
+// One travelling pair of fine wires per audible reply. Time is measured
+// between the original attack and its answer, never by the display clock.
+struct AnswerInk {
+    float4 position [[position]];
+    float2 xy;
+    float4 gesture [[flat]];
+    float2 span [[flat]];
+};
+
+vertex AnswerInk answerVertex(uint id [[vertex_id]], uint idx [[instance_id]],
+                              constant LoomFrame &f [[buffer(0)]],
+                              constant float4 *lines [[buffer(1)]]) {
+    float4 path=lines[idx*2], g=lines[idx*2+1];
+    float2 metric=f.resolution/min(f.resolution.x,f.resolution.y);
+    float2 delta=(path.zw-path.xy)*metric;
+    // An answer from the same lamp folds back in from its outer edge.
+    if (dot(delta,delta)<.0036) {
+        path.xy=path.zw+float2(path.z>.5 ? .083 : -.083,-.052)/metric;
+        delta=(path.zw-path.xy)*metric;
+    }
+    float span=max(.094,length(delta));
+    float2 dir=normalize(delta);
+    float2 normal=float2(-dir.y,dir.x);
+    float bend=(g.w<0.?1.:-1.)*(normal.y<0.?-1.:1.)*min(.14,.265*span);
+    // Round off both ends without shading the bounding box of the chord.
+    float u=mix(-.035,span+.035,float(id>>1u)/32.);
+    float t=u/span;
+    float height=4.*bend*t*(1.-t);
+    float y=(id&1u)==0 ? -.033 : .033;
+    float2 uv=mix(path.xy,path.zw,t)+normal*((height+y)/metric);
+    AnswerInk out;
+    out.position=float4(2.*uv.x-1.,1.-2.*uv.y,0.,1.);
+    out.xy=float2(u,y);
+    out.gesture=g;
+    out.span=float2(span,bend);
+    return out;
+}
+
+fragment float4 answerFragment(AnswerInk in [[stage_in]], constant LoomFrame &f [[buffer(0)]]) {
+    float span=in.span.x, px=1./min(f.resolution.x,f.resolution.y);
+    float4 g=in.gesture;
+    float head=span*g.x, x=in.xy.x, y=in.xy.y;
+    float along=x-head;
+    float intensity=(.52+.44*saturate(abs(g.w)))*(1.-smoothstep(.07,.54,g.y));
+    float across=clamp(x/span,0.,1.);
+    float openness=sin(across*3.141593);
+    float wave=sin(6.283185*(across*1.5-g.x*.81));
+    float braid=openness*wave*(g.w<0.?.007:.0037);
+    float stroke=.00045+.40*px;
+    float line=silk(y-braid,stroke)+.56*silk(y+braid,stroke*.79);
+    float wake=silk(along,.12)*(.6+.4*openness);
+    float path=smoothstep(-px,px,x)*(1.-smoothstep(-px,px,along));
+    float glow=(.096*silk(y,.007)+line*(.19+.51*wake))*path;
+    float d=length(float2(along,y));
+    float pearl=silk(d,.003+.58*px)+.39*silk(d,.011);
+    float ray=silk(along,.0008+.31*px)*silk(y,.010)+silk(along,.015)*silk(y,stroke);
+    float ring=silk(d-.025*smoothstep(0.,.51,g.y),stroke)*smoothstep(0.,.08,g.y);
+    float3 dye=g.z<.5 ? float3(1.,.805,.44) : g.z<1.5 ? float3(.996,.574,.306) :
+               g.z<2.5 ? float3(.389,.924,.968) : float3(.585,.982,.797);
+    float3 ink=mix(dye,float3(1.,.981,.879),saturate(.83*pearl+ray*.37));
+    float fade=smoothstep(.082,.12,in.position.y/f.resolution.y);
+    return float4(ink,saturate(glow+pearl+ray*.49+ring*.51)*intensity*fade);
+}

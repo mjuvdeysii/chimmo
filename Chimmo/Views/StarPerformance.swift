@@ -92,6 +92,13 @@ final class StarPerformance: ObservableObject {
     private var previousHaptic = -10.0
     private var touchedNode: Int?
     private var tuningStar: Int?
+    private var brushed = Set<Int>()
+    private(set) var exchangeTarget: Int?
+    private var responses = [SuiteHit]()
+    private var responseAspect = 0.0
+    private var fieldAnswerAt = -Double.infinity
+    private(set) var relayPreview: SuiteThread?
+    private var threading = false
     private(set) var ornament: Int?
     private(set) var bell: Int?
     var amber = false
@@ -320,11 +327,24 @@ final class StarPerformance: ObservableObject {
         let theme = carrying ?? pinned
         if let theme, pinned != theme { hold(theme) }
         conduct(.part(world), play: false)
-        if let theme, world == .iris, let work {
-            remember(work)
-            reef.transplant(theme.score.notes)
-            self.work?.reef = reef.printCopy
-            saveSuite()
+        if let theme, var next = work {
+            let before = next
+            if world == .iris {
+                next.reef.transplant(theme.score.notes)
+                next.reef = next.reef.printCopy
+            }
+            // The direction of the landing chooses the first answering part.
+            // A deliberate hand-off may start a thread but never replace a
+            // previous choice. A simple tap still opens the unaltered score.
+            if carrying != nil, next.mix.threads.isEmpty {
+                let target = SuiteScene.part(world)
+                next.mix.cross(target == .atlas ? .house : .atlas, to: target)
+            }
+            if before != next {
+                remember(before)
+                install(next)
+                saveSuite()
+            }
         }
         playTogether()
         transitionOrigin = point
@@ -471,7 +491,7 @@ final class StarPerformance: ObservableObject {
     }
 
     func restoreOriginalScore() {
-        guard cut != nil else { return }
+        guard !conducting, cut != nil else { return }
         stop()
         journal.setCut(nil, in: sky, page: page)
         reloadCut()
@@ -480,7 +500,7 @@ final class StarPerformance: ObservableObject {
 
     var imprint: StarImprint {
         let sky = atmosphere
-        return StarImprint(piece: conducting ? concertPiece : current, cut: cut, sun: sky.sun, intensity: sky.intensity, pitch: sky.pitch, habitat: vm.fieldPrint)
+        return StarImprint(piece: conducting ? concertPiece : current, cut: conducting ? nil : cut, sun: sky.sun, intensity: sky.intensity, pitch: sky.pitch, habitat: vm.fieldPrint)
     }
 
     func carryHome() {
@@ -575,6 +595,15 @@ final class StarPerformance: ObservableObject {
                     plate.inConcert = true
                 }
                 for i in 0..<4 { plate.pulses[i] = Float(exp(-5.8 * max(0, now - struckAt[i]))) }
+                if let head, !responses.isEmpty, !weatherVisible {
+                    // Reproject only the ink on rotation. Leave the sounding timeline alone.
+                    let ratio = aspect
+                    if !drawing, abs(responseAspect - ratio) > 0.0001 {
+                        responses = work.arrangement(aspect: ratio).filter { $0.call != nil }
+                        responseAspect = ratio
+                    }
+                    plate.relays = Self.relays(responses, room: shot, mix: work.mix, time: head, aspect: ratio)
+                }
             }
             scenery(&plate, still: still)
             return plate
@@ -788,6 +817,8 @@ final class StarPerformance: ObservableObject {
         let first = !drawing
         if first {
             beforeGesture = work
+            brushed.removeAll(keepingCapacity: true)
+            exchangeTarget = nil
             if !conducting && playing && (!inGarden || preview) { stop() }
             if !playing { timeline?.cancel() }
             drawing = true
@@ -818,6 +849,15 @@ final class StarPerformance: ObservableObject {
         switch sky {
         case .jade:
             let node = atlas.hit(SIMD2(x, y), aspect: ratio)
+            // On a completed chart the finger becomes a plectrum. One
+            // continuous sweep is one undo step, even across repeated stars.
+            if conducting, beforeGesture?.atlas.isSolved == true, atlas.isSolved, let node {
+                guard brushed.insert(node).inserted, atlas.turn(node) else { return }
+                ornament = atlas.ornament(node)
+                previewStar(node, aspect: ratio)
+                changed()
+                return
+            }
             if first, let node, node == atlas.path.last || atlas.isSolved {
                 tuningStar = node
                 touchedNode = node
@@ -839,8 +879,11 @@ final class StarPerformance: ObservableObject {
             }
             changed()
         case .apricot:
-            guard first else { return }
             let connected = rail.isSolved
+            if conducting && connected && beforeGesture?.rail.isSolved == true {
+                guard let tile = rail.soundingTile(x: x, y: y, aspect: ratio),
+                      brushed.insert(tile).inserted else { return }
+            } else if !first { return }
             if let n = rail.tap(x: x, y: y, aspect: ratio) {
                 erased = nil
                 let index = rail.phraseIndex(x: x, y: y, aspect: ratio)
@@ -946,6 +989,10 @@ final class StarPerformance: ObservableObject {
         finishStroke(answer: false)
         timeline?.cancel()
         timeline = nil
+        responses = []
+        fieldAnswerAt = -.infinity
+        relayPreview = nil
+        threading = false
         writing = false
         chordTask?.cancel()
         chordTask = nil
@@ -1208,6 +1255,7 @@ final class StarPerformance: ObservableObject {
     private var beforeGesture: StarSuite?
     private var revisions = [StarSuite]()
     private var shifted = false
+    private var crossedInstrument = false
     private var writtenBeat: Int?
     private var struckAt = SIMD4<Double>(repeating: -10)
     private var accents = [StarNote?](repeating: nil, count: 4)
@@ -1237,7 +1285,7 @@ final class StarPerformance: ObservableObject {
         reef = suite.reef
         variation = suite.phrase
         staff = variation?.score.staff ?? 0
-        cut = nil
+        cut = suite.source
         erased = nil
         ornament = nil
         bell = nil
@@ -1295,6 +1343,9 @@ final class StarPerformance: ObservableObject {
     }
 
     func go(_ destination: SuiteScene) {
+        guard !drawing, !performing else { return }
+        relayPreview = nil
+        threading = false
         guard let work else { conduct(destination, play: playing); return }
         room = destination
         if let movement = room.movement { sky = movement }
@@ -1307,6 +1358,71 @@ final class StarPerformance: ObservableObject {
         transitionOrigin = SIMD2(0.14 + 0.18 * Double(destination.rawValue), 0.82)
         journal.keep(work, scene: room)
         changed()
+    }
+
+    /// Use one gesture for the three states. Preview is transient and never
+    /// reaches the journal, including on cancellation or interruption.
+    func previewThread(_ route: SuiteThread?, tracking: Bool = false) {
+        threading = tracking || route != nil
+        guard route != relayPreview else { return }
+        relayPreview = route
+        if route != nil && vm.hapticsEnabled {
+            AcousticHapticsEngine.shared.playScrubTick()
+        }
+        changed()
+    }
+
+    func cross(_ from: SuiteScene, to: SuiteScene) {
+        previewThread(nil)
+        guard conducting, !drawing, !performing, from != to else { return }
+        editMix { $0.cross(from, to: to) }
+        let linked = work?.mix.threads.contains { $0.from == from && $0.to == to } == true
+        if linked {
+            go(to)
+            if !playing { playTogether() }
+        }
+        if vm.hapticsEnabled { AcousticHapticsEngine.shared.playChordShiftBreath() }
+    }
+
+    func clearThreads() {
+        guard !drawing, !performing else { return }
+        editMix { $0.correspondence = nil }
+    }
+
+    /// Light travels over the same interval as the answer, landing at the
+    /// note onset. No score rebuild or SwiftUI clock subscription per frame.
+    private static func relays(_ answers: [SuiteHit], room: SuiteScene, mix: SuiteMix,
+                               time: Double, aspect: Double) -> [SIMD4<Float>] {
+        var lights = [SIMD4<Float>]()
+        for hit in answers {
+            guard let call = hit.call, time >= call.note.time, time < hit.note.time + 0.55,
+                  room == .lake || room == call.route.to || room == call.route.from,
+                  let note = hit.voiced(mix) else { continue }
+            let span = max(0.001, note.time - call.note.time)
+            let progress = (time - call.note.time) / span
+            let age = max(0, time - note.time)
+            func anchor(_ part: Int, _ event: StarNote, incoming: Bool) -> SIMD2<Double> {
+                if room == .lake { return mix.position(.lake, index: part, aspect: aspect, phase: time / mix.duration) }
+                if room.rawValue == part {
+                    if room == .house {
+                        let bar = min(3, Int(4 * event.time / mix.duration))
+                        return mix.position(.house, index: bar, aspect: aspect, phase: 0)
+                    }
+                    // Undo the stereo narrowing used when scoring the rail.
+                    if part == 1 { return SIMD2(min(1, max(0, (event.x - 0.25) / 0.48)), event.y) }
+                    return SIMD2(event.x, event.y)
+                }
+                return SIMD2(0.16 + 0.22 * Double(part), incoming ? 0.19 : 0.20)
+            }
+            let a = anchor(call.part, call.note, incoming: false)
+            let b = anchor(hit.part, hit.note, incoming: true)
+            if lights.isEmpty { lights.reserveCapacity(32) }
+            lights.append(SIMD4(Float(a.x), Float(a.y), Float(b.x), Float(b.y)))
+            lights.append(SIMD4(Float(min(1, progress)), Float(age), Float(hit.part),
+                               Float(note.strength) * (call.route.contrary ? -1 : 1)))
+            if lights.count >= 32 { break }
+        }
+        return lights
     }
 
     private func saveSuite(rebuild: Bool = true) {
@@ -1449,7 +1565,9 @@ final class StarPerformance: ObservableObject {
 
     private func schedule(_ suite: StarSuite, phase: Double, direct: Bool) {
         timeline?.cancel()
-        var events = suite.arrangement(aspect: aspect)
+        responseAspect = aspect
+        var events = suite.arrangement(aspect: responseAspect)
+        responses = events.filter { $0.call != nil }
         var length = suite.duration
         let origin = CACurrentMediaTime() - phase * length
         started = origin
@@ -1469,6 +1587,17 @@ final class StarPerformance: ObservableObject {
                     accents[event.part] = note
                     struckAt[event.part] = CACurrentMediaTime()
                     if !ring(note, direct: expectsFirstAttack, tone: event.tone) { stop(); return }
+                    // Only the conductor can invite an already sounding field.
+                    // Leave its bed, solo choice, timer and transport untouched.
+                    if let call = event.call, call.route.to == .lake,
+                       at - fieldAnswerAt >= 0.49 * length, vm.isResonancePlaying {
+                        let lanes = vm.fieldMix.active
+                        if !lanes.isEmpty {
+                            let lane = lanes[(event.part + note.midi) % lanes.count]
+                            vm.synth.inviteField(lane, strength: min(0.54, 0.18 + note.strength))
+                            fieldAnswerAt = at
+                        }
+                    }
                     expectsFirstAttack = false
                 }
                 cycle += length
@@ -1485,13 +1614,16 @@ final class StarPerformance: ObservableObject {
                     if !touring { self?.resumePhase = 0 }
                     return
                 }
-                if current.sectionCount > 1, self?.drawing == false, self?.writing == false,
+                if current.sectionCount > 1, self?.drawing == false, self?.writing == false, self?.threading == false,
                    touring || self?.repeatPage == false {
                     let next = current.selecting(last ? 0 : current.sectionIndex + 1)
                     self?.install(next)
                     self?.started = cycle
                     length = next.duration
-                    events = next.arrangement(aspect: self?.aspect ?? 1)
+                    let ratio = self?.aspect ?? 1
+                    self?.responseAspect = ratio
+                    events = next.arrangement(aspect: ratio)
+                    self?.responses = events.filter { $0.call != nil }
                     self?.changed()
                 }
             } while !Task.isCancelled
@@ -1505,10 +1637,43 @@ final class StarPerformance: ObservableObject {
             touchOrigin = point
             focus = work.mix.hit(room, point: point, aspect: aspect, phase: suitePhase)
             shifted = false
+            crossedInstrument = false
             writtenBeat = nil
             changed()
         }
         guard let index = focus, let initial = beforeGesture?.mix else { return }
+        if !writing {
+            let target = initial.hit(room, point: point, aspect: aspect, phase: suitePhase)
+            let dx = abs(point.x - touchOrigin.x)
+            let distance = room == .house ? hypot(dx * max(1,aspect), (point.y - touchOrigin.y) * max(1,1/aspect)) : dx
+            let other = target == index || distance < 0.085 ? nil : target
+            if other != exchangeTarget {
+                exchangeTarget = other
+                self.work?.mix = initial
+                if other != nil, vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+                changed()
+            }
+            if let other {
+                crossedInstrument = true
+                shifted = true
+                var preview = initial
+                if room == .house {
+                    preview.chords.swapAt(index, other)
+                    preview.bloom.swapAt(index, other)
+                } else {
+                    preview.passLight(from: index, to: other, phase: suitePhase)
+                }
+                self.work?.mix = preview
+                if surface?.isPaused == true { surface?.setNeedsDisplay() }
+                return
+            }
+            // Retracting a handoff must not erase a recorded volume curve.
+            if crossedInstrument {
+                self.work?.mix = initial
+                if surface?.isPaused == true { surface?.setNeedsDisplay() }
+                return
+            }
+        }
         let dy = (touchOrigin.y - point.y) * 3
         if !shifted && abs(dy) < 0.024 { return }
         shifted = true
@@ -1544,14 +1709,14 @@ final class StarPerformance: ObservableObject {
     }
 
     private func finishSuite(_ accept: Bool) {
-        defer { focus = nil; beforeGesture = nil; shifted = false; completed = false; changed() }
+        defer { focus = nil; exchangeTarget = nil; beforeGesture = nil; shifted = false; completed = false; changed() }
         guard let prior = beforeGesture else { return }
         if !accept { install(prior); return }
         if room.isInstrument {
-            guard let index = focus else { return }
+            guard let index = focus, !shifted || work != prior else { return }
             if room == .house {
                 if !shifted { work?.mix.chords[index] = (prior.mix.chords[index] + 1) % 4 }
-                soundChord(index)
+                soundChord(exchangeTarget ?? index)
             } else if !shifted {
                 work?.mix.muted[index].toggle()
                 if prior.mix.levels[index] < 0.01 && prior.mix.curves[index].isEmpty {
@@ -1567,7 +1732,8 @@ final class StarPerformance: ObservableObject {
         }
         guard work != prior else { return }
         remember(prior)
-        saveSuite(rebuild: room != .lake)
+        // Volume envelopes change which attack actually leads a response.
+        saveSuite(rebuild: room != .lake || !prior.mix.threads.isEmpty)
     }
 
     func placeAccessibleStar() {
@@ -1609,6 +1775,7 @@ struct StarSurface: UIViewRepresentable {
         func suspend() {
             transition.reset()
             cadence = StarCadence()
+            scale.discardSamples()
             sample = nil
             nextCheck = 0
             nextSample = 0

@@ -19,6 +19,7 @@ struct SuiteMix: Equatable, Codable, Sendable {
     // One circular fader lane per instrument. A knot at each eighth note is
     // enough to retain a swell, without storing a stream of touch locations.
     var curves = Array(repeating: [Double](), count: 4)
+    var correspondence: [SuiteThread]?
     var tempo = 80
     var duration: Double { 960 / Double(tempo) }
 
@@ -28,7 +29,7 @@ struct SuiteMix: Equatable, Codable, Sendable {
             && bloom.count == 4 && unit(bloom) && levels.count == 4 && unit(levels)
             && muted.count == 4 && shapes.count == 3 && shapes.allSatisfy { (0...2).contains($0) }
             && curves.count == 4 && curves.allSatisfy { $0.isEmpty || ($0.count == 32 && unit($0)) }
-            && (56...120).contains(tempo)
+            && (56...120).contains(tempo) && SuiteThread.valid(correspondence)
     }
 
     func volume(_ part: Int, phase: Double) -> Double {
@@ -96,10 +97,16 @@ struct SuiteMix: Equatable, Codable, Sendable {
 struct SuiteHit: Sendable, Equatable {
     let part: Int
     let note: StarNote
+    var call: SuiteCall?
     var tone: StarTone { [.chime, .wood, .glass, .porcelain][part] }
 
     func voiced(_ mix: SuiteMix) -> StarNote? {
-        let vol = mix.volume(part, phase: note.time / mix.duration)
+        var vol = mix.volume(part, phase: note.time / mix.duration)
+        if let call {
+            let level = mix.volume(call.part, phase: call.note.time / mix.duration)
+            guard level > 0.01 else { return nil }
+            vol *= sqrt(level)
+        }
         guard vol > 0.01 else { return nil }
         return StarNote(x: note.x, y: note.y, time: note.time, midi: note.midi,
                         strength: vol * note.strength, beginsStroke: note.beginsStroke)
@@ -263,6 +270,7 @@ struct StarSuite: Codable, Equatable, Sendable {
             add(2, Double(step) / 4, nearest(pitch, step / 16), n.strength * 0.62, n.x, n.y)
         }
         if let voicing { hits = voice(hits, as: voicing, chords: palette) }
+        hits += counterpoint(hits, chords: palette, aspect: aspect)
         return hits.sorted { $0.note.time < $1.note.time }
     }
 }
@@ -378,11 +386,17 @@ struct StarRenderBudget: Equatable {
 /// cannot soften the picture. Thermal and low power ceilings take precedence.
 struct StarFrameScale {
     private var count = 0
+    private var pressure = 0
     private var slowest = 0.0
     private var total = 0.0
     private(set) var scale: CGFloat = 1.5
 
     mutating func discardSamples() {
+        pressure = 0
+        resetWindow()
+    }
+
+    private mutating func resetWindow() {
         count = 0
         slowest = 0
         total = 0
@@ -396,13 +410,23 @@ struct StarFrameScale {
         count += 1
         guard count >= 12 else { return }
         let mean = (total - slowest) / Double(count - 1)
-        discardSamples()
+        resetWindow()
         let effective = min(scale, ceiling)
         if mean > 4.12 {
             let requested = Double(effective) * sqrt(3.85 / mean)
-            scale = min(scale, CGFloat(max(1.0, (requested * 20).rounded() / 20)))
-        } else if mean < 2.65 && scale < ceiling {
-            scale = min(1.5, scale + 0.1)
+            let next = min(scale, CGFloat(max(1.0, (requested * 20).rounded() / 20)))
+            // Losing the second sample is a much larger step than easing
+            // the paint grid. Confirm moderate pressure at the paired floor
+            // before giving it up. Severe loads and power limits act at once.
+            if ceiling >= 1.5, scale >= 1.15, next < 1.15, mean < 6.8 {
+                pressure = scale > 1.15 ? 0 : pressure + 1
+                if pressure < 2 { scale = 1.15; return }
+            }
+            pressure = 0
+            scale = next
+        } else {
+            pressure = 0
+            if mean < 2.65 && scale < ceiling { scale = min(ceiling, 1.5, scale + 0.1) }
         }
     }
 }

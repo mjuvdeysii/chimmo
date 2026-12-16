@@ -242,6 +242,13 @@ struct StarRail: Codable, Equatable, Sendable {
         return StarNote(x: coord.x, y: coord.y, time: time, midi: midi, strength: strength, beginsStroke: true)
     }
 
+    func soundingTile(x: Double, y: Double, aspect: Double) -> Int? {
+        guard aspect.isFinite, aspect > 0, x.isFinite, y.isFinite, isSolved,
+              let cell = Camera(aspect).hit(x,y),
+              itinerary.contains(where: { $0.id == cell }) else { return nil }
+        return cell
+    }
+
     func phraseIndex(x: Double, y: Double, aspect: Double) -> Int {
         guard let cell = Camera(aspect).hit(x, y) else { return 0 }
         return itinerary.firstIndex { $0.id == cell } ?? line.path.firstIndex(of: cell) ?? cell

@@ -20,13 +20,123 @@ static inline float stroke(float2 p, float2 start, float2 end) {
     return length(p-start-d*saturate(dot(p-start,d)/max(dot(d,d),.00001)));
 }
 
+// The silk envelope catches the last direct sun above the viaduct.
+// Each switch chime relights the burner. The suspended basket trails
+// the envelope a little when the air changes direction.
+static inline float3 aerostat(float3 col,float u,float y,float aspect,float px,
+                              float t,float stage,float wide,float wind,float beat) {
+    if(y<.141 || y>.349) return col;
+    float unit=min(1.,aspect);
+    // Near square layouts swing the locomotive towards the upper left.
+    // Give the basket a clear interval beside the turning miniature.
+    float edge=smoothstep(.59,.94,aspect)*(1.-smoothstep(1.146,1.95,aspect));
+    float origin=-(.305+.114*edge)*aspect/unit+(.047-.028*edge)*sin(.062*t+stage*.43);
+    float s=min(.039,unit*.054);
+    float level=.226-.014*wide+.009*wind+.008*sin(.138*t+.78);
+    float2 p=float2(u-origin,(y-level)/unit)*(unit/s);
+    if(abs(p.x)>1.286 || p.y < -1.13 || p.y>2.061) return col;
+    float e=px*unit/s;
+    p.x-=p.y*(.042*sin(.63*t)+.097*wind);
+    float3 dark=float3(.173,.118,.123);
+    float3 dye=mix(float3(.767,.241,.128),float3(.081,.439,.416),smoothstep(.14,.874,sin(stage*1.573)));
+    // The lower panels taper to a narrow mouth. Shared coordinates keep
+    // the stitched seams and gilded scallops on the same surface.
+    float shoulder=1.-smoothstep(.032,1.347,p.y);
+    float spread=.198+.789*shoulder;
+    float tip=min(.0,p.y);
+    float r=length(float2(p.x/spread,tip));
+    float phi=asin(clamp(p.x/max(.011,spread*sqrt(max(.0,1.-tip*tip))),-1.,1.));
+    float gores=phi*2.226+.206+.174*sin(.13*t);
+    float fold=abs(fract(gores)-.5);
+    float hull=max((r-.984+.067*fold*fold)*spread,p.y-1.308);
+    float fire=.26+.231*powr(.5+.5*cos(t*1.1),4.)+.57*beat;
+    if(hull<1.6*e) {
+        float day=saturate(.34+.583*p.x-.427*p.y);
+        float alternate=step(.5,fract(gores*.5));
+        float3 light=mix(cream,float3(1.,.722,.398),.44);
+        float3 cloth=mix(dye,light,alternate*.849);
+        float seam=fold*fold;
+        float scallop=abs(p.y-.316+.478*seam);
+        cloth=mix(cloth,teal,cut(scallop-.124,e));
+        cloth=mix(cloth,brass,cut(abs(scallop-.146)-.027,e));
+        cloth=mix(cloth,dark,.73*cut(p.y+.893,e));
+        cloth*=.684+.438*day-.619*seam;
+        cloth=mix(cloth,dark,.614*smoothstep(.16,1.266,p.y));
+        float z=sqrt(max(.0,1.-r*r));
+        cloth+=light*(.336*silk(p.x-.312,.62)*z*day+.457*silk(r-.96,.04+e)*day);
+        cloth+=float3(1.,.427,.121)*fire*silk(p.y-.867,.496)*(.48+.931*z);
+        cloth=mix(cloth,dark,.134*silk(.5-fold,.052+e));
+        col=mix(col,cloth,cut(hull,e));
+    }
+    if(p.y>.841) {
+        float tether=max(abs(abs(p.x)-.288+.089*p.y)-.017,abs(p.y-1.464)-.234);
+        float basket=box(p-float2(0.,1.737),float2(.164,.143),.048);
+        float rim=box(p-float2(0.,1.648),float2(.186,.033),.014);
+        col=mix(col,dark,cut(min(min(tether,basket),rim),e));
+        col+=brass*.53*cut(rim,e);
+        col+=brass*.42*cut(max(abs(p.y-1.753)-.057,abs(p.x-.027)-.109),e);
+        col+=cream*.389*fire*silk(p.x,.084)*silk(p.y-1.369,.096);
+        col+=float3(1.,.449,.177)*fire*silk(p.x,.227)*silk(p.y-1.348,.287);
+    }
+    return col;
+}
+
+// A ribbon of houses seen through the passes. Their stepped roofs sit
+// at fixed contour heights, so the windows do not slide as fog blows by.
+static inline float3 hamlet(float3 col,float u,float y,float unit,float px,
+                           float wood,float3 mist,float3 sunset,float beat) {
+    float h=(y-wood)/unit;
+    if(h<-.164 || h>.064) return col;
+    float row=u*9.91;
+    float id=floor(row);
+    float2 seed=hash22(float2(id,34.63));
+    if(seed.x<.329) return col;
+    float center=(id+.5)/9.91;
+    float root=.634+.057*sin(7.6*center+.4)+.021*cos(19.*center);
+    float2 p=float2(u-center,(y-root)/unit+.007+.008*seed.x);
+    float x=(seed.y>.616 ? -p.x : p.x)+.008*seed.y;
+    // A narrow smithy, a pitched roof, a low lean-to at its sunny wall.
+    float height=.029+.052*seed.y*seed.y;
+    float width=.014+.013*seed.x;
+    float slope=abs(x+.003)*(.437+.364*seed.y);
+    float eave=p.y+height-slope;
+    float wing=p.y+height*.593-.237*abs(x-width);
+    float d=min(max(-eave,abs(x)-width),max(-wing,abs(x-width)-.013));
+    float chimney=max(abs(x+.48*width)-.002,-height-.007-p.y);
+    d=min(d,chimney);
+    if(d>px || p.y>.051) return col;
+    float3 slate=mix(ink,mist,.083+.11*seed.y);
+    float3 plaster=mix(slate,sunset,.24*smoothstep(-.003,.002,x));
+    float sill=x>width ? wing : eave;
+    float3 wall=mix(plaster,slate*.743,cut(sill-.005,px));
+    wall+=brass*.147*silk(sill-.004,.0015+px)*step(.0,x);
+    float2 pane=float2(x,p.y+height-.021)*float2(91.,68.);
+    float2 q=(fract(pane)-.5)/float2(91.,68.);
+    float window=box(q,float2(.002,.0037),.0006);
+    float lamp=smoothstep(.263,.798,hash12(floor(pane)+id));
+    lamp*=smoothstep(.006,.013,sill)*(.492+.43*beat+.196*seed.x);
+    wall+=brass*lamp*(.784*cut(window,px)+.326*silk(length(q),.005));
+    float fade=smoothstep(-.164,-.104,h)*(1.-smoothstep(.014,.051,p.y));
+    return mix(col,wall,.697*cut(d,px)*fade);
+}
+
+// At an integer y the upper lattice pair has zero weight. Reuse the
+// same quintic fade and the exact two contributing x-gradients.
+static inline float rowGradient(float x,float y) {
+    float2 p=float2(floor(x),y);
+    float f=fract(x);
+    float u=f*f*f*(f*(f*6.-15.)+10.);
+    return mix(grad2(p).x*f,grad2(p+float2(1.,0.)).x*(f-1.),u)*.5;
+}
+
 // The railway crosses the same estuary at a higher altitude. Screen-space
 // positions of the switches are entirely independent of the valley behind it.
 static inline float3 landscape(float2 uv,float aspect,float px,float t,float stage,float4 note,float phrase,
                                 scorelight::Air air,float4 bells) {
     float unit=min(1.,aspect), pixel=px/unit;
     float u=(uv.x-.5)*aspect/unit, y=uv.y;
-    float sunX=mix(.263,.64,smoothstep(.95,1.83,aspect));
+    float wide=smoothstep(.95,1.83,aspect);
+    float sunX=mix(.263,.64,wide);
     float2 sun=float2(u-sunX,(y-.224)/unit);
     float3 water=float3(.051,.133,.141);
     if(y>.844) return ink*.44;
@@ -58,8 +168,8 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float wisp=silk(y-.24+.031*u+.048*(vapor-.5),.012);
         col=mix(col,mist,veil*.44+.153*wisp);
         col+=float3(.056,.038,.026)*wisp*glow;
-        if(y>.16 && y<.269 && u<-.09 && u>-.47) {
-            float flock=u+.32-.044*sin(.271*t);
+        if(y>.16 && y<.269 && u<-.074 && u>-.42) {
+            float flock=u+.274-.031*sin(.271*t);
             for(int i=0;i<4;i++) {
                 float j=float(i), span=.016-.0015*j;
                 float x=abs(flock-.044*j)/span;
@@ -87,7 +197,7 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
     if(y>.184 && y<.622 && !behindBank && !(span && coverage>=pixel)) {
         float tint=fbm2(float2(10.*u-13.*y,4.4*y));
         float v=y-.342+.026*cos(9.1*u)+.018*sin(u*18.+.5)+.047*(tint-.5);
-        v+=unit*.035*(gradNoise2D(float2(51.*u+2.4*y,2.))-.5);
+        v+=unit*.035*rowGradient(51.*u+2.4*y,2.);
         if (v<1.22*px) {
             float n=fbm3(float2(u*7.1,stage*.247));
             float middle=y-.294+.035*cos(8.1*u+.9)+.017*sin(17.5*u+1.2)+.039*(tint-.5);
@@ -118,6 +228,7 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float haze=fbm2(float2(2.96*u+t*.029,y*52.+sin(u*5.4)));
         col=mix(col,mist,silk(y-.304,.084)*haze*(.583+.274*air.fog));
     }
+    col=aerostat(col,u,y,aspect,pixel,t,stage,wide,air.wind,max(bells.w,note.z));
     // Stone viaduct. The second arch is the oblique face of the soffit.
     if (span) {
         float bevel=filament(arch-.0063,.0041,pixel);
@@ -133,6 +244,14 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         bridge+=edgeLight*(.326*bevel+.417*glint)*(.264+sunward);
         float fascia=filament(py-.017,.002,pixel)+.7*filament(py-.023,.001,pixel);
         bridge+=edgeLight*.318*fascia;
+        // A joint in the stone follows the arch into the vertical piers.
+        // Broad keystones carry a little reflected light from the valley.
+        if(abs(arch-.02)<.021) {
+            float angle=atan2(local,max(.0001,-archY));
+            float bond=abs(fract(4.139*angle+.5)-.5);
+            bridge*=1.-.141*silk(bond,.082)*smoothstep(.0,.021,-archY)*silk(arch-.014,.021);
+            bridge+=brass*.212*silk(local,.014)*silk(arch-.013,.015);
+        }
         float3 soffit=mix(ink*.796,umber,.16+.274*sunward);
         bridge=mix(bridge,soffit,1.-smoothstep(-pixel,pixel,inner));
         bridge=mix(bridge,mist,.267*foot+.129*silk(u-sunX,.297)*trestle);
@@ -167,7 +286,7 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float tree=mix(canopy*(.0019+.0052*forest),.00225,crowd);
         float treetops=tree+.056*(detail-.5);
         float bankAA=px*1.19+pixel*mix(.463,.782,forest)*(1.-crowd);
-        float valleyDrift=gradNoise2D(float2(49.*u,17.));
+        float valleyDrift=.5+rowGradient(49.*u,17.);
         float front=y-wood+treetops+.023*(valleyDrift-.5);
         if (front<bankAA) {
             float3 first=mix(water,mist,.146*smoothstep(.421,.682,y));
@@ -176,6 +295,7 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
             float valley=gradNoise2D(float2(2.1*u+.022*t,y*28.));
             col=mix(col,mist,valley*skyLight);
             col+=float3(.131,.078,.032)*silk(u-.055+.52*(y-.42),.306)*silk(y-.497,.107)*smoothstep(.342,.417,y);
+            col=hamlet(col,u,y,unit,pixel,wood,mist,amber,max(bells.w,note.z));
         }
         col=mix(col,mix(water,ink*.44,smoothstep(.644,.833,y)),smoothstep(-bankAA,bankAA,front));
         if(front<.047 && front>-.054) {
@@ -184,7 +304,7 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
             float2 d=fract(id)-.5;
             float glow=silk(d.x,.221)*silk(d.y,.159);
             // Cluster warm windows in the folds of the foothills.
-            float lamps=smoothstep(.843,.985,seed.y)*silk(front+.015,.016);
+            float lamps=smoothstep(.887,.993,seed.y)*silk(front+.015,.016);
             float village=.24+.76*silk(valleyDrift-.518,.125);
             col+=brass*(.626*glow+.12*silk(length(d),.38))*lamps*village;
         }
@@ -415,6 +535,7 @@ static inline float3 carriage(float3 col,float2 grid,float px,float4 axes,float4
         float glass = silk(h-.191+.37*x,.018)+.41*silk(h-.209+.37*x,.006);
         float3 pane = mix(ink,teal,smoothstep(.112,.23,h));
         pane += float3(.27,.353,.316)*glass + brass*.139*silk(h-.139,.022);
+        pane+=brass*(.167+.324*silk(h-.14,.04))*smoothstep(.003,.246,x);
         paint = mix(paint,ink,cut(window-.009,px));
         paint = mix(paint,pane,cut(window,px));
         if (cab) paint = mix(paint,cream,filament(x,.008,px)*smoothstep(.11,.14,h));

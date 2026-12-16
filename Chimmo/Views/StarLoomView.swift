@@ -419,6 +419,7 @@ struct StarLoomView: View {
                     }
                     if session.conducting {
                         Text(String(localized: "suite_explain", defaultValue: "每段四小节，五景共用一份乐谱。点「谱成一曲」展开五段，点谱线跳段。旁边的菜单可以续写、移段或单段循环。点最右边的演出键，听完整一曲。"))
+                        Text(String(localized: "relay_lesson", defaultValue: "把下方一个声部拖到另一个上，后者会用自己的音色回答。沿原方向再拖一次，旋律会反向走，第三次解开。合奏会把回应分给其他声部。每一段都能保留自己的连线。"))
                         ForEach(SuiteScene.allCases, id: \.rawValue) { scene in
                             Label(scene.tip, systemImage: scene.symbol)
                         }
@@ -498,7 +499,11 @@ struct StarLoomView: View {
                         Label(String(localized: "suite_single", defaultValue: "打开这个声部的独奏手稿"), systemImage: "pencil.line")
                     }
                 }
-                Button { session.editMix { $0 = SuiteMix() } } label: {
+                Button { session.editMix { mix in
+                    let saved = mix.correspondence
+                    mix = SuiteMix()
+                    mix.correspondence = saved
+                } } label: {
                     Label(String(localized: "suite_reset", defaultValue: "还原和弦、音量与节拍"), systemImage: "arrow.counterclockwise")
                 }
             }
@@ -507,7 +512,7 @@ struct StarLoomView: View {
                     Label(String(localized: "wind_take", defaultValue: "刚才的即兴"), systemImage: "scribble")
                 }
             }
-            if session.cut != nil {
+            if !session.conducting && session.cut != nil {
                 Button {
                     session.restoreOriginalScore()
                 } label: {
@@ -672,13 +677,14 @@ struct StarLoomView: View {
                 let site = StarLanding.point(for: part, aspect: width / height)
                 let selected = part == session.hovered
                 let ink = selected ? Color(red: 1, green: 0.81, blue: 0.51) : pearl
-                VStack(spacing: 5) {
+                VStack(spacing: 3) {
+                    ScoreSeal(place: .part(part), ink: ink)
+                        .frame(width: wide ? 17 : 21, height: wide ? 17 : 21)
                     Text(part.worldName)
                         .font(.system(size: wide ? 14 : 15, weight: .medium, design: .serif))
                         .tracking(wide ? 1.2 : 2)
                         .lineLimit(1).minimumScaleFactor(0.68)
-                    Capsule().fill(ink).frame(width: selected ? 36 : 10, height: 1)
-                        .opacity(selected ? 1 : 0.56)
+                    if selected { Capsule().fill(ink).frame(width: 28, height: 1) }
                 }
                 .foregroundStyle(ink.opacity(selected ? 1 : 0.89))
                 .shadow(color: .black.opacity(0.86), radius: 4, y: 1)

@@ -396,9 +396,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "野序 · 远汀。这一版重点改善六景连续演奏时的流畅度，保留原有的画面精度。\n"
-        "在潮汐里多放几只水母，让它们相互应答。试着在山风和海浪中拖动一只，松手后横过手机，留意伞缘、细须与水下光束。\n"
-        "欢迎反馈长时间演奏后的流畅度和机身温度。"
+        "野序 · 回声织谱。进入合奏，把下方的「旋律」拖到「对唱」，听水母接过乐句。沿原方向再拖一次，回答反向走，第三次解开。\n"
+        "在花房交换两朵花，在湖上把一盏灯拖给另一盏。打开一种自然声，再把「和声」拖到「合奏」。\n"
+        "欢迎反馈横竖屏切换时的落点、声音层次和长时间演奏后的机身温度。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -408,9 +408,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Stillwater. This build improves motion across all six landscapes while keeping the same rendering detail.\n"
-        "In Tide, add a few jellyfish and link a pair. Drag one in the wind or waves, then rotate the phone. Look closely at the bell rims, tentacles and shafts of light.\n"
-        "Feedback on smoothness and device warmth after a longer session is welcome."
+        "Across the water. In Lake Pavilion, drag Melody onto Reply. Follow the light to hear the reply. Repeat to invert its melody and once more to release it.\n"
+        "Trade two flowers in the conservatory or drag one lantern to another on the lake. Turn on a field sound and drag Chords onto Mix.\n"
+        "Feedback on rotation, sound balance and device warmth after playing is welcome."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

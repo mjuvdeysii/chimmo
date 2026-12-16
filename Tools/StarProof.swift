@@ -18,6 +18,7 @@ struct StarProof {
         guard CommandLine.arguments.count >= 2 else { throw StarRenderer.Failure.unavailable }
         let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let renderer = try StarRenderer()
+        guard renderer.canDrawAnswers else { throw StarRenderer.Failure.render }
         if ["--motion", "--detail"].contains(CommandLine.arguments[1]) {
             try motion(renderer, enhanced: CommandLine.arguments[1] == "--detail")
             return
@@ -225,6 +226,28 @@ struct StarProof {
                         guard previous.isEmpty || pixels == previous else { throw StarRenderer.Failure.render }
                         previous = pixels
                     }
+                }
+                if case .suite(_, .lake) = piece {
+                    // A lamp answering itself still draws a folded stroke.
+                    // Removing it must restore the exact unmarked frame.
+                    for lit in [true, false] {
+                        var frame = plate
+                        if lit { frame.relays = [SIMD4(0.42, 0.46, 0.42, 0.46), SIMD4(0.81, 0, 2, 0.9)] }
+                        let command = try transition.draw(frame, with: renderer, to: tex, origin: nil,
+                                                          now: (lit ? 4.0 : 5.0) / 30, sourceSize: raster.paint)
+                        command.commit()
+                        command.waitUntilCompleted()
+                        guard command.status == .completed else { throw StarRenderer.Failure.render }
+                        var pixels = [UInt32](repeating: 0, count: w * h)
+                        pixels.withUnsafeMutableBytes {
+                            tex.getBytes($0.baseAddress!, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+                        }
+                        let changed = previous.indices.filter { previous[$0] != pixels[$0] }
+                        guard lit ? changed.count > 16 : changed.isEmpty,
+                              changed.allSatisfy({ (w/5...w/2).contains($0 % w) && (h/3...h/2).contains($0 / w) })
+                        else { throw StarRenderer.Failure.render }
+                    }
+                    print("Verified folded answer and clean removal")
                 }
             }
             print("Verified both phases on", plates.count, "scenes")

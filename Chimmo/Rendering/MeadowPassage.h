@@ -9,7 +9,7 @@ static inline float shoulder(float x,float seed,float footprint) {
     float rise=drift(x*12.271+seed);
     float gully=drift(x*29.71+seed*7.614+rise*.513);
     float ledge=drift(x*73.37+seed*4.76+gully*.674);
-    float shelf=drift(x*166.37+seed*16.83+ledge*.569);
+    float shelf=footprint==0. ? .5 : drift(x*166.37+seed*16.83+ledge*.569);
     return (rise-.5)+.494*(gully-.5)+.169*(ledge-.5)+.065*footprint*(shelf-.5);
 }
 
@@ -59,6 +59,8 @@ static inline float4 range(float2 uv,float x,Air a,float farHaze,float nearHaze,
     float y=uv.y;
     float n=a.night;
     float px=a.px*(1.+reflection*.51);
+    float reach=y+1.19*px;
+    if(reach<.266 && x>=-.60) return float4(0.,0.,0.,1.);
     float canopy=px*(a.width/a.aspect);
     float scale=saturate(.993/a.width);
     float detail=1.-smoothstep(.217,.869,canopy*166.37);
@@ -68,7 +70,7 @@ static inline float4 range(float2 uv,float x,Air a,float farHaze,float nearHaze,
     blue=mix(blue,float3(.093,.216,.296),n);
     float3 mist=mix(a.veil,float3(.671,.797,.778)*(1.-n*.51),.213+.239*a.mist);
     float angle=(uv.x-a.sun.x)*a.aspect/(.172+y-a.sun.y);
-    float beam=.47+.234*sin(14.4*angle+.055*a.t)+.173*sin(37.1*angle-.043*a.t);
+    float beam=.474+.279*sin(14.4*angle+.055*a.t)+.199*sin(37.1*angle-.043*a.t);
     float shaft=gap*beam*beam*(1.-.581*a.wet);
     float farSide=smoothstep(.291,.847,abs(x));
     float apron=min(.837,a.width*.577);
@@ -88,14 +90,16 @@ static inline float4 range(float2 uv,float x,Air a,float farHaze,float nearHaze,
     // subsequent layer, particularly along the bank and in its reflection.
     float3 pigment=0.;
     float uncovered=1.;
-    // The nearest two baselines stay above .437 and .401 numerically.
-    // Leave room for all four octaves, the tallest fir and the AA skirt.
-    float reach=y+1.19*px;
+    // Conservative ridge minima include .865 of the relief scale, the
+    // tallest fir and the soft edge. The western spur of ridge 2 reaches
+    // beyond the viewport in reflections, so test the reflected x here.
     // Keep the layer argument constant so the compiler folds each
     // ridgeLine switch and its projection coefficients into one case.
     #pragma unroll
     for(int i=5;i>=0;i--) {
-        if((i==5 && reach<.416) || (i==4 && reach<.379)) continue;
+        if((i==5 && reach<.422) || (i==4 && reach<.384) ||
+           (i==3 && reach<.289) || (i==2 && abs(x)<=.535 && reach<.294) ||
+           (i==1 && reach<.274) || (i==0 && reach<.266)) continue;
         float layer=float(i);
         float depth=layer*.2;
         float part=ridgeLine(i,x,farSide);
@@ -128,11 +132,11 @@ static inline float4 range(float2 uv,float x,Air a,float farHaze,float nearHaze,
         float3 rock=mix(blue,deep,saturate(.063+depth*1.08));
         float summitLight=(.39+.61*gap)*silk(h,.056)*(1.-.711*depth);
         float ridgeLight=silk(h,.0036+.002*depth)*(.236+.76*face);
-        rock*=1.+.127*(relief-.55);
-        rock+=a.light*(.103*facet*summitLight+.141*ridgeLight*gap)*(1.-.53*n);
+        rock*=.992+.231*(relief-.55);
+        rock+=a.light*(.103*facet*summitLight+.167*ridgeLight*gap)*(1.-.53*n);
         float distance=saturate(fade+fog*(1.-fade)+.061*shaft);
         rock=mix(rock,mist,distance);
-        rock+=a.light*(.037+.046*apron)*shaft*(1.-.79*depth)*(1.-n*.72);
+        rock+=a.light*(.054+.067*apron)*shaft*(1.-.79*depth)*(1.-n*.72);
         rock+=blue*(.067+.076*scale)*depth*(relief-.48);
         pigment+=rock*(uncovered*mask);
         uncovered*=1.-mask;
@@ -199,6 +203,68 @@ static inline float3 pine(float3 col,float2 p,float size,float lean,float seed,
     return mix(col,bark+.656*edge,stroke(d,aa*11.1));
 }
 
+// A timber listening pavilion on the spit. Heights are measured from
+// the tide line. The lake looks through precisely these same openings.
+static inline float3 landing(float3 col,float2 uv,Air a,float px) {
+    if(uv.y<.389) return col;
+    float size=min(.078*a.aspect,.045);
+    float2 p=float2((uv.x-.5+.228/a.width)*a.aspect,waterline-uv.y)/size;
+    if(p.x<-.96 || p.x>1.91 || p.y>1.96) return col;
+    float e=min(.128,px/size);
+    float x=abs(p.x), y=p.y;
+    float3 wood=mix(float3(.062,.117,.124),blueInk,.29)*(1.-.44*a.night);
+    float3 reed=mix(a.light,float3(.938,.621,.31),.42);
+    // The jetty comes down from the rock in two short flights.
+    float stepDown=saturate((p.x-.477)*1.61);
+    float deck=.597-.373*stepDown-.127*smoothstep(.44,.86,-p.x);
+    float along=max(-p.x-.862,p.x-1.773);
+    float plank=max(abs(y-deck)-.037,along);
+    float rail=max(abs(y-deck-.116)-.012,along);
+    float post=abs(fract(p.x*3.61)-.49)/3.61;
+    float piles=max(max(post-.021,y-deck-.151),along);
+    float bank=smoothstep(-.885,-.529,p.x);
+    float3 c=mix(col,wood,bank*stroke(min(plank,min(rail,piles)),e));
+    c+=reed*.429*bank*stroke(max(abs(y-deck-.033)-.009,along),e);
+    if(x<.792 && y>.54) {
+        float lamp=.484+.448*a.night+.33*a.energy+.16*a.late;
+        // The centre lantern swings in the wind, leaving a warm stain
+        // in the paper screens. Posts and lintel occlude that light.
+        float swing=(1.154-y)*(.056+.171*a.wind)*sin(a.t*1.42);
+        float2 q=p-float2(.032+swing,.947);
+        float glow=silk(length(q*float2(.84,1.)),.312);
+        float3 flame=float3(1.16,.539,.166);
+        float screen=max(x-.387,abs(y-.861)-.274);
+        c=mix(c,wood*.716+.16*reed+.694*flame*glow*lamp,stroke(screen,e)*.863);
+        c=mix(c,wood,.78*stroke(max(abs(q.x)-.011,abs(q.y-.107)-.127),e));
+        float shade=length(q*float2(1.,.69))-.066;
+        c=mix(c,mix(reed,float3(1.,.941,.724),.77*lamp),stroke(shade,e));
+        float beam=max(abs(y-1.117)-.038,x-.489);
+        float frame=max(min(abs(x-.412)-.029,abs(x-.243)-.015),abs(y-.86)-.265);
+        float upper=max(abs(y-1.027)-.012,x-.444);
+        c=mix(c,wood,stroke(min(upper,min(frame,beam)),e));
+        c+=flame*glow*(.221*lamp);
+        // The ridge ends lift. A reflected edge and a second underside
+        // create a thin, continuous eave even on the smaller canvas.
+        float roofY=1.538-.438*smoothstep(-.128,.593,x)+.241*x*x;
+        float sill=1.125+.157*x*x;
+        float roof=max(max(y-roofY,sill-y),x-.68);
+        float edge=max(abs(y-sill)-.031,x-.726);
+        float cap=max(abs(y-roofY)-.024,x-.687);
+        float finial=max(x-.016,abs(y-1.558)-.14);
+        float3 shingle=wood+float3(.024,.067,.079)*saturate(p.x+.542);
+        float beamLight=silk((x-.25)+.831*(y-1.23),.028+e);
+        shingle+=reed*(.154*beamLight+.116*silk(y-sill-.048,.031+e));
+        c=mix(c,shingle,stroke(min(roof,finial),e));
+        c+=reed*.65*stroke(length(float2(x,y-1.682))-.025,e);
+        c=mix(c,wood,.793*stroke(max(abs(y-.728)-.013,x-.389),e));
+        c=mix(c,wood,stroke(min(edge,cap),e));
+        c+=reed*(.37+.31*p.x)*stroke(max(abs(y-roofY-.018)-.012,x-.688),e);
+        c+=reed*.384*stroke(max(abs(y-sill+.021)-.011,x-.718),e);
+        c+=flame*lamp*.213*silk(length(q),.154);
+    }
+    return mix(c,col,.136+.3*a.mist+.128*a.wet);
+}
+
 static inline float3 peninsula(float3 col,float2 uv,float x,Air a,float gap,float reflection) {
     if(uv.y<.349 || abs(x)<.114) return col;
     float px=a.px*(1.+reflection*.83);
@@ -263,6 +329,7 @@ static inline float3 landscape(float3 background,float2 uv,Air a,float reflectio
     float belt=silk(y-.454-.012*advect+.003*nearHaze,.009);
     col=mix(col,fog,cloud*.298+belt*.114*farHaze);
     col=peninsula(col,uv,x,a,gap,reflection);
+    col=landing(col,uv,a,a.px*(1.+reflection*.63));
     float line=silk(y-waterline,.008+.028*a.mist);
     col=mix(col,a.veil,line*(.094+.257*a.mist)*(.25+gap));
     return col;

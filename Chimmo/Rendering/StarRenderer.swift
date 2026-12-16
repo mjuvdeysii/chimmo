@@ -32,6 +32,7 @@ struct StarPlate {
     var motif: Float = 0
     var inConcert = false
     var flight = [SIMD4<Float>]()
+    var relays = [SIMD4<Float>]()
     var pausedPhase: Double = 0
     var movingGeometry = false
     var relics = [SIMD4<Float>]()
@@ -241,6 +242,8 @@ final class StarRenderer: @unchecked Sendable {
     private let reconstruction: MTLRenderPipelineState?
     var canReconstruct: Bool { deep != nil && reconstruction != nil }
     private let ink, kites, atlasInk, relicInk, ribbonInk, flightInk: MTLRenderPipelineState
+    private let replyInk: MTLRenderPipelineState?
+    var canDrawAnswers: Bool { replyInk != nil }
     let transition: MTLRenderPipelineState?
     let edgeResolve: MTLRenderPipelineState?
     let reefBasalt: MTLRenderPipelineState?
@@ -306,6 +309,7 @@ final class StarRenderer: @unchecked Sendable {
         atlasInk = try pipeline("loomInkVertex", "atlasInkFragment", blend: true)
         relicInk = try pipeline("fieldRelicVertex", "fieldRelicFragment", blend: true)
         ribbonInk = try pipeline("fieldThreadVertex", "fieldThreadFragment", blend: true)
+        replyInk = try? pipeline("answerVertex", "answerFragment", blend: true)
         flightInk = try pipeline("scoreFlightVertex", "scoreFlightFragment", blend: true)
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
         edgeResolve = try? pipeline("meadowSkylightVertex", "starEdgeFragment", blend: false)
@@ -486,6 +490,18 @@ final class StarRenderer: @unchecked Sendable {
                 encoder.setVertexBytes(bytes.baseAddress!, length: bytes.count, index: 1)
             }
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: marks.count)
+        }
+        // Thirty-two short segments follow the arc. Empty scores add no
+        // render pass, texture or draw. Only the narrow stroke is shaded.
+        if !plate.relays.isEmpty, plate.relays.count <= 32, let replyInk {
+            encoder.setRenderPipelineState(replyInk)
+            encoder.setVertexBytes(&frame, length: stride, index: 0)
+            encoder.setFragmentBytes(&frame, length: stride, index: 0)
+            plate.relays.withUnsafeBytes { bytes in
+                encoder.setVertexBytes(bytes.baseAddress!, length: bytes.count, index: 1)
+            }
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 66,
+                                   instanceCount: plate.relays.count / 2)
         }
         if plate.inConcert, !plate.flight.isEmpty, plate.flight.count <= 120 {
             encoder.setRenderPipelineState(flightInk)

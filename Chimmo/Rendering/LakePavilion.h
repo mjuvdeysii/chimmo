@@ -15,7 +15,55 @@ static inline float crossLight(float2 p,float arm,float px) {
     return silk(min(v.x,v.y),px*.53+.00046)*silk(max(v.x,v.y),arm);
 }
 
-static inline float3 vault(float x,float y,float h,float px,float t,scorelight::Air air) {
+// Keep the glass, its reflected patch of light and its bank of
+// windows in tune as the four instruments fade in or out.
+static inline float3 lampTint(int i) {
+    if(i==0) return float3(.366,.787,.681);
+    if(i==1) return float3(.952,.611,.236);
+    if(i==2) return float3(.492,.655,.873);
+    return float3(.873,.446,.352);
+}
+
+// Four silk curtains continue the four voices into the high sky.
+// The stop positions track the actual lamp abscissae. Cross the colours
+// smoothly in between, keeping the fine fringe locked to the broad fold.
+static inline float3 canopy(float3 col,float x,float y,float h,float t,
+                            float mist,float width,constant float4 *board) {
+    if(y<.156 || y>.568) return col;
+    // Resolve the broad fold before shading its fringe. Even the widest
+    // penumbra is over three falloff widths away beyond this edge.
+    float lean=x+.257*y+.067*sin(8.62*x-.124*t);
+    float breath=sin(2.79*lean+.193*t);
+    float veil=sin(7.79*lean-.296*t+1.19*breath);
+    float span=y-.329-.047*veil-.051*breath;
+    if (span>.252) return col;
+    float wave=sin(19.45*lean-1.84*veil+.169*t);
+    float fold=span-.011*wave;
+    float admission=smoothstep(.156,.294,y)*(1.-smoothstep(.476,.568,y));
+
+    // Adjacent weights form a partition of unity. All four lamp colours
+    // and voice levels live in uniform registers, without indexing into
+    // a different board cell in each fragment.
+    float pitch=max(.001,board[2].x-board[1].x);
+    float stop=clamp((x/width-board[1].x+.5)/pitch,0.,3.);
+    float4 weights=smoothstep(0.,1.,1.-abs(stop-float4(0.,1.,2.,3.)));
+    float level=dot(weights,float4(board[1].z,board[2].z,board[3].z,board[4].z));
+    float attack=dot(weights,float4(board[1].w,board[2].w,board[3].w,board[4].w));
+    float3 dye=lampTint(0)*weights.x+lampTint(1)*weights.y+lampTint(2)*weights.z+lampTint(3)*weights.w;
+    float penumbra=silk(fold+.061,.099);
+    float lining=.0853*penumbra+.2054*silk(fold+.019,.042);
+    float hem=.156*silk(fold,.011);
+    float nap=.64+.216*wave+.144*cos(89.7*lean-.117*t+2.39*wave);
+    float pulse=attack*silk(fold+.131*(1.-attack),.054);
+    float strength=(lining+hem)*nap*(.37+.916*level)+.184*pulse;
+    float3 tint=mix(float3(.137,.988,.627),dye,.59);
+    tint+=float3(.263,.115,.614)*silk(fold+.089,.064);
+    float2 disk=float2(x,(y-.253)*h);
+    float halo=exp2(-dot(disk,disk)/(.112*.112));
+    return col+tint*strength*admission*(1.-.676*halo)*(1.-.61*mist);
+}
+
+static inline float3 vault(float x,float y,float h,float px,float t,scorelight::Air air,float width,constant float4 *board) {
     float3 horizon = float3(.965,.652,.421);
     float3 blue = float3(.276,.451,.493);
     float storm = .54*air.storm+.28*air.rain;
@@ -25,6 +73,7 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
     col += float3(.171,.121,.083)*silk(y-.485,.05);
     col = mix(col,col*float3(.72,.63,.79),storm);
 
+    col=canopy(col,x,y,h,t,storm,width,board);
     if (y<.466) {
         float2 grid=float2(x,y*h)*10.;
         float2 seed=hash22(floor(grid));
@@ -93,7 +142,7 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
     return col;
 }
 
-static inline float3 fjord(float x,float y,float h,float px,float t,scorelight::Air air) {
+static inline float3 fjord(float x,float y,float h,float px,float t,scorelight::Air air,float width,constant float4 *board) {
     float x0=abs(x);
     float peak=.212*x0/(.38+x0);
     float3 mist=float3(.826,.657,.511);
@@ -168,17 +217,8 @@ static inline float3 fjord(float x,float y,float h,float px,float t,scorelight::
     }
     // The folded view can encounter the same opaque shore twice.
     // Clouds, moon and stars contribute only through an open skyline.
-    if(trans>0.) ranges+=vault(x,y,h,px,t,air)*trans;
+    if(trans>0.) ranges+=vault(x,y,h,px,t,air,width,board)*trans;
     return ranges;
-}
-
-// Keep the glass, its reflected patch of light and its bank of
-// windows in tune as the four instruments fade in or out.
-static inline float3 lampTint(int i) {
-    if(i==0) return float3(.366,.787,.681);
-    if(i==1) return float3(.952,.611,.236);
-    if(i==2) return float3(.492,.655,.873);
-    return float3(.873,.446,.352);
 }
 
 // The shell springs from a series of lit lancets. Distances here are
@@ -196,7 +236,7 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,float eave
     bool lancets=x<=.973 && y>.081 && y<eave;
     if(y<.184 && !deck && !lancets) {
         float u=fract(x*6.7)-.5;
-        float arch = length(float2(u*1.08,y*6.28))-.354;
+        float arch = length(float2(u*1.08,max(.0,y-.022)*7.1))-.354;
         float3 viaduct=mix(onyx,lapis,.01+.47*y/.13);
         viaduct+=gilt*(.31*filament(arch-.047,.015,px*6.7)+.59*filament(y-.093,.002,px));
         float post = edge(abs(u)-.014,px*6.7);
@@ -272,8 +312,25 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,float eave
             float streak=.083+px*16.;
             gold+=milk*.268*silk(key-.146,streak)*(.125/streak);
             gold+=gilt*.094*silk(p.x-.157,.137);
+            // At the crown each rank has its own brass fret and
+            // sapphire fanlight. A downbeat climbs the sounding pipe.
+            int rank=clamp(int(floor((p.x+.332)*6.024)),0,3);
+            float4 note=board[rank+1];
             float fan=.707-.213*x-.116*cos(19.*x);
+            float node=silk(y-.124-.486*(1.-note.w),.063);
+            float3 enamel=lampTint(rank);
+            gold+=enamel*(.437*node*note.w+.115*note.z*silk(key,.213));
+            if(y>fan-.81*px) {
+                float angle=atan2(x,max(.009,y-.536));
+                float keel=abs(fract(angle*5.09+.5)-.5);
+                float ray=keel*length(float2(x,y-.536))*.196;
+                wall=mix(onyx,mix(lapis,enamel,.365),.375+.376*silk(keel-.5,.27));
+                wall+=gilt*.65*filament(ray,.0036,px);
+                wall+=milk*(.22+.396*note.w)*silk(y-fan-.022,.057);
+            }
             wall=mix(wall,gold,edge(y-fan,px));
+            wall+=gilt*(.336*filament(y-fan,.0043,1.77*px)+.604*filament(y-fan+.041,.003,1.77*px));
+            wall=mix(wall,onyx,.627*silk(y-fan+.021,.012));
             wall*=.794+.102*cos(22.*y-.424);
             wall*=.907+.074*cos(39.*x);
             wall=mix(wall,bronze*.49,filament(abs(key)-.24,.045,px*33.)*silk(y-.157,.045));
@@ -291,11 +348,17 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,float eave
             // distance into a perpendicular distance before antialiasing it.
             float innerEdge=(radius-heart)*rsqrt(1.+5.36*rose*rose);
             float outerEdge=(radius-crownRim)*rsqrt(1.+21.6*(1.-rose*rose));
+            int voice=int(v.y<0.)*2+int(p.x>0.);
+            float3 enamel=lampTint(voice);
+            float4 note=board[voice+1];
             float fall=smoothstep(.053,.211,radius);
             float3 glass=mix(float3(.043,.273,.287),milk,.391+.39*rose);
             float3 petals=mix(float3(.661,.278,.129),milk,.442+.439*sin(radius*28.-.725));
             glass=mix(glass,petals,edge(outerEdge,px));
-            glass*=.893+.12*fall;
+            // Each quadrant is a window into the corresponding voice.
+            float3 tint=mix(enamel*.64,milk,.034+.269*note.z+.254*note.w);
+            glass=mix(glass,tint,.811-.254*rose);
+            glass*=.743+.24*fall+.214*note.w;
             float cut=min(abs(outerEdge),min(abs(wheel),rose*radius*.123));
             glass=mix(glass,dusk,edge(cut-.0038,px));
             glass=mix(glass,dusk*.61,edge(innerEdge,px));
@@ -310,8 +373,10 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,float eave
             glass+=milk*(.71*silk(radius,.019)+.27*silk(radius,.042));
             float jewel=length(hand-axis*.173);
             glass+=gilt*(silk(jewel,.018)+.47*silk(jewel,.067));
-            int voice=int(v.y<0.)*2+int(p.x>0.);
-            glass+=lampTint(voice)*board[voice+1].w*.35*silk(radius-.115,.067);
+            glass+=enamel*note.w*.419*silk(radius-.115,.067);
+            float bead=length(float2(radius-.177,rose*.037));
+            glass+=milk*silk(bead,.0037+px*.43)*(.273+.519*note.z);
+            glass+=enamel*(.051+.379*note.w)*silk(radius-.193,.009);
             wall=glass;
         }
         wall = mix(wall,onyx,edge(-dist-.023,px));
@@ -568,16 +633,25 @@ static inline float3 surface(float3 col,float2 point,float waves,float px,float 
     col+=milk*facets*(.236+.218*depth);
     col+=milk*.063*silk(crest+.207,.041)*silk(z-.15,.104);
     col+=milk*silk(x+.103*waves*z,.059+.102*z)*shimmer*.33;
-    // The four moving windows of light have broader reflections toward shore.
+    // The four moving windows share the same wavefront and depth fade.
+    // Bend the silk once per water sample, then apply the four distinct
+    // lamp projections along it. Both the footprint and colour stay local.
     float longWave=.051*sin(77.*z+4.*waves+t*.641);
+    float bowed=x+waves*(.019+.094*z)+longWave*z;
+    float fold=crest+.2*sin(8.*bowed+4.9*z+.276*t);
+    float satin=(.24+.76*silk(fold-.327,.134))*silk(z-.28,.103);
+    float narrow=1./(.063+.072*z);
+    float broad=1./(.146+.196*z);
+    #pragma clang loop unroll(full)
     for(int i=0;i<4;i++) {
         float4 lamp=board[i+1];
         float u=(lamp.x-.5)*metric.x;
-        float dx=x-u+waves*(.019+.094*z)+longWave*z;
+        float dx=bowed-u;
         float heightFactor=.066+(.657-lamp.y)*height*.214;
-        float2 ray=float2(z-heightFactor,dx)/float2(.119,.063+.072*z);
-        float reflection=exp2(-dot(ray,ray));
-        col+=lampTint(i)*reflection*(.107+.416*shimmer)*(.15+.86*lamp.z+.47*lamp.w);
+        float2 ray=float2((z-heightFactor)/.119,dx*narrow);
+        float reflection=exp2(-dot(ray,ray))*(.107+.416*shimmer)*(.15+.86*lamp.z+.47*lamp.w);
+        float fringe=satin*exp2(-(dx*broad)*(dx*broad))*(.084*lamp.z+.119*lamp.w);
+        col+=lampTint(i)*(fringe+reflection);
     }
     col+=milk*silk(z,.002+px)*.25;
     col+=milk*silk(waves-.389,.067)*silk(z-.137,.091)*.127;
@@ -640,7 +714,7 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
         roofSolid=span<.979 && p.y>=eave-.012 && p.y<roof-1.06*hallPixel;
         solid=(span<1.024 && p.y<.093) || (span<=.973 && p.y<eave) || roseSolid || roofSolid;
     }
-    if(!solid) col=fjord(x,y,h,px,t,air);
+    if(!solid) col=fjord(x,y,h,px,t,air,metric.x,board);
     col=hall(col,p,hallPixel,vertical,eave,roof,roofSolid,roseSolid,board);
     if(z>0.) {
         col=surface(col,float2(x,z),waves,px,t,h,metric,board);
@@ -662,7 +736,14 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
     float2 stave=uv-float2(0.,.013);
     float3 ice=float3(.81,.812,.677);
     col=scorelight::cantabile(col,stave,metric.x/h,px,t,ice,milk,f.light,.91,f.edition.x);
-    for(int i=0;i<4;i++) {
+    // SuiteMix spaces four lamps evenly. Intersect the row with their
+    // maximum width first, keeping the anti-aliased cord and swinging tassel.
+    float first=board[1].x;
+    float stepX=max(.001,board[2].x-first);
+    float reachX=.230/metric.x;
+    int start=max(0,int(ceil((uv.x-first-reachX)/stepX)));
+    int end=min(3,int(floor((uv.x-first+reachX)/stepX)));
+    for(int i=start;i<=end;i++) {
         float4 part=board[i+1];
         float2 delta=(uv-part.xy)*metric;
         float reach=delta.y<-.245 ? max(.036,.00057+.68*px) : .229;

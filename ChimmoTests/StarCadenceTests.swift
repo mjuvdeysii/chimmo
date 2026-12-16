@@ -88,6 +88,27 @@ final class StarCadenceTests: XCTestCase {
         XCTAssertFalse(minimum.usesPair)
     }
 
+    func testShortBurstsDoNotToggleTheSecondSampleAndPressureCannotCrossSleep() {
+        var scale = StarFrameScale()
+        func window(_ ms: Double) {
+            for _ in 0..<12 { scale.observe(seconds: ms / 1_000, ceiling: 1.5) }
+        }
+        window(6.7)
+        XCTAssertEqual(scale.scale, 1.15, accuracy: 0.001)
+        window(4.7)
+        XCTAssertEqual(scale.scale, 1.15, accuracy: 0.001)
+        scale.discardSamples()
+        window(4.7)
+        XCTAssertEqual(scale.scale, 1.15, accuracy: 0.001)
+        window(3.8)
+        window(4.7)
+        XCTAssertEqual(scale.scale, 1.15, accuracy: 0.001)
+        window(4.7)
+        XCTAssertLessThan(scale.scale, 1.15)
+        window(1.5)
+        XCTAssertGreaterThanOrEqual(scale.scale, 1.15)
+    }
+
     func testDisplayOrientationAndLargeCanvasesAreBounded() throws {
         for size in [CGSize(width: 375, height: 667), CGSize(width: 430, height: 932),
                      CGSize(width: 1024, height: 1366)] {

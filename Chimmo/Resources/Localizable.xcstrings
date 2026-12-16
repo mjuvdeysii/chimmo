@@ -1,6 +1,142 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
+    "relay_invite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag Melody onto Reply below"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试着把下方的「旋律」拖到「对唱」"
+          }
+        }
+      }
+    },
+    "relay_lesson": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag one voice onto another to hear it answer in its own timbre. Trace the same path again to invert the reply, and a third time to release it. The ensemble shares the answer among the other parts. Each section remembers its own threads."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把下方一个声部拖到另一个上，后者会用自己的音色回答。沿原方向再拖一次，旋律会反向走，第三次解开。合奏会把回应分给其他声部。每一段都能保留自己的连线。"
+          }
+        }
+      }
+    },
+    "relay_clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlink all voices in this section"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解开这一段的所有应答"
+          }
+        }
+      }
+    },
+    "relay_swell": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release to trade the lead"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手让两盏灯轮流领奏"
+          }
+        }
+      }
+    },
+    "relay_swap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Release to trade harmonies"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松手交换两朵花的和声"
+          }
+        }
+      }
+    },
+    "relay_contrary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invert the answer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反向应答"
+          }
+        }
+      }
+    },
+    "relay_remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlink"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解开"
+          }
+        }
+      }
+    },
+    "relay_echo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应答"
+          }
+        }
+      }
+    },
     "lake_answer": {
       "extractionState": "manual",
       "localizations": {
@@ -15062,13 +15198,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap a star to add a rising turn or a low echo."
+            "value": "Sweep the stars to ornament. Drag between voices below."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "轻点星辰，给旋律添上琶音或低声回响"
+            "value": "划过亮星编花音 · 拖动下方声部相连"
           }
         }
       }
@@ -15079,13 +15215,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hang bells on the track. Tap a station to change the beat."
+            "value": "Trace the track to play bells. Tap a station to change its beat."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "沿轨道挂风铃，轻点车站换节拍"
+            "value": "沿轨道划奏风铃 · 点车站换节拍"
           }
         }
       }
@@ -15096,13 +15232,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Draw a thread between two jellies for a half-beat reply."
+            "value": "Drag one jellyfish to another for a half-beat answer."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把水母牵到另一朵上，听它隔半拍回应"
+            "value": "把水母牵到另一只上，听它隔半拍回应"
           }
         }
       }
@@ -15113,13 +15249,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One bloom per bar. Tap to change chord, slide to unfold."
+            "value": "Tap for chords. Slide to bloom. Drag between flowers to swap."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一花一小节，点按换和弦，上下滑动让花开合"
+            "value": "点按换和弦，上下开合，拖到另一朵交换"
           }
         }
       }
@@ -15130,13 +15266,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide a light for volume. Tap to mute or bring it back."
+            "value": "Slide for volume. Tap to mute. Drag between lights to trade solos."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上下推灯调音量，轻点静音，再点恢复"
+            "value": "上下推灯，轻点静音 · 拖到另一盏交替领奏"
           }
         }
       }
