@@ -117,8 +117,8 @@ struct TidestoneHomeWidget: Widget {
                     TidestoneWidgetPaperBackground(state: entry.state)
                 }
         }
-        .configurationDisplayName(String(localized: "ts_widget_home_name", defaultValue: "咩哞 · 草甸天光与白噪音"))
-        .description(String(localized: "ts_widget_home_desc", defaultValue: "天光与流云读出一段时间。直接在桌面或待机屏开启专注时光、番茄节律或切换离线自然白噪音。"))
+        .configurationDisplayName(String(localized: "ts_widget_home_name", defaultValue: "咩哞 · 草甸天光与自然声"))
+        .description(String(localized: "ts_widget_home_desc", defaultValue: "看流云掠过山坡，在主屏幕或待机显示中开启专注、切换番茄节律，或听一段离线自然声。"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
@@ -175,7 +175,7 @@ private struct TidestoneHomeWidgetView: View {
             return String(localized: "action_pause", defaultValue: "暂停")
         }
         return entry.state.mode == .whiteNoise
-            ? String(localized: "ts_begin_wn", defaultValue: "开启白噪音")
+            ? String(localized: "ts_begin_wn", defaultValue: "开启自然声")
             : String(localized: "ts_begin_ebb", defaultValue: "开始专注")
     }
 
@@ -948,21 +948,21 @@ struct TidestoneWhiteNoiseControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "tidestone.control.whitenoise", provider: TidestoneWhiteNoiseValueProvider()) { isOn in
             ControlWidgetToggle(
-                String(localized: "ts_ctrl_wn_title", defaultValue: "咩哞白噪音"),
+                String(localized: "ts_ctrl_wn_title", defaultValue: "咩哞自然声"),
                 isOn: isOn,
                 action: SetTidestoneWhiteNoiseIntent()
             ) { running in
                 Label(
                     running
                         ? String(localized: "ts_ctrl_wn_on", defaultValue: "聆听中")
-                        : String(localized: "ts_ctrl_wn_off", defaultValue: "白噪音"),
+                        : String(localized: "ts_ctrl_wn_off", defaultValue: "自然声"),
                     systemImage: "wind"
                 )
             }
             .tint(Color(.sRGB, red: 33 / 255.0, green: 110 / 255.0, blue: 97 / 255.0, opacity: 1.0))
         }
-        .displayName(LocalizedStringResource("咩哞白噪音"))
-        .description(LocalizedStringResource("在控制中心、锁屏或操作按钮一键开关纯离线自然白噪音。"))
+        .displayName(LocalizedStringResource("咩哞自然声"))
+        .description(LocalizedStringResource("从控制中心、锁定屏幕或操作按钮开关离线自然声。"))
     }
 }
 

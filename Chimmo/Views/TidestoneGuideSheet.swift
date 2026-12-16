@@ -163,7 +163,7 @@ public struct TidestoneGuideSheet: View {
                 usageRow(
                     symbol: .soundLibrary,
                     title: String(localized: "ts_guide_surf_widget_t", defaultValue: "桌面与待机交互小组件（Widget）"),
-                    body: String(localized: "ts_guide_surf_widget_b", defaultValue: "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号桌面组件。无需打开应用，直接在桌面点按即可开启专注、切换番茄或换细雨/溪流白噪音。"),
+                    body: String(localized: "ts_guide_surf_widget_b", defaultValue: "长按主屏幕，选择添加小组件，搜索「咩哞」。选好尺寸后，就能在主屏幕开启专注、切换番茄节律，或在细雨、溪流、山风、远雷、海浪和鲸歌之间切换。"),
                     tint: palette.harmonyWash
                 )
 

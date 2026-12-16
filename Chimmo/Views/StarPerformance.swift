@@ -519,16 +519,21 @@ final class StarPerformance: ObservableObject {
                 work.rail = rail
                 work.reef = reef
             }
-            let part = room == .lake ? nil : room.rawValue
+            let shot = recital?.camera(section: work.sectionIndex, phase: (head ?? 0) / work.duration) ?? room
+            let part = shot == .lake ? nil : shot.rawValue
             let localHit = part.flatMap { accents[$0] }
             let position = part.map { struckAt[$0] } ?? lastStrike
-            var plate = StarPlate(piece: .suite(work, room), time: time, playhead: head,
+            var plate = StarPlate(piece: .suite(work, shot), time: time, playhead: head,
                                   touch: localHit ?? (part == nil ? lastHit : nil), age: now - position, tip: tip,
                                   energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky)
             plate.motif = staff
             plate.focus = focus
             plate.pausedPhase = resumePhase
             if !still {
+                if let recital, let head {
+                    plate.flight = recital.flight(section: work.sectionIndex, time: head)
+                    plate.inConcert = true
+                }
                 for i in 0..<4 { plate.pulses[i] = Float(exp(-5.8 * max(0, now - struckAt[i]))) }
             }
             return plate
@@ -584,7 +589,7 @@ final class StarPerformance: ObservableObject {
     }
 
     func trace(_ location: CGPoint, in size: CGSize) {
-        guard size.width > 0, size.height > 0, !(sketching && score.isFull) else { return }
+        guard !performing, size.width > 0, size.height > 0, !(sketching && score.isFull) else { return }
         let now = CACurrentMediaTime()
         let x = min(1, max(0, location.x / size.width))
         let y = min(1, max(0, location.y / size.height))
@@ -743,7 +748,14 @@ final class StarPerformance: ObservableObject {
         chordTask?.cancel()
         chordTask = nil
         expectsFirstAttack = false
-        if conducting && playing { resumePhase = suitePhase }
+        if let recital, let work {
+            install(work.selecting(recital.origin))
+            resumePhase = recital.resume
+            self.recital = nil
+        } else if let work, playing {
+            resumePhase = suitePhase
+            if work.sectionCount > 1 { journal.keep(work, scene: room) }
+        }
         if conducting {
             vm.synth.setEnsembleInFront(false)
             struckAt = SIMD4(repeating: -10)
@@ -1001,6 +1013,9 @@ final class StarPerformance: ObservableObject {
     private var staff: Float = 0
     private var chordTask: Task<Void, Never>?
     private var resumePhase = 0.0
+    private var recital: StarRecital?
+    var performing: Bool { recital != nil }
+    private(set) var repeatPage = false
     var conducting: Bool { work != nil }
     var scene: SuiteScene { conducting ? room : .part(sky) }
     var concertPiece: StarPiece {
@@ -1031,6 +1046,7 @@ final class StarPerformance: ObservableObject {
     private func leaveSuite() {
         guard conducting else { return }
         journal.conducting = false
+        repeatPage = false
         revisions.removeAll()
         work = nil
         writing = false
@@ -1052,6 +1068,7 @@ final class StarPerformance: ObservableObject {
         repeating = true
         blocked = false
         resumePhase = 0
+        repeatPage = false
         revisions.removeAll()
         install(suite)
         journal.conducting = true
@@ -1120,9 +1137,58 @@ final class StarPerformance: ObservableObject {
         saveSuite(rebuild: false)
     }
 
+    func turn(to index: Int) {
+        guard let work, (0..<work.sectionCount).contains(index) else { return }
+        replace(work.selecting(index), undoable: false)
+    }
+
+    func loopPage() {
+        repeatPage.toggle()
+        changed()
+    }
+
+    func compose() {
+        guard let work, work.sectionCount == 1 else { return }
+        replace(work.song())
+        if !playing { playTogether() }
+    }
+
+    func replace(_ next: StarSuite, undoable: Bool = true) {
+        guard let work, !drawing, !performing, next.isValid, next.source.track == work.source.track else { return }
+        if undoable {
+            guard next != work else { return }
+            remember(work)
+            repeatPage = false
+        }
+        chordTask?.cancel()
+        resumePhase = 0
+        writing = false
+        install(next)
+        if playing { schedule(next, phase: 0, direct: true) }
+        saveSuite(rebuild: false)
+    }
+
+    func perform() {
+        guard let work, !drawing, !performing else { return }
+        let phase = suitePhase
+        let program = StarRecital(work, aspect: aspect, resume: phase)
+        chordTask?.cancel()
+        writing = false
+        recital = program
+        let first = work.selecting(0)
+        install(first)
+        blocked = false
+        vm.synth.setEnsembleInFront(true)
+        schedule(first, phase: 0, direct: true)
+        changed()
+    }
+
     func undoSuite() {
         guard let prior = revisions.popLast() else { return }
-        let phase = suitePhase
+        let phase = prior.sectionIndex == work?.sectionIndex ? suitePhase : 0
+        if prior.sectionCount == 1 { repeatPage = false }
+        writing = false
+        resumePhase = phase
         install(prior)
         if playing { schedule(prior, phase: phase, direct: false) }
         saveSuite(rebuild: false)
@@ -1181,8 +1247,8 @@ final class StarPerformance: ObservableObject {
 
     private func schedule(_ suite: StarSuite, phase: Double, direct: Bool) {
         timeline?.cancel()
-        let events = suite.arrangement(aspect: aspect)
-        let length = suite.duration
+        var events = suite.arrangement(aspect: aspect)
+        var length = suite.duration
         let origin = CACurrentMediaTime() - phase * length
         started = origin
         if direct { expectsFirstAttack = true }
@@ -1205,9 +1271,28 @@ final class StarPerformance: ObservableObject {
                 }
                 cycle += length
                 do { try await Self.wait(until: cycle) } catch { return }
-            } while self?.repeating == true
-            self?.stop()
-            self?.resumePhase = 0
+                guard let current = self?.work else { return }
+                let touring = self?.performing == true
+                let last = current.sectionIndex == current.sectionCount - 1
+                if last && (touring || self?.repeating != true) {
+                    // Let the last chord decay before returning to the editor.
+                    if touring {
+                        do { try await Self.wait(until: cycle + 1.35) } catch { return }
+                    }
+                    self?.stop()
+                    if !touring { self?.resumePhase = 0 }
+                    return
+                }
+                if current.sectionCount > 1, self?.drawing == false, self?.writing == false,
+                   touring || self?.repeatPage == false {
+                    let next = current.selecting(last ? 0 : current.sectionIndex + 1)
+                    self?.install(next)
+                    self?.started = cycle
+                    length = next.duration
+                    events = next.arrangement(aspect: self?.aspect ?? 1)
+                    self?.changed()
+                }
+            } while !Task.isCancelled
         }
     }
 

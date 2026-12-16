@@ -431,14 +431,22 @@ static inline DuoHit evalMieSDF(float3 p, float breath) {
 
     // 4. Iconic warm honey-gold curved arched horns matching AppIcon-Light.png!
     float3 ph = float3(abs(q.x), q.y, q.z);
-    float dHorn = sdCurvedHorn(
-        ph,
-        float3(.224,.365,.171),
-        float3(.485,.596,.185),
-        float3(.548,.252,.190),
-        0.076,
-        0.044
-    );
+    // Every capsule centre lies in the Bezier control hull, and its
+    // radius is at most the root radius. Only march the eight segments
+    // if this conservative bound can beat the nearer body or ear.
+    float3 gap = max(0.,max(float3(.224,.252,.171)-ph,ph-float3(.548,.596,.19)));
+    float dHorn = min(dBody,dEarFinal);
+    float reach = max(0.,dHorn)+.07601;
+    if (dot(gap,gap)<=reach*reach) {
+        dHorn = sdCurvedHorn(
+            ph,
+            float3(.224,.365,.171),
+            float3(.485,.596,.185),
+            float3(.548,.252,.190),
+            0.076,
+            0.044
+        );
+    }
 
     DuoHit hit;
     hit.dist = dBody;
@@ -483,14 +491,22 @@ static inline DuoHit evalMouSDF(float3 p, float breath) {
 
     // 4. Signature upturned slender ivory-porcelain crescent horns
     float3 ph = float3(abs(q.x), q.y, q.z);
-    float dHorn = sdCurvedHorn(
-        ph,
-        float3(0.24, 0.41, 0.04),
-        float3(0.49, 0.50, 0.07),
-        float3(0.58, 0.77, 0.11),
-        0.056,
-        0.017
-    );
+    // Every capsule centre lies in the Bezier control hull, and its
+    // radius is at most the root radius. Only march the eight segments
+    // if this conservative bound can beat the nearer body or ear.
+    float3 gap = max(0.,max(float3(.24,.41,.04)-ph,ph-float3(.58,.77,.11)));
+    float dHorn = min(dMerged,dEarFinal);
+    float reach = max(0.,dHorn)+.05601;
+    if (dot(gap,gap)<=reach*reach) {
+        dHorn = sdCurvedHorn(
+            ph,
+            float3(0.24, 0.41, 0.04),
+            float3(0.49, 0.50, 0.07),
+            float3(0.58, 0.77, 0.11),
+            0.056,
+            0.017
+        );
+    }
 
     DuoHit hit;
     hit.dist = dMerged;
@@ -1946,3 +1962,4 @@ fragment float4 meadowSkylightFragment(
 #include "StarLoom.h"
 #include "HarmonicHouse.h"
 #include "LakePavilion.h"
+#include "ScoreFlight.h"

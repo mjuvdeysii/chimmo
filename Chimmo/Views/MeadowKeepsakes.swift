@@ -443,7 +443,10 @@ struct ResonanceCardShareSheet: View {
 extension StarImprint {
     var title: String {
         switch piece {
-        case let .suite(work, _): return work.source.title + " · " + SuiteScene.lake.name
+        case let .suite(work, _):
+            let duration = Int(work.fullDuration.rounded())
+            let time = String(format: "%d:%02d", duration / 60, duration % 60)
+            return work.source.title + " · " + (work.sectionCount > 1 ? time : SuiteScene.lake.name)
         case .atlas: return StarMovement.jade.worldName
         case .rail: return StarMovement.apricot.worldName
         case .reef: return StarMovement.iris.worldName

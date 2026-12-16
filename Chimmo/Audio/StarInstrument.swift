@@ -210,95 +210,30 @@ final class StarInstrument {
 extension StarInstrument {
     enum WaveFailure: Error { case invalid, silent }
 
-    /// Two turns of the score in one 24-bit stereo PCM file. Synthesize a single
-    /// turn including its release, then overlap the decaying room with the reprise.
-    /// Both the voices and the room are linear after each attack has been voiced.
+    /// A single four-bar theme plays twice. A longer piece plays once, in the
+    /// order of the pages, irrespective of which page is open in the studio.
     nonisolated static func wave(
         _ work: StarSuite,
         progress: @escaping @Sendable (Double) -> Void
     ) async throws -> URL {
         try Task.checkCancellation()
         guard work.isValid else { throw WaveFailure.invalid }
-        let rate = 48_000
-        let turn = Int((work.duration * Double(rate)).rounded())
-        let events = work.arrangement(aspect: 390.0 / 844).compactMap { hit -> (Int, StarNote, StarTone)? in
-            guard let note = hit.voiced(work.mix), note.strength > 0 else { return nil }
-            return (Int((note.time * Double(rate)).rounded()), note, hit.tone)
-        }
-        guard !events.isEmpty else { throw WaveFailure.silent }
-        let tail = 112_800 // 2.35 seconds at 48 kHz, including the room after the last voice.
-        let length = turn + tail
-        var samples = [SIMD2<Float>](repeating: .zero, count: length)
-        var chamber = StarRoom()
-        // Dense scores can exceed the touch instrument's 16 slots. Let every
-        // note decay fully when there is no real-time render deadline.
-        var voices = StarResonator(capacity: events.count)
-        var index = 0
-        var peak: Float = 0
-        for frame in 0..<length {
-            if frame.isMultiple(of: 2_048) {
-                try Task.checkCancellation()
-                if frame.isMultiple(of: 16_384) { progress(0.88 * Double(frame) / Double(length)) }
-            }
-            while index < events.count, events[index].0 <= frame {
-                let (_, note, tone) = events[index]
-                voices.strike(midi: note.midi, pan: note.pan, strength: note.strength, tone: tone)
-                index += 1
-            }
-            let pair = chamber.mix(voices.sample(dt: 1.0 / Double(rate)))
-            let fade = min(1, Double(length - 1 - frame) / 24_000)
-            let sample = SIMD2<Float>(pair * (fade * fade * (3 - 2 * fade)))
-            samples[frame] = sample
-            let joined = frame >= turn ? sample + samples[frame - turn] : sample
-            peak = max(peak, abs(joined.x), abs(joined.y), abs(sample.x), abs(sample.y))
-        }
-        guard peak > 0, peak.isFinite else { throw WaveFailure.silent }
-        // A single gain preserves stereo placement and intentional quiet parts.
-        let gain = min(1.8, 0.87 / peak) * 8_388_607
-        let frames = turn + length
-        let byteCount = frames * 6
-        var file = Data(capacity: 44 + byteCount)
-        func append<T: FixedWidthInteger>(_ value: T) {
-            withUnsafeBytes(of: value.littleEndian) { file.append(contentsOf: $0) }
-        }
-        file.append(contentsOf: "RIFF".utf8)
-        append(UInt32(36 + byteCount))
-        file.append(contentsOf: "WAVEfmt ".utf8)
-        append(UInt32(16))
-        append(UInt16(1)) // PCM
-        append(UInt16(2))
-        append(UInt32(rate))
-        append(UInt32(rate * 6))
-        append(UInt16(6))
-        append(UInt16(24))
-        file.append(contentsOf: "data".utf8)
-        append(UInt32(byteCount))
-        file.count = 44 + byteCount
-        try file.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) in
-            let bytes = raw.bindMemory(to: UInt8.self)
-            for frame in 0..<frames {
-                if frame.isMultiple(of: 16_384) {
-                    try Task.checkCancellation()
-                    progress(0.88 + 0.11 * Double(frame) / Double(frames))
-                }
-                var pair = frame < length ? samples[frame] : .zero
-                if frame >= turn { pair += samples[frame - turn] }
-                for channel in 0..<2 {
-                    let word = Int32((pair[channel] * gain).rounded())
-                    let offset = 44 + frame * 6 + channel * 3
-                    bytes[offset] = UInt8(truncatingIfNeeded: word)
-                    bytes[offset + 1] = UInt8(truncatingIfNeeded: word >> 8)
-                    bytes[offset + 2] = UInt8(truncatingIfNeeded: word >> 16)
-                }
-            }
-        }
-        try Task.checkCancellation()
         let directory = URL.temporaryDirectory.appending(path: "app.chimmo.wave." + UUID().uuidString, directoryHint: .isDirectory)
         let url = directory.appending(path: "Mie-Mou.wav")
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         do {
-            try file.write(to: url, options: .atomic)
-            try Task.checkCancellation()
+            // Reserve the RIFF header. The temporary file remains private until
+            // the last sample has been packed and the header has been filled in.
+            try Data(count: 44).write(to: url, options: .withoutOverwriting)
+            let file = try FileHandle(forUpdating: url)
+            do {
+                try file.seek(toOffset: 44)
+                try printScore(work, to: file, progress: progress)
+                try file.close()
+            } catch {
+                try? file.close()
+                throw error
+            }
             progress(1)
             try Task.checkCancellation()
             return url
@@ -306,6 +241,134 @@ extension StarInstrument {
             removeWave(url)
             throw error
         }
+    }
+
+    nonisolated private static func printScore(
+        _ work: StarSuite, to file: FileHandle, progress: (Double) -> Void
+    ) throws {
+        let sections = work.sections
+        let rate = 48_000.0
+        let tail = 112_800 // 2.35 seconds for the last voice and its room reflections.
+        let total = work.fullDuration
+        var elapsed = 0.0
+        var release = [SIMD2<Float>]()
+        var frames = 0
+        var peak: Float = 0
+        func append(_ samples: ArraySlice<SIMD2<Float>>) throws {
+            try Task.checkCancellation()
+            for pair in samples { peak = max(peak, abs(pair.x), abs(pair.y)) }
+            try samples.withUnsafeBytes { try file.write(contentsOf: $0) }
+            frames += samples.count
+        }
+
+        for (page, section) in sections.enumerated() {
+            try Task.checkCancellation()
+            // Round absolute instants only once. A change of tempo can leave a
+            // fractional frame at each bar line, even when tempo is integral.
+            let first = Int((elapsed * rate).rounded())
+            let end = elapsed + section.duration
+            let turn = Int((end * rate).rounded()) - first
+            let events = section.arrangement(aspect: 390.0 / 844).compactMap { hit -> (Int, StarNote, StarTone)? in
+                guard let note = hit.voiced(section.mix), note.strength > 0 else { return nil }
+                let frame = Int(((elapsed + note.time) * rate).rounded()) - first
+                return (frame, note, hit.tone)
+            }
+
+            let length = turn + tail
+            var samples = [SIMD2<Float>](repeating: .zero, count: length)
+            if !events.isEmpty {
+                var chamber = StarRoom()
+                var voices = StarResonator(capacity: events.count)
+                var index = 0
+                for frame in 0..<length {
+                    if frame.isMultiple(of: 2_048) {
+                        try Task.checkCancellation()
+                        if frame.isMultiple(of: 16_384) {
+                            let position = elapsed + section.duration * Double(frame) / Double(length)
+                            progress(0.88 * position / total)
+                        }
+                    }
+                    while index < events.count, events[index].0 <= frame {
+                        let (_, note, tone) = events[index]
+                        voices.strike(midi: note.midi, pan: note.pan, strength: note.strength, tone: tone)
+                        index += 1
+                    }
+                    let pair = chamber.mix(voices.sample(dt: 1 / rate))
+                    let fade = min(1, Double(length - 1 - frame) / 24_000)
+                    samples[frame] = SIMD2<Float>(pair * (fade * fade * (3 - 2 * fade)))
+                }
+            }
+            // The room is linear. Carry the previous decay across the next
+            // downbeat, even if the next page consists entirely of rests.
+            if sections.count == 1 {
+                try append(samples.prefix(turn))
+                release = Array(samples.suffix(tail))
+            }
+            for i in release.indices { samples[i] += release[i] }
+            let last = page == sections.count - 1
+            try append(samples.prefix(last ? length : turn))
+            if !last { release = Array(samples.suffix(tail)) }
+            elapsed = end
+        }
+
+        guard peak > 0, peak.isFinite else { throw WaveFailure.silent }
+        // The same gain applies to both channels and every page, including
+        // overlaps. A quiet passage stays quiet next to a louder one.
+        let gain = min(1.8, 0.87 / peak) * 8_388_607
+        try packStereo(file, frames: frames, gain: gain, progress: progress)
+    }
+
+    /// Compact stereo Float frames to signed 24-bit PCM in place. Each completed
+    /// block ends before the next unread block, keeping storage to one file and
+    /// working memory independent of the number of pages in the score.
+    nonisolated private static func packStereo(
+        _ file: FileHandle, frames: Int, gain: Float, progress: (Double) -> Void
+    ) throws {
+        let block = 32_768
+        var packed = Data(count: block * 6)
+        for first in stride(from: 0, to: frames, by: block) {
+            try Task.checkCancellation()
+            progress(0.88 + 0.11 * Double(first) / Double(frames))
+            let count = min(block, frames - first)
+            try file.seek(toOffset: UInt64(44 + first * 8))
+            guard let raw = try file.read(upToCount: count * 8), raw.count == count * 8 else {
+                throw WaveFailure.invalid
+            }
+            raw.withUnsafeBytes { input in
+                packed.withUnsafeMutableBytes { (output: UnsafeMutableRawBufferPointer) in
+                    for i in 0..<(count * 2) {
+                        let sample = input.loadUnaligned(fromByteOffset: i * 4, as: Float.self)
+                        let word = Int32((sample * gain).rounded())
+                        output[i * 3] = UInt8(truncatingIfNeeded: word)
+                        output[i * 3 + 1] = UInt8(truncatingIfNeeded: word >> 8)
+                        output[i * 3 + 2] = UInt8(truncatingIfNeeded: word >> 16)
+                    }
+                }
+            }
+            try file.seek(toOffset: UInt64(44 + first * 6))
+            try file.write(contentsOf: packed.prefix(count * 6))
+        }
+        try Task.checkCancellation()
+        let byteCount = frames * 6
+        try file.truncate(atOffset: UInt64(44 + byteCount))
+        var header = Data(capacity: 44)
+        func append<T: FixedWidthInteger>(_ value: T) {
+            withUnsafeBytes(of: value.littleEndian) { header.append(contentsOf: $0) }
+        }
+        header.append(contentsOf: "RIFF".utf8)
+        append(UInt32(36 + byteCount))
+        header.append(contentsOf: "WAVEfmt ".utf8)
+        append(UInt32(16))
+        append(UInt16(1)) // PCM
+        append(UInt16(2))
+        append(UInt32(48_000))
+        append(UInt32(48_000 * 6))
+        append(UInt16(6))
+        append(UInt16(24))
+        header.append(contentsOf: "data".utf8)
+        append(UInt32(byteCount))
+        try file.seek(toOffset: 0)
+        try file.write(contentsOf: header)
     }
 
     nonisolated static func removeWave(_ url: URL) {

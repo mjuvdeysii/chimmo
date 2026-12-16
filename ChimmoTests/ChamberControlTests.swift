@@ -256,4 +256,59 @@ final class ChamberControlTests: XCTestCase {
             XCTAssertFalse(vm.isAnyAudioPlaying)
         }
     }
+
+    func testFieldSoloAndLayerChangesNeverRestartAPlayingTrack() throws {
+        try withMixer { vm, _ in
+            vm.toggleField(.birds)
+            XCTAssertTrue(vm.isResonancePlaying)
+            XCTAssertEqual(vm.musicLevel, 0)
+            XCTAssertEqual(vm.effectiveWaveLevel, 0)
+            XCTAssertEqual(vm.noiseLevel, 0)
+            vm.toggleField(.bells)
+            vm.setField(.birds, level: 0.36)
+            vm.toggleWashKind(.streamWater)
+            XCTAssertEqual(vm.fieldMix.active, [.birds, .bells])
+            vm.rememberField()
+            let saved = try XCTUnwrap(vm.fieldBookmark)
+            vm.clearField()
+            XCTAssertFalse(vm.isAnyAudioPlaying)
+            vm.playField(saved)
+            XCTAssertEqual(vm.fieldMix[.birds], 0.36)
+            XCTAssertTrue(vm.isWeatherWashActivelyPlaying(.streamWater))
+            vm.toggleWashKind(.streamWater)
+            XCTAssertTrue(vm.isResonancePlaying)
+            vm.setMusicLevel(0.43)
+            vm.seekCurrentTrack(to: 2.15)
+            vm.playField(FieldRecipe.pond.scene)
+            XCTAssertEqual(vm.musicLevel, 0.43)
+            XCTAssertEqual(vm.playbackClock.elapsedSeconds, 2.15, accuracy: 0.001)
+            XCTAssertEqual(vm.noiseLevel, 0)
+            vm.clearField()
+            XCTAssertTrue(vm.isMusicLayerActive)
+            XCTAssertEqual(vm.playbackClock.elapsedSeconds, 2.15, accuracy: 0.001)
+            vm.toggleField(.fire, solo: true)
+            XCTAssertFalse(vm.isMusicLayerActive)
+            XCTAssertEqual(vm.fieldMix.active, [.fire])
+            vm.toggleField(.fire)
+            XCTAssertFalse(vm.isAnyAudioPlaying)
+        }
+    }
+
+    func testWeatherFromIdleIsUnaccompaniedAndCanSoloOverAFieldMix() throws {
+        try withMixer { vm, _ in
+            vm.toggleWashKind(.mistWhite)
+            XCTAssertEqual(vm.musicLevel, 0)
+            XCTAssertEqual(vm.effectiveWaveLevel, 0)
+            XCTAssertTrue(vm.isWeatherWashActivelyPlaying(.mistWhite))
+            vm.toggleField(.birds)
+            vm.soloWeather(.rainBrown)
+            XCTAssertFalse(vm.fieldMix.audible)
+            XCTAssertTrue(vm.isWeatherWashActivelyPlaying(.rainBrown))
+            vm.clearField()
+            XCTAssertFalse(vm.isAnyAudioPlaying)
+            vm.togglePrimaryPlayback()
+            XCTAssertTrue(vm.isMusicLayerActive)
+            XCTAssertEqual(vm.noiseLevel, 0)
+        }
+    }
 }

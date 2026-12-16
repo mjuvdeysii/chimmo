@@ -82,7 +82,7 @@ struct StarLoomView: View {
     @State private var ambientTouch = 0
     @State private var hiding = false
     private var desk: Bool { vm.isTidestoneFullScreenPresented }
-    private var hidden: Bool { desk ? hiding : session.unframed }
+    private var hidden: Bool { desk ? hiding : (session.unframed || session.performing) }
     private var palette: ChimmoPalette { ChimmoPalette(isNight: night) }
     private var obscured: Bool { album || vm.isHumSheetPresented || vm.isNightLampPresented || vm.isCardSharePresented }
     private var activeFeature: Bool { feature != nil || session.weatherVisible }
@@ -166,12 +166,16 @@ struct StarLoomView: View {
             }
             .accessibilityHidden(help || hidden)
             if help { instructions.transition(.opacity) }
+            if session.performing {
+                RecitalCurtain(stop: session.stop)
+            }
         }
         .animation(still ? nil : .easeInOut(duration: 0.24), value: help)
         .animation(still ? nil : .easeInOut(duration: 0.26), value: activeFeature)
         .statusBarHidden(hidden)
         .accessibilityAction(.escape) {
             if desk { vm.isTidestoneFullScreenPresented = false }
+            else if session.performing { session.stop() }
             else if help { help = false }
             else if activeFeature { closeFeature() }
             else if session.unframed { session.toggleFrame() }
@@ -331,8 +335,8 @@ struct StarLoomView: View {
                         session.trace(value.location, in: geo.size)
                     }
                     .onEnded { _ in session.finishStroke() })
-                .allowsHitTesting(!desk && !activeFeature)
-                .accessibilityHidden(help || desk || activeFeature)
+                .allowsHitTesting(!desk && !activeFeature && !session.performing)
+                .accessibilityHidden(help || desk || activeFeature || session.performing)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(displayTitle)
                 .accessibilityValue(accessibleTarget)
@@ -371,6 +375,7 @@ struct StarLoomView: View {
     }
 
     private var displayTitle: String {
+        if session.weatherVisible { return String(localized: "field_palette", defaultValue: "声景") }
         if session.conducting { return session.scene.name }
         if session.meadow { return overture }
         return session.sketching ? session.sky.title : session.sky.worldName
@@ -401,7 +406,7 @@ struct StarLoomView: View {
                             .accessibilityLabel(String(localized: "stage_close", defaultValue: "关闭"))
                     }
                     if session.conducting {
-                        Text(String(localized: "suite_explain", defaultValue: "五处风景共用四小节。点下方的声部，换一处继续写。速度跟着整首曲子走，左下角可逐步撤销。"))
+                        Text(String(localized: "suite_explain", defaultValue: "每段四小节，五景共用一份乐谱。点「谱成一曲」展开五段，点谱线跳段。旁边的菜单可以续写、移段或单段循环。点最右边的演出键，听完整一曲。"))
                         ForEach(SuiteScene.allCases, id: \.rawValue) { scene in
                             Label(scene.tip, systemImage: scene.symbol)
                         }
@@ -453,6 +458,15 @@ struct StarLoomView: View {
                     }
                 }
             } else {
+                Button { open(.music) } label: {
+                    Label(String(localized: "tab_library", defaultValue: "曲库"), systemImage: "music.note.list")
+                }
+                Button { open(.time) } label: {
+                    Label(String(localized: "player_timer_sheet_title", defaultValue: "定时与专注天光"), systemImage: "clock")
+                }
+                Button { session.toggleWeather() } label: {
+                    Label(String(localized: "sky_weather", defaultValue: "天气与调音"), systemImage: "cloud.sun")
+                }
                 Button(action: shareSound) {
                     Label(String(localized: "suite_audio", defaultValue: "导出合奏音频 · WAV"), systemImage: "waveform")
                 }
@@ -546,15 +560,18 @@ struct StarLoomView: View {
         } label: {
             HStack(spacing: 8) {
                 TidestoneBrandCrestView(isNight: true, size: 24)
-                Text(String(localized: "ts_brand_short", defaultValue: "咩哞"))
-                    .font(.system(size: 21, weight: .medium, design: .serif))
-                    .tracking(1.6)
+                if !session.conducting {
+                    Text(String(localized: "ts_brand_short", defaultValue: "咩哞"))
+                        .font(.system(size: 21, weight: .medium, design: .serif))
+                        .tracking(1.6)
+                }
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .bold))
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
+        .accessibilityLabel(String(localized: "ts_brand_short", defaultValue: "咩哞"))
         .disabled(!live)
     }
 
@@ -604,6 +621,11 @@ struct StarLoomView: View {
         }
     }
 
+    private var weatherSymbol: String {
+        if vm.isResonancePlaying, let voice = vm.fieldMix.active.first { return voice.icon }
+        return vm.isWeatherWashActivelyPlaying(vm.washKind) ? vm.washKind.iconName : "cloud.sun"
+    }
+
     private var header: some View {
         HStack(spacing: 0) {
             if activeFeature {
@@ -618,43 +640,47 @@ struct StarLoomView: View {
                 }
                 indexMenu
             }
-            Spacer(minLength: 0)
-            if activeFeature {
-                SkyButton(vm.isAnyAudioPlaying ? "pause.fill" : "play.fill",
-                          vm.isAnyAudioPlaying ? String(localized: "loom_pause_music", defaultValue: "暂停背景播放")
-                          : String(localized: "action_play_sound", defaultValue: "开始播放"), action: vm.togglePrimaryPlayback)
-            } else if session.meadow && session.pinned == nil {
-                SkyButton(vm.isCurrentTrackFavorite ? "heart.fill" : "heart",
-                          String(localized: "wind_favorite", defaultValue: "收藏或取消收藏当前乐曲"),
-                          action: vm.toggleCurrentTrackFavorite)
-            }
-            if !activeFeature && (!session.meadow || session.pinned != nil) {
-                SkyButton("music.note.list", String(localized: "tab_library", defaultValue: "曲库")) { open(.music) }
-            }
-            if feature != .time {
-                Button { open(.time) } label: {
-                    if let badge = vm.activeTimerBadgeText {
-                        Text(badge).font(.system(size: 12, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(accent).frame(minWidth: 44, minHeight: 44)
-                    } else { Image(systemName: "clock").frame(width: 44, height: 44) }
+            if let work = session.work, !activeFeature {
+                SuiteRibbon(session: session, work: work)
+            } else {
+                Spacer(minLength: 0)
+                if activeFeature {
+                    SkyButton(vm.isAnyAudioPlaying ? "pause.fill" : "play.fill",
+                              vm.isAnyAudioPlaying ? String(localized: "loom_pause_music", defaultValue: "暂停背景播放")
+                              : String(localized: "action_play_sound", defaultValue: "开始播放"), action: vm.togglePrimaryPlayback)
+                } else if session.meadow && session.pinned == nil {
+                    SkyButton(vm.isCurrentTrackFavorite ? "heart.fill" : "heart",
+                              String(localized: "wind_favorite", defaultValue: "收藏或取消收藏当前乐曲"),
+                              action: vm.toggleCurrentTrackFavorite)
                 }
-                .accessibilityLabel(String(localized: "player_timer_sheet_title", defaultValue: "定时与专注天光"))
-            }
-            if !session.weatherVisible {
-                SkyButton(vm.isWeatherWashActivelyPlaying(vm.washKind) ? vm.washKind.iconName : "cloud.sun",
-                          String(localized: "sky_weather", defaultValue: "天气与调音")) {
-                    closeFeature()
-                    session.toggleWeather()
+                if !activeFeature && (!session.meadow || session.pinned != nil) {
+                    SkyButton("music.note.list", String(localized: "tab_library", defaultValue: "曲库")) { open(.music) }
                 }
-            }
-            if !session.conducting && !activeFeature {
-                Button {
-                    failed = false
-                    session.conduct()
-                } label: {
-                    Text(SuiteScene.lake.role).font(.system(size: 15, weight: .semibold, design: .serif))
-                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).foregroundStyle(accent)
-                }.accessibilityLabel(SuiteScene.lake.name)
+                if feature != .time {
+                    Button { open(.time) } label: {
+                        if let badge = vm.activeTimerBadgeText {
+                            Text(badge).font(.system(size: 12, weight: .semibold).monospacedDigit())
+                                .foregroundStyle(accent).frame(minWidth: 44, minHeight: 44)
+                        } else { Image(systemName: "clock").frame(width: 44, height: 44) }
+                    }
+                    .accessibilityLabel(String(localized: "player_timer_sheet_title", defaultValue: "定时与专注天光"))
+                }
+                if !session.weatherVisible {
+                    SkyButton(weatherSymbol,
+                              String(localized: "sky_weather", defaultValue: "天气与调音")) {
+                        closeFeature()
+                        session.toggleWeather()
+                    }
+                }
+                if !session.conducting && !activeFeature {
+                    Button {
+                        failed = false
+                        session.conduct()
+                    } label: {
+                        Text(SuiteScene.lake.role).font(.system(size: 15, weight: .semibold, design: .serif))
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).foregroundStyle(accent)
+                    }.accessibilityLabel(SuiteScene.lake.name)
+                }
             }
         }
         .disabled(!live)
@@ -682,7 +708,7 @@ struct StarLoomView: View {
         if session.pinned != nil {
             return String(localized: "pass_choose", defaultValue: "横滑选音，轻点草里的星盘、火车或水母")
         }
-        return String(localized: "suite_invite", defaultValue: "从咩划到哞，弹几颗音，再点右上角合奏")
+        return String(localized: "suite_invite", defaultValue: "点风车叠加自然声，或点合奏把旋律谱成一曲")
     }
 
     @ViewBuilder private func meadowDeck(wide: Bool, compact: Bool) -> some View {

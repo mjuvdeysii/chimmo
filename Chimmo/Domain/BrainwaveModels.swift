@@ -101,7 +101,7 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
         }
     }
 
-    /// Ambient-first default 3-track mix (white noise, gentle wave, warm music) tailored for relaxed listening.
+    /// Ambient-first default 3-track mix (nature sounds, gentle wave, warm music) tailored for relaxed listening.
     public var defaultTrioBalance: (noise: Double, wave: Double, music: Double) {
         switch self {
         case .delta: return (noise: 0.72, wave: 0.32, music: 0.40)
@@ -129,7 +129,7 @@ public enum BrainwaveBand: String, CaseIterable, Identifiable, Codable, Sendable
         case .alpha:
             return String(localized: "band_desc_alpha", defaultValue: "松弛平顺的白昼节律，在保持头脑清爽的同时慢慢卸下紧绷感。")
         case .gamma:
-            return String(localized: "band_desc_gamma", defaultValue: "40 拍/秒轻晰微振，藏在柔润纯白噪底层里，温和陪伴专注思考。")
+            return String(localized: "band_desc_gamma", defaultValue: "鲸歌一呼一应，底下是每秒 40 次的轻微脉动。")
         }
     }
 
@@ -214,7 +214,7 @@ public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Senda
         case .breezePink: return String(localized: "wash_breeze_pink", defaultValue: "山风")
         case .distantThunder: return String(localized: "wash_distant_thunder", defaultValue: "远雷")
         case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "海浪")
-        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "白噪")
+        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "鲸歌")
         }
     }
 
@@ -225,7 +225,7 @@ public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Senda
         case .breezePink: return "wind"
         case .distantThunder: return "cloud.bolt.rain.fill"
         case .kilnOvertone: return "water.waves"
-        case .mistWhite: return "cloud.fog.fill"
+        case .mistWhite: return "waveform.path"
         }
     }
 
@@ -264,12 +264,12 @@ public enum AcousticWashKind: String, CaseIterable, Identifiable, Codable, Senda
 
     public var companionNote: String {
         switch self {
-        case .rainBrown: return String(localized: "wash_note_rain", defaultValue: "细密舒缓的屋檐雨声叠加微雨滴落，温和遮蔽窗外杂音。")
-        case .streamWater: return String(localized: "wash_note_stream", defaultValue: "清澈山涧流水配合轻巧水泡叮咚，流动中慢慢平静下来。")
-        case .breezePink: return String(localized: "wash_note_breeze", defaultValue: "缓缓起伏的林间风声，松软透气，像窗边吹来的微风。")
-        case .distantThunder: return String(localized: "wash_note_thunder", defaultValue: "安静夜雨配天边缓缓滚过的远雷，沉稳安逸不惊扰。")
-        case .kilnOvertone: return String(localized: "wash_note_kiln", defaultValue: "远海微风与柔和浪涌轻缓起伏，像在海岸远坡静听呼吸。")
-        case .mistWhite: return String(localized: "wash_note_mist", defaultValue: "柔滑不刺耳的纯白噪音幕布，轻轻隔离周围对话与环境音。")
+        case .rainBrown: return String(localized: "wash_note_rain", defaultValue: "细雨密密落下，近处偶尔有一两滴，听得格外分明。")
+        case .streamWater: return String(localized: "wash_note_stream", defaultValue: "溪水绕过石头，一串细小的水泡在耳边冒出来。")
+        case .breezePink: return String(localized: "wash_note_breeze", defaultValue: "风顺着山坡漫过树梢，沙沙声近了，又慢慢远去。")
+        case .distantThunder: return String(localized: "wash_note_thunder", defaultValue: "雨还在下，低低的雷声沿着天边滚过去，渐渐散开。")
+        case .kilnOvertone: return String(localized: "wash_note_kiln", defaultValue: "一层浪涌上岸，水声细细退去。下一层浪已在远处隆起。")
+        case .mistWhite: return String(localized: "wash_note_mist", defaultValue: "一声低吟从深水里升起。隔了一会儿，远处传来更轻、更高的回应。")
         }
     }
 }
@@ -320,8 +320,8 @@ public struct ResonancePreset: Identifiable, Equatable, Codable, Sendable {
         ),
         ResonancePreset(
             id: "gamma_clear_desk",
-            titleKey: "preset_gamma_clear_desk_title", defaultTitle: "木桌清澈 · 40 Hz",
-            subtitleKey: "preset_gamma_clear_desk_sub", defaultSubtitle: "早晨阅读与创作前的明晰高频专注锚",
+            titleKey: "preset_gamma_clear_desk_title", defaultTitle: "鲸声晨读 · 40 Hz",
+            subtitleKey: "preset_gamma_clear_desk_sub", defaultSubtitle: "一声长吟，一声轻答，陪你翻开清晨的书",
             band: .gamma, beatHz: 40.0, carrierHz: 174.0, washKind: .mistWhite, hourWindow: .morning, durationHintMinutes: 25
         ),
         ResonancePreset(

@@ -349,7 +349,7 @@ public enum ResonanceCardExporter {
                         Int64(max(1, spec.completedCycles))
                     )
                 case .whiteNoise:
-                    return String(localized: "ts_postcard_meta_wn", defaultValue: "山坡常伴 · 纯离线自然白噪音")
+                    return String(localized: "ts_postcard_meta_wn", defaultValue: "山坡常伴 · 离线自然声景")
                 }
             }()
 
@@ -516,7 +516,7 @@ public enum ResonanceCardExporter {
             )
 
             let specLine = spec.pureAmbientWashOnly
-                ? String(localized: "card_pure_wash_carrier_free", defaultValue: "纯自然雨风声")
+                ? String(localized: "card_pure_wash_carrier_free", defaultValue: "纯自然声")
                 : "\(spec.band.shortActionLabel) · \(spec.washKind.title)"
             drawText(
                 specLine,

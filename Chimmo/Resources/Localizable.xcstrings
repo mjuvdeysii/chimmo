@@ -1129,13 +1129,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Light 40-beat clarity tucked softly beneath velvet white noise for steady focus."
+            "value": "A gentle 40 Hz pulse runs beneath the call and response of two whales."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "40 拍/秒轻晰微振，藏在柔润纯白噪底层里，温和陪伴专注思考。"
+            "value": "鲸歌一呼一应，底下是每秒 40 次的轻微脉动。"
           }
         }
       }
@@ -2064,13 +2064,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natural ambient sound"
+            "value": "Nature Sounds Only"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纯自然雨风声"
+            "value": "纯自然声"
           }
         }
       }
@@ -5175,13 +5175,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natural Sound Only (Mute Music)"
+            "value": "Nature Sounds Only (Mute Music)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "仅听自然白噪音（关闭琴音）"
+            "value": "只听自然声（关闭音乐）"
           }
         }
       }
@@ -5498,13 +5498,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pure Nature Soundscape"
+            "value": "Nature Sounds Only"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纯自然白噪音"
+            "value": "纯自然声"
           }
         }
       }
@@ -5889,13 +5889,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crisp morning focus underneath velvet white noise"
+            "value": "Two whales trade calls as you turn the morning’s first page"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "早晨阅读与创作前的明晰高频专注锚"
+            "value": "一声长吟，一声轻答，陪你翻开清晨的书"
           }
         }
       }
@@ -5906,13 +5906,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear Desk"
+            "value": "Whale Song · 40 Hz"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "书桌清澈"
+            "value": "鲸声晨读 · 40 Hz"
           }
         }
       }
@@ -6994,13 +6994,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pairs effortlessly with gentle rain: a steady raindrop pedal anchors tender lyricism, a solemn middle hush, and a clear sky return."
+            "value": "Try it with Rain. The repeated dominant taps like drops on the eaves. After the dark middle passage, the sky clears again."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "与细雨白噪音绝配的经典：温润的属音雨滴轻轻敲打窗檐，穿越深沉中段后重现澄澈晴光。"
+            "value": "试着配上细雨，听那颗反复响起的属音，像雨滴敲着窗檐。穿过低沉的中段，天色又亮了。"
           }
         }
       }
@@ -9527,13 +9527,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "White noise level"
+            "value": "Nature sounds volume"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "白噪音音量"
+            "value": "自然声音量"
           }
         }
       }
@@ -9558,16 +9558,16 @@
     "trio_noise_toggle_vo": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开关自然底噪轨"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toggle natural soundscape track"
+            "value": "Toggle nature sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开关自然声"
           }
         }
       }
@@ -9697,13 +9697,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Portrait & landscape always-on meadow skylight window with one-tap white noise and Pomodoro switching"
+            "value": "Keep the meadow in view in either orientation. Tap to switch between nature sounds and Pomodoro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "横竖屏自适应常亮山坡天光视窗，轻点随时切白噪音与番茄节律"
+            "value": "横竖屏都能常亮，轻点切换自然声与番茄节律"
           }
         }
       }
@@ -9782,13 +9782,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start White Noise"
+            "value": "Play Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "开启白噪音"
+            "value": "开启自然声"
           }
         }
       }
@@ -9813,16 +9813,16 @@
     "ts_color_strip_vo": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "白噪音天光色温条，随所选自然天象柔和流转，无倒计时压迫"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "White-noise skylight color strip, flowing gently with the active weather without countdown pressure"
+            "value": "The skylight strip changes with your soundscape. No countdown."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "天光色带随所选声景变化，不设倒计时"
           }
         }
       }
@@ -9884,13 +9884,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "White Noise"
+            "value": "Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "白噪音"
+            "value": "自然声"
           }
         }
       }
@@ -9918,13 +9918,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou White Noise"
+            "value": "Mie & Mou Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞白噪音"
+            "value": "咩哞自然声"
           }
         }
       }
@@ -10359,13 +10359,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Long-press your iPhone Home Screen, tap \"+\", and search \"Mie & Mou\" to add Small, Medium, or Large widgets. Start focus, toggle Pomodoro, or cycle rain and stream white noise directly from Home Screen or StandBy."
+            "value": "Touch and hold the Home Screen, choose Add Widget and search for “Mie & Mou”. Pick a size to start focus, switch to Pomodoro or cycle through rain, stream, wind, thunder, waves and whale song."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "长按 iPhone 桌面点左上角「+」搜索「咩哞」，添加小号、中号或大号桌面组件。无需打开应用，直接在桌面点按即可开启专注、切换番茄或换细雨/溪流白噪音。"
+            "value": "长按主屏幕，选择添加小组件，搜索「咩哞」。选好尺寸后，就能在主屏幕开启专注、切换番茄节律，或在细雨、溪流、山风、远雷、海浪和鲸歌之间切换。"
           }
         }
       }
@@ -10495,13 +10495,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No countdown. Let hillside wind, natural sound, and Mie & Mou keep you quiet company."
+            "value": "No countdown. Choose a sound from nature and listen with Mie & Mou."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不设倒计时。让山坡风声与咩哞安静陪在手边。"
+            "value": "不设倒计时。选一段喜欢的自然声，和咩哞一起听。"
           }
         }
       }
@@ -10614,13 +10614,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "White Noise"
+            "value": "Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "白噪音"
+            "value": "自然声"
           }
         }
       }
@@ -10631,13 +10631,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noise"
+            "value": "Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "白噪"
+            "value": "声景"
           }
         }
       }
@@ -10699,13 +10699,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose your pace: sense time quietly through hillside skylight and drifting clouds, or listen to offline white noise and chamber piano."
+            "value": "Watch clouds drift across the hillside and listen to nature sounds and chamber music, all offline."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点选当下场景：用山坡天光与流云感知时间，或开启纯离线白噪音与室内乐。"
+            "value": "看流云掠过山坡，听自然声与室内乐。所有声音都在本机播放。"
           }
         }
       }
@@ -11056,13 +11056,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meadow Companion · 100% Offline White Noise"
+            "value": "Meadow Companion · Offline Soundscape"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "山坡常伴 · 纯离线自然白噪音"
+            "value": "山坡常伴 · 离线自然声景"
           }
         }
       }
@@ -11583,13 +11583,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "White Noise Ready"
+            "value": "Nature Sounds Ready"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "白噪音待命"
+            "value": "自然声待播"
           }
         }
       }
@@ -11762,17 +11762,18 @@
       }
     },
     "ts_vo_action_next_wash": {
+      "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Next Natural White Noise"
+            "value": "Next nature sound"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "切换下一自然白噪音"
+            "value": "切换到下一种自然声"
           }
         }
       }
@@ -11831,13 +11832,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sense a span of time from hillside skylight and drifting clouds. Start focus, Pomodoro cycles, or offline white noise right from Home Screen or StandBy."
+            "value": "Watch clouds drift over the meadow. Start focus, switch to Pomodoro or play offline nature sounds from the Home Screen or StandBy."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "天光与流云读出一段时间。直接在桌面或待机屏开启专注时光、番茄节律或切换离线自然白噪音。"
+            "value": "看流云掠过山坡，在主屏幕或待机显示中开启专注、切换番茄节律，或听一段离线自然声。"
           }
         }
       }
@@ -11848,13 +11849,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mie & Mou · Meadow & White Noise"
+            "value": "Mie & Mou · Meadow & Nature Sounds"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "咩哞 · 草甸天光与白噪音"
+            "value": "咩哞 · 草甸天光与自然声"
           }
         }
       }
@@ -12086,13 +12087,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "White"
+            "value": "Whale Song"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "白噪"
+            "value": "鲸歌"
           }
         }
       }
@@ -12117,16 +12118,16 @@
     "wash_mood_mist": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "云雾漫坡"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valley Mist"
+            "value": "Whales in the Mist"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鲸鸣雾海"
           }
         }
       }
@@ -12202,16 +12203,16 @@
     "wash_mute_btn": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "关闭环境噪（纯听声波）"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mute Noise (Pure Wave)"
+            "value": "Mute Nature Sounds (Wave Only)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭自然声（只听声波）"
           }
         }
       }
@@ -12239,13 +12240,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slowly swaying woodland gusts across the treetops, airy and effortless by an open window."
+            "value": "Wind sweeps up the hillside. The rustle of treetops draws near and slowly recedes."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "缓缓起伏的林间风声，松软透气，像窗边吹来的微风。"
+            "value": "风顺着山坡漫过树梢，沙沙声近了，又慢慢远去。"
           }
         }
       }
@@ -12256,13 +12257,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle distant coastal swells and sea breeze breathing softly across an open hillside."
+            "value": "A wave rolls ashore and slips back with a soft hiss. Another swell rises offshore."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "远海微风与柔和浪涌轻缓起伏，像在海岸远坡静听呼吸。"
+            "value": "一层浪涌上岸，水声细细退去。下一层浪已在远处隆起。"
           }
         }
       }
@@ -12273,13 +12274,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Velvet-smoothed pure white noise curtain that gently masks chatter and room distractions."
+            "value": "A low call rises from deep water. After a pause, a softer, higher voice answers in the distance."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "柔滑不刺耳的纯白噪音幕布，轻轻隔离周围对话与环境音。"
+            "value": "一声低吟从深水里升起。隔了一会儿，远处传来更轻、更高的回应。"
           }
         }
       }
@@ -12290,13 +12291,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gentle steady eaves rain layered with delicate raindrop pings to soften outside noise."
+            "value": "Fine rain falls steadily. Every so often, a drop lands close enough to hear on its own."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "细密舒缓的屋檐雨声叠加微雨滴落，温和遮蔽窗外杂音。"
+            "value": "细雨密密落下，近处偶尔有一两滴，听得格外分明。"
           }
         }
       }
@@ -12304,16 +12305,16 @@
     "wash_note_stream": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "清澈山涧流水配合轻巧水泡叮咚，流动中慢慢平静下来。"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clear mountain creek flow with delicate bubbling water droplets that gently calm busy thoughts."
+            "value": "A brook slips around the stones. Tiny bubbles rise and pop close by."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溪水绕过石头，一串细小的水泡在耳边冒出来。"
           }
         }
       }
@@ -12321,16 +12322,16 @@
     "wash_note_thunder": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "安静夜雨配天边缓缓滚过的远雷，沉稳安逸不惊扰。"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quiet night rain paired with soft rolling thunder far across the horizon, cozy and non-startling."
+            "value": "Rain keeps falling as low thunder rolls along the horizon and fades."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雨还在下，低低的雷声沿着天边滚过去，渐渐散开。"
           }
         }
       }
@@ -12341,13 +12342,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Natural Only"
+            "value": "Nature Only"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "纯雨风"
+            "value": "纯自然声"
           }
         }
       }
@@ -12375,13 +12376,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play rain or wind alone without rhythmic waves."
+            "value": "Play the selected nature sound without a rhythmic pulse."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只保留雨声或风声，不叠加声波节奏。"
+            "value": "只听选中的自然声，不叠加声波节奏。"
           }
         }
       }
@@ -12474,16 +12475,16 @@
     "weather_toggle_off_hint": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点关闭此白噪音天象"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to turn off this weather soundscape"
+            "value": "Tap to turn off this nature sound"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点关闭这段自然声"
           }
         }
       }
@@ -12491,16 +12492,16 @@
     "weather_toggle_on_hint": {
       "extractionState": "manual",
       "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "轻点开启此白噪音天象并变换天光画境"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap to turn on this weather soundscape and shift the skylight scene"
+            "value": "Tap to play this nature sound and change the skylight"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点播放这段自然声，天光随之变化"
           }
         }
       }
@@ -15435,13 +15436,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Five places share four bars. Tap an instrument below to keep writing elsewhere. Tempo applies to the entire piece. Undo steps back one edit at a time."
+            "value": "Five landscapes share each four-bar section. Tap Compose for five sections, then tap the score to jump. Its menu lets you extend, move or loop a section. The rightmost button performs the whole piece."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "五处风景共用四小节。点下方的声部，换一处继续写。速度跟着整首曲子走，左下角可逐步撤销。"
+            "value": "每段四小节，五景共用一份乐谱。点「谱成一曲」展开五段，点谱线跳段。旁边的菜单可以续写、移段或单段循环。点最右边的演出键，听完整一曲。"
           }
         }
       }
@@ -15588,13 +15589,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Swipe from Mie to Mou, play a few notes, then tap Mix."
+            "value": "Tap the mill to layer nature sounds or Mix to compose."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从咩划到哞，弹几颗音，再点右上角合奏"
+            "value": "点风车叠加自然声，或点合奏把旋律谱成一曲"
           }
         }
       }
@@ -15629,6 +15630,754 @@
           "stringUnit": {
             "state": "translated",
             "value": "下一页"
+          }
+        }
+      }
+    },
+    "form_answer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应答"
+          }
+        }
+      }
+    },
+    "form_canon": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "追逐"
+          }
+        }
+      }
+    },
+    "form_night": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nocturne"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夜曲"
+          }
+        }
+      }
+    },
+    "form_reprise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "归来"
+          }
+        }
+      }
+    },
+    "form_theme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主题"
+          }
+        }
+      }
+    },
+    "form_edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrange sections"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编排乐段"
+          }
+        }
+      }
+    },
+    "form_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop the whole piece"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整曲循环"
+          }
+        }
+      }
+    },
+    "form_loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop just this section"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只循环这一段"
+          }
+        }
+      }
+    },
+    "form_reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Append a reversed answer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接上倒奏的旋律"
+          }
+        }
+      }
+    },
+    "form_continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Append the next phrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "续写原曲的下一句"
+          }
+        }
+      }
+    },
+    "form_copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy this section to the end"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制这段到曲尾"
+          }
+        }
+      }
+    },
+    "form_voice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voicing for this section"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一段的织体"
+          }
+        }
+      }
+    },
+    "form_left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move one place earlier"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前移一段"
+          }
+        }
+      }
+    },
+    "form_right": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move one place later"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后移一段"
+          }
+        }
+      }
+    },
+    "form_remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove this section"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除这一段"
+          }
+        }
+      }
+    },
+    "form_expand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compose"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "谱成一曲"
+          }
+        }
+      }
+    },
+    "form_perform": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perform the whole piece in full screen"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全屏演奏整首作品"
+          }
+        }
+      }
+    },
+    "form_exit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to return to the score"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻触画面，回到乐谱"
+          }
+        }
+      }
+    },
+    "field_birds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dawn birds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "晨鸟"
+          }
+        }
+      }
+    },
+    "field_insects": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crickets"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "草虫"
+          }
+        }
+      }
+    },
+    "field_frogs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frogs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蛙塘"
+          }
+        }
+      }
+    },
+    "field_fire": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firewood"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柴火"
+          }
+        }
+      }
+    },
+    "field_bells": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chimes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "风铃"
+          }
+        }
+      }
+    },
+    "field_drops": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cave drops"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "洞滴"
+          }
+        }
+      }
+    },
+    "field_spring": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dawn by the brook"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "溪谷破晓"
+          }
+        }
+      }
+    },
+    "field_pond": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summer pond"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "夏夜荷塘"
+          }
+        }
+      }
+    },
+    "field_loggia": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rain on the eaves"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檐下听雨"
+          }
+        }
+      }
+    },
+    "field_embers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forest campfire"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "林间守火"
+          }
+        }
+      }
+    },
+    "field_recall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play my soundscape"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听我的声景"
+          }
+        }
+      }
+    },
+    "field_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save this mix as my soundscape"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把当前组合存为我的声景"
+          }
+        }
+      }
+    },
+    "field_clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off all nature sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关掉全部自然声"
+          }
+        }
+      }
+    },
+    "field_palette": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scenes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声景"
+          }
+        }
+      }
+    },
+    "field_solo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen on its own"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只听这一种"
+          }
+        }
+      }
+    },
+    "field_level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust volume"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调节音量"
+          }
+        }
+      }
+    },
+    "field_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layer sounds below. Hold to solo. Tap again to stop."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下排可叠加，长按独听，再点关闭"
+          }
+        }
+      }
+    },
+    "自然声": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nature Sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自然声"
+          }
+        }
+      }
+    },
+    "在主屏幕小组件、锁定屏幕或灵动岛开始或暂停专注时光与自然声。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start or pause focus and nature sounds from a Home Screen widget, the Lock Screen or the Dynamic Island."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在主屏幕小组件、锁定屏幕或灵动岛开始或暂停专注时光与自然声。"
+          }
+        }
+      }
+    },
+    "在专注时光、番茄节律和自然声之间切换。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch between Focus, Pomodoro and Nature Sounds."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在专注时光、番茄节律和自然声之间切换。"
+          }
+        }
+      }
+    },
+    "切换咩哞自然声": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch Mie & Mou Nature Sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换咩哞自然声"
+          }
+        }
+      }
+    },
+    "依次切换细雨、溪流、山风、远雷、海浪和鲸歌。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycle through rain, stream, wind, thunder, waves and whale song."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "依次切换细雨、溪流、山风、远雷、海浪和鲸歌。"
+          }
+        }
+      }
+    },
+    "咩哞自然声开关": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle Mie & Mou Nature Sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩哞自然声开关"
+          }
+        }
+      }
+    },
+    "打开满屏草甸，欣赏天光变化，聆听离线自然声。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the full-screen meadow to watch the light change and listen to nature sounds offline."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开满屏草甸，欣赏天光变化，聆听离线自然声。"
+          }
+        }
+      }
+    },
+    "咩哞自然声": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mie & Mou Nature Sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "咩哞自然声"
+          }
+        }
+      }
+    },
+    "从控制中心、锁定屏幕或操作按钮开关离线自然声。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle offline nature sounds from Control Center, the Lock Screen or the Action button."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从控制中心、锁定屏幕或操作按钮开关离线自然声。"
           }
         }
       }

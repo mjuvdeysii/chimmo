@@ -100,7 +100,7 @@ public final class TrackPlaybackClock: ObservableObject {
 }
 
 /// Unified single-source-of-truth ViewModel for Mie & Mou v3.1:
-/// Coordinates the 3-stage prairie skylight clock (Focus, Pomodoro, White Noise),
+/// Coordinates the 3-stage prairie skylight clock (Focus, Pomodoro, Nature Sounds),
 /// unified 40-piece full-length chamber music catalog shared across Home, Full-Screen & Library,
 /// universal symmetric On/Off toggles across every layer and preset,
 /// 1024px full-bleed Lock Screen artwork, day/night synced Live Activity, and 44-voice offline DSP audio.
@@ -116,6 +116,8 @@ public final class ResonanceViewModel: ObservableObject {
     @Published public var beatHz: Double = BrainwaveBand.alpha.defaultBeatHz
     @Published public var carrierHz: Double = BrainwaveBand.alpha.defaultCarrierHz
     @Published public var washKind: AcousticWashKind = .kilnOvertone
+    @Published private(set) var fieldMix = FieldMix()
+    @Published private(set) var fieldBookmark: FieldBookmark?
     @Published public var noiseGain: Double = AcousticWashKind.kilnOvertone.noiseGain
     @Published public var overtoneWarmth: Double = AcousticWashKind.kilnOvertone.overtoneWarmth
     @Published public var waveLevel: Double = BrainwaveBand.alpha.defaultTrioBalance.wave
@@ -272,6 +274,7 @@ public final class ResonanceViewModel: ObservableObject {
         static let hapticsEnabled = "app.chimmo.hapticsEnabled"
         static let tidalMilestoneChimesEnabled = "app.chimmo.tidalMilestoneChimesEnabled"
         static let fullScreenLuminance = "app.chimmo.fullScreenLuminance"
+        static let fieldBookmark = "app.chimmo.field.bookmark.v1"
         static let pureAmbientWashOnly = "app.chimmo.pureAmbientWashOnly"
         static let hasCompletedOnboarding = "app.chimmo.hasCompletedOnboarding.v1"
         static let selectedSpecimenKey = "app.chimmo.selectedSpecimenKey.v3"
@@ -387,6 +390,10 @@ public final class ResonanceViewModel: ObservableObject {
             }
         }
 
+        if let data = preferences.data(forKey: Keys.fieldBookmark), data.count < 2048,
+           let saved = try? PropertyListDecoder().decode(FieldBookmark.self, from: data), saved.mix != nil {
+            fieldBookmark = saved
+        }
         restorePersistedTidestoneState(from: preferences)
         if self.noiseLevel > 0.05 {
             self.lastNonZeroNoiseLevel = self.noiseLevel
@@ -650,7 +657,7 @@ public final class ResonanceViewModel: ObservableObject {
         clearResetUndoBanner()
         startedFromWeatherTapWhileIdle = false
         if tidestoneMode == .whiteNoise {
-            if noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+            if !fieldMix.audible && noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
                 noiseGain = max(0.18, washKind.noiseGain)
             }
             startResonancePlayback()
@@ -683,7 +690,7 @@ public final class ResonanceViewModel: ObservableObject {
             break
         }
 
-        if noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+        if !fieldMix.audible && noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
             noiseGain = max(0.18, washKind.noiseGain)
         }
         synth.setTidalHorizonProgress(tidestoneEbbProgress)
@@ -1259,6 +1266,7 @@ public final class ResonanceViewModel: ObservableObject {
             selectedMusicIndex = capIdx
         }
         if !keepNatureLayer {
+            fieldMix.clear()
             noiseGain = 0.0
             pureAmbientWashOnly = false
             if isResonancePlaying {
@@ -1324,10 +1332,10 @@ public final class ResonanceViewModel: ObservableObject {
             if isTimedFocusActive {
                 startTidestoneSession()
             } else {
-                if noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+                if !fieldMix.audible && noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
                     musicLevel = max(0.48, lastNonZeroMusicLevel)
                     lastNonZeroMusicLevel = max(0.38, musicLevel)
-                    noiseGain = max(0.18, washKind.noiseGain)
+                    synth.setMusicMixGain(musicOutputGain(for: musicLevel))
                 }
                 startResonancePlayback()
             }
@@ -1491,6 +1499,7 @@ public final class ResonanceViewModel: ObservableObject {
         if let specimen = activeSpecimen, isSpecimenPlaying {
             return specimen.title
         }
+        if fieldMix.audible { return fieldTitle }
         let musicShort = currentAmbientSpecimen.shortDisplayTitle
         if pureAmbientWashOnly || effectiveWaveLevel <= 0.02 {
             if musicLevel > 0.02 && noiseLevel <= 0.02 {
@@ -1629,7 +1638,7 @@ public final class ResonanceViewModel: ObservableObject {
         if isResonancePlaying {
             pauseResonancePlayback()
         } else {
-            if noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+            if !fieldMix.audible && noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
                 noiseGain = max(0.18, washKind.noiseGain)
             }
             startResonancePlayback()
@@ -1638,12 +1647,13 @@ public final class ResonanceViewModel: ObservableObject {
 
     private func autoPauseIfAllTracksSilent() {
         if isResonancePlaying && !isSpecimenPlaying && !tidestonePhase.isRunning &&
-           noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
+           !fieldMix.audible && noiseLevel <= 0.02 && effectiveWaveLevel <= 0.02 && musicLevel <= 0.02 {
             pauseResonancePlayback()
         }
     }
 
     public func startPreset(_ preset: ResonancePreset) {
+        fieldMix.clear()
         startedFromWeatherTapWhileIdle = false
         stopSpecimenPlayback()
         prepareAudioEngineIfNeeded()
@@ -1810,6 +1820,85 @@ public final class ResonanceViewModel: ObservableObject {
         selectBand(all[next], startPlayingIfIdle: true)
     }
 
+    var fieldTitle: String {
+        var parts = fieldMix.active.map(\.title)
+        if noiseLevel > 0.02 { parts.insert(washKind.title, at: 0) }
+        if musicLevel > 0.02 { parts.insert(currentAmbientSpecimen.shortDisplayTitle, at: 0) }
+        return parts.joined(separator: " · ")
+    }
+
+    private func prepareFieldSolo() {
+        startedFromWeatherTapWhileIdle = false
+        activePreset = nil
+        activeCapsule = nil
+        if musicLevel > 0.05 { lastNonZeroMusicLevel = musicLevel }
+        if effectiveWaveLevel > 0.05 { lastNonZeroWaveLevel = effectiveWaveLevel }
+        if noiseLevel > 0.05 { lastNonZeroNoiseLevel = noiseLevel }
+        stopAmbientMusicLoop()
+        musicLevel = 0
+        waveLevel = 0
+        noiseGain = 0
+        synth.setMusicMixGain(0)
+        fieldMix.clear()
+    }
+
+    private func applyFieldChange(_ refresh: Bool) {
+        if isResonancePlaying {
+            pushSynthBedState()
+            autoPauseIfAllTracksSilent()
+            if refresh {
+                syncTidestoneSharedSnapshot()
+                syncNowPlaying()
+            }
+        } else if fieldMix.audible || noiseLevel > 0.02 {
+            startResonancePlayback()
+        }
+    }
+
+    func toggleField(_ voice: FieldVoice, solo: Bool = false) {
+        if solo || !isResonancePlaying { prepareFieldSolo() }
+        startedFromWeatherTapWhileIdle = false
+        fieldMix.toggle(voice)
+        applyFieldChange(true)
+        if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+    }
+
+    func setField(_ voice: FieldVoice, level: Double) {
+        guard level.isFinite else { return }
+        if !isResonancePlaying {
+            guard level > 0.02 else { return }
+            prepareFieldSolo()
+        }
+        startedFromWeatherTapWhileIdle = false
+        let before = fieldMix[voice] > 0
+        fieldMix.set(voice, to: level)
+        applyFieldChange(before != (fieldMix[voice] > 0))
+    }
+
+    func rememberField() {
+        let saved = FieldBookmark(fieldMix, weather: washKind, level: noiseLevel)
+        guard saved.mix != nil, let data = try? PropertyListEncoder().encode(saved) else { return }
+        fieldBookmark = saved
+        preferences.set(data, forKey: Keys.fieldBookmark)
+    }
+
+    func playField(_ scene: FieldBookmark) {
+        guard let mix = scene.mix else { return }
+        if !isResonancePlaying { prepareFieldSolo() }
+        startedFromWeatherTapWhileIdle = false
+        fieldMix = mix
+        washKind = scene.weather
+        noiseGain = scene.level * 0.45
+        if scene.level > 0.05 { lastNonZeroNoiseLevel = scene.level }
+        applyFieldChange(true)
+    }
+
+    func clearField() {
+        fieldMix.clear()
+        noiseGain = 0
+        if isResonancePlaying { applyFieldChange(true) }
+    }
+
     public func applyWashKind(_ kind: AcousticWashKind, updateSynth: Bool = true) {
         washKind = kind
         noiseGain = kind.noiseGain
@@ -1850,7 +1939,7 @@ public final class ResonanceViewModel: ObservableObject {
     /// - Tapping the currently active playing weather turns it OFF cleanly (pausing playback if started from idle weather or if no other timed session/music is active, or muting the weather layer if a timed Focus/Pomodoro session or chamber music is running).
     public func toggleWashKind(_ kind: AcousticWashKind) {
         if isWeatherWashActivelyPlaying(kind) {
-            if !tidestonePhase.isRunning && (startedFromWeatherTapWhileIdle || (musicLevel <= 0.02 && effectiveWaveLevel <= 0.02)) {
+            if !fieldMix.audible && !tidestonePhase.isRunning && (startedFromWeatherTapWhileIdle || (musicLevel <= 0.02 && effectiveWaveLevel <= 0.02)) {
                 pauseResonancePlayback()
             } else {
                 setNoiseLevel(0.0, autoStart: false)
@@ -1863,6 +1952,7 @@ public final class ResonanceViewModel: ObservableObject {
 
         let wasIdle = !isResonancePlaying && !tidestonePhase.isRunning
         if wasIdle {
+            prepareFieldSolo()
             startedFromWeatherTapWhileIdle = true
         }
         let restoredGain = noiseLevel > 0.05 ? noiseGain : max(0.18, max(kind.noiseGain, lastNonZeroNoiseLevel * 0.45))
@@ -1880,6 +1970,15 @@ public final class ResonanceViewModel: ObservableObject {
         if hapticsEnabled {
             AcousticHapticsEngine.shared.playScrubTick()
         }
+    }
+
+    func soloWeather(_ kind: AcousticWashKind) {
+        let level = washKind == kind && noiseLevel > 0.02 ? noiseGain : kind.noiseGain
+        prepareFieldSolo()
+        washKind = kind
+        noiseGain = level
+        overtoneWarmth = kind.overtoneWarmth
+        applyFieldChange(true)
     }
 
     public func cycleWashKind() {
@@ -2144,6 +2243,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func muteAmbientWashForPureWave() {
+        fieldMix.clear()
         pureAmbientWashOnly = false
         noiseGain = 0.0
         if isResonancePlaying {
@@ -2153,6 +2253,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func applyOnboardingIntent(_ intent: OnboardingIntent) {
+        fieldMix.clear()
         hasCompletedOnboarding = true
         startedFromWeatherTapWhileIdle = false
         switch intent {
@@ -2906,7 +3007,8 @@ public final class ResonanceViewModel: ObservableObject {
                 noiseColor: washKind.noiseColor,
                 frissonTension: 0.0,
                 pureWashOnly: true,
-                washMode: washKind.synthModeIndex
+                washMode: washKind.synthModeIndex,
+                fieldLevels: fieldMix.levels
             )
             return
         }
@@ -2929,7 +3031,8 @@ public final class ResonanceViewModel: ObservableObject {
             noiseColor: washKind.noiseColor,
             frissonTension: frissonCharge,
             pureWashOnly: false,
-            washMode: washKind.synthModeIndex
+            washMode: washKind.synthModeIndex,
+            fieldLevels: fieldMix.levels
         )
     }
 
@@ -3048,6 +3151,7 @@ public final class ResonanceViewModel: ObservableObject {
             if isSpecimenPlaying, let spec = activeSpecimen {
                 return spec.title
             }
+            if fieldMix.audible { return fieldTitle }
             if musicLevel > 0.02 {
                 if noiseLevel > 0.02 {
                     return "\(currentAmbientSpecimen.shortDisplayTitle) · \(washKind.title)"

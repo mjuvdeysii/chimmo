@@ -439,7 +439,7 @@ public enum MeadowSkylightScene {
                 )
 
         case .mistWhite:
-            // 白噪 · 云雾漫坡: Enveloping milk-porcelain fog sky & hushed soft-contrast celadon ridges
+            // 鲸歌 · 鲸鸣雾海: Enveloping milk-porcelain fog sky & hushed soft-contrast celadon ridges
             weight = isNight ? 0.66 : 0.62
             target = isNight
                 ? Atmosphere(

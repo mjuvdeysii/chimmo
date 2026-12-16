@@ -41,7 +41,9 @@ static inline ConcertView concertCamera(float2 uv, constant MeadowUniforms &u) {
     c.unit = min(.274 * c.aspect, .181);
     c.seat = .622 + .024 * smoothstep(.50, .84, c.aspect);
     c.center = mix(.561, .518, c.wide);
-    c.wooded = saturate(dot(u.weatherA,float4(1.))+u.weatherB.y);
+    float forest = saturate(dot(u.weatherA,float4(1.))+u.weatherB.y);
+    // Keep a navigable inlet between the forested shoulders in every season.
+    c.wooded = forest*smoothstep(.177,.368,abs(uv.x-.492));
     c.tower = mix(.134,.242,c.wide);
     return c;
 }
@@ -67,7 +69,7 @@ static inline float3 concertGlow(ConcertView c) {
 
 static inline float3 concertClouds(float3 sky, ConcertView c, constant MeadowUniforms &u) {
     float y = c.uv.y;
-    if (y<.087) return sky;
+    if (y<.089) return sky;
     float x = (c.uv.x-.5)*c.aspect;
     float2 p = float2(x,y);
     float drift = c.t*(.003+.004*u.weatherA.z+.004*u.weatherA.w);
@@ -124,6 +126,94 @@ static inline float3 concertClouds(float3 sky, ConcertView c, constant MeadowUni
     return mix(sky,bankCol,saturate(opacity)*overcast);
 }
 
+// A humpback in the cirrus. Positions are in half lengths, with the
+// flukes and the two long pectorals following the spine out of phase.
+static inline float3 concertCloudWhale(float3 sky, ConcertView c, float song) {
+    float wide = smoothstep(.67,1.36,c.aspect);
+    float size = min(.241*c.aspect,.134+.026*wide);
+    float x = .53+.073*cos(c.t*.053+.78)+.147*wide;
+    float y = .173+.005*wide+.008*sin(c.t*.19);
+    float2 p = (c.uv-float2(x,y))*float2(c.aspect,1.)/size;
+    if (p.x< -1.24 || p.x>1.46 || abs(p.y)>.848) return sky;
+    float beat = .741*c.t;
+    float tide = .086*sin(beat-1.12);
+    float stroke = smoothstep(-.37,.971,p.x);
+    float lift = .115*p.x+.056*sin(.37*c.t)*p.x;
+    p.y -= lift;
+    p.y += stroke*(.231+tide+.054*sin(beat-2.*p.x));
+    if (p.y>.708 || (p.y<-.562 && (p.x>-.136 || p.x<-.721))) return sky;
+    float2 surface = p*float2(3.86,8.2);
+    float cloud = concertWash(surface-float2(c.t*.109,0.));
+    float rime = concertWash(surface*2.59+cloud*1.89);
+    float fleck = concertWash(surface*6.87+rime*1.24);
+    float vapor = .47*cloud+.33*rime+.2*fleck;
+    float aa = c.px/size;
+    float silk = .061*(vapor-.5)*(.208+.792*smoothstep(-1.,-.781,p.x));
+    float bulge = (p.x+.47)/.53;
+    float head = sqrt(saturate(1.-meadowSquare(min(0.,bulge))));
+    float width = head*(.232-.204*smoothstep(-.409,.937,p.x));
+    float underside = .017-.058*stroke+.028*sin(4.2*p.x+.74)*head;
+    float v = p.y-underside;
+    float body = max(abs(v)-width,p.x-.948);
+    if (bulge<0.) body = .232*(length(float2(bulge,v/.232))-1.);
+    float dorsal = max(abs(p.x-.332-.823*(-v-.1))-.082-.58*(v+.09),abs(v+.094)-.067);
+    // Two curved, uneven flukes unfold around the notch of the tail.
+    float2 f = p-float2(.892,-.041);
+    f.y += .15*f.x*sin(beat-.93);
+    float r = abs(f.y)*(.952+.076*sin(beat)+.24*sign(f.y));
+    float arch = f.x-.114*r-3.75*r*r+.012*sin(r*14.);
+    float fluke = max(abs(arch)-.044-.057*sin(12.9*r)+.145*r,r-.248);
+    float contour = smin(smin(body,dorsal,.063),fluke,.056)+silk;
+    float swing = .69+.187*cos(beat*.617);
+    float2 fin = p-float2(-.402,.114);
+    float reach = fin.y+swing*fin.x;
+    float edge = fin.y-swing*fin.x-.171*reach+.139*reach*reach;
+    float paddle = max(abs(edge)-.082+.108*reach,max(-reach,reach-.739))+.57*silk;
+    float farFin = max(abs(fin.x-.016-.068*fin.y-.791*fin.y*fin.y)-.082+.226*fin.y,abs(fin.y-.142)-.204);
+    float d = min(contour,min(paddle,farFin));
+    // Brief silver exhalation. The plume thins as it detaches from the back.
+    float density = smoothstep(0.,.78,song)*(1.-.141*wide);
+    float breath = fract(.049*c.t+.702);
+    if (breath<.282 && p.x<-.136 && p.x>-.721 && p.y<-.226) {
+        float age = breath*3.546;
+        float h = -.24-p.y;
+        float drift = p.x+.535-h*(.113+.437*age);
+        float plume = .011+.213*h+.011*age;
+        float jets = exp(-meadowSquare((abs(drift)-.133*h)/plume));
+        float envelope = smoothstep(-.014,.064,h)*(1.-smoothstep(.22,.42,h));
+        float mist = concertWash(float2(drift*47.,h*16.-age*6.3));
+        float wash = smoothstep(.012,.153,age)*(1.-smoothstep(.28,.942,age));
+        wash *= 1.-smoothstep(.013,.16,h-.408*age);
+        wash *= smoothstep(-.112,.013,h-.17*smoothstep(.58,.913,age));
+        sky += float3(.457,.753,.921)*density*jets*envelope*wash*(.029+.424*mist);
+    }
+    if (d>.164) return sky;
+    float haze = smoothstep(-.084,.114,-d);
+    float rim = exp(-abs(contour-.003)*57.);
+    float back = saturate(.45+1.96*v+.58*(vapor-.5));
+    float3 pearl = mix(float3(1.05,1.32,1.41),float3(.202,.726,1.17),c.night);
+    float3 light = mix(float3(1.38,.992-.27*c.late,.641-.263*c.late),float3(.378,.716,1.38),c.night);
+    float3 sea = mix(float3(.016,.118,.253),float3(.004,.092,.241),c.night);
+    float3 paint = mix(sea,pearl,.024+.31*back*back+.104*vapor);
+    float current = concertWash(float2(p.x*4.5-c.t*.21,(v-.547*width)*79.+1.514*cloud));
+    paint += pearl*(.091+.137*current)*smoothstep(.41,.882,vapor);
+    float jaw = v-.656*width+.041;
+    float vents = smoothstep(-.994,-.89,p.x)*(1.-smoothstep(-.431,-.082,p.x));
+    float grooves = .5+.5*cos(174.*jaw+1.86*cloud);
+    paint += light*(.138+.32*grooves)*smoothstep(-.082,.0,jaw)*vents;
+    paint += pearl*.167*smoothstep(.45,.83,rime)*smoothstep(.59,.92,fleck);
+    float veil = 1.-smoothstep(-aa-.006,aa+.006,contour);
+    float nearWing = 1.-smoothstep(-aa-.004,aa+.004,paddle);
+    float distant = 1.-smoothstep(-aa-.003,aa+.003,farFin);
+    float3 col = mix(sky,sea+.167*pearl,.53*distant);
+    col = mix(col,paint,veil*(.497+.297*cloud));
+    col += mix(pearl,light,back)*rim*(.093+.614*vapor);
+    col = mix(col,sea*.86+pearl*(.026+.21*vapor),nearWing*.843*smoothstep(.0,.236,reach));
+    col += pearl*.32*exp(-abs(paddle)*69.)*smoothstep(.0,.312,reach);
+    col += pearl*haze*(.027+.071*rime);
+    return mix(sky,col,density);
+}
+
 static inline float3 concertSky(ConcertView c, constant MeadowUniforms &u) {
     float2 uv = c.uv;
     float x = (uv.x-.5)*c.aspect;
@@ -165,6 +255,7 @@ static inline float3 concertSky(ConcertView c, constant MeadowUniforms &u) {
         float3 jade = mix(float3(.01,.703,.456),float3(.431,.127,.713),saturate(phase*.23+.48));
         sky += intensity*jade*(.075+.216*smoothstep(.048,.26,y))*c.night*transmission*(1.-c.amber);
     }
+    if (u.weatherB.y>.001 && y>.012 && y<.37) sky = concertCloudWhale(sky,c,u.weatherB.y);
     sky = concertClouds(sky,c,u);
     // The moon and its daylight counterpart share the same edge and aureole.
     float edge = 1.-smoothstep(r-c.px*.72,r+c.px*.72,d);
@@ -175,7 +266,7 @@ static inline float3 concertSky(ConcertView c, constant MeadowUniforms &u) {
     sky = mix(sky,disc,edge*transmission*moon);
     float rim = d-r*(1.76+u.audioEnergy*.085);
     sky += light*exp(-abs(rim)*1250.)*.105*transmission;
-    if (y<.416 && d>r+.004) {
+    if (c.night>.02 && y<.41 && d>r+.004) {
         float2 tile = float2(x,y)*34.;
         float2 seed = hash22(floor(tile));
         if (seed.x>.52) {
@@ -300,6 +391,145 @@ static inline float3 concertBay(ConcertView c, constant MeadowUniforms &u) {
     return mix(forest,shaded,bay);
 }
 
+// The lateen rig tacks across the inlet. Its reflection uses the same
+// hull and canvas, folded back into the broken bands of the water.
+static inline float3 concertSkiff(float3 lake, ConcertView c, constant MeadowUniforms &u) {
+    if (c.uv.y<.461 || c.uv.y>.566) return lake;
+    float phase = c.t*.057;
+    float track = .405-.052*c.wide+.072*sin(phase-.92);
+    float scale = .043*min(1.,c.aspect*2.15);
+    float2 p = (c.uv-float2(track,.517))*float2(c.aspect,1.)/scale;
+    if (abs(p.x)>1.48) return lake;
+    float aa = c.px*.64/scale;
+    float wind = .36*u.weatherA.z+.48*u.weatherB.x+.23*c.wet;
+    float3 ink = mix(float3(.029,.021,.036),float3(.002,.004,.018),c.night);
+    float3 honey = float3(1.44,.654,.125);
+    float3 pearl = mix(float3(1.36,1.09,.68),float3(.46,.69,.719),c.night);
+    float heave = sin(c.t*1.21)*(.008+.019*wind);
+    p.y -= heave;
+    float y = p.y;
+    float2 q = float2(p.x,y*2.19);
+    float wake = length(q) + .33*p.x;
+    float flow = .86+wind;
+    if (y>0.) {
+        float ripple = concertWash(float2(p.x*4.1,p.y*27.3-c.t*1.92))-.5;
+        float wave = sin(22.3*wake-2.4*c.t+p.y*3.+5.67*ripple);
+        float glimmer = smoothstep(.49,.98,wave)*exp(-3.62*y-2.31*abs(p.x))*(.55+.78*ripple);
+        lake += (.52*pearl+.37*honey)*glimmer*(.74-.29*c.wet);
+        p.x += (.043+y*.36)*flow*(2.48*ripple+.41*sin(72.*y+c.t));
+        p.y = -1.12*y+.037*wave;
+    }
+    if (abs(p.x)>.81 || p.y< -1.16) return lake;
+    p.x += (.023+.037*wind)*sin(1.11*c.t+.41)*p.y;
+    float3 boat = lake;
+    float mast = max(abs(p.x+.064)-.012,abs(p.y+.485)-.47);
+    float sail = p.y+.876;
+    float bulge = (.055+.051*wind)*sin(3.83*sail);
+    float leech = p.x-.51*sail-bulge+.023;
+    float foot = p.y+.164-.117*p.x+.034*cos(5.*p.x);
+    float main = max(max(-p.x-.043,leech),foot);
+    float reef = saturate((p.x+.046)/max(.04,.48*sail+bulge));
+    float fold = smoothstep(.0,.91,reef);
+    float batten = abs(fract(7.*foot+.48*reef)-.5);
+    float3 rose = mix(float3(.486,.046,.017),float3(.958,.249,.047),fold);
+    float3 linen = mix(rose,pearl,saturate(.14+.62*fold-.18*batten));
+    linen *= .94-.599*c.night+.137*sin(reef*7.9);
+    linen += honey*.67*exp(-dot(p*float2(2.7,2.1),p*float2(2.7,2.1)))*c.night;
+    linen *= .78+.22*smoothstep(.0,.16,batten);
+    boat = mix(boat,linen,1.-smoothstep(-aa,aa,main));
+    float jib = max(max(p.x+.104,-p.x-.37*sail-.059-.028*sin(sail*4.9)),p.y+.144-.14*p.x);
+    boat = mix(boat,pearl*(.69+.25*fold-.29*c.night),1.-smoothstep(-aa,aa,jib));
+    float ribbon = abs(p.y+.903+.024*sin(24.*p.x-2.9*c.t));
+    float flag = max(ribbon-.047,max(p.x+.064,-p.x-.218+ribbon));
+    boat = mix(boat,honey*.92,1.-smoothstep(-aa,aa,flag));
+    float hull = max(abs(p.y+.046+.293*p.x*p.x)-.056+.127*p.x*p.x,abs(p.x)-.53);
+    boat = mix(boat,ink,1.-smoothstep(-aa,aa,min(mast,hull)));
+    float rail = abs(p.y+.093+.204*p.x*p.x);
+    boat += honey*.67*(1.-smoothstep(.004,.012+aa,rail))*smoothstep(.525,.418,abs(p.x));
+    float2 lamp = p-float2(-.183,-.145);
+    boat += honey*(1.31*exp(-627.*dot(lamp,lamp))+.41*exp(-29.*dot(lamp,lamp)))*(.72+c.night);
+    float opacity = y>0. ? .487*exp(-3.79*y) : 1.;
+    return mix(lake,boat,opacity*(1.-.49*c.wet));
+}
+
+// The inclined upper arm and flexing tips of a pair of egrets catch
+// the last light. At the far bank each leaves a pale, fragmented echo.
+static inline float3 concertEgrets(float3 lake, ConcertView c) {
+    float x = .696+.082*sin(c.t*.095+.267);
+    if(c.uv.y<.437 || c.uv.y>.557 || abs(c.uv.x-x)>.184 || c.night>.94) return lake;
+    float scale = .016*min(1.,c.aspect*2.);
+    float aa = c.px/scale;
+    float3 silver = mix(float3(1.77,1.64,1.29),float3(1.94,.913,.423),c.late);
+    for (int i=0;i<2;i++) {
+        float wingbeat = c.t*2.37+float(i)*2.56;
+        float2 p = float2((c.uv.x-x)*c.aspect, c.uv.y-.494);
+        bool echo = p.y>0.;
+        if (echo) {
+            p.x += sin(p.y*693.+c.t)*.004;
+            p.y *= -1.;
+        }
+        p.y += .019 + .0036*sin(c.t*.63+float(i)*.45);
+        p = p/scale-float2(-2.25,.52)*float(i);
+        if (abs(p.x)>1.26 || abs(p.y)>1.14) continue;
+        float r = abs(p.x);
+        float h = .439*sin(wingbeat)+.141;
+        float wing = .222*sin(r*3.1416) + h*r + .066*p.x + .037*sin(wingbeat+4.81*r);
+        float w = .047*(1.-r)+.044*sin(r*3.1416);
+        float span = max(abs(p.y+wing)-w, r-.983);
+        float keel = length(float2(p.x*1.1,p.y*2.4))-.219;
+        float neck = length((p-float2(.146,-.056))*float2(1.,2.68))-.125;
+        float bill = max(abs(p.x-.276)-.103,abs(p.y+.071)-.026);
+        float3 iris = mix(float3(.032,.093,.124),silver,smoothstep(.98,.63,r));
+        if(bill<0.) iris = float3(1.,.446,.084);
+        float veil = (1.-smoothstep(-aa*.74,aa*.74,min(min(span,keel),min(neck,bill))))*(1.-c.wet*.748);
+        lake = mix(lake,iris,veil*(echo ? .213 : .90)*(1.-c.night));
+    }
+    return lake;
+}
+
+// An old landing on the opposite shore. Each roof shares the reflected
+// footprint of its window, broken up by wind across the intervening lake.
+static inline float3 concertLanding(float3 lake, ConcertView c) {
+    if (c.uv.y<.473 || c.uv.y>.521) return lake;
+    float unit = min(1.,c.aspect*2.);
+    float2 p = (c.uv-float2(.624,.494))*float2(c.aspect,1.)/unit;
+    if (abs(p.x)>.054) return lake;
+    float aa = .65*c.px/unit;
+    float night = max(c.night,.73*c.late);
+    float3 wood = mix(float3(.058,.129,.136),float3(.007,.018,.046),night);
+    float3 roof = mix(float3(.274,.083,.026),float3(.021,.038,.078),night);
+    float3 lime = mix(float3(.913,.706,.382),float3(.041,.087,.096),night);
+    float3 flame = float3(1.74,.557,.093);
+    float3 quay = lake;
+    if (p.y>.0) {
+        float eddy = .61+.39*sin(1438.*p.y-2.19*c.t+82.*p.x);
+        p.x += eddy*(.0011+p.y*.182);
+        quay = mix(lake,wood,.17);
+    }
+    float stone = max(abs(p.x+.003)-.034,abs(p.y+.001)-.0016);
+    quay = mix(quay,wood,1.-smoothstep(-aa,aa,stone));
+    float id = round(p.x*64.);
+    if (abs(id)<=1.) {
+        float size = id<0.?.69:(id>0.?.81:1.);
+        float x = p.x-id*.015625;
+        float y = abs(p.y)/size;
+        float wall = max(abs(x)-.0047*size,y-.0068);
+        float ridge = y+.68*abs(x)/size;
+        float tile = max(abs(x)-.0066*size,abs(ridge-.0109)-.0014);
+        float mask = p.y>0. ? .257 : 1.;
+        quay = mix(quay,x<0.?lime:mix(lime,wood,.66),mask*(1.-smoothstep(-aa,aa,wall)));
+        quay = mix(quay,roof,mask*(1.-smoothstep(-aa,aa,tile)));
+        float pane = max(abs(x+.0014)-.00136,abs(y-.0038)-.00147);
+        quay = mix(quay,wood,mask*(1.-smoothstep(-aa,aa,pane)));
+        float lantern = exp(-meadowSquare((x+.0014)/.0021)-meadowSquare((y-.0038)/.0028));
+        float reflection = exp(-abs(x+.0014)*528.-y*144.);
+        float shine = p.y>0. ? .39+.36*cos(y*1180.+c.t*2.4+x*281.) : .31;
+        quay += flame*night*(lantern + reflection*shine);
+    }
+    float fade = p.y>0. ? (1.-smoothstep(.001,.021,p.y)) : 1.;
+    return mix(lake,quay,fade*(.81-.36*c.wet)*(1.-smoothstep(.032,.054,abs(p.x))));
+}
+
 static inline float3 concertValley(ConcertView c, constant MeadowUniforms &u) {
     float2 uv = c.uv;
     if (uv.y<.338) return concertSky(c,u);
@@ -330,6 +560,9 @@ static inline float3 concertValley(ConcertView c, constant MeadowUniforms &u) {
             float3 bay = concertBay(c,u);
             rgb = mix(rgb,bay,smoothstep(lakeY-c.px,lakeY+c.px,uv.y));
         }
+        rgb = concertLanding(rgb,c);
+        rgb = concertSkiff(rgb,c,u);
+        rgb = concertEgrets(rgb,c);
         float fog = exp(-meadowSquare((uv.y-.497)/(.039+u.weatherB.y*.069)));
         float3 mist = mix(float3(.462,.69,.766),float3(.061,.181,.286),c.night);
         rgb = mix(rgb,mist,fog*(.067+u.weatherB.y*.432+.106*c.wet));
@@ -352,13 +585,13 @@ static inline float3 concertValley(ConcertView c, constant MeadowUniforms &u) {
         rgb = mix(rgb,yoke,smoothstep(-c.px,c.px,rise));
     }
     float orchardV = bank + rise;
-    if (rise>-.145 && rise<.02 && orchardX<1.) {
+    if (rise>-.145 && rise<.02 && orchardX<1. && (orchardX<.427 || orchardX>.514)) {
         float3 grove = orchard(rgb,float2(orchardX,orchardV),orchardScale,c.px,c.t,c.gust,c.night,0.,c.wet,
                       mix(shade,meadow,.39),straw);
         float meadowGap = smoothstep(.31,.427,orchardX)*(1.-smoothstep(.514,.57,orchardX));
         rgb = mix(grove,rgb,meadowGap);
     }
-    if (uv.y>.325) {
+    if (uv.y>.342) {
         float ray = beam.x/(.42+beam.y);
         float shaft = .49 + .32*sin(ray*38.+.112*c.t)+.19*sin(ray*66.-.14*c.t);
         float lit = smoothstep(.342,.482,uv.y) * (1.-.62*c.wet);
@@ -427,7 +660,7 @@ static inline float3 concertMeadow(float3 rgb, ConcertView c, float rise) {
     float mound = .006*ridgeLine(uv.x*61.);
     float front = smoothstep(mound-.001,mound+.001,rise);
     float light = .0;
-    if (front>.001 && uv.y<.827) {
+    if (front>.001 && uv.y<.807) {
         float2 pitch = float2(x + .426*uv.y,rise);
         float crush = concertWash(pitch*float2(13.,18.)-c.gust*.31);
         float moss = concertWash(pitch*float2(71.,66.)+crush);
@@ -441,8 +674,8 @@ static inline float3 concertMeadow(float3 rgb, ConcertView c, float rise) {
         grass = mix(grass,gold,beam*.91);
         grass += glint*.246*exp(-max(0.,rise)*236.);
         grass *= (.71+.28*moss+.22*silk);
-        rgb = mix(rgb,mix(grass,ink,smoothstep(.742,.827,uv.y)),front);
-    } else if (uv.y>=.827) {
+        rgb = mix(rgb,mix(grass,ink,smoothstep(.73,.807,uv.y)),front);
+    } else if (uv.y>=.807) {
         rgb = ink;
     }
     if (rise<.05) rgb = concertOats(rgb,c,rise,ink,leaf,horizon);
@@ -461,15 +694,10 @@ static inline float3 concertMeadow(float3 rgb, ConcertView c, float rise) {
     return rgb;
 }
 
-static inline float3 concertDuo(float3 rgb, ConcertView c, constant MeadowUniforms &u) {
+static inline float4 concertDuo(ConcertView c, constant MeadowUniforms &u) {
     float2 pos = (c.uv - float2(c.center, c.seat)) * float2(c.aspect, 1.) / c.unit;
-    if (abs(pos.x) > 1.68 || pos.y < -1.12 || pos.y > .54) return rgb;
-    float2 seat = float2(abs(pos.x) - .548, pos.y);
-    float2 tight = seat * float2(2.76, 13.);
-    float2 soft = float2(abs(pos.x - .113) - .548, pos.y - .036) * float2(1.77, 6.8);
-    float shade = exp(-dot(soft,soft))*.55;
-    float contact = exp(-dot(tight,tight))*.68;
-    rgb *= (1.-shade) * (1.-contact);
+    if (abs(pos.x)>1.18 || pos.y< -1.076 || pos.y>.08) return 0.;
+    float4 clay = 0.;
     float t = c.t;
     float3 sky = srgbToLinear(u.skyZenith.rgb);
     float3 horizon = srgbToLinear(u.skyHorizon.rgb);
@@ -485,14 +713,26 @@ static inline float3 concertDuo(float3 rgb, ConcertView c, constant MeadowUnifor
         float2 anchor = float2(c.center + .548*c.unit/c.aspect, c.seat - .278*c.unit);
         float4 coat = raymarchCharacter(false,c.uv,anchor,c.unit*1.05,c.aspect,
             motion*sin(1.58*t+1.15),u.weatherB.w,c.sun,c.night,0.,c.wet,sky,horizon,core,halo,bounce,c.gleam);
-        rgb = mix(rgb, coat.rgb, coat.a);
+        clay = float4(coat.rgb*coat.a,coat.a);
     }
     if (abs(pos.x + .548) < .586 && pos.y > -.769 && pos.y < .08) {
         float2 anchor = float2(c.center - .548*c.unit/c.aspect, c.seat - .246*c.unit);
         float4 coat = raymarchCharacter(true,c.uv,anchor,c.unit*.96,c.aspect,
             motion*sin(2.05*t),u.weatherB.z,c.sun,c.night,0.,c.wet,sky,horizon,core,halo,bounce,c.gleam);
-        rgb = mix(rgb, coat.rgb, coat.a);
+        clay = mix(clay,float4(coat.rgb,1.),coat.a);
     }
+    return clay;
+}
+
+static inline float3 concertShadows(float3 rgb, ConcertView c) {
+    float2 pos = (c.uv - float2(c.center, c.seat)) * float2(c.aspect, 1.) / c.unit;
+    if (abs(pos.x) > 1.68 || pos.y < -1.12 || pos.y > .54) return rgb;
+    float2 seat = float2(abs(pos.x) - .548, pos.y);
+    float2 tight = seat * float2(2.76, 13.);
+    float2 soft = float2(abs(pos.x - .113) - .548, pos.y - .036) * float2(1.77, 6.8);
+    float shade = exp(-dot(soft,soft))*.55;
+    float contact = exp(-dot(tight,tight))*.68;
+    rgb *= (1.-shade) * (1.-contact);
     return rgb;
 }
 
@@ -510,7 +750,7 @@ static inline float3 concertAnemones(float3 rgb, ConcertView c, constant MeadowU
         float step = .020+.021*i;
         float base = c.seat + .041+.024*i+.014*i*i;
         float height = base-y;
-        if (height>.066 || height<-.123) continue;
+        if (height>.023+.022*i || height<-.084-.012*i) continue;
         float breeze = (.28+.22*c.gust);
         float s = ((c.uv.x-.5)*c.aspect - height*(breeze+.74*height))/step+11.*i;
         float2 seed = hash22(float2(floor(s),42.19+i));
@@ -558,7 +798,7 @@ static inline float3 concertAnemones(float3 rgb, ConcertView c, constant MeadowU
 // Silhouettes form a shallow near plane. The darker blades blur slightly and
 // turn inwards at the edge of the frame, like a lens focused on the singers.
 static inline float3 concertLeaves(float3 rgb, ConcertView c) {
-    if (c.uv.y<.658) return rgb;
+    if (c.uv.y<.695) return rgb;
     float border = smoothstep(.256,.514,abs(c.uv.x-.51));
     float reach = .061 + .144*border;
     float x = c.uv.x*c.aspect;
@@ -725,20 +965,27 @@ static inline float3 concertTether(float3 color, ConcertView c, float4 ends) {
 
 fragment float4 meadowConcertFragment(MeadowVertexOut in [[stage_in]], constant MeadowUniforms &u [[buffer(0)]],
                                       constant float4 &tether [[buffer(1)]]) {
+    if (u.isOledAmber>.5 && in.uv.y<=.082) return float4(0.,0.,0.,1.);
     ConcertView c = concertCamera(in.uv,u);
-    float rise = c.uv.y<.428 ? -.28 : c.uv.y-concertCrest(c);
-    float3 rgb = rise < .006 ? concertValley(c,u) : float3(0.);
-    if (c.uv.y < .439) rgb = concertFlight(rgb,c,u);
-    if (rise > -.098) rgb = concertMeadow(rgb,c,rise);
-    rgb = concertBrook(rgb,c,u);
-    rgb = concertWeather(rgb,c,u);
-    if (tether.y > 0.) rgb = concertTether(rgb,c,tether);
-    rgb = concertDuo(rgb,c,u);
+    // The opaque ceramic cores fully replace water, clouds and grass.
+    // Only translucent silhouette texels still need the landscape below.
+    float4 coat = concertDuo(c,u);
+    float3 rgb = coat.rgb;
+    if (coat.a<1.) {
+        float rise = c.uv.y<.428 ? -.28 : c.uv.y-concertCrest(c);
+        rgb = rise < .006 ? concertValley(c,u) : float3(0.);
+        if (c.uv.y < .439) rgb = concertFlight(rgb,c,u);
+        if (rise > -.098) rgb = concertMeadow(rgb,c,rise);
+        rgb = concertBrook(rgb,c,u);
+        rgb = concertWeather(rgb,c,u);
+        if (tether.y > 0.) rgb = concertTether(rgb,c,tether);
+        rgb = coat.rgb + (1.-coat.a)*concertShadows(rgb,c);
+    }
     rgb = concertFootlight(rgb,c);
     rgb = concertAnemones(rgb,c,u);
     rgb = concertLeaves(rgb,c);
     rgb = concertPollen(rgb,c,u);
-    if (u._pad0 > -.999) {
+    if (u._pad0 > -.999 && c.uv.y>.566 && c.uv.y<.9) {
         float3 miniatures = meadowPassage::passage(rgb,c,u);
         rgb = mix(miniatures,rgb,smoothstep(0.,1.,-u._pad0));
     }

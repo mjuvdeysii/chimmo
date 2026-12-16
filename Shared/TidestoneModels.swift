@@ -3,7 +3,7 @@ import SwiftUI
 
 // MARK: - Core Calm Technology & Mie & Mou Meadow Skylight Domain Models
 
-/// Three primary operational modes unifying White Noise, Focus Skylight, and Pomodoro Cycles.
+/// Three primary operational modes unifying Nature Sounds, Focus Skylight, and Pomodoro Cycles.
 public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case focus
     case pomodoro
@@ -18,7 +18,7 @@ public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable
         case .pomodoro:
             return String(localized: "ts_mode_pomodoro", defaultValue: "番茄节律")
         case .whiteNoise:
-            return String(localized: "ts_mode_whitenoise", defaultValue: "白噪音")
+            return String(localized: "ts_mode_whitenoise", defaultValue: "自然声")
         }
     }
 
@@ -29,7 +29,7 @@ public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable
         case .pomodoro:
             return String(localized: "ts_mode_pomodoro_short", defaultValue: "番茄")
         case .whiteNoise:
-            return String(localized: "ts_mode_whitenoise_short", defaultValue: "白噪")
+            return String(localized: "ts_mode_whitenoise_short", defaultValue: "声景")
         }
     }
 
@@ -40,7 +40,7 @@ public enum TidestoneMode: String, CaseIterable, Codable, Sendable, Identifiable
         case .pomodoro:
             return String(localized: "ts_invite_pomodoro", defaultValue: "天光移步时专注手边事，晴风回舒时松肩歇口气。")
         case .whiteNoise:
-            return String(localized: "ts_invite_whitenoise", defaultValue: "不设倒计时。让山坡风声与咩哞安静陪在手边。")
+            return String(localized: "ts_invite_whitenoise", defaultValue: "不设倒计时。选一段喜欢的自然声，和咩哞一起听。")
         }
     }
 }
@@ -192,7 +192,7 @@ public enum TidestoneWashDescriptor: String, CaseIterable, Codable, Sendable, Id
         case .breezePink: return String(localized: "wash_breeze_pink", defaultValue: "山风")
         case .distantThunder: return String(localized: "wash_distant_thunder", defaultValue: "远雷")
         case .kilnOvertone: return String(localized: "wash_kiln_overtone", defaultValue: "海浪")
-        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "白噪")
+        case .mistWhite: return String(localized: "wash_mist_white", defaultValue: "鲸歌")
         }
     }
 
@@ -203,11 +203,11 @@ public enum TidestoneWashDescriptor: String, CaseIterable, Codable, Sendable, Id
         case .breezePink: return "wind"
         case .distantThunder: return "cloud.bolt.rain.fill"
         case .kilnOvertone: return "water.waves"
-        case .mistWhite: return "cloud.fog.fill"
+        case .mistWhite: return "waveform.path"
         }
     }
 
-    /// Four-character emotional micro-climate tag displayed on the prairie skylight stage when switching white noise modes.
+    /// Four-character emotional micro-climate tag displayed on the prairie skylight stage when switching soundscapes.
     public var poeticMoodTag: String {
         switch self {
         case .rainBrown: return String(localized: "wash_mood_rain", defaultValue: "雨幕润坡")
@@ -215,7 +215,7 @@ public enum TidestoneWashDescriptor: String, CaseIterable, Codable, Sendable, Id
         case .breezePink: return String(localized: "wash_mood_breeze", defaultValue: "长风拂苇")
         case .distantThunder: return String(localized: "wash_mood_thunder", defaultValue: "云低雷远")
         case .kilnOvertone: return String(localized: "wash_mood_waves", defaultValue: "潮声漫湾")
-        case .mistWhite: return String(localized: "wash_mood_mist", defaultValue: "云雾漫坡")
+        case .mistWhite: return String(localized: "wash_mood_mist", defaultValue: "鲸鸣雾海")
         }
     }
 
@@ -397,7 +397,7 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
         return max(0.0, min(1.0, elapsed / phaseDurationSeconds))
     }
 
-    /// Remaining whole seconds in the active or paused timed phase (`0` for untimed White Noise).
+    /// Remaining whole seconds in the active or paused timed phase (`0` for untimed Nature Sounds).
     public func remainingSeconds(at date: Date = Date()) -> Int {
         guard mode != .whiteNoise else { return 0 }
         switch phase {
@@ -423,7 +423,7 @@ public struct TidestoneSharedState: Codable, Equatable, Sendable {
         if mode == .whiteNoise {
             return isPlayingAudio
                 ? String(localized: "ts_status_whitenoise_on", defaultValue: "山坡常伴")
-                : String(localized: "ts_status_whitenoise_idle", defaultValue: "白噪音待命")
+                : String(localized: "ts_status_whitenoise_idle", defaultValue: "自然声待播")
         }
         if phase.isRestFlood {
             return String(localized: "ts_status_flood_rest", defaultValue: "晴风小憩")

@@ -51,22 +51,22 @@ SUPPORT_URL = "https://miemou.mostoworks.com/"
 
 PUBLIC_BETA_APP_DESCRIPTIONS = {
     "zh-Hans": (
-        "「咩哞（Mie & Mou）」是磨石工坊（Mosto Works）基于平静技术（Calm Technology）打造的 100% 本地离线山坡天光自然绘本、白噪音与室内乐伴侣"
+        "「咩哞（Mie & Mou）」是磨石工坊（Mosto Works）基于平静技术（Calm Technology）打造的 100% 本地离线山坡天光自然绘本、自然声与室内乐创作工具"
         "（纯粹感官声音体验，非医疗器械，不用于诊断、治疗、治愈或预防任何疾病）。无需账号、不联网、零追踪、零广告。"
         "核心以纯矢量微缩自然绘本《山坡与天光》取代跳动催促的数字秒表：初晴晨光、午后流云、暮合初星，白瓷小羊「咩」与釉陶小牛「哞」在草坡听雨听风，让时间安静停在视野外周；"
-        "支持一键切换专注时光、番茄节律（天光专注·晴风小憩）与常伴自然白噪音，轻点山坡视窗直入横竖屏自适应常亮的「满屏静观」桌边陪伴，"
+        "支持一键切换专注时光、番茄节律（天光专注·晴风小憩）与常伴自然声，轻点山坡视窗直入横竖屏自适应常亮的「满屏静观」桌边陪伴，"
         "并提供桌面与待机交互小组件、锁屏天光小组件、灵动岛无读秒星点提示及控制中心快捷开关。"
-        "完整内置 6 种二代物理建模自然声（细雨、溪流、山风、远雷、海浪、白噪）、温和立体声/外放柔波、7 位音符朋友与 40 首完整双语室内乐、"
+        "完整内置 12 种本机合成自然声（细雨、溪流、山风、远雷、海浪、鲸歌、晨鸟、草虫、蛙塘、柴火、风铃、洞滴）、温和立体声/外放柔波、7 位音符朋友与 40 首完整双语室内乐、"
         "本机轻哼调频、纯黑 OLED 琥珀夜灯与 1200x1540 离线草甸留影卡片导出。"
         "收听留意：若有癫痫病史、耳鸣或佩戴助听植入装置，请选用无脉冲纯自然声床或遵医嘱收听 40 Hz 频段；驾驶及高警觉作业时切勿开启睡前伴眠或夜灯模式。"
     ),
     "en-US": (
-        "Mie & Mou by Mosto Works is a 100% offline Meadow & Skylight picture-book focus companion, natural white noise soundscape, and chamber music studio built on Calm Technology principles "
+        "Mie & Mou by Mosto Works is a 100% offline Meadow & Skylight picture-book focus companion, nature soundscape, and chamber music studio built on Calm Technology principles "
         "(sensory audio art only, not a medical device; not intended to diagnose, treat, cure, or prevent any condition). No account, no internet connection, no tracking, no ads. "
         "Instead of ticking countdown digits, time unfolds peripherally across a smooth vector hillside scene (Meadow & Skylight) from Morning Glow to Drifting Cloud and Amber Dusk alongside Mie and Mou. "
-        "Switch effortlessly between Focus Spans, Pomodoro Cycles, and continuous White Noise via Full-Screen Quiet Viewing (portrait & landscape desk window) "
+        "Switch effortlessly between Focus Spans, Pomodoro Cycles, and continuous Nature Sounds via Full-Screen Quiet Viewing (portrait & landscape desk window) "
         "or interactive Home Screen, StandBy, Lock Screen, Dynamic Island, and Control Center widgets. "
-        "Includes 6 physical-modeled natural sounds, optional Pure Ambient Wash (No Pulse), 7 note friends, 40 full-length bilingual chamber works, on-device hum pitch matching, pure black OLED amber Night Lamp, and 1200x1540 offline Meadow Keepsake postcard export. "
+        "Includes 12 synthesized nature sounds with independent foreground voices, optional Pure Ambient Wash (No Pulse), 7 note friends, 40 full-length bilingual chamber works, on-device hum pitch matching, pure black OLED amber Night Lamp, and 1200x1540 offline Meadow Keepsake postcard export. "
         "Safety Notice: Consult a physician before 40 Hz listening if you have epilepsy, active tinnitus, or a hearing implant; never use bedtime or Night Lamp modes while driving."
     ),
 }
@@ -74,7 +74,7 @@ PUBLIC_BETA_APP_DESCRIPTIONS = {
 PUBLIC_BETA_REVIEW_NOTES_TEMPLATE = (
     "Thank you for reviewing Mie & Mou (咩哞, v{version}, by Mosto Works) for TestFlight External Beta.\n\n"
     "1. Non-Medical Calm Technology Positioning (Guideline 1.4.1):\n"
-    "   Mie & Mou is strictly an offline meadow skylight focus timer, natural white noise soundscape, and chamber music relaxation companion. "
+    "   Mie & Mou is strictly an offline meadow skylight focus timer, nature soundscape, and chamber music relaxation companion. "
     "It is NOT a medical device and makes zero diagnostic, therapeutic, or clinical claims.\n\n"
     "2. Zero Login & 100% Offline Verification:\n"
     "   No sign-in, account, tracking, or network access is required. All audio synthesis (AVAudioEngine), WidgetKit / Live Activity state, CoreHaptics, "
@@ -82,10 +82,10 @@ PUBLIC_BETA_REVIEW_NOTES_TEMPLATE = (
     "run strictly locally without outbound network requests.\n\n"
     "3. How to Test Key Features in External Beta:\n"
     "   - Listen Tab (聆听 / Listen, default home): Read time peripherally across the vector Meadow & Skylight window (Morning -> Cloud Drift -> Amber Dusk). "
-    "Switch between Focus Span, Pomodoro (25/5, 45/10, 15/3 focus & breeze rest), and continuous White Noise; scrub the Skylight Track, tap '看余时' / 'Remaining' for on-demand minutes, or tap '24秒试映' / '24s Preview'.\n"
+    "Switch between Focus Span, Pomodoro (25/5, 45/10, 15/3 focus & breeze rest), and continuous Nature Sounds; scrub the Skylight Track, tap '看余时' / 'Remaining' for on-demand minutes, or tap '24秒试映' / '24s Preview'.\n"
     "   - Full-Screen Quiet Viewing (满屏静观): Tap the meadow window to enter Portrait/Landscape full-screen desk view; swipe vertically to dim 15%-100% or export a 1200x1540 '草甸留影' / 'Meadow Keepsake'.\n"
-    "   - Interactive Widgets & Dynamic Island: Add the '咩哞 · 草甸天光与白噪音' Home Screen or Lock Screen widgets to toggle focus, Pomodoro, or 6 natural white noises directly without opening the app; verify Dynamic Island shows peripheral skylight pearls without ticking seconds.\n"
-    "   - Soundscape Mixer, Pure Ambient Wash & Night Lamp: Expand the 3-track mixer or top-bar chamber music picker to balance 6 physical-modeled natural sounds, Pure Ambient Wash (No Pulse) / gentle stereo waves, and 40 full-length bilingual chamber works, or tap the top-right crescent icon for pure #000000 OLED Night Lamp bedside control."
+    "   - Interactive Widgets & Dynamic Island: Add the '咩哞 · 草甸天光与自然声' Home Screen or Lock Screen widgets to toggle focus, Pomodoro, or 6 background soundscapes directly without opening the app; verify Dynamic Island shows peripheral skylight pearls without ticking seconds.\n"
+    "   - Soundscape Mixer, Pure Ambient Wash & Night Lamp: Expand the 3-track mixer or top-bar chamber music picker to balance 12 synthesized nature sounds with independent foreground voices, Pure Ambient Wash (No Pulse) / gentle stereo waves, and 40 full-length bilingual chamber works, or tap the top-right crescent icon for pure #000000 OLED Night Lamp bedside control."
 )
 
 
@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "湖上合奏。听到喜欢的一句，点合奏。星盘唱旋律，火车敲节拍，水母应答，换景时音乐接着走。\n"
-        "在花房点一朵花，听和弦变化。到湖边点记起伏，慢慢推高一盏灯，再听下一轮。\n"
-        "在曲库的我的合奏里接着写，或用书签另存一个版本。左上角咩哞菜单可导出立体声 WAV。"
+        "点风车，试试重写的细雨、溪流、山风、远雷、海浪与鲸歌。下排六个声源可自由叠加，长按独听。试试声景里的夏夜荷塘，也可以保存自己的组合。\n"
+        "听到喜欢的一句，点合奏，再点谱成一曲。用上方谱线换段，点右上角演出键看乐音飞过五景。轻触画面回到原处，继续写，或用书签留下这一版。\n"
+        "左上角菜单可导出整曲 WAV。欢迎反馈自然声的层次、乐段衔接和设备温度。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Tap Mix to arrange a melody. The star dial sings, the train keeps time and the reef answers. Move between all five places without losing the beat.\n"
-        "Tap a bloom to change the chord. At the lake, tap Write, lift a lantern and listen on the next turn.\n"
-        "Continue in My arrangements, bookmark a version or export a stereo WAV from the Mie & Mou menu."
+        "Tap the windmill to hear the new weather sounds and whale calls. Layer the six voices below, hold one to hear it solo or try Summer Pond in Scenes. Save a mix to hear it again.\n"
+        "Tap Mix, then Compose to grow a phrase into five sections. Tap the score to change sections. Use the top right performance button to follow your music across the five landscapes. Tap anywhere to return to your score.\n"
+        "Export the complete piece as a stereo WAV from the top left menu. Tell us how the nature sounds blend and how the transitions feel."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

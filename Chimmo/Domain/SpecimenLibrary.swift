@@ -586,7 +586,7 @@ public enum SpecimenLibrary {
             defaultSubtitle: "肖邦 1839 公版整曲 · 屋檐雨滴持续音与雨过天晴",
             era: .romantic,
             defaultCategory: "浪漫与印象经典",
-            defaultInsight: "与细雨白噪音绝配的经典：温润的属音雨滴轻轻敲打窗檐，穿越深沉中段后重现澄澈晴光。",
+            defaultInsight: "试着配上细雨，听那颗反复响起的属音，像雨滴敲着窗檐。穿过低沉的中段，天色又亮了。",
             rootMIDI: 61,
             mode: .brightMajor,
             harmony: .feltSun,

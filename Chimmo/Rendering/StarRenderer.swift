@@ -29,6 +29,8 @@ struct StarPlate {
     var focus: Int?
     var pulses = SIMD4<Float>.zero
     var motif: Float = 0
+    var inConcert = false
+    var flight = [SIMD4<Float>]()
     var pausedPhase: Double = 0
 
     var projection: Self {
@@ -55,7 +57,7 @@ struct StarPlate {
 
     var movement: SIMD3<Float> {
         if case let .sketch(_, sky) = piece { return sky.weights }
-        return SIMD3(motif, 0, 0)
+        return SIMD3(inConcert ? 0 : motif, 0, 0)
     }
 
     fileprivate func marks(_ score: StarScore, pulse: Float) -> [StarMark] {
@@ -227,6 +229,7 @@ final class StarRenderer: @unchecked Sendable {
     private let rail: MTLRenderPipelineState
     private let house: MTLRenderPipelineState
     private let lake: MTLRenderPipelineState
+    private let flightInk: MTLRenderPipelineState
     private let reef: MTLRenderPipelineState
     let transition: MTLRenderPipelineState?
 
@@ -237,7 +240,7 @@ final class StarRenderer: @unchecked Sendable {
         #if os(macOS)
         var source = try String(contentsOfFile: "Chimmo/Rendering/MeadowSkylightShaders.metal", encoding: .utf8)
         // makeLibrary(source:) has no include search path for local shader headers.
-        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h", "HarmonicHouse.h", "LakePavilion.h"] {
+        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h", "HarmonicHouse.h", "LakePavilion.h", "ScoreFlight.h"] {
             let token = "#include \"\(name)\""
             if source.contains(token) {
                 let header = try String(contentsOfFile: "Chimmo/Rendering/" + name, encoding: .utf8)
@@ -274,6 +277,7 @@ final class StarRenderer: @unchecked Sendable {
         house = try pipeline("meadowSkylightVertex", "harmonicHouseFragment", blend: false)
         lake = try pipeline("meadowSkylightVertex", "lakePavilionFragment", blend: false)
         reef = try pipeline("meadowSkylightVertex", "glassReefFragment", blend: false)
+        flightInk = try pipeline("scoreFlightVertex", "scoreFlightFragment", blend: true)
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
         transition = try? pipeline("meadowSkylightVertex", "starTransitionFragment", blend: false)
     }
@@ -374,6 +378,15 @@ final class StarRenderer: @unchecked Sendable {
                 encoder.setVertexBytes(bytes.baseAddress!, length: bytes.count, index: 1)
             }
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: marks.count)
+        }
+        if plate.inConcert, !plate.flight.isEmpty, plate.flight.count <= 120 {
+            encoder.setRenderPipelineState(flightInk)
+            encoder.setFragmentBytes(&frame, length: stride, index: 0)
+            encoder.setVertexBytes(&frame, length: stride, index: 0)
+            plate.flight.withUnsafeBytes { bytes in
+                encoder.setVertexBytes(bytes.baseAddress!, length: bytes.count, index: 1)
+            }
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: plate.flight.count)
         }
         encoder.endEncoding()
     }

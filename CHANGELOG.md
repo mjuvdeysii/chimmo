@@ -2,6 +2,14 @@
 
 ## 3.1.0 - 2026-12-16
 
+### A Song in the Mist · 雾里鲸歌 (Build 359)
+
+- Rebuilt the five weather voices around distinct attacks, distances, movement and silences. The former white noise position now sings a whale duet under the mist sky. Existing recorded weather selections still open.
+- Six independent sound sources bring dawn birds, insects, frogs, a wood fire, wind chimes and cave drops. Layer them with one another and an optional weather bed, listen solo, mix levels and save a combination on the device. Four scenes offer starting points.
+- A hand-drawn motif or a phrase from any of the 40 works can grow into five sections. Each section keeps its own score, tempo, voicing and fader curves. Extend to eight sections, loop, reorder, undo or keep a version with a bookmark.
+- Perform from the beginning in full screen. The changing score guides the journey across five landscapes, with flights of light following audible notes. Leaving the performance restores the open page. Stereo WAV masters retain changes in tempo and the decay between sections.
+- A sail, egrets and a distant landing reflect on the lake. Tighter bounds for the ceramic figures reduce the work of rendering the meadow.
+
 ### Five Places, One Score · 湖上合奏 (Build 358)
 
 - Arrange a four-bar piece across five connected landscapes. Open Mix in the meadow or take a kite to any instrument. Moving between parts keeps the beat. The original solo pages are available separately for drawing a new route.

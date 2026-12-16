@@ -589,7 +589,7 @@ public struct NightLampTactileSheet: View {
             .accessibilityLabel(String(localized: "night_lamp_pad_vo_label", defaultValue: "夜灯触觉声场盘"))
             .accessibilityValue(
                 vm.pureAmbientWashOnly
-                    ? "\(vm.washKind.title)，\(String(localized: "wash_pure_sub", defaultValue: "纯自然声床 · 无脉冲"))，\(vm.isResonancePlaying ? String(localized: "state_playing", defaultValue: "正在播放") : String(localized: "state_paused", defaultValue: "已暂停"))"
+                    ? "\(vm.washKind.title)，\(String(localized: "wash_pure_sub", defaultValue: "纯自然声"))，\(vm.isResonancePlaying ? String(localized: "state_playing", defaultValue: "正在播放") : String(localized: "state_paused", defaultValue: "已暂停"))"
                     : String(
                         format: String(localized: "night_lamp_pad_vo_value", defaultValue: "%.1f 赫兹，%@，%@"),
                         displayedBeatHz,
@@ -604,7 +604,7 @@ public struct NightLampTactileSheet: View {
             .accessibilityAction(named: String(localized: "frisson_vo_label", defaultValue: "声学和声张力释放")) {
                 vm.releaseFrissonBloom(charged: 0.78)
             }
-            .accessibilityAction(named: String(localized: "ts_vo_action_next_wash", defaultValue: "切换下一自然白噪音")) {
+            .accessibilityAction(named: String(localized: "ts_vo_action_next_wash", defaultValue: "切换到下一种自然声")) {
                 vm.cycleWashKind()
             }
             .accessibilityAction(named: String(localized: "action_next_track", defaultValue: "下一首")) {
@@ -880,7 +880,7 @@ public struct NightLampTactileSheet: View {
                             .background(amberCircleSurface)
                     }
                     .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-                    .accessibilityLabel(String(localized: "ts_vo_action_next_wash", defaultValue: "切换下一自然白噪音"))
+                    .accessibilityLabel(String(localized: "ts_vo_action_next_wash", defaultValue: "切换到下一种自然声"))
                 }
 
                 // Chamber Music Symmetric On/Off Pill + Tactile Next-Piece Button

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然白噪音与室内乐工坊</title>
-  <meta name="description" content="咩哞（Mie &amp; Mou）是基于平静技术与磨石工坊沁透薄荷青瓷美学打造的 100% 本地离线山坡天光自然绘本、物理建模白噪音与 40 首完整双语室内乐伴侣：无跳秒倒计时焦虑，随天光与流云安静感知一段时光。" />
+  <title>咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然声景与室内乐工坊</title>
+  <meta name="description" content="听细雨、溪流、山风、远雷、海浪与鲸歌。咩哞 App 内还有 6 种可独立叠加的前景声与 40 首完整双语室内乐，均在本机离线生成。" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="磨石工坊 · Mosto Works">
-  <meta property="og:title" content="咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然白噪音与室内乐工坊">
+  <meta property="og:title" content="咩哞 · Mie &amp; Mou｜山坡天光绘本 · 100% 离线自然声景与室内乐工坊">
   <meta property="og:description" content="天苍苍，野茫茫，风吹草低见牛羊。支持桌面交互 Widget、满屏静观、专注时光、番茄节律与 40 首完整离线室内乐。">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://miemou.mostoworks.com/">
@@ -337,6 +337,7 @@
       box-shadow: var(--keycap-active-shadow);
     }
 
+    .preview-note { margin: 0 0 12px; font-size: 0.81rem; line-height: 1.55; color: var(--muted); }
     .pebble-row {
       display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px;
       margin-bottom: 12px;
@@ -629,7 +630,7 @@
         </div>
         <h1 class="serif" data-i18n="heroTitle">天苍苍，野茫茫，风吹草低见牛羊。</h1>
         <p class="lead" data-i18n="heroLead">
-          不靠跳动催促的倒计时读秒。咩哞融合磨石工坊沁透薄荷青瓷釉色与五层大气透视绘本《山坡与天光》，内置 100% 本地离线的 6 种微气候自然白噪音、番茄节律与 40 首完整双语室内乐：任意天气与乐曲一键即开、再点即关，在伏风芦苇浪间与白瓷「咩」、深靛釉陶「哞」温柔相伴。
+          山风吹过草坡，一声鲸歌从雾里传来。和咩、哞一起，听 6 种自然声与 40 首室内乐，也可以给一段专注时光添上自己的伴奏。所有声音都在 App 内离线生成。
         </p>
 
         <div class="three-stones-strip" aria-label="三段天光阶段">
@@ -689,7 +690,7 @@
           </div>
         </div>
 
-        <!-- Skylight Horizon / White-Noise Color-Temperature Strip -->
+        <!-- Skylight Horizon / Nature Sounds Color Strip -->
         <div class="ruler-wrap" id="tideRuler" role="slider" aria-label="拖动天光轨试览晨昏光影" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" tabindex="0">
           <div class="ruler-labels">
             <span id="rulerLeftLabel" data-i18n="rulerLeft">初晴（晨光）</span>
@@ -699,7 +700,7 @@
           <svg id="rulerSvg" viewBox="0 0 500 24" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
 
-        <!-- 3 Modes: Focus Ebb / Pomodoro Tide / White Noise -->
+        <!-- 3 Modes: Focus Ebb / Pomodoro Tide / Nature Sounds -->
         <div class="mode-grid" role="tablist" aria-label="切换咩哞模式">
           <button type="button" class="mode-btn" role="tab" data-mode="focus" aria-selected="true">
             <span data-i18n="modeFocus">专注时光</span>
@@ -710,15 +711,17 @@
             <small data-i18n="modePomoSub">天光专注 · 晴风小憩</small>
           </button>
           <button type="button" class="mode-btn" role="tab" data-mode="whitenoise" aria-selected="false">
-            <span data-i18n="modeWn">常伴白噪音</span>
+            <span data-i18n="modeWn">自然声</span>
             <small data-i18n="modeWnSub">不设倒计时静听</small>
           </button>
         </div>
 
         <div class="preset-row" id="presetRow" aria-label="时长或番茄节律预设"></div>
 
-        <!-- 6 Physical-Modeled Natural Weather Keycaps (Symmetric On/Off Toggle) -->
-        <div class="pebble-row" id="pebbleGroup" role="group" aria-label="6 种自然白噪音（轻点开启，再次轻点关闭）"></div>
+        <!-- Six simplified nature sound previews -->
+        <div class="pebble-row" id="pebbleGroup" role="group" aria-label="6 种自然声简化试听（轻点开启，再次轻点关闭）"></div>
+
+        <p class="preview-note" data-i18n="naturePreview">网页仅提供 6 种自然声的简化试听。App 另有 6 种独立前景声，可自由叠加晨鸟、草虫、蛙塘、柴火、风铃与洞滴。</p>
 
         <!-- Polyphonic Chamber Repertoire Selector (Symmetric On/Off Toggle) -->
         <div class="chamber-strip" id="chamberRow" role="group" aria-label="精选完整室内乐伴奏"></div>
@@ -744,14 +747,14 @@
     <section id="surfaces">
       <div class="sec-head">
         <h2 data-i18n="surfTitle">以小组件与满屏静观为核心交互</h2>
-        <p data-i18n="surfLead">无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。</p>
+        <p data-i18n="surfLead">无需反复进出层级菜单：在桌面组件一键启停自然声与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。</p>
       </div>
 
       <div class="preview-grid">
         <div class="preview-tabs" role="tablist" aria-label="切换咩哞 iOS 交互形态预览">
           <button type="button" class="preview-tab-card active" data-mock="widget" aria-selected="true">
             <strong data-i18n="m1Title">01 桌面与待机交互小组件（Widget）</strong>
-            <span data-i18n="m1Desc">支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切番茄或换细雨溪流白噪音。</span>
+            <span data-i18n="m1Desc">支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切换番茄节律或轮换自然声。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="fullscreen" aria-selected="false">
             <strong data-i18n="m2Title">02 屏幕满屏静观（横竖屏常亮）</strong>
@@ -795,7 +798,7 @@
                   </div>
                 </div>
                 <div class="mock-track-row">
-                  <div><strong>锁屏天光组件 + 控制中心</strong><small>不解锁即可一键启停白噪音</small></div>
+                  <div><strong>锁屏天光组件 + 控制中心</strong><small data-i18n="mockNature">不解锁即可启停自然声</small></div>
                   <span style="color:var(--accent);font-weight:700">已就绪</span>
                 </div>
               </div>
@@ -905,9 +908,9 @@
     </div>
     <div class="ambient-bar">
       <div style="display:flex;flex-wrap:wrap;gap:6px;" id="ambientModeRow">
-        <button type="button" class="chip-sm" data-amb-mode="focus">专注时光</button>
-        <button type="button" class="chip-sm" data-amb-mode="pomodoro">番茄节律</button>
-        <button type="button" class="chip-sm" data-amb-mode="whitenoise">白噪音</button>
+        <button type="button" class="chip-sm" data-amb-mode="focus" data-i18n="modeFocus">专注时光</button>
+        <button type="button" class="chip-sm" data-amb-mode="pomodoro" data-i18n="modePomo">番茄节律</button>
+        <button type="button" class="chip-sm" data-amb-mode="whitenoise" data-i18n="modeWn">自然声</button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="ambientRemText" style="font-size:0.84rem;font-weight:700;color:var(--rust);"></span>
@@ -952,7 +955,7 @@
         { id: "wind", zh: "山风", en: "Wind", moodZh: "长风拂苇", moodEn: "Highland Wind", dayHex: "#24725E", nightHex: "#82D8BE", cutoff: 680, q: 2.1, gain: 0.18, waveRate: 0.16 },
         { id: "thunder", zh: "远雷", en: "Thunder", moodZh: "云低雷远", moodEn: "Distant Storm", dayHex: "#55587A", nightHex: "#B5A8E5", cutoff: 210, q: 0.9, gain: 0.28, waveRate: 0.09 },
         { id: "ocean", zh: "海浪", en: "Waves", moodZh: "潮声漫湾", moodEn: "Coastal Surf", dayHex: "#1F6D73", nightHex: "#78D1D8", cutoff: 760, q: 1.0, gain: 0.22, waveRate: 0.11 },
-        { id: "white", zh: "白噪", en: "White", moodZh: "云雾漫坡", moodEn: "Valley Fog", dayHex: "#496963", nightHex: "#A8C9C2", cutoff: 2400, q: 0.5, gain: 0.13, waveRate: 0 }
+        { id: "white", zh: "鲸歌", en: "Whale Song", moodZh: "鲸鸣雾海", moodEn: "Whales in the Mist", dayHex: "#496963", nightHex: "#A8C9C2", cutoff: 2400, q: 0.5, gain: 0, waveRate: 0 }
       ];
 
       const CHAMBER_PIECES = [
@@ -1090,19 +1093,19 @@
           zhTitle: "桌面交互 Widget + 灵动岛无读秒陪伴",
           zhBody: "支持 iOS 桌面与待机屏小/中/大号交互组件、锁屏天光组件与控制中心开关；灵动岛紧凑态不跳秒催促，只以天光星点安静提示。",
           enTitle: "Interactive Widgets & Non-Ticking Dynamic Island",
-          enBody: "Control focus spans, Pomodoro, and white noise right from Home Screen, StandBy, Lock Screen, or Control Center while Dynamic Island shows calm skylight pearls."
+          enBody: "Control focus spans, Pomodoro, and nature sounds right from Home Screen, StandBy, Lock Screen, or Control Center while Dynamic Island shows calm skylight pearls."
         },
         {
-          zhTitle: "六重微气候天光：雨幕、清涧、长风、远雷、海湾与漫雾",
-          zhBody: "切换不同白噪音时，整座草原的天空色温、雨丝涟漪、蜿蜒清涧、海湾白浪或山谷漫雾同步流转，声画合一。",
-          enTitle: "Six Living Micro-Climates Across Sky & Prairie",
-          enBody: "Switching rain, brook, highland wind, distant storm, coastal surf, or valley fog transforms the entire sky palette and terrain."
+          zhTitle: "六种自然声，六幅天光",
+          zhBody: "细雨、溪流、山风、远雷、海浪与鲸歌各有一幅天光。试着点一下鲸歌，看雾气漫过山谷，听远方轻轻回应。",
+          enTitle: "Six Sounds, Six Skies",
+          enBody: "Rain, stream, wind, thunder, waves and whale song each have a sky of their own. Tap Whale Song, watch mist fill the valley and listen for a distant reply."
         },
         {
           zhTitle: "100% 本地离线 DSP 与轻哼找同频",
-          zhBody: "内置 44 声部毛毡钢琴/大提琴合成器、6 种二代物理建模自然声与内存 YIN-vDSP 轻哼基频匹配；不联网、无账号、零数据收集。",
+          zhBody: "App 在本机合成 6 种自然声、6 种可独立调节的前景声和 40 首室内乐。轻哼定音与留影也全程离线。",
           enTitle: "100% Offline 44-Voice Synth & Hum Tuning",
-          enBody: "All 6 physical-modeled soundscapes, 40 full-length bilingual chamber works, YIN-vDSP vocal pitch matching, and PNG rendering run strictly on device."
+          enBody: "The app synthesizes six nature sounds, six independently adjustable foreground sounds and 40 chamber works on device. Hum tuning and keepsakes work offline too."
         }
       ];
 
@@ -1113,7 +1116,7 @@
           themeBtn: "夜窑青", themeDayBtn: "青瓷昼",
           eyebrow: "咩哞 v3.1 · 磨石薄荷青瓷绘本与 40 首离线室内乐",
           heroTitle: "天苍苍，野茫茫，风吹草低见牛羊。",
-          heroLead: "不靠跳动催促的倒计时读秒。咩哞融合磨石工坊沁透薄荷青瓷釉色与五层大气透视绘本《山坡与天光》，内置 100% 本地离线的 6 种微气候自然白噪音、番茄节律与 40 首完整双语室内乐：任意天气与乐曲一键即开、再点即关，在伏风芦苇浪间与白瓷「咩」、深靛釉陶「哞」温柔相伴。",
+          heroLead: "山风吹过草坡，一声鲸歌从雾里传来。和咩、哞一起，听 6 种自然声与 40 首室内乐，也可以给一段专注时光添上自己的伴奏。所有声音都在 App 内离线生成。",
           st1Title: "01 初晴 · 晨光", st1Desc: "晨光刚漫过远山，咩与哞在草坡安坐",
           st2Title: "02 云漫 · 流云", st2Desc: "流云轻轻掠过半坡，时间已安稳行至中途",
           st3Title: "03 暮合 · 初星", st3Desc: "暮光柔和落在草甸尽头，初星微亮等你抬眼",
@@ -1122,11 +1125,13 @@
           plateTitle: "山坡与天光 · Meadow & Skylight",
           revealBtn: "看余时", demoBtn: "24秒试映", fullShortBtn: "满屏静观", exitFullBtn: "退出满屏",
           rulerLeft: "初晴（晨光）", rulerMid: "轻拂画布或天光轨预览晨昏光影", rulerRight: "暮合（初星）",
-          rulerWnLeft: "晨光色温", rulerWnMid: "常伴白噪音 · 拨动天光色温", rulerWnRight: "暮色色温",
+          rulerWnLeft: "晨光色温", rulerWnMid: "自然声 · 拨动天光色温", rulerWnRight: "暮色色温",
+          naturePreview: "网页仅提供 6 种自然声的简化试听。App 另有 6 种独立前景声，可自由叠加晨鸟、草虫、蛙塘、柴火、风铃与洞滴。",
+          natureGroup: "6 种自然声简化试听（轻点开启，再次轻点关闭）", mockNature: "不解锁即可启停自然声",
           modeFocus: "专注时光", modeFocusSub: "天光漫过山坡",
           modePomo: "番茄节律", modePomoSub: "天光专注 · 晴风小憩",
-          modeWn: "常伴白噪音", modeWnSub: "不设倒计时静听",
-          playBtnFocus: "开始专注并试听", playBtnPomo: "开启番茄并试听", playBtnWn: "开启白噪音试听", pauseBtn: "暂停天光与声音",
+          modeWn: "自然声", modeWnSub: "不设倒计时静听",
+          playBtnFocus: "开始专注并试听", playBtnPomo: "开启番茄并试听", playBtnWn: "试听自然声", pauseBtn: "暂停天光与声音",
           chordBtn: "轻弹五度琴音", imprintBtn: "留影 · 草甸卡片",
           postcardLabel: "给此刻的天光留一句话（可选，最多 80 字，生成 1200×1540 离线草甸留影 PNG）：",
           downloadPostcard: "导出高清留影 PNG",
@@ -1135,8 +1140,8 @@
           stage_strand: "暮合", stage_strand_cap: "暮光柔和落在草甸尽头，初星微亮，等你抬眼。",
           stage_rest: "晴风小憩", stage_rest_cap: "天光正轻缓回舒，放松视线与肩膀，等下一段专注。",
           surfTitle: "以小组件与满屏静观为核心交互",
-          surfLead: "无需反复进出层级菜单：在桌面组件一键启停白噪音与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。",
-          m1Title: "01 桌面与待机交互小组件（Widget）", m1Desc: "支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切番茄或换细雨溪流白噪音。",
+          surfLead: "无需反复进出层级菜单：在桌面组件一键启停自然声与番茄节律，或把手机横放桌边化作常亮微缩自然绘本视窗。",
+          m1Title: "01 桌面与待机交互小组件（Widget）", m1Desc: "支持小号、中号、大号桌面与 StandBy 待机画幅，直接在桌面点按即可开启专注、切换番茄节律或轮换自然声。",
           m2Title: "02 满屏静观（4 秒自动隐去浮层 + 床头调光）", m2Desc: "静止 4 秒自动隐去顶底浮层，仅留五层草原天光画卷与三珠铭文；支持 15%–100% 光学调光、纯黑 OLED 琥珀模式与防烧屏漂移。",
           m3Title: "03 锁屏满幅绘本、灵动岛与 40 首完整室内乐", m3Desc: "锁屏实时渲染 1024×1024 无框满幅草原封面与真实曲长，灵动岛以 1–3 枚光珠安静提示；首页与曲库统一互通 40 首完整作品。",
           m4Title: "04 纯黑 OLED 琥珀夜灯与草甸留影", m4Desc: "夜间床头切换 #000000 纯黑低眩光手势盲操；专注结束可一键将当前山坡天光生成 1200×1540 静态草甸留影卡片。",
@@ -1155,7 +1160,7 @@
           themeBtn: "Kiln Night", themeDayBtn: "Celadon Day",
           eyebrow: "Mie & Mou v3.1 · Mosshi Mint-Celadon Storybook & 40 Chamber Works",
           heroTitle: "Vast sky, boundless prairie—wind parts the tall reeds to reveal Mie & Mou.",
-          heroLead: "No ticking countdown anxiety. Mie & Mou pairs a Mint-Celadon 5-plane atmospheric prairie storybook with 6 living weather white noises, Pomodoro cycles, and 40 full-length chamber works—every tactile keycap toggles cleanly on and off.",
+          heroLead: "Wind crosses the meadow. A whale calls through the mist. Join Mie and Mou for six sounds of nature and 40 chamber works, or mix your own accompaniment for a stretch of focused time. The app generates every sound offline.",
           st1Title: "01 Morning · First Light", st1Desc: "Morning light clears the distant ridge as Mie and Mou settle in",
           st2Title: "02 Cloud Drift · Mid-Sky", st2Desc: "Soft clouds cross the middle hillside halfway through your span",
           st3Title: "03 Amber Dusk · First Star", st3Desc: "Warm dusk settles across the meadow, waiting quietly for your gaze",
@@ -1164,11 +1169,13 @@
           plateTitle: "Meadow & Skylight · Mie & Mou",
           revealBtn: "Remaining", demoBtn: "24s Preview", fullShortBtn: "Full Screen", exitFullBtn: "Exit Full Screen",
           rulerLeft: "Morning", rulerMid: "Drag meadow canvas or track to preview morning-to-dusk light", rulerRight: "Amber Dusk",
-          rulerWnLeft: "Dawn Tint", rulerWnMid: "Continuous White Noise · Scrub Skylight Tint", rulerWnRight: "Dusk Tint",
+          rulerWnLeft: "Dawn Tint", rulerWnMid: "Nature Sounds · Scrub Skylight Tint", rulerWnRight: "Dusk Tint",
+          naturePreview: "This web player offers simplified previews of six nature sounds. The app adds six independent layers you can mix freely — morning birds, meadow insects, pond frogs, a fire, wind chimes and cave drips.",
+          natureGroup: "Six simplified nature sound previews. Tap once to play and again to stop.", mockNature: "Start or stop nature sounds without unlocking",
           modeFocus: "Focus Span", modeFocusSub: "Morning to Amber Dusk",
           modePomo: "Pomodoro", modePomoSub: "Skylight Focus · Breeze Rest",
-          modeWn: "White Noise", modeWnSub: "Continuous hillside wind",
-          playBtnFocus: "Begin Focus & Listen", playBtnPomo: "Start Pomodoro", playBtnWn: "Start White Noise", pauseBtn: "Pause Skylight & Sound",
+          modeWn: "Nature Sounds", modeWnSub: "Listen without a timer",
+          playBtnFocus: "Begin Focus & Listen", playBtnPomo: "Start Pomodoro", playBtnWn: "Preview Nature Sounds", pauseBtn: "Pause Skylight & Sound",
           chordBtn: "Play Fifth Chord", imprintBtn: "Meadow Keepsake",
           postcardLabel: "Leave an optional line for this skylight moment (exports a 1200×1540 Meadow Keepsake PNG):",
           downloadPostcard: "Download 1200×1540 PNG",
@@ -1177,8 +1184,8 @@
           stage_strand: "Amber Dusk", stage_strand_cap: "Warm dusk settles gently across the meadow with the first quiet star, waiting for your gaze.",
           stage_rest: "Breeze Rest", stage_rest_cap: "Skylight softens gently for a breather. Rest your eyes until the next focus span.",
           surfTitle: "Built Around Widgets & Full-Screen Viewing",
-          surfLead: "Skip deep menus: start white noise or Pomodoro cycles straight from your Home Screen widget, or prop your phone sideways as an ambient meadow window.",
-          m1Title: "01 Interactive Home & StandBy Widgets", m1Desc: "Small, Medium, and Large interactive meadow windows let you start focus, switch Pomodoro, or cycle rain and stream white noise on your Home Screen.",
+          surfLead: "Skip deep menus: start nature sounds or Pomodoro cycles straight from your Home Screen widget, or prop your phone sideways as an ambient meadow window.",
+          m1Title: "01 Interactive Home & StandBy Widgets", m1Desc: "Small, Medium, and Large interactive meadow windows let you start focus, switch Pomodoro, or cycle through nature sounds on your Home Screen.",
           m2Title: "02 Full-Screen Quiet Viewing (4s Auto-Dissolving Zen HUD)", m2Desc: "Controls dissolve smoothly after 4 seconds of stillness, leaving pure 5-plane prairie skylight, 15%–100% bedside dimming, OLED amber mode, and burn-in drift.",
           m3Title: "03 Full-Bleed Lock Artwork, Dynamic Island & 40 Complete Works", m3Desc: "Lock Screen renders 1024×1024 edge-to-edge meadow artwork and real track duration while Home and Library share all 40 full-length chamber works.",
           m4Title: "04 Pure Black OLED Night Lamp & Meadow Keepsakes", m4Desc: "True #000000 low-glare bedside touch gestures and one-tap 1200×1540 offline Meadow Keepsake postcard rendering.",
@@ -1237,6 +1244,8 @@
         dcBlocker: null,
         noiseFilter: null,
         noiseGain: null,
+        whalePreview: null,
+        whaleVoice: null,
         waveLfo: null,
         waveLfoGain: null,
         droneOscL: null,
@@ -3946,6 +3955,7 @@
 
       function renderSoundPebbles() {
         const grp = $("pebbleGroup");
+        grp.setAttribute("aria-label", COPY[state.lang].natureGroup);
         if (!grp.children.length) {
           SOUNDS.forEach((s) => {
             const b = document.createElement("button");
@@ -4096,7 +4106,7 @@
         const nFilter = ctx.createBiquadFilter();
         nFilter.type = "lowpass";
         const nGain = ctx.createGain();
-        nGain.gain.value = 0.18;
+        nGain.gain.value = 0;
         nSrc.connect(nFilter).connect(nGain).connect(master);
 
         const waveLfo = ctx.createOscillator();
@@ -4111,7 +4121,7 @@
         droneOscL.frequency.value = 174.0;
         droneOscR.frequency.value = 261.0;
         const droneGain = ctx.createGain();
-        droneGain.gain.value = 0.035;
+        droneGain.gain.value = 0;
         droneOscL.connect(droneGain);
         droneOscR.connect(droneGain);
         droneGain.connect(master);
@@ -4233,6 +4243,70 @@
         }
       }
 
+      // A compact stereo study for the web. Each answer comes from the far
+      // side of the bay, with a softer reflection off the opposite shore.
+      function makeWhalePreview(ctx) {
+        const rate = 16000;
+        const song = ctx.createBuffer(2, rate * 19, rate);
+        const left = song.getChannelData(0), right = song.getChannelData(1);
+        const tau = 2 * Math.PI;
+        function call(start, length, root, rise, fall, pan, level) {
+          const offset = Math.round(start * rate);
+          const size = Math.round(length * rate);
+          let phase = 0;
+          for (let i = 0; i < size; i++) {
+            const t = i / rate, p = i / size;
+            const arch = Math.sin(Math.PI * p);
+            const pitch = root * (1 + rise * arch - fall * p + 0.009 * Math.sin(tau * 2.8 * t));
+            phase += tau * pitch / rate;
+            const throat = phase + 0.22 * arch * Math.sin(tau * 12.2 * t);
+            const body = Math.sin(throat) + 0.24 * arch * Math.sin(2 * throat) + 0.12 * Math.sin(phase / 2);
+            const breath = Math.min(1, p * 7) * Math.pow(1 - p, 1.3);
+            const value = level * breath * (0.86 + 0.14 * Math.sin(tau * 1.2 * t)) * body;
+            const j = offset + i;
+            left[j] += value * (1 - pan);
+            right[j] += value * (1 + pan);
+            left[j + 3520] += value * 0.20 * (1 + pan);
+            right[j + 3712] += value * 0.20 * (1 - pan);
+          }
+        }
+        call(0.03, 3.70, 184, 0.40, 0.37, -0.34, 0.104);
+        call(4.25, 2.44, 238, 0.19, -0.13, 0.43, 0.072);
+        call(8.76, 4.06, 202, -0.31, 0.09, -0.26, 0.109);
+        call(13.34, 3.12, 253, 0.39, 0.32, 0.38, 0.069);
+        return song;
+      }
+
+      function fadePreview(param, target, now) {
+        const current = param.value;
+        param.cancelScheduledValues(now);
+        param.setValueAtTime(current, now);
+        param.linearRampToValueAtTime(target, now + 0.12);
+      }
+
+      function setWhalePreview(active) {
+        if (active === Boolean(state.whaleVoice)) return;
+        const ctx = state.ctx;
+        if (!active) {
+          const { source, level } = state.whaleVoice;
+          state.whaleVoice = null;
+          fadePreview(level.gain, 0, ctx.currentTime);
+          source.stop(ctx.currentTime + 0.14);
+          return;
+        }
+        if (!state.whalePreview) state.whalePreview = makeWhalePreview(ctx);
+        const source = ctx.createBufferSource();
+        const level = ctx.createGain();
+        source.buffer = state.whalePreview;
+        source.loop = true;
+        level.gain.value = 0;
+        source.connect(level).connect(state.master);
+        source.onended = () => { source.disconnect(); level.disconnect(); };
+        state.whaleVoice = { source, level };
+        fadePreview(level.gain, 1, ctx.currentTime);
+        source.start();
+      }
+
       function updateAudioParams() {
         if (!state.ctx) return;
         const now = state.ctx.currentTime;
@@ -4240,11 +4314,15 @@
         const horizonOpen = 1.0 + Math.max(0, Math.min(1, state.ebb)) * 0.18;
         state.noiseFilter.frequency.setTargetAtTime(s.cutoff * horizonOpen, now, 0.16);
         state.noiseFilter.Q.setTargetAtTime(s.q, now, 0.12);
-        state.noiseGain.gain.setTargetAtTime(state.noiseMuted ? 0.0001 : s.gain, now, 0.12);
+        const audible = state.playing && !state.noiseMuted;
+        const whale = s.id === "white";
+        fadePreview(state.noiseGain.gain, audible && !whale ? s.gain : 0, now);
+        setWhalePreview(audible && whale);
         state.waveLfo.frequency.setTargetAtTime(Math.max(0.05, s.waveRate || 0.1), now, 0.1);
         state.waveLfoGain.gain.setTargetAtTime((!state.noiseMuted && s.waveRate > 0) ? s.cutoff * 0.42 : 0.0, now, 0.15);
         if (state.droneGain) {
-          state.droneGain.gain.setTargetAtTime(state.chamber === "mute" ? 0.030 : 0.012, now, 0.14);
+          const drone = state.chamber === "mute" ? 0.030 : 0.012;
+          fadePreview(state.droneGain.gain, audible && !whale ? drone : 0, now);
         }
         if (state.chamberBus) {
           state.chamberBus.gain.setTargetAtTime(state.chamber === "mute" ? 0.0001 : 0.78, now, 0.12);

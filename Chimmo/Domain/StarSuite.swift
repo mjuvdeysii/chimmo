@@ -114,6 +114,17 @@ struct StarSuite: Codable, Equatable, Sendable {
     var rail: StarRail
     var reef: StarReef
     var mix = SuiteMix()
+    var voicing: SuiteVoicing?
+    var form: SuiteForm?
+
+    init(section: SuiteSection) {
+        source = section.source
+        atlas = section.atlas
+        rail = section.rail
+        reef = section.reef
+        mix = section.mix
+        voicing = section.voicing
+    }
 
     init(source: StarCut, atlas: StarAtlas, rail: StarRail, reef: StarReef) {
         self.source = source
@@ -122,7 +133,9 @@ struct StarSuite: Codable, Equatable, Sendable {
         self.reef = reef.printCopy
     }
 
-    var isValid: Bool { source.isValid && mix.isValid && atlas.isValid && rail.isValid && reef.isValid }
+    var isValid: Bool {
+        SuiteSection(self).isValid && (form?.isValid(for: source.track) ?? true)
+    }
     var duration: Double { mix.duration }
     var phrase: StarPhrase? {
         let notes = source.score.notes
@@ -140,7 +153,7 @@ struct StarSuite: Codable, Equatable, Sendable {
         return source.phrase
     }
 
-    private var home: (root: Int, minor: Bool) {
+    var home: (root: Int, minor: Bool) {
         if let key = source.track, let work = SpecimenLibrary.specimen(forKey: key) {
             return (48 + ((work.rootMIDI % 12) + 12) % 12, work.scaleMode.isMinorFlavored)
         }
@@ -249,6 +262,7 @@ struct StarSuite: Codable, Equatable, Sendable {
             let pitch = mix.shapes[2] == 2 ? 132 - n.midi : n.midi
             add(2, Double(step) / 4, nearest(pitch, step / 16), n.strength * 0.62, n.x, n.y)
         }
+        if let voicing { hits = voice(hits, as: voicing, chords: palette) }
         return hits.sorted { $0.note.time < $1.note.time }
     }
 }
@@ -266,7 +280,7 @@ extension StarJournal {
     }
 
     func draft(for track: String?) -> StarSuite? {
-        guard let data = store.data(forKey: suiteKey + slot(track)), data.count <= 65_536,
+        guard let data = store.data(forKey: suiteKey + slot(track)), data.count <= StarSuite.byteLimit,
               let suite = try? PropertyListDecoder().decode(StarSuite.self, from: data),
               suite.isValid, slot(suite.source.track) == slot(track) else { return nil }
         return suite
@@ -275,7 +289,7 @@ extension StarJournal {
     func keep(_ suite: StarSuite, scene: SuiteScene) {
         let writer = PropertyListEncoder()
         writer.outputFormat = .binary
-        guard suite.isValid, let data = try? writer.encode(suite), data.count <= 65_536 else { return }
+        guard suite.isValid, let data = try? writer.encode(suite), data.count <= StarSuite.byteLimit else { return }
         store.set(data, forKey: suiteKey + slot(suite.source.track))
         store.set(suite.source.track ?? "", forKey: suiteKey + "source")
         store.set(scene.rawValue, forKey: suiteKey + "scene")

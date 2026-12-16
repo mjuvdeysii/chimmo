@@ -255,13 +255,18 @@ struct StarImprint: Codable, Sendable {
         if case let .reef(garden) = piece {
             print = Self(piece: .reef(garden.printCopy), cut: cut, sun: sun, intensity: intensity, pitch: pitch)
         }
-        guard print.valid, let bytes = try? encoder.encode(print), bytes.count <= 65_536 else { return nil }
+        guard print.valid, let bytes = try? encoder.encode(print), bytes.count <= print.byteLimit else { return nil }
         return bytes
     }
 
+    private var byteLimit: Int {
+        if case let .suite(work, _) = piece, work.sectionCount > 1 { return StarSuite.byteLimit }
+        return 65_536
+    }
+
     static func read(_ data: Data?) -> Self? {
-        guard let data, data.count <= 65_536,
-              let print = try? PropertyListDecoder().decode(Self.self, from: data), print.valid else { return nil }
+        guard let data, data.count <= StarSuite.byteLimit,
+              let print = try? PropertyListDecoder().decode(Self.self, from: data), data.count <= print.byteLimit, print.valid else { return nil }
         return print
     }
 

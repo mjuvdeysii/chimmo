@@ -180,29 +180,119 @@ struct WindWeather: View {
     @State private var stem = 1
     private var mint: Color { Color(red: 0.64, green: 0.945, blue: 0.868) }
 
+    private var honey: Color { Color(red: 1, green: 0.83, blue: 0.53) }
+    private var selected: FieldVoice? { FieldVoice(rawValue: stem - 3) }
+
+    private func choose(_ scene: FieldBookmark) {
+        vm.playField(scene)
+        stem = vm.fieldMix.active.max { vm.fieldMix[$0] < vm.fieldMix[$1] }.map { $0.rawValue + 3 } ?? 1
+    }
+
+    private var scenes: some View {
+        Menu {
+            ForEach(FieldRecipe.allCases) { recipe in
+                Button(recipe.title) { choose(recipe.scene) }
+            }
+            Divider()
+            if let saved = vm.fieldBookmark {
+                Button { choose(saved) } label: {
+                    Label(String(localized: "field_recall", defaultValue: "听我的声景"), systemImage: "bookmark.fill")
+                }
+            }
+            Button(action: vm.rememberField) {
+                Label(String(localized: "field_save", defaultValue: "把当前组合存为我的声景"), systemImage: "bookmark")
+            }.disabled(!vm.fieldMix.audible && vm.noiseLevel <= 0.02)
+            Button { vm.clearField(); stem = 1 } label: {
+                Label(String(localized: "field_clear", defaultValue: "关掉全部自然声"), systemImage: "speaker.slash")
+            }
+            Button(action: presets) {
+                Label(String(localized: "sky_breeze", defaultValue: "风候"), systemImage: "wind")
+            }
+        } label: {
+            Text(String(localized: "field_palette", defaultValue: "声景"))
+                .font(.system(size: 14, weight: .medium, design: .serif))
+                .lineLimit(1).minimumScaleFactor(0.75).frame(minWidth: 46, minHeight: 44)
+        }
+    }
+
+    private var field: some View {
+        HStack(spacing: 0) {
+            ForEach(FieldVoice.allCases) { voice in
+                let level = vm.fieldMix[voice]
+                let on = level > 0 && vm.isResonancePlaying
+                Button {
+                    stem = 3 + voice.rawValue
+                    vm.toggleField(voice)
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: voice.icon).font(.system(size: 16)).frame(height: 19)
+                        Text(voice.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.66)
+                        Capsule().fill(honey).frame(width: 28 * level, height: 1.5).opacity(on ? 1 : 0)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(on ? honey : .white.opacity(0.88))
+                    .shadow(color: on ? honey.opacity(0.74) : .clear, radius: 7)
+                    .contentShape(Rectangle())
+                }
+                .contextMenu {
+                    Button {
+                        stem = 3 + voice.rawValue
+                        vm.toggleField(voice, solo: true)
+                    } label: {
+                        Label(String(localized: "field_solo", defaultValue: "只听这一种"), systemImage: "ear")
+                    }
+                    Button { stem = 3 + voice.rawValue } label: {
+                        Label(String(localized: "field_level", defaultValue: "调节音量"), systemImage: "slider.horizontal.3")
+                    }
+                }
+                .accessibilityLabel(voice.title)
+                .accessibilityValue(on ? level.formatted(.percent.precision(.fractionLength(0))) : "")
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+    }
+
+    private var weather: some View {
+        HStack(spacing: 0) {
+            ForEach(AcousticWashKind.allCases) { kind in
+                let on = vm.isWeatherWashActivelyPlaying(kind)
+                Button {
+                    stem = 1
+                    vm.toggleWashKind(kind)
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: kind.iconName).font(.system(size: 16)).frame(height: 20)
+                        Text(kind.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.66)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(on ? mint : .white.opacity(0.8))
+                    .shadow(color: on ? mint : .clear, radius: 8)
+                    .contentShape(Rectangle())
+                }
+                .contextMenu {
+                    Button {
+                        stem = 1
+                        vm.soloWeather(kind)
+                    } label: {
+                        Label(String(localized: "field_solo", defaultValue: "只听这一种"), systemImage: "ear")
+                    }
+                }
+                .accessibilityLabel(kind.title)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+    }
+
     var body: some View {
         let layout = wide ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 3))
         layout {
-            HStack(spacing: 0) {
-                ForEach(AcousticWashKind.allCases) { kind in
-                    let on = vm.isWeatherWashActivelyPlaying(kind)
-                    Button {
-                        stem = 1
-                        vm.toggleWashKind(kind)
-                    } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: kind.iconName).font(.system(size: 16)).frame(height: 20)
-                            if !wide {
-                                Text(kind.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.66)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .foregroundStyle(on ? mint : .white.opacity(0.8))
-                        .shadow(color: on ? mint : .clear, radius: 8)
-                        .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel(kind.title)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+            VStack(spacing: 8) {
+                weather
+                field
+                if !wide {
+                    Text(String(localized: "field_hint", defaultValue: "下排可叠加，长按独听，再点关闭"))
+                        .font(.system(size: 11)).foregroundStyle(.white.opacity(0.76))
+                        .lineLimit(1).minimumScaleFactor(0.75)
                 }
             }
             .frame(minWidth: 249)
@@ -210,6 +300,9 @@ struct WindWeather: View {
                 Menu {
                     Button(String(localized: "wind_music", defaultValue: "乐曲")) { stem = 0 }
                     Button(vm.washKind.title) { stem = 1 }
+                    ForEach(vm.fieldMix.active) { voice in
+                        Button(voice.title) { stem = 3 + voice.rawValue }
+                    }
                     Button(String(localized: "wind_wave", defaultValue: "柔和声波")) { stem = 2 }
                 } label: {
                     HStack(spacing: 4) {
@@ -234,35 +327,38 @@ struct WindWeather: View {
                     Button(action: hum) { Image(systemName: "mic").frame(width: 40, height: 44) }
                         .accessibilityLabel(String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"))
                 } else {
-                    Button(action: presets) {
-                        Label(String(localized: "sky_breeze", defaultValue: "风候"), systemImage: "wind")
-                            .lineLimit(1).minimumScaleFactor(0.72).frame(minWidth: 54, minHeight: 44)
-                    }
+                    scenes
                 }
             }
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(mint)
         }
         .buttonStyle(.plain)
-        .tint(mint)
+        .tint(selected == nil ? mint : honey)
         .frame(maxWidth: wide ? 744 : 402)
+        .onAppear {
+            if let first = vm.fieldMix.active.first { stem = first.rawValue + 3 }
+        }
     }
 
     private var stemName: String {
-        switch stem {
-        case 0: return String(localized: "wind_music", defaultValue: "乐曲")
-        case 1: return vm.washKind.title
-        default: return String(localized: "wind_wave", defaultValue: "柔和声波")
+        if let selected { return selected.title }
+        return switch stem {
+        case 0: String(localized: "wind_music", defaultValue: "乐曲")
+        case 1: vm.washKind.title
+        default: String(localized: "wind_wave", defaultValue: "柔和声波")
         }
     }
     private var level: Double {
-        switch stem {
-        case 0: return vm.musicLevel
-        case 1: return vm.noiseLevel
-        default: return vm.effectiveWaveLevel
+        if let selected { return vm.fieldMix[selected] }
+        return switch stem {
+        case 0: vm.musicLevel
+        case 1: vm.noiseLevel
+        default: vm.effectiveWaveLevel
         }
     }
     private func adjust(_ value: Double) {
+        if let selected { vm.setField(selected, level: value); return }
         switch stem {
         case 0: vm.setMusicLevel(value, autoStart: true)
         case 1: vm.setNoiseLevel(value, autoStart: true)
@@ -270,6 +366,7 @@ struct WindWeather: View {
         }
     }
     private func toggle() {
+        if let selected { vm.toggleField(selected); return }
         switch stem {
         case 0: vm.toggleMusicTrack()
         case 1: vm.toggleNoiseTrack()

@@ -203,7 +203,7 @@ public enum TidestoneModeAppEnum: String, AppEnum {
     public static var caseDisplayRepresentations: [TidestoneModeAppEnum: DisplayRepresentation] = [
         .focus: "专注时光",
         .pomodoro: "番茄节律",
-        .whiteNoise: "白噪音"
+        .whiteNoise: "自然声"
     ]
 
     public var domainMode: TidestoneMode {
@@ -334,7 +334,7 @@ public enum TidestoneIntentStateMutator {
 /// Starts or pauses the active Tidestone tide & offline soundscape directly from a Widget or Live Activity.
 public struct ToggleTidestonePlaybackIntent: AudioPlaybackIntent, LiveActivityIntent {
     public static var title: LocalizedStringResource = "开始或暂停咩哞声景"
-    public static var description = IntentDescription("在桌面小组件、锁屏或灵动岛一键开始或暂停专注时光与自然白噪音。")
+    public static var description = IntentDescription("在主屏幕小组件、锁定屏幕或灵动岛开始或暂停专注时光与自然声。")
 
     public init() {}
 
@@ -352,10 +352,10 @@ public struct ToggleTidestonePlaybackIntent: AudioPlaybackIntent, LiveActivityIn
     }
 }
 
-/// Switches Tidestone directly between Focus Ebb, Pomodoro Tidal Cycles, and Ambient White Noise from a Widget.
+/// Switches Tidestone directly between Focus Ebb, Pomodoro Tidal Cycles, and Nature Sounds from a Widget.
 public struct SwitchTidestoneModeIntent: AudioPlaybackIntent, LiveActivityIntent {
     public static var title: LocalizedStringResource = "切换咩哞模式"
-    public static var description = IntentDescription("在专注时光、番茄节律与常伴白噪音三种模式间一键切换。")
+    public static var description = IntentDescription("在专注时光、番茄节律和自然声之间切换。")
 
     @Parameter(title: "模式", default: .focus)
     public var targetMode: TidestoneModeAppEnum
@@ -383,10 +383,10 @@ public struct SwitchTidestoneModeIntent: AudioPlaybackIntent, LiveActivityIntent
     }
 }
 
-/// Cycles through the 6 physical-modeled natural white noise soundscapes right on the Home Screen Widget.
+/// Cycles through the six natural soundscapes right on the Home Screen Widget.
 public struct CycleTidestoneSoundIntent: AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "切换咩哞自然白噪音"
-    public static var description = IntentDescription("在细雨、溪流、山风、远雷、海浪与白噪之间循环切换。")
+    public static var title: LocalizedStringResource = "切换咩哞自然声"
+    public static var description = IntentDescription("依次切换细雨、溪流、山风、远雷、海浪和鲸歌。")
 
     public init() {}
 
@@ -425,9 +425,9 @@ public struct AdvanceTidestonePhaseIntent: AudioPlaybackIntent, LiveActivityInte
     }
 }
 
-/// Control Center / Action Button stateful toggle for White Noise.
+/// Control Center / Action Button stateful toggle for Nature Sounds.
 public struct SetTidestoneWhiteNoiseIntent: SetValueIntent, AudioPlaybackIntent, LiveActivityIntent {
-    public static var title: LocalizedStringResource = "咩哞白噪音开关"
+    public static var title: LocalizedStringResource = "咩哞自然声开关"
     public static var isDiscoverable: Bool = false
 
     @Parameter(title: "开启")
@@ -499,7 +499,7 @@ public struct SetTidestoneFocusIntent: SetValueIntent, AudioPlaybackIntent, Live
 /// Launches the app directly into Full-Screen Tidestone Ambient Viewing Mode (`chimmo://fullscreen`).
 public struct OpenTidestoneFullScreenIntent: AppIntent {
     public static var title: LocalizedStringResource = "打开咩哞满屏静观"
-    public static var description = IntentDescription("直接进入满屏山坡草甸光影静观界面，作为桌边天光伴侣与离线自然白噪音背景。")
+    public static var description = IntentDescription("打开满屏草甸，欣赏天光变化，聆听离线自然声。")
     public static var openAppWhenRun: Bool = true
 
     public init() {}

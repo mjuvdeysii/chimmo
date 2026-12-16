@@ -234,3 +234,176 @@ private struct SuiteClock: View {
         .accessibilityHidden(true)
     }
 }
+
+extension SuiteVoicing {
+    var title: String {
+        switch self {
+        case .answer: String(localized: "form_answer", defaultValue: "应答")
+        case .canon: String(localized: "form_canon", defaultValue: "追逐")
+        case .nocturne: String(localized: "form_night", defaultValue: "夜曲")
+        case .reprise: String(localized: "form_reprise", defaultValue: "归来")
+        }
+    }
+}
+
+struct SuiteRibbon: View {
+    @ObservedObject var session: StarPerformance
+    let work: StarSuite
+    @State private var preview: Int?
+    private var tint: Color { session.room.tint }
+    private var theme: String { String(localized: "form_theme", defaultValue: "主题") }
+    private var sectionTitle: String { String(localized: "form_edit", defaultValue: "编排乐段") }
+    private var index: Int { min(preview ?? work.sectionIndex, work.sectionCount - 1) }
+
+    private var strip: some View {
+        let pages = work.pages
+        let count = pages.count
+        let name = pages[index].voicing?.title ?? theme
+        let position = "\(index + 1) / \(count)"
+        return GeometryReader { box in
+            let width = box.size.width / CGFloat(count)
+            VStack(spacing: 1) {
+                Canvas { ctx, size in
+                    for (i, page) in pages.enumerated() {
+                        let start = CGFloat(i) * width
+                        let selected = i == index
+                        let color = selected ? tint : Color.white.opacity(0.59)
+                        let base = CGRect(x: start + 2, y: size.height - 2, width: max(0, width - 4), height: selected ? 1.5 : 0.6)
+                        ctx.fill(Path(roundedRect: base, cornerRadius: 1), with: .color(color.opacity(selected ? 1 : 0.6)))
+                        let notes = page.source.score.notes
+                        let low = notes.map(\.midi).min() ?? 0
+                        let span = CGFloat(max(5, (notes.map(\.midi).max() ?? 0) - low))
+                        let samples = min(notes.count, max(2, Int(width / 3)))
+                        for j in 0..<samples {
+                            let offset = j * (notes.count - 1) / max(1, samples - 1)
+                            let n = notes[page.mix.shapes[0] == 1 ? notes.count - offset - 1 : offset]
+                            let x = start + 3 + (CGFloat(j) + 0.5) / CGFloat(samples) * max(0, width - 6)
+                            let pitch = CGFloat(n.midi - low) / span
+                            let y = 2 + (page.mix.shapes[0] == 2 ? pitch : 1 - pitch) * (size.height - 9)
+                            let r = CGFloat(n.strength) * 0.62 + (selected ? 0.96 : 0.65)
+                            ctx.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: 2*r, height: 2*r)), with: .color(color))
+                        }
+                    }
+                }.frame(height: 18)
+                HStack(spacing: 4) {
+                    if session.repeatPage { Image(systemName: "repeat.1").font(.system(size: 10)) }
+                    Text(name).font(.system(size: 13, weight: .semibold, design: .serif))
+                    Text(verbatim: position).font(.system(size: 10).monospacedDigit()).opacity(0.82)
+                }.foregroundStyle(Color.white).shadow(color: .black.opacity(0.86), radius: 2, y: 1)
+            }
+            .frame(height: 44)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { value in
+                    preview = max(0, min(count - 1, Int(value.location.x / max(1, width))))
+                }
+                .onEnded { _ in
+                    session.turn(to: index)
+                    preview = nil
+                })
+        }
+        .frame(maxWidth: 348, minHeight: 44, maxHeight: 44)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
+        .accessibilityValue(position)
+        .accessibilityAdjustableAction { direction in
+            session.turn(to: index + (direction == .increment ? 1 : -1))
+        }
+    }
+
+    private var menu: some View {
+        Menu {
+            if work.sectionCount > 1 {
+                Button(action: session.loopPage) {
+                    Label(session.repeatPage ? String(localized: "form_all", defaultValue: "整曲循环") :
+                            String(localized: "form_loop", defaultValue: "只循环这一段"),
+                          systemImage: session.repeatPage ? "repeat" : "repeat.1")
+                }
+            }
+            if work.sectionCount < StarSuite.sectionLimit {
+                Button {
+                    var next = work.arranging(nil)
+                    next.source = work.followingCut
+                    session.replace(work.appending(next))
+                } label: {
+                    Label(work.source.track == nil ? String(localized: "form_reply", defaultValue: "接上倒奏的旋律") :
+                            String(localized: "form_continue", defaultValue: "续写原曲的下一句"), systemImage: "text.append")
+                }
+                Button { session.replace(work.appending(work)) } label: {
+                    Label(String(localized: "form_copy", defaultValue: "复制这段到曲尾"), systemImage: "plus.square.on.square")
+                }
+            }
+            Menu(String(localized: "form_voice", defaultValue: "这一段的织体")) {
+                Button { session.replace(work.arranging(nil)) } label: {
+                    if work.voicing == nil { Label(theme, systemImage: "checkmark") }
+                    else { Text(theme) }
+                }
+                ForEach(SuiteVoicing.allCases, id: \.rawValue) { v in
+                    Button { session.replace(work.arranging(v)) } label: {
+                        if v == work.voicing { Label(v.title, systemImage: "checkmark") }
+                        else { Text(v.title) }
+                    }
+                }
+            }
+            if work.sectionCount > 1 {
+                Divider()
+                Button { session.replace(work.moving(by: -1)) } label: {
+                    Label(String(localized: "form_left", defaultValue: "前移一段"), systemImage: "arrow.left")
+                }.disabled(work.sectionIndex == 0)
+                Button { session.replace(work.moving(by: 1)) } label: {
+                    Label(String(localized: "form_right", defaultValue: "后移一段"), systemImage: "arrow.right")
+                }.disabled(work.sectionIndex == work.sectionCount - 1)
+                Button(role: .destructive) { session.replace(work.removingSection()) } label: {
+                    Label(String(localized: "form_remove", defaultValue: "移除这一段"), systemImage: "minus.circle")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
+        }.accessibilityLabel(sectionTitle)
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            if work.sectionCount == 1 {
+                Button(action: session.compose) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "music.note.list")
+                            .font(.system(size: 13))
+                        Text(String(localized: "form_expand", defaultValue: "谱成一曲"))
+                            .font(.system(size: 15, weight: .medium, design: .serif))
+                    }
+                    .foregroundStyle(tint)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+            } else { strip.padding(.leading, 9) }
+            Spacer(minLength: 0)
+            menu
+            SkyButton("play.rectangle", String(localized: "form_perform", defaultValue: "全屏演奏整首作品"), action: session.perform)
+        }
+    }
+}
+
+struct RecitalCurtain: View {
+    let stop: () -> Void
+    @State private var visible = true
+    private var hint: String { String(localized: "form_exit", defaultValue: "轻触画面，回到乐谱") }
+    var body: some View {
+        Button(action: stop) {
+            Color.clear.contentShape(Rectangle()).ignoresSafeArea()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(hint)
+        .overlay(alignment: .bottom) {
+            Text(hint).font(.system(size: 13, design: .serif)).tracking(1)
+                .shadow(color: .black, radius: 4, y: 1)
+                .padding(.bottom, 32).opacity(visible ? 0.86 : 0)
+                .allowsHitTesting(false).accessibilityHidden(true)
+        }
+        .task {
+            do { try await Task.sleep(for: .seconds(2.5)) } catch { return }
+            withAnimation(.easeOut(duration: 0.65)) { visible = false }
+        }
+    }
+}
