@@ -2,6 +2,7 @@ import Foundation
 
 /// Capture one immutable performance for playback and offscreen rendering.
 enum StarPiece: Codable, Sendable {
+    case suite(StarSuite, SuiteScene)
     case meadow(StarScore)
     case atlas(StarAtlas)
     case rail(StarRail)
@@ -13,12 +14,13 @@ enum StarPiece: Codable, Sendable {
         case .atlas: return .chime
         case .rail: return .wood
         case .reef: return .glass
-        case .meadow, .sketch: return .porcelain
+        case .suite, .meadow, .sketch: return .porcelain
         }
     }
 
     var duration: Double {
         switch self {
+        case let .suite(work, _): return work.duration
         case let .meadow(score): return (score.notes.last?.time ?? 0) + 2.1
         case let .atlas(map): return map.duration
         case let .rail(train): return train.duration
@@ -29,6 +31,7 @@ enum StarPiece: Codable, Sendable {
 
     func events(aspect: Double, phrase: StarPhrase? = nil) -> [StarNote] {
         switch self {
+        case let .suite(work, _): return work.arrangement(aspect: aspect).compactMap { $0.voiced(work.mix) }
         case let .meadow(score): return score.notes
         case let .atlas(map):
             return map.events(aspect: aspect, phrase: phrase)
@@ -235,6 +238,7 @@ struct StarImprint: Codable, Sendable {
         guard (0...1).contains(sun), (0...1).contains(intensity), (0...1).contains(pitch),
               cut?.isValid != false else { return false }
         switch piece {
+        case let .suite(work, _): return work.isValid
         case let .atlas(map): return map.isValid
         case let .rail(train): return train.isValid
         case let .reef(garden): return garden.isValid
@@ -266,6 +270,8 @@ struct StarImprint: Codable, Sendable {
     var melody: StarCut? {
         let notes: [StarNote]
         switch piece {
+        case let .suite(work, _):
+            notes = work.arrangement(aspect: 0.46).filter { $0.part == 0 }.map(\.note)
         case let .meadow(score), let .sketch(score, _): notes = score.notes
         default: notes = piece.events(aspect: 976.0 / 678, phrase: cut?.phrase)
         }

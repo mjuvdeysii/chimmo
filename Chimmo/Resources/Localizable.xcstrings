@@ -3424,13 +3424,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Star Loom saves progress, routes, underwater arrangements, sketches and the notes of your last meadow improvisation on this device. Each chart or railway also stores any passage you choose for it locally, including the notes, timing, source track or sketch and starting point. Restarting keeps completed routes for use in Glass Tides. Postcards kept in your journal include the light, weather and score so you can play the melody again. Deleting a postcard removes its saved copy of the score. A temporary film is rendered locally from the current score and scene. No screen, microphone or background audio is recorded. You choose where to share it. You can revoke permissions, reset listening statistics or delete the app at any time."
+            "value": "Routes, undersea arrangements, drawings and improvised notes stay on this device. Each piece and the improvisation have their own draft containing the source passage, start time, notes, rhythm, chords and volume changes. Solo pages retain completed routes. Journal cards store independent copies of the light, weather and score. Deleting a card removes its copy. WAV audio and films are synthesized locally in temporary storage from the score. They do not record your microphone, screen or background music. You choose the destination in the system share sheet. You can revoke permissions, reset listening statistics or uninstall the app."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "「星弦」在本机保存关卡进度、路线、海中编曲、手绘乐谱和最近一次草甸即兴的音符。带入星盘或铁道的选段会随该页保存在本机，包括音符、时值、来源曲目或手绘页及选段起点。重来会保留已完成的路线，方便在海里重新编曲。收进本机手记的留影包含当时的天光、天气与乐谱，方便日后重新取出旋律。删除这张留影会同时移除随卡保存的副本。短片只使用当前乐谱和画面，在本机临时生成，不录制麦克风、屏幕或背景音乐。分享去向由您在系统面板中选择。您可以随时关闭系统权限、重置聆听统计或卸载应用。"
+            "value": "星路、轨道、海中编曲、手绘与即兴乐谱仅保存在本机。每首曲子和即兴各有一份合奏草稿，包含选段来源、起点、音符、节拍、和弦与音量变化。独奏手稿保留上次完成的路线。收进本机手记的留影另存当时的天光、天气与乐谱，删除这张留影会移除随卡保存的副本。WAV 音频和短片均从乐谱在本机临时合成，不采集麦克风声音，不录屏，也不录制背景音乐。您自行在系统分享面板选择去向。您可以关闭系统权限、重置聆听统计或卸载应用。"
           }
         }
       }
@@ -14881,6 +14881,754 @@
           "stringUnit": {
             "state": "translated",
             "value": "找回天光与天气"
+          }
+        }
+      }
+    },
+    "suite_reopen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit this arrangement"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接着编写这版合奏"
+          }
+        }
+      }
+    },
+    "suite_house": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glasshouse"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和声花房"
+          }
+        }
+      }
+    },
+    "suite_lake": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lake Pavilion"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "湖上合奏"
+          }
+        }
+      }
+    },
+    "suite_lead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melody"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "旋律"
+          }
+        }
+      }
+    },
+    "suite_rhythm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rhythm"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "节奏"
+          }
+        }
+      }
+    },
+    "suite_reply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reply"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对唱"
+          }
+        }
+      }
+    },
+    "suite_chords": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chords"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和声"
+          }
+        }
+      }
+    },
+    "suite_mix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mix"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合奏"
+          }
+        }
+      }
+    },
+    "suite_a_tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a star to add a rising turn or a low echo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点星辰，给旋律添上琶音或低声回响"
+          }
+        }
+      }
+    },
+    "suite_r_tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hang bells on the track. Tap a station to change the beat."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿轨道挂风铃，轻点车站换节拍"
+          }
+        }
+      }
+    },
+    "suite_d_tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw a thread between two jellies for a half-beat reply."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把水母牵到另一朵上，听它隔半拍回应"
+          }
+        }
+      }
+    },
+    "suite_h_tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One bloom per bar. Tap to change chord, slide to unfold."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一花一小节，点按换和弦，上下滑动让花开合"
+          }
+        }
+      }
+    },
+    "suite_l_tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide a light for volume. Tap to mute or bring it back."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下推灯调音量，轻点静音，再点恢复"
+          }
+        }
+      }
+    },
+    "suite_straight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theme"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原句"
+          }
+        }
+      }
+    },
+    "suite_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reverse"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "倒奏"
+          }
+        }
+      }
+    },
+    "suite_mirror": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirror"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜像"
+          }
+        }
+      }
+    },
+    "suite_even": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "齐拍"
+          }
+        }
+      }
+    },
+    "suite_swing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摇摆"
+          }
+        }
+      }
+    },
+    "suite_offbeat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offbeat"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切分"
+          }
+        }
+      }
+    },
+    "suite_unison": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unison"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同唱"
+          }
+        }
+      }
+    },
+    "suite_late": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "迟一拍"
+          }
+        }
+      }
+    },
+    "suite_invert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "反唱"
+          }
+        }
+      }
+    },
+    "suite_rotate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轮转"
+          }
+        }
+      }
+    },
+    "suite_write": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记起伏"
+          }
+        }
+      }
+    },
+    "suite_finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收笔"
+          }
+        }
+      }
+    },
+    "suite_tempo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "速度"
+          }
+        }
+      }
+    },
+    "suite_pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause ensemble"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停合奏"
+          }
+        }
+      }
+    },
+    "suite_play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play ensemble"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始合奏"
+          }
+        }
+      }
+    },
+    "suite_copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep a copy of this arrangement"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留存这一版合奏"
+          }
+        }
+      }
+    },
+    "suite_drawing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move a light to write a swell. Tap Done to finish."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖灯记下起伏，下一轮会照着演奏。点收笔结束"
+          }
+        }
+      }
+    },
+    "suite_mine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My arrangements"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的合奏"
+          }
+        }
+      }
+    },
+    "suite_printing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing stereo audio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在写入立体声音频"
+          }
+        }
+      }
+    },
+    "suite_explain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Five places share four bars. Tap an instrument below to keep writing elsewhere. Tempo applies to the entire piece. Undo steps back one edit at a time."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "五处风景共用四小节。点下方的声部，换一处继续写。速度跟着整首曲子走，左下角可逐步撤销。"
+          }
+        }
+      }
+    },
+    "suite_tutorial": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate the blooms to start the progression one flower later. By the lake, tap Write, move a light and tap Done. Moving it again without Write sets a steady level. Each piece has its own draft, with another for improvisations. Use the bookmark to keep a version."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点花房的轮转，让和弦从下一朵花开始。到湖上点「记起伏」，拖灯画出强弱，再点「收笔」。普通拖动会把这一声部改回固定音量。每首曲子和即兴各留一份草稿，点书签可以另存一个版本。"
+          }
+        }
+      }
+    },
+    "suite_intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Mix to give the melody in the sky to four musicians. Return to the same piece to continue."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点右上角「合奏」，把天空中的旋律交给四个声部。下次听到同一首曲子，还能接着编。"
+          }
+        }
+      }
+    },
+    "suite_hand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue my improvisation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "续写即兴合奏"
+          }
+        }
+      }
+    },
+    "suite_resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue last arrangement"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "续写上次的合奏"
+          }
+        }
+      }
+    },
+    "suite_audio": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export ensemble audio · WAV"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出合奏音频 · WAV"
+          }
+        }
+      }
+    },
+    "suite_pages": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a score"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "换一页乐谱"
+          }
+        }
+      }
+    },
+    "suite_single": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open this instrument’s sketchbook"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开这个声部的独奏手稿"
+          }
+        }
+      }
+    },
+    "suite_reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset chords, levels and tempo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还原和弦、音量与节拍"
+          }
+        }
+      }
+    },
+    "suite_invite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe from Mie to Mou, play a few notes, then tap Mix."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从咩划到哞，弹几颗音，再点右上角合奏"
+          }
+        }
+      }
+    },
+    "suite_export_fail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not export. Light at least one lantern and try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能导出，请确认至少有一盏灯亮着，再试一次"
+          }
+        }
+      }
+    },
+    "suite_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next page"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一页"
           }
         }
       }

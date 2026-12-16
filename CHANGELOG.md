@@ -2,6 +2,14 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Five Places, One Score · 湖上合奏 (Build 358)
+
+- Arrange a four-bar piece across five connected landscapes. Open Mix in the meadow or take a kite to any instrument. Moving between parts keeps the beat. The original solo pages are available separately for drawing a new route.
+- The star dial voices a theme, its reverse or its mirror. The railway plays the pulse straight, swung or on the offbeat. The glass reef replies in unison, a beat late or inverted. The same opening notes appear as a staff in all five places.
+- Four enamel blooms in the glasshouse choose the harmony and voicing of four bars. At the lake pavilion, lantern height sets the level of each part. Tap to mute, or write an evolving curve over the loop. Tempo ranges from 56 to 120 BPM.
+- Keep an independent draft for each of the 40 pieces and another for improvisation. Open My arrangements in the library to keep editing. Journal cards preserve complete arrangements independently. Share two turns and their final resonance as a local 48 kHz, 24-bit stereo WAV.
+- Lowered the cost of the star dial, railway and reef shaders. Live frames adapt to Low Power Mode and thermal pressure. The audio clock, print size and offline mix are independent of the drawable resolution.
+
 ### A Melody Comes Home · 旋律归来 (Build 357)
 
 - The meadow, three acts and widget launches now share one stage. Removed the separate three-tab player, mini-player and duplicate queues. Tap a title for the 40 opening scores, search, listening notes, favorites, history, instruments and filtered playback. Use the clock for focus, intervals and sleep. The windmill handles the six skies, twelve mixes and optional hum tuning.

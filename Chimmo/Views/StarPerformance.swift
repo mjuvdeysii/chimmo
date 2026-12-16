@@ -84,9 +84,10 @@ final class StarPerformance: ObservableObject {
         case .iris: return journal.page(.iris)
         }
     }
-    var inGarden: Bool { !meadow && !sketching && sky == .iris }
-    var solved: Bool { !meadow && !sketching && (sky == .jade ? atlas.isSolved : sky == .apricot && rail.isSolved) }
+    var inGarden: Bool { !scene.isInstrument && !meadow && !sketching && sky == .iris }
+    var solved: Bool { !scene.isInstrument && !meadow && !sketching && (sky == .jade ? atlas.isSolved : sky == .apricot && rail.isSolved) }
     var canUndo: Bool {
+        if conducting { return !revisions.isEmpty }
         if erased != nil { return true }
         if sketching { return !score.notes.isEmpty }
         switch sky {
@@ -97,6 +98,7 @@ final class StarPerformance: ObservableObject {
     }
 
     var isEmpty: Bool {
+        if scene.isInstrument { return false }
         if meadow { return false }
         if sketching { return score.notes.isEmpty }
         switch sky {
@@ -107,6 +109,7 @@ final class StarPerformance: ObservableObject {
     }
 
     private var current: StarPiece {
+        if let work, room.isInstrument { return .suite(work, room) }
         if meadow { return .meadow(visibleNotes) }
         if sketching { return .sketch(score, sky) }
         switch sky {
@@ -145,6 +148,14 @@ final class StarPerformance: ObservableObject {
         register = sketching ? 5 : 0
         reloadCut()
         updateWind(at: CACurrentMediaTime())
+        if journal.conducting, let (suite, destination) = journal.lastSuite {
+            meadow = false
+            sketching = false
+            room = destination
+            sky = destination.movement ?? .jade
+            repeating = true
+            install(suite)
+        }
     }
 
     private func reloadCut() {
@@ -155,6 +166,7 @@ final class StarPerformance: ObservableObject {
     func showMeadow() {
         let origin = StarLanding.point(for: sky, aspect: aspect)
         stop()
+        leaveSuite()
         weatherVisible = false
         transitionOrigin = origin
         journal.meadow = true
@@ -259,8 +271,16 @@ final class StarPerformance: ObservableObject {
 
     func visit(_ world: StarMovement, carrying: StarCut? = nil) {
         let point = StarLanding.point(for: world, aspect: aspect)
-        if let clip = carrying ?? pinned { use(clip, in: world) }
-        else { show(world) }
+        let theme = carrying ?? pinned
+        if let theme, pinned != theme { hold(theme) }
+        conduct(.part(world), play: false)
+        if let theme, world == .iris, let work {
+            remember(work)
+            reef.transplant(theme.score.notes)
+            self.work?.reef = reef.printCopy
+            saveSuite()
+        }
+        playTogether()
         transitionOrigin = point
     }
 
@@ -419,7 +439,7 @@ final class StarPerformance: ObservableObject {
 
     var imprint: StarImprint {
         let sky = atmosphere
-        return StarImprint(piece: current, cut: cut, sun: sky.sun, intensity: sky.intensity, pitch: sky.pitch)
+        return StarImprint(piece: conducting ? concertPiece : current, cut: cut, sun: sky.sun, intensity: sky.intensity, pitch: sky.pitch)
     }
 
     func carryHome() {
@@ -493,10 +513,30 @@ final class StarPerformance: ObservableObject {
         lastFrame = now
         if still { curtain = hideMiniatures ? 1 : 0 }
         else { curtain = min(1, max(0, curtain + (hideMiniatures ? step : -step))) }
+        if var work {
+            if drawing && !room.isInstrument {
+                work.atlas = atlas
+                work.rail = rail
+                work.reef = reef
+            }
+            let part = room == .lake ? nil : room.rawValue
+            let localHit = part.flatMap { accents[$0] }
+            let position = part.map { struckAt[$0] } ?? lastStrike
+            var plate = StarPlate(piece: .suite(work, room), time: time, playhead: head,
+                                  touch: localHit ?? (part == nil ? lastHit : nil), age: now - position, tip: tip,
+                                  energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky)
+            plate.motif = staff
+            plate.focus = focus
+            plate.pausedPhase = resumePhase
+            if !still {
+                for i in 0..<4 { plate.pulses[i] = Float(exp(-5.8 * max(0, now - struckAt[i]))) }
+            }
+            return plate
+        }
         return StarPlate(piece: preview ? composition : current, time: time, playhead: head,
                          touch: lastHit, age: now - lastStrike, tip: tip,
                          energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky,
-                         destination: hovered, thread: thread, curtain: curtain)
+                         destination: hovered, thread: thread, curtain: curtain, motif: variation?.score.staff ?? 0)
     }
 
     var interactive: Bool { drawing || (!playing && CACurrentMediaTime() - lastStrike < 0.55) }
@@ -520,12 +560,16 @@ final class StarPerformance: ObservableObject {
     }
 
     @discardableResult
-    private func ring(_ note: StarNote, direct: Bool) -> Bool {
+    private func ring(_ note: StarNote, direct: Bool, tone: StarTone? = nil) -> Bool {
         lastHit = note
         lastStrike = CACurrentMediaTime()
+        if conducting && room != .lake && (tone == nil || (direct && room == .house && tone == .porcelain)) {
+            accents[room.rawValue] = note
+            struckAt[room.rawValue] = lastStrike
+        }
         if surface?.isPaused == true { surface?.setNeedsDisplay() }
         let success = instrument.strike(midi: note.midi, pan: note.pan, strength: note.strength,
-                                        tone: listeningToCut ? .porcelain : current.tone, isDirectTouch: direct)
+                                        tone: tone ?? (listeningToCut ? .porcelain : current.tone), isDirectTouch: direct)
         if blocked == success { blocked = !success }
         return success
     }
@@ -547,12 +591,17 @@ final class StarPerformance: ObservableObject {
         let ratio = size.width / size.height
         let first = !drawing
         if first {
-            if playing && (!inGarden || preview) { stop() }
+            beforeGesture = work
+            if !conducting && playing && (!inGarden || preview) { stop() }
             if !playing { timeline?.cancel() }
             drawing = true
             ornament = nil
             bell = nil
             rejected = false
+        }
+        if scene.isInstrument {
+            touchInstrument(SIMD2(x,y), aspect: ratio, first: first)
+            return
         }
         if meadow {
             touchMeadow(SIMD2(x, y), aspect: ratio, now: now, first: first)
@@ -612,7 +661,7 @@ final class StarPerformance: ObservableObject {
             let note = first ? reef.begin(x: x, y: y, aspect: ratio) : reef.move(x: x, y: y, aspect: ratio)
             // Rebuild only when a voice crosses a musical division. Sub-pixel motion
             // still goes straight to Metal without waking the view hierarchy.
-            if note != nil, let started { start(from: started, direct: false, resume: true) }
+            if !conducting, note != nil, let started { start(from: started, direct: false, resume: true) }
             if let note, first || now - lastWritten > 0.11 {
                 lastWritten = now
                 audition(note)
@@ -623,11 +672,11 @@ final class StarPerformance: ObservableObject {
     }
 
     private func previewStar(_ node: Int, aspect: Double) {
-        timeline?.cancel()
+        if !conducting { timeline?.cancel() }
         let notes = atlas.preview(node, aspect: aspect, phrase: variation)
         guard let lead = notes.first else { return }
         audition(lead)
-        guard !blocked, notes.count > 1 else { return }
+        guard !blocked, notes.count > 1, !conducting else { return }
         let origin = CACurrentMediaTime()
         timeline = Task { [weak self] in
             for reply in notes.dropFirst() {
@@ -655,6 +704,7 @@ final class StarPerformance: ObservableObject {
         }
         tuningStar = nil
         if inGarden { reef.end() }
+        if conducting { finishSuite(answer); return }
         save()
         let celebrate = completed
         completed = false
@@ -689,6 +739,16 @@ final class StarPerformance: ObservableObject {
         finishStroke(answer: false)
         timeline?.cancel()
         timeline = nil
+        writing = false
+        chordTask?.cancel()
+        chordTask = nil
+        expectsFirstAttack = false
+        if conducting && playing { resumePhase = suitePhase }
+        if conducting {
+            vm.synth.setEnsembleInFront(false)
+            struckAt = SIMD4(repeating: -10)
+            accents = Array(repeating: nil, count: 4)
+        }
         instrument.finish()
         playing = false
         preview = false
@@ -717,6 +777,7 @@ final class StarPerformance: ObservableObject {
     }
 
     func togglePlay() {
+        if conducting { playTogether(); return }
         let wasPlaying = playing
         stop()
         guard !wasPlaying else { return }
@@ -760,6 +821,7 @@ final class StarPerformance: ObservableObject {
 
     func show(_ world: StarMovement, sketch: Bool = false, page: Int? = nil) {
         stop()
+        leaveSuite()
         if meadow { returnToSong() }
         transitionOrigin = nil
         unframed = false
@@ -850,6 +912,7 @@ final class StarPerformance: ObservableObject {
     }
 
     func undo() {
+        if conducting { undoSuite(); return }
         stop()
         ornament = nil
         bell = nil
@@ -859,7 +922,7 @@ final class StarPerformance: ObservableObject {
             case let .atlas(map): atlas = map
             case let .rail(train): rail = train
             case let .sketch(previous, _): score = previous
-            case .reef, .meadow: break
+            case .reef, .meadow, .suite: break
             }
             self.erased = nil
         } else if sketching { score.undoStroke() }
@@ -900,6 +963,9 @@ final class StarPerformance: ObservableObject {
 
     // VoiceOver offers a playable hint first whenever the route can still be completed.
     var targets: [SIMD2<Double>] {
+        if let work, room.isInstrument {
+            return (0..<4).map { work.mix.position(room, index: $0, aspect: aspect, phase: suitePhase) }
+        }
         if meadow { return visibleNotes.notes.map { SIMD2($0.x, $0.y) } }
         if sketching {
             return (0...10).map { SIMD2(0.14 + Double(score.notes.count % 9) * 0.09, 0.735 - Double($0) / 17) }
@@ -919,13 +985,310 @@ final class StarPerformance: ObservableObject {
         return [preferred] + points.filter { $0 != preferred }
     }
 
+    // MARK: - The shared four-bar performance
+
+    private(set) var work: StarSuite?
+    private(set) var room = SuiteScene.lake
+    private(set) var writing = false
+    private(set) var focus: Int?
+    private var beforeGesture: StarSuite?
+    private var revisions = [StarSuite]()
+    private var shifted = false
+    private var writtenBeat: Int?
+    private var struckAt = SIMD4<Double>(repeating: -10)
+    private var accents = [StarNote?](repeating: nil, count: 4)
+    private var expectsFirstAttack = false
+    private var staff: Float = 0
+    private var chordTask: Task<Void, Never>?
+    private var resumePhase = 0.0
+    var conducting: Bool { work != nil }
+    var scene: SuiteScene { conducting ? room : .part(sky) }
+    var concertPiece: StarPiece {
+        if let work { return .suite(work, room) }
+        return composition
+    }
+
+    var suitePhase: Double {
+        guard let work, let started else { return resumePhase }
+        return max(0, (CACurrentMediaTime() - started) / work.duration).truncatingRemainder(dividingBy: 1)
+    }
+
+    private func install(_ suite: StarSuite) {
+        work = suite
+        atlas = suite.atlas
+        rail = suite.rail
+        reef = suite.reef
+        variation = suite.phrase
+        staff = variation?.score.staff ?? 0
+        cut = nil
+        erased = nil
+        ornament = nil
+        bell = nil
+        rejected = false
+        completed = false
+    }
+
+    private func leaveSuite() {
+        guard conducting else { return }
+        journal.conducting = false
+        revisions.removeAll()
+        work = nil
+        writing = false
+        focus = nil
+        resumePhase = 0
+        atlas = journal.atlas(journal.page(.jade))
+        rail = journal.rail(journal.page(.apricot))
+        reef = journal.reef(journal.page(.iris))
+    }
+
+    func recallSuite(_ suite: StarSuite, at destination: SuiteScene, play: Bool) {
+        guard suite.isValid else { return }
+        stop()
+        if meadow { returnToSong() }
+        unframed = false
+        meadow = false
+        sketching = false
+        weatherVisible = false
+        repeating = true
+        blocked = false
+        resumePhase = 0
+        revisions.removeAll()
+        install(suite)
+        journal.conducting = true
+        go(destination)
+        if play { playTogether() }
+    }
+
+    func conduct(_ destination: SuiteScene = .lake, play: Bool = true) {
+        if conducting { go(destination); return }
+        let explicit = pinned ?? cut ?? (sketching ? drawing(sky) : nil)
+        let clip = explicit ?? currentClipping() ?? StarCut(score: sky.prelude, track: nil, sketch: sky, offset: 0)
+        var suite = journal.draft(for: clip.track) ?? StarSuite(source: clip, atlas: atlas, rail: rail, reef: reef)
+        if explicit != nil { suite.source = clip }
+        if !meadow && !sketching {
+            switch sky {
+            case .jade: if !atlas.isEmpty { suite.atlas = atlas }
+            case .apricot: if !rail.isEmpty { suite.rail = rail }
+            case .iris: suite.reef = reef.printCopy
+            }
+        }
+        recallSuite(suite, at: destination, play: play)
+    }
+
+    func go(_ destination: SuiteScene) {
+        guard let work else { conduct(destination, play: playing); return }
+        room = destination
+        if let movement = room.movement { sky = movement }
+        ornament = nil
+        bell = nil
+        rejected = false
+        register = 0
+        focus = nil
+        writing = false
+        transitionOrigin = SIMD2(0.14 + 0.18 * Double(destination.rawValue), 0.82)
+        journal.keep(work, scene: room)
+        changed()
+    }
+
+    private func saveSuite(rebuild: Bool = true) {
+        guard let work else { return }
+        journal.keep(work, scene: room)
+        if rebuild && playing { schedule(work, phase: suitePhase, direct: false) }
+        changed()
+    }
+
+    private func remember(_ previous: StarSuite) {
+        if revisions.count >= 36 { revisions.removeFirst() }
+        revisions.append(previous)
+    }
+
+    /// Changes of speed preserve the position in the phrase rather than the
+    /// elapsed seconds. A live edit will not replay an already audible attack.
+    func editMix(_ action: (inout SuiteMix) -> Void) {
+        guard var next = work else { return }
+        let phase = suitePhase
+        let previous = next
+        action(&next.mix)
+        guard previous != next, next.mix.isValid else { return }
+        remember(previous)
+        work = next
+        if previous.mix.shapes != next.mix.shapes {
+            variation = next.phrase
+            staff = variation?.score.staff ?? 0
+        }
+        if playing { schedule(next, phase: phase, direct: false) }
+        saveSuite(rebuild: false)
+    }
+
+    func undoSuite() {
+        guard let prior = revisions.popLast() else { return }
+        let phase = suitePhase
+        install(prior)
+        if playing { schedule(prior, phase: phase, direct: false) }
+        saveSuite(rebuild: false)
+    }
+
+    func changePage(_ page: Int) {
+        guard var next = work, let movement = room.movement,
+              (1...journal.limit(movement)).contains(page) else { return }
+        remember(next)
+        switch movement {
+        case .jade:
+            let map = journal.atlas(page)
+            next.atlas = map.isEmpty ? map.demonstration : map
+        case .apricot:
+            let train = journal.rail(page)
+            next.rail = train.isEmpty ? train.connected : train
+        case .iris: next.reef = journal.reef(page).printCopy
+        }
+        install(next)
+        saveSuite()
+    }
+
+    func changePattern() {
+        guard let work else { return }
+        let part = room.rawValue
+        switch room {
+        case .atlas, .rail, .reef:
+            editMix { $0.shapes[part] = ($0.shapes[part] + 1) % 3 }
+        case .house:
+            editMix {
+                $0.chords = Array($0.chords.dropFirst()) + [$0.chords[0]]
+                $0.bloom = Array($0.bloom.dropFirst()) + [$0.bloom[0]]
+            }
+        case .lake:
+            if !playing && !writing { playTogether() }
+            writing = playing && !writing
+            changed()
+        }
+        if !playing && room != .lake && work != self.work { playTogether() }
+    }
+
+    func playTogether() {
+        guard let work else { return }
+        if playing {
+            resumePhase = suitePhase
+            stop()
+            return
+        }
+        // The chamber fades behind the new score. Ambience, the track clock
+        // and the focus or sleep countdown all keep their place.
+        vm.synth.setEnsembleInFront(true)
+        blocked = false
+        chordTask?.cancel()
+        schedule(work, phase: resumePhase, direct: true)
+    }
+
+    private func schedule(_ suite: StarSuite, phase: Double, direct: Bool) {
+        timeline?.cancel()
+        let events = suite.arrangement(aspect: aspect)
+        let length = suite.duration
+        let origin = CACurrentMediaTime() - phase * length
+        started = origin
+        if direct { expectsFirstAttack = true }
+        if !playing { playing = true }
+        timeline = Task { [weak self] in
+            var cycle = origin
+            repeat {
+                guard !Task.isCancelled, self != nil else { return }
+                self?.started = cycle
+                for event in events {
+                    let at = cycle + event.note.time
+                    if cycle == origin && (direct ? event.note.time < phase * length : event.note.time <= phase * length) { continue }
+                    do { try await Self.wait(until: at) } catch { return }
+                    guard let self, let current = work else { return }
+                    guard CACurrentMediaTime() - at < 0.12, let note = event.voiced(current.mix) else { continue }
+                    accents[event.part] = note
+                    struckAt[event.part] = CACurrentMediaTime()
+                    if !ring(note, direct: expectsFirstAttack, tone: event.tone) { stop(); return }
+                    expectsFirstAttack = false
+                }
+                cycle += length
+                do { try await Self.wait(until: cycle) } catch { return }
+            } while self?.repeating == true
+            self?.stop()
+            self?.resumePhase = 0
+        }
+    }
+
+    private func touchInstrument(_ point: SIMD2<Double>, aspect: Double, first: Bool) {
+        guard let work else { return }
+        if first {
+            touchOrigin = point
+            focus = work.mix.hit(room, point: point, aspect: aspect, phase: suitePhase)
+            shifted = false
+            writtenBeat = nil
+            changed()
+        }
+        guard let index = focus, let initial = beforeGesture?.mix else { return }
+        let dy = (touchOrigin.y - point.y) * 3
+        if !shifted && abs(dy) < 0.024 { return }
+        shifted = true
+        if room == .house {
+            let bloom = min(1, max(0, initial.bloom[index] + dy))
+            self.work?.mix.bloom[index] = bloom
+        } else {
+            let phase = suitePhase
+            let level = min(1, max(0, (aspect >= 1.1 ? 0.65 - point.y : 0.655 - point.y) / (aspect >= 1.1 ? 0.33 : 0.335)))
+            if writing && playing {
+                let beat = Int(phase * 32) % 32
+                self.work?.mix.draw(index, level: level, at: beat, after: writtenBeat)
+                writtenBeat = beat
+            } else {
+                self.work?.mix.muted[index] = false
+                self.work?.mix.curves[index] = []
+                self.work?.mix.levels[index] = level
+            }
+        }
+        if surface?.isPaused == true { surface?.setNeedsDisplay() }
+    }
+
+    private func soundChord(_ index: Int) {
+        guard let notes = work?.previewChord(index) else { return }
+        chordTask?.cancel()
+        chordTask = Task { [weak self] in
+            let now = CACurrentMediaTime()
+            for n in notes {
+                do { try await Self.wait(until: now + n.time) } catch { return }
+                guard self?.ring(n, direct: n.time == 0, tone: .porcelain) == true else { return }
+            }
+        }
+    }
+
+    private func finishSuite(_ accept: Bool) {
+        defer { focus = nil; beforeGesture = nil; shifted = false; completed = false; changed() }
+        guard let prior = beforeGesture else { return }
+        if !accept { install(prior); return }
+        if room.isInstrument {
+            guard let index = focus else { return }
+            if room == .house {
+                if !shifted { work?.mix.chords[index] = (prior.mix.chords[index] + 1) % 4 }
+                soundChord(index)
+            } else if !shifted {
+                work?.mix.muted[index].toggle()
+                if prior.mix.levels[index] < 0.01 && prior.mix.curves[index].isEmpty {
+                    work?.mix.levels[index] = 0.72
+                    work?.mix.muted[index] = false
+                }
+            }
+            if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+        } else {
+            work?.atlas = atlas
+            work?.rail = rail
+            work?.reef = reef.printCopy
+        }
+        guard work != prior else { return }
+        remember(prior)
+        saveSuite(rebuild: room != .lake)
+    }
+
     func placeAccessibleStar() {
         let options = targets
         guard !options.isEmpty else { return }
         let point = options[min(register, options.count - 1)]
         trace(CGPoint(x: point.x * aspect, y: point.y), in: CGSize(width: aspect, height: 1))
         finishStroke()
-        if !sketching && !meadow { register = 0 }
+        if !sketching && !meadow && !scene.isInstrument { register = 0 }
     }
 }
 
@@ -943,6 +1306,8 @@ struct StarSurface: UIViewRepresentable {
         var motion = true
         var time = 0.0
         var stamp = 0.0
+        private var nextCheck = 0.0
+        private var budget = StarRenderBudget()
         let transition = StarTransition()
 
         init(_ parent: StarSurface) {
@@ -958,13 +1323,22 @@ struct StarSurface: UIViewRepresentable {
         func draw(in view: MTKView) {
             guard active, let drawable = view.currentDrawable else { return }
             let now = CACurrentMediaTime()
+            if now >= nextCheck {
+                nextCheck = now + 3
+                let process = ProcessInfo.processInfo
+                budget = StarRenderBudget(thermal: process.thermalState, conserving: process.isLowPowerModeEnabled)
+                if let surface = view as? Surface, surface.ceiling != budget.ceiling {
+                    surface.ceiling = budget.ceiling
+                    surface.setNeedsLayout()
+                }
+            }
             let dt = stamp > 0 ? min(0.08, now - stamp) : 0
             stamp = now
             if motion { time += dt }
             let frame = performance.plate(time: motion ? time : 0, still: !motion)
             if let commands = try? transition.draw(frame, with: engine, to: drawable.texture,
                                                    origin: performance.transitionOrigin, now: now) {
-                let fps = transition.isActive || performance.interactive ? 60 : 30
+                let fps = transition.isActive || performance.interactive ? budget.active : budget.idle
                 if view.preferredFramesPerSecond != fps { view.preferredFramesPerSecond = fps }
                 commands.present(drawable)
                 commands.commit()
@@ -973,9 +1347,10 @@ struct StarSurface: UIViewRepresentable {
     }
 
     final class Surface: MTKView {
+        var ceiling: CGFloat = 1.5
         override func layoutSubviews() {
             super.layoutSubviews()
-            let scale = min(1.5, max(traitCollection.displayScale, 1))
+            let scale = min(ceiling, max(traitCollection.displayScale, 1))
             let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
             if size.width > 0, size.height > 0, drawableSize != size { drawableSize = size }
         }

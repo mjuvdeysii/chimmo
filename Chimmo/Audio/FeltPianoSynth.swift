@@ -138,6 +138,7 @@ public final class FeltPianoSynth: @unchecked Sendable {
         var voiceSoftMuteTarget: Double = 1.0
         var musicMixGain: Double = 1.0
         var targetMusicMixGain: Double = 1.0
+        var ensembleInFront = false
 
         var noiseActive: Bool = false
         var washMode: Int = 0
@@ -545,6 +546,12 @@ public final class FeltPianoSynth: @unchecked Sendable {
         let clamped = multiplier.isFinite ? max(0.0, min(1.0, multiplier)) : 1.0
         binauralLock.withLock { $0.targetSleepFadeMultiplier = clamped }
         chamberLock.withLock { $0.targetSleepFadeMultiplier = clamped }
+    }
+
+    /// Let the foreground ensemble take the chamber's place without changing
+    /// the user's music level, the ambience or the focus and sleep timers.
+    func setEnsembleInFront(_ active: Bool) {
+        chamberLock.withLock { $0.ensembleInFront = active }
     }
 
     /// Smoothly scales chamber instrument voice output (0.0...1.0) independently from ambient wash noise & dry binaural wave.
@@ -1614,7 +1621,8 @@ public final class FeltPianoSynth: @unchecked Sendable {
                     var washMixR = 0.0
 
                     state.voiceSoftMuteGain += (state.voiceSoftMuteTarget - state.voiceSoftMuteGain) * voiceSoftAlpha
-                    state.musicMixGain += (state.targetMusicMixGain - state.musicMixGain) * bwGainAlpha
+                    let musicTarget = state.ensembleInFront ? 0 : state.targetMusicMixGain
+                    state.musicMixGain += (musicTarget - state.musicMixGain) * bwGainAlpha
                     if state.voiceSoftMuteTarget == 0.0 && state.voiceSoftMuteGain < 0.001 {
                         for vIdx in 0..<state.voices.count {
                             state.voices[vIdx].active = false

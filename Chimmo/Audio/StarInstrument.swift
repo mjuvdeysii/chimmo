@@ -28,7 +28,8 @@ struct StarResonator: Sendable {
             case .glass: decay = 2.8 + 0.56 * register
             }
             brightness = (0.42 + 0.66 * velocity) * (1.16 - 0.42 * register)
-            let level = (0.055 + 0.27 * velocity) * (1.15 - 0.25 * register)
+            // Taper the quietest attacks to silence without lifting a fading part.
+            let level = (0.055 + 0.27 * velocity) * min(1, velocity / 0.16) * (1.15 - 0.25 * register)
             stereo = SIMD2(sqrt((1 - position) * 0.5), sqrt((1 + position) * 0.5)) * level
         }
 
@@ -61,13 +62,20 @@ struct StarResonator: Sendable {
                 tone = bowl + 0.11 * sin(drift * 2.0) * body + 0.22 * sin(phase * 0.5)
             }
             age += dt
-            if damping { release = max(0, release - 32 * dt) }
+            if damping || age > 2.065 { release = max(0, release - 32 * dt) }
             return stereo * (tone * body * attack * release)
         }
     }
 
     // Keep touch voices separate from the 44 music voices, even at maximum polyphony.
-    private var voices = Array(repeating: Voice(midi: 69, pan: 0, strength: 0), count: 16)
+    private var voices: [Voice]
+
+    init() { self.init(capacity: 16) }
+
+    fileprivate init(capacity: Int) {
+        voices = Array(repeating: Voice(midi: 69, pan: 0, strength: 0), count: max(1, capacity))
+    }
+
     private var count = 0
     var isActive: Bool { count > 0 }
 
@@ -196,5 +204,117 @@ final class StarInstrument {
             output[i * 2 + 1] = Float(tanh(pair.y) * fade)
         }
         return output
+    }
+}
+
+extension StarInstrument {
+    enum WaveFailure: Error { case invalid, silent }
+
+    /// Two turns of the score in one 24-bit stereo PCM file. Synthesize a single
+    /// turn including its release, then overlap the decaying room with the reprise.
+    /// Both the voices and the room are linear after each attack has been voiced.
+    nonisolated static func wave(
+        _ work: StarSuite,
+        progress: @escaping @Sendable (Double) -> Void
+    ) async throws -> URL {
+        try Task.checkCancellation()
+        guard work.isValid else { throw WaveFailure.invalid }
+        let rate = 48_000
+        let turn = Int((work.duration * Double(rate)).rounded())
+        let events = work.arrangement(aspect: 390.0 / 844).compactMap { hit -> (Int, StarNote, StarTone)? in
+            guard let note = hit.voiced(work.mix), note.strength > 0 else { return nil }
+            return (Int((note.time * Double(rate)).rounded()), note, hit.tone)
+        }
+        guard !events.isEmpty else { throw WaveFailure.silent }
+        let tail = 112_800 // 2.35 seconds at 48 kHz, including the room after the last voice.
+        let length = turn + tail
+        var samples = [SIMD2<Float>](repeating: .zero, count: length)
+        var chamber = StarRoom()
+        // Dense scores can exceed the touch instrument's 16 slots. Let every
+        // note decay fully when there is no real-time render deadline.
+        var voices = StarResonator(capacity: events.count)
+        var index = 0
+        var peak: Float = 0
+        for frame in 0..<length {
+            if frame.isMultiple(of: 2_048) {
+                try Task.checkCancellation()
+                if frame.isMultiple(of: 16_384) { progress(0.88 * Double(frame) / Double(length)) }
+            }
+            while index < events.count, events[index].0 <= frame {
+                let (_, note, tone) = events[index]
+                voices.strike(midi: note.midi, pan: note.pan, strength: note.strength, tone: tone)
+                index += 1
+            }
+            let pair = chamber.mix(voices.sample(dt: 1.0 / Double(rate)))
+            let fade = min(1, Double(length - 1 - frame) / 24_000)
+            let sample = SIMD2<Float>(pair * (fade * fade * (3 - 2 * fade)))
+            samples[frame] = sample
+            let joined = frame >= turn ? sample + samples[frame - turn] : sample
+            peak = max(peak, abs(joined.x), abs(joined.y), abs(sample.x), abs(sample.y))
+        }
+        guard peak > 0, peak.isFinite else { throw WaveFailure.silent }
+        // A single gain preserves stereo placement and intentional quiet parts.
+        let gain = min(1.8, 0.87 / peak) * 8_388_607
+        let frames = turn + length
+        let byteCount = frames * 6
+        var file = Data(capacity: 44 + byteCount)
+        func append<T: FixedWidthInteger>(_ value: T) {
+            withUnsafeBytes(of: value.littleEndian) { file.append(contentsOf: $0) }
+        }
+        file.append(contentsOf: "RIFF".utf8)
+        append(UInt32(36 + byteCount))
+        file.append(contentsOf: "WAVEfmt ".utf8)
+        append(UInt32(16))
+        append(UInt16(1)) // PCM
+        append(UInt16(2))
+        append(UInt32(rate))
+        append(UInt32(rate * 6))
+        append(UInt16(6))
+        append(UInt16(24))
+        file.append(contentsOf: "data".utf8)
+        append(UInt32(byteCount))
+        file.count = 44 + byteCount
+        try file.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) in
+            let bytes = raw.bindMemory(to: UInt8.self)
+            for frame in 0..<frames {
+                if frame.isMultiple(of: 16_384) {
+                    try Task.checkCancellation()
+                    progress(0.88 + 0.11 * Double(frame) / Double(frames))
+                }
+                var pair = frame < length ? samples[frame] : .zero
+                if frame >= turn { pair += samples[frame - turn] }
+                for channel in 0..<2 {
+                    let word = Int32((pair[channel] * gain).rounded())
+                    let offset = 44 + frame * 6 + channel * 3
+                    bytes[offset] = UInt8(truncatingIfNeeded: word)
+                    bytes[offset + 1] = UInt8(truncatingIfNeeded: word >> 8)
+                    bytes[offset + 2] = UInt8(truncatingIfNeeded: word >> 16)
+                }
+            }
+        }
+        try Task.checkCancellation()
+        let directory = URL.temporaryDirectory.appending(path: "app.chimmo.wave." + UUID().uuidString, directoryHint: .isDirectory)
+        let url = directory.appending(path: "Mie-Mou.wav")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        do {
+            try file.write(to: url, options: .atomic)
+            try Task.checkCancellation()
+            progress(1)
+            try Task.checkCancellation()
+            return url
+        } catch {
+            removeWave(url)
+            throw error
+        }
+    }
+
+    nonisolated static func removeWave(_ url: URL) {
+        let directory = url.deletingLastPathComponent()
+        let name = directory.lastPathComponent
+        let prefix = "app.chimmo.wave."
+        guard url.isFileURL, url.lastPathComponent == "Mie-Mou.wav",
+              name.hasPrefix(prefix), UUID(uuidString: String(name.dropFirst(prefix.count))) != nil,
+              directory.deletingLastPathComponent().standardizedFileURL == URL.temporaryDirectory.standardizedFileURL else { return }
+        try? FileManager.default.removeItem(at: directory)
     }
 }

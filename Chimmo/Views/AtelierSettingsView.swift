@@ -880,9 +880,14 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                             Button {
                                 recall(record)
                             } label: {
-                                Label(StarImprint.read(record.scoreData)?.melody != nil
-                                      ? String(localized: "sky_home", defaultValue: "把旋律带回草甸")
-                                      : String(localized: "sky_light", defaultValue: "找回天光与天气"), systemImage: "sunrise")
+                                let print = StarImprint.read(record.scoreData)
+                                if case .suite = print?.piece {
+                                    Label(String(localized: "suite_reopen", defaultValue: "接着编写这版合奏"), systemImage: "music.quarternote.3")
+                                } else {
+                                    Label(print?.melody != nil
+                                          ? String(localized: "sky_home", defaultValue: "把旋律带回草甸")
+                                          : String(localized: "sky_light", defaultValue: "找回天光与天气"), systemImage: "sunrise")
+                                }
                             }
                             .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: true))
                             if isEditingNote {

@@ -37,6 +37,58 @@ static inline float3 atlasCurtain(float2 p, float t, float sheet, float2 chord, 
     return c;
 }
 
+// Eight little facets carry the same phrase through all three places.
+// The five silk threads drift with the air or water behind the subjects.
+// A note sends two glints out from its horizontal position.
+namespace scorelight {
+static inline float3 cantabile(float3 sky, float2 uv, float aspect, float px, float t,
+                              float3 gilt, float3 pearl, float4 note, float tide, float phrase) {
+    float unit = min(1.,aspect);
+    float y = (uv.y-.151)/unit;
+    if (abs(y)>.092) return sky;
+    float x = (uv.x-.5)*aspect/unit;
+    float sway = sin(5.32*x+.191*t);
+    float drift = sin(10.4*x-.264*t+.31);
+    float lift = .024*sway +.010*drift-.007*cos(x*2.86);
+    float pitch = .0107+.0014*drift;
+    float h = (y-lift)/pitch;
+    if (abs(h)>4.8) return sky;
+    float gap = abs(uv.x-note.x)*aspect/unit;
+    float ring = (1.-note.z)*.63;
+    float pulse = sqrt(note.z)*silk(gap-ring,.141);
+    float breath = .52+.42*sin(8.*x-t*.32);
+    float glimmer = (.34+.66*breath)+pulse*1.7;
+    float edge = (h-clamp(round(h),-2.,2.))*pitch;
+    float line = silk(edge,px*.62);
+    float close = silk(h,2.5);
+    float headroom = saturate(1.-dot(sky,float3(.22,.45,.21)));
+    sky += gilt*(headroom*glimmer)*(line*(.09+.21*close)+close*.036);
+    sky += pearl*headroom*pulse*close*.31;
+
+    // The first pitch occupies the low three bits. The value seven
+    // indicates a rest. Zero in the float lane means an empty sky.
+    if (phrase<1.) return sky;
+    float slots = uv.x*8.;
+    uint slot = min(uint(slots),7u);
+    uint pitchIndex = ((uint(phrase)-1u) >> (3u*slot)) & 7u;
+    if (pitchIndex==7u) return sky;
+    float2 d = float2((fract(slots)-.5)*.125*aspect/unit,
+                      (h+(float(pitchIndex)-3.)*.5)*pitch);
+    float gem = abs(d.x)+abs(.56*d.y);
+    float size = .0063+.0019*pulse;
+    float3 metal = mix(gilt,pearl,saturate(.42+.29*breath+.39*sign(d.x*d.y)+pulse*.36));
+    // Let each facet retain a shadow even in the bright skylight.
+    metal *= .61+.39*headroom+.18*smoothstep(-px,px,d.x);
+    float body = 1.-smoothstep(size-px,size+px,gem);
+    float twinkle = .34+.29*breath+.56*pulse;
+    float aura = silk(gem,.013)*twinkle;
+    sky += pearl*headroom*.47*aura;
+    sky = mix(sky,metal,saturate(body*(twinkle+.49*tide)));
+    sky += gilt*.44*pulse*silk(d.x,.0015)*silk(d.y,.029)*(1.-smoothstep(3.1,4.7,abs(h)));
+    return sky;
+}
+}
+
 // The engraved star is cut from alternating planes of brass. Work in
 // a single sector so the number of points can change with the chart.
 static inline float3 atlasMedallion(float r, float angle,
@@ -80,7 +132,7 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
     if (y<.443) return sky;
     float glow = silk(x-.41,.24);
     float tide = max(y-horizon,0.);
-    float wave = gradNoise2D(float2(x*38.+t*.24,y*472.-t*.42))-.5;
+    float wave = tide>0. ? gradNoise2D(float2(x*38.+t*.24,y*472.-t*.42))-.5 : 0.;
     float py = horizon-abs(y-horizon) + wave*tide*.58;
     float swell = sin(16.*x-1.19*t)+.32*sin(29.*x-.56*t);
     if(air.sea>0.) py += air.sea*.038*swell*smoothstep(0.,.081,tide);
@@ -88,13 +140,18 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
     float3 vermilion = float3(.964,.292,.148);
     float3 pigment = sky + float3(.052,.287,.295)*silk(y-.642,.112);
     pigment += gold*(.62*glow+.18)*silk(py-horizon,.072);
-    for (int layer=0;layer<4;++layer) {
+    // Work towards the horizon. Once a ridge fills a pixel there is
+    // no need to sample grain or veins on the faces hidden behind it.
+    float3 stone = 0.;
+    float uncovered = 1.;
+    for (int layer=3;layer>=0;--layer) {
         float l = float(layer);
         float u = x + .56*l + t*.00054*(1.+l);
         float side = abs(x-.46);
         float valley = .674 + l*.032 - side*(.265 + l*.04);
         float mountain = .033*sin(u*13.+1.)+.022*cos(u*29.+.47*l);
-        float fold = fbm3(float2(u*16.,l*17.+3.));
+        if (py < valley+mountain-.06) continue;
+        float fold = fbm4(float2(u*16.,l*17.+3.));
         float h = valley + mountain + .096*(fold-.5);
         float z = py-h;
         if (z<-.008) continue;
@@ -119,8 +176,12 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
         color = mix(color,float3(.26,.23,.41)+color*.35,air.storm*.49);
         color = mix(color,float3(.218,.441,.538)+color*.32,air.rain*.36);
         color = mix(color,float3(.101,.296,.694)+color*.36,air.sea*.38);
-        pigment = mix(pigment,color,smoothstep(-px,px,z));
+        float cover = smoothstep(-px,px,z);
+        stone += color*(uncovered*cover);
+        uncovered *= 1.-cover;
+        if (uncovered<=0.) break;
     }
+    pigment = stone+pigment*uncovered;
     if (tide>0.) {
         pigment = mix(pigment,ink,.43+smoothstep(0.,.13,tide)*.51);
         pigment += gold*glow*(.28+wave*.66)*silk(tide,.082);
@@ -168,6 +229,9 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
         float jib = max(max(b.x+.009,-b.x-(b.y+.074)*.396),max(-.059-b.y,b.y+.014));
         pigment = mix(pigment,mix(gold,float3(1.,.981,.764),batten),1.-smoothstep(-px,px,jib));
         pigment = mix(pigment,cloth,1.-smoothstep(-px,px,sail));
+        // A second gilded lozenge, small enough to fit the main sail.
+        float seal = abs(b.x-.009)+.55*abs(b.y+.035);
+        pigment = mix(pigment,float3(1.,.933,.64),1.-smoothstep(.004-px,.004+px,seal));
         pigment = mix(pigment,ink,1.-smoothstep(-px,px,min(mast,max(hull,abs(b.x)-.042))));
         pigment += gold*.79*silk(hull+.005,.001)*step(abs(b.x),.042);
         float lantern = length(b-float2(-.022,-.011));
@@ -181,6 +245,9 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
                               constant float4 *settings [[buffer(1)]]) {
     float aspect = f.resolution.x/f.resolution.y;
     float2 uv = in.uv;
+    float3 night = float3(.014,.033,.106);
+    // Below the water, only the inky wash behind the controls remains.
+    if (uv.y>.905) return float4(night+triangularIGN(in.position.xy),1.);
     float radius = min(.436*aspect,.26);
     float2 p = (uv-float2(.5,.424))*float2(aspect,1.)/radius;
     float px = 1./(radius*f.resolution.y);
@@ -195,88 +262,93 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
     float progress = settings[0].z;
     float3 leaf = float3(1.,.752,.355);
     float3 paper = float3(1.,.945,.726);
-    float3 night = float3(.014,.033,.106);
     float3 teal = float3(.066,.637,.692);
     float3 sky = mix(night,float3(.068,.201,.358),silk(uv.y-.51,.36));
     // Mineral wash. Two speeds and a variable brush width keep the current coherent.
-    float2 q = p*float2(.58,.87) + float2(.21*sheet,-.02*t);
-    float vapor = fbm3(q+float2(.12*t*.13,5.7));
-    float2 warp = float2(.5-vapor, .5-fbm2(q*1.75+3.04));
-    float plume = fbm4(q*1.85+warp*2.24);
-    float lat = p.y+.81*p.x-.42+.92*(vapor-.5);
-    float band = silk(lat,.65)+.54*silk(lat-.26,.156);
-    float edge = silk(plume-.54,.086)*band;
-    sky += mix(float3(.103,.074,.244),teal,plume)*band*(.21+1.09*plume);
-    sky += float3(.12,.503,.385)*edge*plume;
-    sky += float3(.175,.103,.315)*silk(p.x-.75*p.y+.42,.9)*vapor;
-    for (int i=0;i<3;++i) {
-        float scale = i==0 ? 5. : i==1 ? 13. : 34.;
-        float2 g = p*scale + float(i)*21.03;
-        float2 id = floor(g);
-        float2 seed = hash22(id);
-        float mag = hash12(id+37.34);
-        float2 d = (fract(g)-.17-seed*.66)/scale;
-        float light = silk(length(d),px*(.31+.74*mag));
-        if (i==0 && mag>.61) {
-            light += silk(length(d),.023)*.16 + silk(d.x,px*.56)*silk(d.y,.032)*.36 +
-                     silk(d.y,px*.56)*silk(d.x,.021)*.32;
+    // The lake erases the star field under its blue glaze.
+    // Use two exposures for the pigment behind the dial.
+    if (uv.y<.787) {
+        float2 q = p*float2(.58,.87) + float2(.21*sheet,-.02*t);
+        float vapor = fbm2(q+float2(.12*t*.13,5.7));
+        float2 warp = float2(.5-vapor, .5-gradNoise2D(q*1.75+3.04));
+        float plume = fbm2(q*1.85+warp*2.24);
+        float lat = p.y+.81*p.x-.42+.92*(vapor-.5);
+        float band = silk(lat,.65)+.54*silk(lat-.26,.156);
+        float edge = silk(plume-.54,.086)*band;
+        sky += mix(float3(.103,.074,.244),teal,plume)*band*(.21+1.09*plume);
+        sky += float3(.12,.503,.385)*edge*plume;
+        sky += float3(.175,.103,.315)*silk(p.x-.75*p.y+.42,.9)*vapor;
+        for (int i=0;i<2;++i) {
+            float scale = i==0 ? 5. : 13.;
+            float2 g = p*scale + float(i)*21.03;
+            float2 id = floor(g);
+            float2 seed = hash22(id);
+            float mag = hash12(id+37.34);
+            float2 d = (fract(g)-.17-seed*.66)/scale;
+            float light = silk(length(d),px*(.31+.74*mag));
+            if (i==0 && mag>.61) {
+                light += silk(length(d),.023)*.16 + silk(d.x,px*.56)*silk(d.y,.032)*.36 +
+                         silk(d.y,px*.56)*silk(d.x,.021)*.32;
+            }
+            float phase = .69 + .31*sin(t*(.6+seed.y)+mag*14.);
+            sky += mix(paper,float3(.716,.906,1.),mag)*mag*phase*light*.98;
         }
-        float phase = .69 + .31*sin(t*(.6+seed.y)+mag*14.);
-        sky += mix(paper,float3(.716,.906,1.),mag)*mag*phase*light*(i==2?.066+edge*.46:.98);
-    }
-    float2 metric = f.resolution/min(f.resolution.x,f.resolution.y);
-    float pixel = 1./min(f.resolution.x,f.resolution.y);
-    float2 carrier = (uv-float2(.5,.175))*metric;
-    if (f.climate.y>0.) {
-        float outside = smoothstep(.761,1.12,r);
-        float tint = .23+.77*outside;
-        if (air.rain>0.) {
-            float gray = dot(sky,float3(.23,.54,.23));
-            sky = mix(sky,float3(.45,.849,1.11)*gray+float3(.039,.087,.116),air.rain*.719);
-            sky += float3(.49,.84,.98)*scorelight::rain(carrier,t,pixel)*tint*air.rain*.49;
-        } else if (air.brook>0.) {
-            float2 u = float2(.947*carrier.x+.32*carrier.y,.947*carrier.y-.32*carrier.x);
-            float current = scorelight::braid(u,t,pixel);
-            sky += float3(.123,.791,.582)*air.brook*(.86*tint*current+.22*silk(u.y,.173));
-        } else if (air.wind>0.) {
-            float silkA = scorelight::gust(carrier,t,pixel,.603);
-            float silkB = scorelight::gust(carrier-float2(0.,.131),t,pixel,1.529);
-            sky += float3(.87,.869,.565)*air.wind*tint*(.51*silkA+.27*silkB+.18*silk(carrier.y,.176));
-        } else if (air.storm>0.) {
-            float2 cloud = scorelight::bank(carrier,t);
-            float3 indigo = sky*float3(.88,.39,.85)+float3(.08,.029,.078);
-            sky = mix(sky,indigo,air.storm*(.65+.31*cloud.x));
-            sky += air.storm*tint*(float3(.206,.09,.237)*cloud.x+float3(.738,.346,.135)*cloud.y);
-        } else if (air.sea>0.) {
-            float crest = scorelight::swell(carrier,t,pixel);
-            sky = mix(sky,sky*float3(.69,.805,1.11)+float3(.023,.03,.141),air.sea*.85);
-            sky += float3(.164,.554,.813)*crest*outside*air.sea*.42*silk(carrier.y,.218);
-        } else {
-            float haze = scorelight::mist(carrier,t)+.68*scorelight::mist(carrier-.48,-t*.61);
-            sky = mix(sky,float3(.744,.811,.893),air.fog*.74*haze*tint);
+        float2 metric = f.resolution/min(f.resolution.x,f.resolution.y);
+        float pixel = 1./min(f.resolution.x,f.resolution.y);
+        float2 carrier = (uv-float2(.5,.175))*metric;
+        if (f.climate.y>0.) {
+            float outside = smoothstep(.761,1.12,r);
+            float tint = .23+.77*outside;
+            if (air.rain>0.) {
+                float gray = dot(sky,float3(.23,.54,.23));
+                sky = mix(sky,float3(.45,.849,1.11)*gray+float3(.039,.087,.116),air.rain*.719);
+                sky += float3(.49,.84,.98)*scorelight::rain(carrier,t,pixel)*tint*air.rain*.49;
+            } else if (air.brook>0.) {
+                float2 u = float2(.947*carrier.x+.32*carrier.y,.947*carrier.y-.32*carrier.x);
+                float current = scorelight::braid(u,t,pixel);
+                sky += float3(.123,.791,.582)*air.brook*(.86*tint*current+.22*silk(u.y,.173));
+            } else if (air.wind>0.) {
+                float silkA = scorelight::gust(carrier,t,pixel,.603);
+                float silkB = scorelight::gust(carrier-float2(0.,.131),t,pixel,1.529);
+                sky += float3(.87,.869,.565)*air.wind*tint*(.51*silkA+.27*silkB+.18*silk(carrier.y,.176));
+            } else if (air.storm>0.) {
+                float2 cloud = scorelight::bank(carrier,t);
+                float3 indigo = sky*float3(.88,.39,.85)+float3(.08,.029,.078);
+                sky = mix(sky,indigo,air.storm*(.65+.31*cloud.x));
+                sky += air.storm*tint*(float3(.206,.09,.237)*cloud.x+float3(.738,.346,.135)*cloud.y);
+            } else if (air.sea>0.) {
+                float crest = scorelight::swell(carrier,t,pixel);
+                sky = mix(sky,sky*float3(.69,.805,1.11)+float3(.023,.03,.141),air.sea*.85);
+                sky += float3(.164,.554,.813)*crest*outside*air.sea*.42*silk(carrier.y,.218);
+            } else {
+                float haze = scorelight::mist(carrier,t)+.68*scorelight::mist(carrier-.48,-t*.61);
+                sky = mix(sky,float3(.744,.811,.893),air.fog*.74*haze*tint);
+            }
         }
-    }
-    if (p.y < .15) {
-        sky += .74*atlasCurtain(p,t,sheet,voices.xy,px)*smoothstep(.68,1.19,r)*smoothstep(.137,-.37,p.y);
-    }
-    sky *= smoothstep(0.,.16,uv.y)*.76+.24;
-    // On the resolving chord a fan of falling stars crosses the sky. The trails
-    // are indexed by their lanes so even the widest camera shades one per pixel.
-    if (settings[0].y>.5) {
-        float2 v = float2(-.8,.6);
-        float2 flow = float2(dot(p,v),dot(p,v.yx*float2(1.,-1.)));
-        float lane = floor(flow.y*4.5);
-        float2 seed = hash22(float2(lane,sheet+13.));
-        float dt = (finale-.47*seed.y)*(1.04+seed.x*.62);
-        float d = (fract(flow.y*4.5)-.23-seed.x*.52)/4.5;
-        float along = flow.x+2.94-dt*3.41;
-        float head = length(float2(d,along));
-        float trail = silk(d,px*.84)*silk(along,.86)*smoothstep(.0,-px,along);
-        float light = .62*silk(head,.034)+.62*silk(head,.01)+.9*trail;
-        float gleam = smoothstep(.0,.54,dt)*smoothstep(2.05,1.12,dt);
-        sky += mix(paper,leaf,seed.y)*gleam*(light+.17*silk(d,.019)*silk(along,.31));
-        float dawn = silk(uv.y-.61,.19)*solved;
-        sky += float3(.63,.175,.047)*dawn;
+        if (p.y < .15 && r>.68) {
+            sky += .74*atlasCurtain(p,t,sheet,voices.xy,px)*smoothstep(.68,1.19,r)*smoothstep(.137,-.37,p.y);
+        }
+        sky *= smoothstep(0.,.16,uv.y)*.76+.24;
+        // On the resolving chord a fan of falling stars crosses the sky. The trails
+        // are indexed by their lanes so even the widest camera shades one per pixel.
+        if (settings[0].y>.5) {
+            float2 v = float2(-.8,.6);
+            float2 flow = float2(dot(p,v),dot(p,v.yx*float2(1.,-1.)));
+            float lane = floor(flow.y*4.5);
+            float2 seed = hash22(float2(lane,sheet+13.));
+            float dt = (finale-.47*seed.y)*(1.04+seed.x*.62);
+            float d = (fract(flow.y*4.5)-.23-seed.x*.52)/4.5;
+            float along = flow.x+2.94-dt*3.41;
+            float head = length(float2(d,along));
+            float trail = silk(d,px*.84)*silk(along,.86)*smoothstep(.0,-px,along);
+            float light = .62*silk(head,.034)+.62*silk(head,.01)+.9*trail;
+            float gleam = smoothstep(.0,.54,dt)*smoothstep(2.05,1.12,dt);
+            sky += mix(paper,leaf,seed.y)*gleam*(light+.17*silk(d,.019)*silk(along,.31));
+            float dawn = silk(uv.y-.61,.19)*solved;
+            sky += float3(.63,.175,.047)*dawn;
+        }
+        sky = scorelight::cantabile(sky,uv,aspect,pixel,t,leaf,paper,f.light,.92,f.edition.x);
+        sky = mix(sky,night,smoothstep(.715,.787,uv.y));
     }
     sky = atlasMountains(uv,1./f.resolution.y,t,aspect,sky,leaf,solved,air);
     // Silver latitude arcs and suspension chains behind the dial.
@@ -365,7 +437,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
         sky = mix(sky,disk,inside);
         sky += alloy*.81*atlasRule(r-1.047,px);
     }
-    if (settings[0].y>.5) {
+    if (settings[0].y>.5 && finale<2.12) {
         float burst = smoothstep(0.,.24,finale)*smoothstep(2.12,.72,finale);
         float ray = atlasMark(angle+.002*sin(4.*t),96.,r);
         float wave = 1.+.72*finale;
@@ -389,7 +461,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
     }
     float2 touch = (uv-f.light.xy)*float2(aspect,1.)/radius;
     sky += leaf*.118*f.light.z*silk(length(touch),.31);
-    sky = mix(sky,night,smoothstep(.733,.922,uv.y)*.95);
+    sky = mix(sky,night,smoothstep(.733,.905,uv.y));
     sky /= 1.+.86*max(sky-.91,0.);
     return float4(saturate(sky+triangularIGN(in.position.xy)),1.);
 }

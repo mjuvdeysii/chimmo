@@ -1,8 +1,6 @@
 // Glass Reef. Sunlight enters the garden through the underside of the sea.
 // All strokes are measured against the short edge, independent of orientation.
 static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scorelight::Air air) {
-    // The opaque basalt shelf completely replaces water below this point.
-    if (uv.y>.917) return float3(0.);
     float x = (uv.x-.5)*metric.x;
     float y = uv.y;
     float source = .103 + .039*sin(t*.103);
@@ -56,7 +54,7 @@ static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scor
         float2 bend = float2(sin(q.y*1.61+s)+sin(q.x*3.1-q.y*.57-s),
                              sin(q.x*2.66+q.y*.81+s*1.4)+sin(q.y*2.1-s));
         q += bend*.127 + float2(-s*.122,s*.064);
-        float f = fbm3(q*1.76);
+        float f = fbm2(q*1.76);
         float h = fbm2(q*float2(2.2,3.31)+float2(f*.86,s*.13));
         float ridge = silk(h+f*.42-.663,.055);
         float white = smoothstep(.55,.77,h+.12*f);
@@ -106,7 +104,7 @@ static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scor
 }
 
 // Slabs of basalt in four planes, with grazing blue light and copper coralline rims.
-static inline float3 reefCliffs(float2 uv,float2 metric,float px,float3 sea) {
+static inline float3 reefCliffs(float2 uv,float2 metric,float px,float t,scorelight::Air air, float4 note, float phrase) {
     float y = uv.y;
     float x = (uv.x-.5)*metric.x;
     float shore = abs(uv.x-.497)*2.;
@@ -114,31 +112,42 @@ static inline float3 reefCliffs(float2 uv,float2 metric,float px,float3 sea) {
     float3 shadow = float3(.013,.046,.127);
     float3 deep = float3(.008,.018,.058);
     float3 foam = float3(.30,.89,.82);
-    float3 col = sea;
-    if(y > .247) {
-        float2 q = float2(x,y*metric.y);
+    // Resolve the silhouette before tracing the glass ceiling or the
+    // shafts behind opaque rock. The same ridge drives depth and colour.
+    float2 q = float2(x,y*metric.y);
+    float n = .5;
+    float cut = 1.;
+    float mask = 0.;
+    float shelf = 1.;
+    if (y>.474 || (y>.247 && shore>.448)) {
         float2 side = float2(x-.013*sin(y*13.),.53+.152*y);
-        float n = fbm3(side*float2(6.4,3.45)+.211);
-        float cut = .733-.361*pow(shore,3.1)+.066*sin(11.7*x-.21)+.21*(n-.5);
-        float mask = smoothstep(cut-.002,cut+.002,y);
-        // Opaque basalt hides the farther ridge. Conversely, transparent
-        // water above the shelf needs no stone grain or foreground lighting.
-        if (mask<1.) {
-            float ridge = .601-.255*shore*shore + .047*sin(x*11.+1.31) + .058*sin(x*19.9)
-                        +.19*(fbm3(q*float2(7.15,1.65)+2.4)-.5);
+        n = fbm2(side*float2(6.4,3.45)+.211);
+        cut = .733-.361*pow(shore,3.1)+.066*sin(11.7*x-.21)+.21*(n-.5);
+        mask = smoothstep(cut-.002,cut+.002,y);
+        if (y>.50) shelf = .793-.183*shore*shore+.034*cos(x*17.+1.8)+.091*(gradNoise2D(float2(x*24.,1.32))-.5);
+    }
+    float3 col = 0.;
+    if (mask<1. && y<shelf+px) {
+        float3 sea = reefWater(uv,metric,t,px,air);
+        col = scorelight::cantabile(sea,uv-float2(0.,.081),metric.x/metric.y,px,t,foam,float3(1.,.827,.485),note,.73,phrase);
+        if(y>.247 && y>.359-.19*shore*shore) {
+            float ridge = .601-.255*shore*shore+.047*sin(x*11.+1.31)+.058*sin(x*19.9)
+                        +.19*(fbm2(q*float2(7.15,1.65)+2.4)-.5);
             float high = smoothstep(ridge-.004,ridge+.004,y);
             float rim = silk(y-ridge,.037);
             col = mix(col,sea*.54+blue*.44+foam*.102*rim,high*.78);
-            if (mask<=0. && y<.50) return col;
         }
-        float face = fbm2(q*float2(24.,14.)-n*3.);
+    }
+    if (mask<=0. && y<shelf-px) return col;
+    float face = fbm2(q*float2(24.,14.)-n*3.);
+    if(y<shelf+px) {
         float lit = silk(y-cut,.092)*(.32+face);
         float3 mid = mix(shadow,blue,saturate(.35+lit*.61+(n-.5)*.82));
         mid += foam*lit*max(0.,face-.393)*.66;
         mid += foam*.16*silk(y-cut,.005)*(1.-shore*.31);
         col = mix(col,mid,mask);
-        if (y<.50) return col;
-        float shelf = .793-.183*shore*shore+.034*cos(x*17.+1.8)+.091*(gradNoise2D(float2(x*24.,1.32))-.5);
+    }
+    if (y>shelf-px) {
         float3 stone = mix(deep,blue,.28*silk(y-shelf,.085)+.117*face);
         stone += float3(.19,.366,.461)*silk(y-shelf,.019)*face;
         col = mix(col,stone,smoothstep(shelf-px,shelf+px,y));
@@ -257,6 +266,7 @@ static inline float3 reefPlankton(float3 col, float2 p,float px,float t) {
         float2 q = (p+float2(.003*t,(.017+.014*layer)*t))*freq;
         float2 cell = floor(q);
         float2 seed = hash22(cell+23.*layer);
+        if ((layer==0 && seed.x<.59) || (layer!=0 && seed.y<=.49)) continue;
         float2 d = (fract(q)-.19-.62*seed)/freq;
         d.x += .084/freq*sin(34.*seed.x+t*.76+2.*p.y);
         float r = length(d);
@@ -264,7 +274,7 @@ static inline float3 reefPlankton(float3 col, float2 p,float px,float t) {
         float3 c = mix(float3(.37,.84,1.),float3(1.,.72,.47),seed.x*seed.x);
         if (layer==0) {
             col += c*power*silk(r,.00086+.42*px)*smoothstep(.59,.95,seed.x)*.47;
-        } else if(seed.y>.49) {
+        } else {
             float radius = (.0011+.0065*seed.x*seed.x*seed.x)*(.73+.22*layer);
             float3 glint = float3(.83,.979,1.);
             float l = silk(length(d+.48*radius),.26*radius+.45*px);
@@ -445,7 +455,7 @@ static inline float3 reefFlower(float3 col,float2 local,float px,float t,float4 
 // A spark rides a bowed current to the nearest neighbour. Opposing currents
 // choose opposite sides of the same chord and meet at the flower, never at a grid.
 static inline float3 reefCurrent(float3 col,float2 local,float2 chord,float age,float px) {
-    if(age<0. || age>1.) return col;
+    if(age<0. || age>1. || any(abs(local-.5*chord)>.5*abs(chord)+.349)) return col;
     float span = length(chord);
     if(span<.042) return col;
     float3 mote = float3(1.,.856,.486);
@@ -530,10 +540,9 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
     float px = 1./side;
     float t = f.time;
     scorelight::Air air = scorelight::read(f.climate);
-    float3 col = reefWater(uv,metric,t,px,air);
+    float3 col = reefCliffs(uv,metric,px,t,air,f.light,f.edition.x);
     float current = air.wind*(.24+.12*sin(5.*uv.y-t*1.14))
                   + air.sea*.122*sin(t*1.22-uv.y*6.7);
-    col = reefCliffs(uv,metric,px,col);
     // Loops of refracted light gather in the deep ravine. Distortions run
     // in opposite directions around the same swaying sea grass.
     if (uv.y>.538 && uv.y<.809) {
@@ -568,6 +577,9 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
         float2 local=(uv-bud.xy)*metric;
         float4 link=board[3+i*3];
         if(link.w==1.) col = reefCurrent(col,local,(link.xy-bud.xy)*metric,link.z,px);
+        // Reject the whole moving bell before computing pulse, hue or
+        // tentacle refraction. This bound includes the maximum tilt.
+        if(local.y < -1.91*bud.z || local.y > 4.53*bud.z || abs(local.x)>4.49*bud.z) continue;
         float active = i==int(board[0].y) ? (board[0].z>0.?-1.:1.) : 0.;
         float distance = length((bud.xy-f.light.xy)*metric);
         float contact = f.light.z*silk(distance,.068);

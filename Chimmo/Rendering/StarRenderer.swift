@@ -26,9 +26,36 @@ struct StarPlate {
     var thread: SIMD2<Float>?
     var curtain: Float = 0
 
+    var focus: Int?
+    var pulses = SIMD4<Float>.zero
+    var motif: Float = 0
+    var pausedPhase: Double = 0
+
+    var projection: Self {
+        guard case let .suite(work, scene) = piece else { return self }
+        var stage = self
+        if motif == 0 { stage.motif = work.phrase?.score.staff ?? 0 }
+        if scene.isInstrument { return stage }
+        let fraction = playhead.map { max(0, $0 / work.duration) }
+        switch scene {
+        case .atlas:
+            let chart = work.atlas.isEmpty && fraction != nil ? work.atlas.demonstration : work.atlas
+            stage.piece = .atlas(chart)
+            stage.playhead = fraction.map { $0 * ((chart.times.last ?? 0) + 0.48) }
+        case .rail:
+            stage.piece = .rail(work.rail)
+            stage.playhead = fraction.map { $0 * max(4, work.rail.duration - 1.56) }
+        case .reef:
+            stage.piece = .reef(work.reef)
+            stage.playhead = fraction.map { $0 * work.reef.duration }
+        case .house, .lake: break
+        }
+        return stage
+    }
+
     var movement: SIMD3<Float> {
         if case let .sketch(_, sky) = piece { return sky.weights }
-        return .zero
+        return SIMD3(motif, 0, 0)
     }
 
     fileprivate func marks(_ score: StarScore, pulse: Float) -> [StarMark] {
@@ -198,6 +225,8 @@ final class StarRenderer: @unchecked Sendable {
     private let atlas: MTLRenderPipelineState
     private let atlasInk: MTLRenderPipelineState
     private let rail: MTLRenderPipelineState
+    private let house: MTLRenderPipelineState
+    private let lake: MTLRenderPipelineState
     private let reef: MTLRenderPipelineState
     let transition: MTLRenderPipelineState?
 
@@ -208,7 +237,7 @@ final class StarRenderer: @unchecked Sendable {
         #if os(macOS)
         var source = try String(contentsOfFile: "Chimmo/Rendering/MeadowSkylightShaders.metal", encoding: .utf8)
         // makeLibrary(source:) has no include search path for local shader headers.
-        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h"] {
+        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h", "HarmonicHouse.h", "LakePavilion.h"] {
             let token = "#include \"\(name)\""
             if source.contains(token) {
                 let header = try String(contentsOfFile: "Chimmo/Rendering/" + name, encoding: .utf8)
@@ -242,6 +271,8 @@ final class StarRenderer: @unchecked Sendable {
         atlas = try pipeline("meadowSkylightVertex", "atlasFragment", blend: false)
         atlasInk = try pipeline("loomInkVertex", "atlasInkFragment", blend: true)
         rail = try pipeline("meadowSkylightVertex", "paperRailFragment", blend: false)
+        house = try pipeline("meadowSkylightVertex", "harmonicHouseFragment", blend: false)
+        lake = try pipeline("meadowSkylightVertex", "lakePavilionFragment", blend: false)
         reef = try pipeline("meadowSkylightVertex", "glassReefFragment", blend: false)
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
         transition = try? pipeline("meadowSkylightVertex", "starTransitionFragment", blend: false)
@@ -258,7 +289,8 @@ final class StarRenderer: @unchecked Sendable {
         return buffer
     }
 
-    func encode(_ plate: StarPlate, to texture: MTLTexture, using buffer: MTLCommandBuffer) throws {
+    func encode(_ input: StarPlate, to texture: MTLTexture, using buffer: MTLCommandBuffer) throws {
+        let plate = input.projection
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
         pass.colorAttachments[0].loadAction = .dontCare
@@ -273,6 +305,10 @@ final class StarRenderer: @unchecked Sendable {
         var overlay = ink
         encoder.setFragmentBytes(&frame, length: stride, index: 0)
         switch plate.piece {
+        case let .suite(work, scene):
+            encoder.setRenderPipelineState(scene == .house ? house : lake)
+            board = work.mix.uniforms(scene, aspect: aspect, head: plate.playhead,
+                                      focus: plate.focus, pulse: plate.pulses, paused: plate.pausedPhase)
         case let .meadow(score):
             encoder.setRenderPipelineState(meadow)
             let sky = plate.atmosphere

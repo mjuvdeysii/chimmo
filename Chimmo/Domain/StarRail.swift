@@ -471,3 +471,16 @@ struct StarRail: Codable, Equatable, Sendable {
         return board
     }
 }
+
+extension StarRail {
+    /// Invite the player to conduct a train immediately. The original page
+    /// stays intact, including every unconnected junction and its undo stack.
+    var connected: Self {
+        var copy = self
+        for _ in 0..<60 {
+            guard let hint = copy.hint(aspect: 1) else { break }
+            copy.tap(x: hint.x, y: hint.y, aspect: 1)
+        }
+        return copy
+    }
+}

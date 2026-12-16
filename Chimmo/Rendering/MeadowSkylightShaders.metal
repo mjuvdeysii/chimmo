@@ -1944,3 +1944,5 @@ fragment float4 meadowSkylightFragment(
 
 #include "MeadowConcert.h"
 #include "StarLoom.h"
+#include "HarmonicHouse.h"
+#include "LakePavilion.h"

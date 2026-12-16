@@ -5,10 +5,11 @@ import Metal
 @MainActor
 final class StarTransition {
     private enum Scene: Equatable {
-        case meadow, atlas(Int), railway(Int), reef, sketch(StarMovement)
+        case suite(SuiteScene), meadow, atlas(Int), railway(Int), reef, sketch(StarMovement)
 
         init(_ piece: StarPiece) {
             switch piece {
+            case let .suite(_, scene): self = .suite(scene)
             case .meadow: self = .meadow
             case let .atlas(map): self = .atlas(map.index)
             case let .rail(train): self = .railway(train.stage)

@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "从咩滑到哞，叫醒七位朋友。弹一小段，点箭头把它挂上天空。风筝可以拖进星盘、列车或海里。\n"
-        "再点亮星编入回声，点车站改变节拍，通车后沿路挂风铃。把水母拖到另一朵上听对唱，再拖一次听反唱。\n"
-        "点曲名挑曲，用时钟画一道光弧。点左上角留影，收进本机手记，改天再把那一刻的旋律带回草甸。"
+        "湖上合奏。听到喜欢的一句，点合奏。星盘唱旋律，火车敲节拍，水母应答，换景时音乐接着走。\n"
+        "在花房点一朵花，听和弦变化。到湖边点记起伏，慢慢推高一盏灯，再听下一轮。\n"
+        "在曲库的我的合奏里接着写，或用书签另存一个版本。左上角咩哞菜单可导出立体声 WAV。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Swipe from Mie to Mou to wake the seven friends. Play a tune and lift it into the sky. Drag a kite to the star dial, train or sea.\n"
-        "Tap a lit star for echoes. Change tempo at a station and hang bells along the finished route. Drag one jellyfish onto another for a duet, then repeat to invert the reply.\n"
-        "Tap the title for music or the clock to set a timer along an arc of light. Keep a postcard in your journal and bring its tune back to the meadow later."
+        "Tap Mix to arrange a melody. The star dial sings, the train keeps time and the reef answers. Move between all five places without losing the beat.\n"
+        "Tap a bloom to change the chord. At the lake, tap Write, lift a lantern and listen on the next turn.\n"
+        "Continue in My arrangements, bookmark a version or export a stereo WAV from the Mie & Mou menu."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

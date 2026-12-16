@@ -26,13 +26,14 @@ public enum AcousticLibraryView {
 }
 
 private enum SongPath: Hashable {
-    case all, favorites, recent, route
+    case all, drafts, favorites, recent, route
     case era(SpecimenEra)
     case voice(MelodyVoice)
 
     var title: String {
         switch self {
         case .all: return String(localized: "archive_nav_title", defaultValue: "40 首完整室内乐")
+        case .drafts: return String(localized: "suite_mine", defaultValue: "我的合奏")
         case .favorites: return String(localized: "archive_cat_favorites", defaultValue: "收藏曲目")
         case .recent: return String(localized: "sky_recent", defaultValue: "最近听过")
         case .route: return String(localized: "sky_route", defaultValue: "接下来")
@@ -43,9 +44,10 @@ private enum SongPath: Hashable {
         }
     }
 
-    @MainActor func songs(_ vm: ResonanceViewModel) -> [MelodyDocument] {
+    @MainActor func songs(_ vm: ResonanceViewModel, drafts: [MelodyDocument]) -> [MelodyDocument] {
         switch self {
         case .all: return SpecimenLibrary.all
+        case .drafts: return drafts
         case .favorites: return vm.favoriteTrackDocuments
         case .recent: return vm.recentTrackDocuments
         case .route:
@@ -84,8 +86,10 @@ struct WindLibrary: View {
     @ObservedObject var vm: ResonanceViewModel
     let wide: Bool
     let accent: Color
+    let session: StarPerformance
     let take: () -> Void
     let close: () -> Void
+    @State private var drafts = [MelodyDocument]()
     @State private var path: SongPath = .all
     @State private var query = ""
     @State private var reading = false
@@ -94,7 +98,7 @@ struct WindLibrary: View {
 
     private var songs: [MelodyDocument] {
         let key = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let line = path.songs(vm)
+        let line = path.songs(vm, drafts: drafts)
         guard !key.isEmpty else { return line }
         return line.filter { song in
             [song.title, song.subtitle, song.composerBadgeLabel, song.preferredVoice?.label ?? ""]
@@ -105,7 +109,7 @@ struct WindLibrary: View {
     private var select: some View {
         Menu {
             Picker(selection: $path) {
-                ForEach([SongPath.all, .favorites, .recent, .route], id: \.self) { item in
+                ForEach([SongPath.all, .favorites, .recent, .route] + (drafts.isEmpty ? [] : [.drafts]), id: \.self) { item in
                     Text(item.title).tag(item)
                 }
                 Divider()
@@ -193,6 +197,9 @@ struct WindLibrary: View {
             }
         }
         .frame(maxWidth: wide ? 660 : 466)
+        .onAppear {
+            drafts = SpecimenLibrary.all.filter { session.journal.hasDraft(for: $0.specimenKey) }
+        }
     }
 
     private func ribbon(_ line: [MelodyDocument]) -> some View {
@@ -202,18 +209,41 @@ struct WindLibrary: View {
                     ForEach(line) { song in
                         let active = song.id == vm.activeTrackDocument.id
                         let ink = active ? Color(red: 1, green: 0.855, blue: 0.6) : .white.opacity(0.91)
+                        let marked = drafts.contains { $0.id == song.id }
                         Button {
-                            vm.follow(song, through: query.isEmpty ? line : path.songs(vm))
-                            close()
+                            if path == .drafts, let work = session.journal.draft(for: song.specimenKey) {
+                                close()
+                                session.recallSuite(work, at: .lake, play: false)
+                            } else {
+                                vm.follow(song, through: query.isEmpty ? line : path.songs(vm, drafts: drafts))
+                                close()
+                            }
                         } label: {
                             VStack(spacing: 4) {
                                 OpeningBars(song: song, color: ink).frame(maxWidth: 87).frame(height: wide ? 14 : 27)
+                                    .overlay(alignment: .topTrailing) {
+                                        if marked {
+                                            Image(systemName: "pencil").font(.system(size: 10, weight: .medium))
+                                                .foregroundStyle(accent).offset(x: 6, y: -3)
+                                        }
+                                    }
                                 Text(song.shortDisplayTitle).font(.system(size: 16, weight: .medium, design: .serif))
                                 if !wide { Text(song.composerBadgeLabel).font(.caption2).opacity(0.81) }
                             }
                             .foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.64)
                             .containerRelativeFrame(.horizontal, count: wide ? 5 : 3, spacing: 12)
                             .frame(height: wide ? 48 : 82).contentShape(Rectangle())
+                        }
+                        .contextMenu {
+                            if marked {
+                                Button {
+                                    guard let work = session.journal.draft(for: song.specimenKey) else { return }
+                                    close()
+                                    session.recallSuite(work, at: .lake, play: false)
+                                } label: {
+                                    Label(String(localized: "suite_reopen", defaultValue: "接着编写这版合奏"), systemImage: "music.quarternote.3")
+                                }
+                            }
                         }
                         .accessibilityAddTraits(active ? .isSelected : [])
                         .id(song.id)

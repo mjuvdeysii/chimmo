@@ -70,6 +70,7 @@ struct StarLoomView: View {
     @State private var request: UUID?
     @State private var fraction: Double = 0
     @State private var failed = false
+    @State private var exportingAudio = false
     @State private var help = false
     @GestureState private var tracing = false
     @State private var suppressUntilLift = false
@@ -93,7 +94,6 @@ struct StarLoomView: View {
     private var overture: String { String(localized: "wind_title", defaultValue: "风的乐谱") }
     private var lift: String { String(localized: "wind_keep", defaultValue: "摘下这句") }
     private var pearl: Color { Color(red: 1, green: 0.958, blue: 0.833) }
-    private var title: String { String(localized: "loom_title", defaultValue: "星弦") }
 
     var body: some View {
         ZStack {
@@ -130,6 +130,15 @@ struct StarLoomView: View {
                         deskFooter
                     } else if session.meadow && export == nil {
                         meadowDeck(wide: wide, compact: geometry.size.height < 665)
+                    } else if session.conducting && export != nil {
+                        VStack {
+                            Text(String(localized: "suite_printing", defaultValue: "正在写入立体声音频")).font(.caption)
+                            tools
+                        }
+                    } else if let work = session.work, export == nil {
+                        SuiteDeck(session: session, work: work, wide: wide,
+                                  short: wide ? geometry.size.width < 640 : geometry.size.height < 665,
+                                  guidance: status, failed: failed) { vm.isCardSharePresented = true }
                     } else if wide {
                         HStack(spacing: 10) {
                             caption
@@ -178,6 +187,8 @@ struct StarLoomView: View {
             session.hideMiniatures = hidden
             session.surface?.setNeedsDisplay()
         }
+        .onChange(of: session.room) { _, _ in failed = false }
+        .onChange(of: session.conducting) { _, _ in failed = false }
         .onChange(of: session.callChoir) { _, _ in open(.choir) }
         .onChange(of: vm.sleepRemainingSeconds) { previous, next in
             if previous > 0 && next == 0 && !vm.isAnyAudioPlaying { session.stop() }
@@ -211,7 +222,12 @@ struct StarLoomView: View {
         .sheet(isPresented: $album) {
             AtelierSettingsView(vm: vm, palette: palette) { record in
                 album = false
-                if let melody = StarImprint.read(record.scoreData)?.melody {
+                let imprint = StarImprint.read(record.scoreData)
+                if case let .suite(work, scene) = imprint?.piece {
+                    session.recallSuite(work, at: scene, play: false)
+                    if !vm.isTidestoneRulerLocked { vm.scrubTidestoneRuler(to: record.ebbProgress) }
+                    vm.applyWashKind(record.washKind)
+                } else if let melody = imprint?.melody {
                     session.hold(melody)
                 } else {
                     session.showMeadow()
@@ -355,6 +371,7 @@ struct StarLoomView: View {
     }
 
     private var displayTitle: String {
+        if session.conducting { return session.scene.name }
         if session.meadow { return overture }
         return session.sketching ? session.sky.title : session.sky.worldName
     }
@@ -362,6 +379,7 @@ struct StarLoomView: View {
     private var plant: String { String(localized: "stage_plant", defaultValue: "种进海里") }
     private var info: String { String(localized: "stage_info", defaultValue: "怎么玩") }
     private var accent: Color {
+        if session.conducting { return session.scene.tint }
         if session.meadow { return Color(red: 0.66, green: 0.928, blue: 0.854) }
         switch session.sky {
         case .jade: return Color(red: 1, green: 0.829, blue: 0.543)
@@ -382,7 +400,14 @@ struct StarLoomView: View {
                         Button { help = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
                             .accessibilityLabel(String(localized: "stage_close", defaultValue: "关闭"))
                     }
-                    if session.meadow {
+                    if session.conducting {
+                        Text(String(localized: "suite_explain", defaultValue: "五处风景共用四小节。点下方的声部，换一处继续写。速度跟着整首曲子走，左下角可逐步撤销。"))
+                        ForEach(SuiteScene.allCases, id: \.rawValue) { scene in
+                            Label(scene.tip, systemImage: scene.symbol)
+                        }
+                        Text(String(localized: "suite_tutorial", defaultValue: "点花房的轮转，让和弦从下一朵花开始。到湖上点「记起伏」，拖灯画出强弱，再点「收笔」。普通拖动会把这一声部改回固定音量。每首曲子和即兴各留一份草稿，点书签可以另存一个版本。"))
+                    } else if session.meadow {
+                        Text(String(localized: "suite_intro", defaultValue: "点右上角「合奏」，把天空中的旋律交给四个声部。下次听到同一首曲子，还能接着编。"))
                         Text(String(localized: "pass_guide", defaultValue: "一只风筝就是一个音。沿线滑过几只，或从空白的天空起笔。拖到星盘、火车或水母上松手，旋律就跟你走。也可以直接点它们，继续上次的旅程。"))
                         Text(String(localized: "pass_duo", defaultValue: "点咩听以前的手绘，点哞让旋律倒着走。再点哞，旋律就回来了。点风车选天气，也可以从风车横划，松手让天气落下来。轻点湖面藏起或唤回控件，横划湖面推移天光。"))
                         Text(String(localized: "pass_cut", defaultValue: "点曲名换曲，点剪刀留下这一句。从咩划到哞，唤来七位音符朋友。弹一串音，点箭头送上天空。点时钟，沿光弧选时长。每一幕都可以留影，日后还能从留影里取回旋律。"))
@@ -410,8 +435,40 @@ struct StarLoomView: View {
 
     private var indexMenu: some View {
         Menu {
-            if !session.meadow {
-                Button { session.stop(); help = true } label: { Label(info, systemImage: "questionmark.circle") }
+            Button { session.stop(); help = true } label: { Label(info, systemImage: "questionmark.circle") }
+            if !session.conducting {
+                Button { session.conduct() } label: { Label(SuiteScene.lake.name, systemImage: SuiteScene.lake.symbol) }
+                if session.journal.hasDraft(for: nil), session.journal.lastSuite?.0.source.track != nil {
+                    Button {
+                        if let hand = session.journal.draft(for: nil) {
+                            session.recallSuite(hand, at: .lake, play: false)
+                        }
+                    } label: {
+                        Label(String(localized: "suite_hand", defaultValue: "续写即兴合奏"), systemImage: "scribble")
+                    }
+                }
+                if let (work, scene) = session.journal.lastSuite {
+                    Button { session.recallSuite(work, at: scene, play: false) } label: {
+                        Label(String(localized: "suite_resume", defaultValue: "续写上次的合奏") + " · " + work.source.title, systemImage: "pencil")
+                    }
+                }
+            } else {
+                Button(action: shareSound) {
+                    Label(String(localized: "suite_audio", defaultValue: "导出合奏音频 · WAV"), systemImage: "waveform")
+                }
+                if let movement = session.room.movement {
+                    Menu(String(localized: "suite_pages", defaultValue: "换一页乐谱")) {
+                        ForEach(1...session.journal.limit(movement), id: \.self) { n in
+                            Button(movement.worldName + "  " + String(format: "%02d", n)) { session.changePage(n) }
+                        }
+                    }
+                    Button { session.show(movement) } label: {
+                        Label(String(localized: "suite_single", defaultValue: "打开这个声部的独奏手稿"), systemImage: "pencil.line")
+                    }
+                }
+                Button { session.editMix { $0 = SuiteMix() } } label: {
+                    Label(String(localized: "suite_reset", defaultValue: "还原和弦、音量与节拍"), systemImage: "arrow.counterclockwise")
+                }
             }
             if let last = session.improvisation {
                 Button { session.hold(last, play: true) } label: {
@@ -425,7 +482,7 @@ struct StarLoomView: View {
                     Label(String(localized: "wind_original", defaultValue: "恢复原调"), systemImage: "tuningfork")
                 }
             }
-            if !session.sketching && !session.meadow {
+            if !session.conducting && !session.sketching && !session.meadow {
                 Menu(String(localized: "stage_index", defaultValue: "选页")) {
                     ForEach(1...session.journal.unlocked(session.sky), id: \.self) { n in
                         Button {
@@ -439,7 +496,7 @@ struct StarLoomView: View {
                     }
                 }
             }
-            if session.inGarden {
+            if !session.conducting && session.inGarden {
                 Menu(plant) {
                     ForEach([StarMovement.jade, .apricot], id: \.rawValue) { world in
                         Section(world.worldName) {
@@ -466,7 +523,7 @@ struct StarLoomView: View {
                 }
             }
             Divider()
-            if !session.meadow && !session.isEmpty {
+            if !session.meadow && (!session.isEmpty || session.conducting) {
                 Button(action: session.carryHome) { Label(homeMelody, systemImage: "sunrise") }
             }
             if session.meadow {
@@ -489,7 +546,7 @@ struct StarLoomView: View {
         } label: {
             HStack(spacing: 8) {
                 TidestoneBrandCrestView(isNight: true, size: 24)
-                Text(session.meadow ? String(localized: "ts_brand_short", defaultValue: "咩哞") : title)
+                Text(String(localized: "ts_brand_short", defaultValue: "咩哞"))
                     .font(.system(size: 21, weight: .medium, design: .serif))
                     .tracking(1.6)
                 Image(systemName: "chevron.down")
@@ -513,19 +570,25 @@ struct StarLoomView: View {
 
     private func open(_ next: Feature) {
         closeFeature()
+        if session.conducting && next == .music { session.stop() }
         feature = next
     }
 
     @ViewBuilder private func instruments(wide: Bool) -> some View {
         switch feature {
         case .music:
-            WindLibrary(vm: vm, wide: wide, accent: accent) {
+            WindLibrary(vm: vm, wide: wide, accent: accent, session: session) {
                 closeFeature()
                 if let clip = session.currentClipping() {
-                    if !session.sketching && !session.meadow { session.use(clip, in: session.sky) }
+                    if session.conducting {
+                        let destination = session.room
+                        session.hold(clip)
+                        session.conduct(destination)
+                    } else if !session.sketching && !session.meadow { session.use(clip, in: session.sky) }
                     else { session.hold(clip) }
                 }
             } close: {
+                if session.conducting { session.showMeadow() }
                 if session.meadow { session.returnToSong() }
                 closeFeature()
             }
@@ -584,8 +647,14 @@ struct StarLoomView: View {
                     session.toggleWeather()
                 }
             }
-            if session.meadow && !activeFeature {
-                SkyButton("questionmark.circle", info) { session.stop(); help = true }
+            if !session.conducting && !activeFeature {
+                Button {
+                    failed = false
+                    session.conduct()
+                } label: {
+                    Text(SuiteScene.lake.role).font(.system(size: 15, weight: .semibold, design: .serif))
+                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).foregroundStyle(accent)
+                }.accessibilityLabel(SuiteScene.lake.name)
             }
         }
         .disabled(!live)
@@ -613,7 +682,7 @@ struct StarLoomView: View {
         if session.pinned != nil {
             return String(localized: "pass_choose", defaultValue: "横滑选音，轻点草里的星盘、火车或水母")
         }
-        return String(localized: "pass_hint", defaultValue: "从咩划到哞，唤来七位音符朋友")
+        return String(localized: "suite_invite", defaultValue: "从咩划到哞，弹几颗音，再点右上角合奏")
     }
 
     @ViewBuilder private func meadowDeck(wide: Bool, compact: Bool) -> some View {
@@ -648,6 +717,10 @@ struct StarLoomView: View {
 
 
     private var status: String {
+        if failed && exportingAudio {
+            return String(localized: "suite_export_fail", defaultValue: "未能导出，请确认至少有一盏灯亮着，再试一次")
+        }
+        if session.scene.isInstrument && !session.blocked { return session.scene.tip }
         if failed { return String(localized: "loom_failed", defaultValue: "短片未完成，轻点分享再试") }
         if export != nil { return String(localized: "loom_rendering", defaultValue: "正在制作有声短片") }
         if session.blocked { return String(localized: "loom_blocked", defaultValue: "声音已中断，轻点播放重试") }
@@ -746,7 +819,7 @@ struct StarLoomView: View {
                         HStack(spacing: 5) {
                             Text(session.page == session.journal.limit(session.sky)
                                  ? String(localized: "stage_next_world", defaultValue: "下一幕")
-                                 : String(localized: "stage_next", defaultValue: "下一关"))
+                                 : String(localized: "suite_next", defaultValue: "下一页"))
                             Image(systemName: "arrow.right")
                         }
                     }
@@ -859,6 +932,34 @@ struct StarLoomView: View {
         .opacity(enabled ? 1 : 0.34)
     }
 
+    private func shareSound() {
+        guard let work = session.work, export == nil else { return }
+        session.stop()
+        let id = UUID()
+        request = id
+        exportingAudio = true
+        failed = false
+        fraction = 0
+        export = Task {
+            defer { if request == id { export = nil; request = nil } }
+            do {
+                let url = try await StarInstrument.wave(work) { value in
+                    Task { @MainActor in
+                        if request == id && value > fraction + 0.015 { fraction = value }
+                    }
+                }
+                guard !Task.isCancelled, request == id else {
+                    StarInstrument.removeWave(url)
+                    return
+                }
+                finished = url
+                sharing = StarFilm(url: url)
+            } catch {
+                if !Task.isCancelled && request == id { failed = true }
+            }
+        }
+    }
+
     private func makeFilm() {
         guard export == nil else { return }
         session.stop()
@@ -868,6 +969,7 @@ struct StarLoomView: View {
     private func render(_ piece: StarPiece, phrase: StarPhrase?) {
         guard export == nil else { return }
         guard let engine else { failed = true; return }
+        exportingAudio = false
         let sky = session.atmosphere
         let id = UUID()
         request = id
@@ -900,7 +1002,10 @@ struct StarLoomView: View {
     }
 
     private func discardFile() {
-        if let finished { StarMovie.remove(finished) }
+        if let finished {
+            if finished.pathExtension == "wav" { StarInstrument.removeWave(finished) }
+            else { StarMovie.remove(finished) }
+        }
         finished = nil
     }
 }
