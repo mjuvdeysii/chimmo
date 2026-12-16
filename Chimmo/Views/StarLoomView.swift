@@ -29,16 +29,6 @@ extension StarMovement {
         }
     }
 
-    var instructions: String {
-        switch self {
-        case .jade:
-            return String(localized: "stage_map_guide", defaultValue: "试着从金环里的星出发。沿银线点按或滑向下一颗星，可以经过同一颗星多次，每条线只能走一次。\n\n点播放能看示范。金线走进死路时，撤销一步，或点灯泡帮你回到岔路。再点亮起的星，轮换原音、上行琶音和低声回响。连成后，每颗星都能改写。")
-        case .apricot:
-            return String(localized: "stage_rail_guide", defaultValue: "点浅色转盘，铁轨会顺时针转九十度。点绿色车站，改变下一段旅程的节拍。让列车途经所有车站，驶抵钟楼。\n\n金色轨道是已经接通的路。点播放试车，红灯亮起的地方就是断点。通车后，点沿途的轨道挂风铃。多点几次，可以在原声、金穗快拍、青雨摇拍、星灯慢拍间轮换。")
-        case .iris:
-            return String(localized: "stage_reef_guide", defaultValue: "点空处添一朵水母，最多八朵。上下拖动调音高，左右拖动改变每轮的拍数。轻点已有的水母，入拍就晚四分之一拍。拖至左右边缘再松手可以移除。\n\n把一朵水母拖到另一朵上松手，它们会牵起光丝，晚半拍对唱。再拖一次翻转旋律，第三次解开。可以串起好几朵。每轮十二秒，点播放边听边改。")
-        }
-    }
 }
 
 private struct StarFilm: Identifiable {
@@ -71,22 +61,32 @@ struct StarLoomView: View {
     @State private var fraction: Double = 0
     @State private var failed = false
     @State private var exportingAudio = false
-    @State private var help = false
+    @State private var guide: FieldGuideTopic?
+    @State private var helpRevision = 0
+    @State private var lastReplay = 0
+    private var help: Bool { guide != nil }
+
+    private struct Reading: Equatable {
+        let lesson: FieldLesson?
+        let revision: Int
+    }
+    private var reading: Reading {
+        Reading(lesson: live && !activeFeature && !desk && !hidden ? session.lesson : nil,
+                revision: helpRevision)
+    }
     @GestureState private var tracing = false
     @State private var suppressUntilLift = false
 
-    private enum Feature { case music, time, wind, choir }
-    @State private var feature: Feature?
+    private var feature: FieldPanel? { session.panel }
     @State private var album = false
-    @State private var exposure: Double?
+    @GestureState private var exposure: Double?
     @State private var ambientTouch = 0
     @State private var hiding = false
     private var desk: Bool { vm.isTidestoneFullScreenPresented }
     private var hidden: Bool { desk ? hiding : (session.unframed || session.performing) }
     private var palette: ChimmoPalette { ChimmoPalette(isNight: night) }
     private var obscured: Bool { album || vm.isHumSheetPresented || vm.isNightLampPresented || vm.isCardSharePresented }
-    private var activeFeature: Bool { feature != nil || session.weatherVisible }
-    @State private var inviting = true
+    private var activeFeature: Bool { feature != nil }
     private var live: Bool {
         phase == .active && export == nil && sharing == nil && !help && !obscured
     }
@@ -99,6 +99,15 @@ struct StarLoomView: View {
         ZStack {
             canvas.ignoresSafeArea()
                 .opacity(desk ? exposure ?? vm.fullScreenLuminance : 1)
+                .overlay(alignment: .top) {
+                    if !hidden && !desk {
+                        LinearGradient(colors: [.black.opacity(0.50), .black.opacity(0.27), .clear],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 154)
+                            .allowsHitTesting(false)
+                    }
+                }
+                .ignoresSafeArea()
             if session.meadow && !activeFeature && !desk && !hidden && export == nil {
                 shoreDestinations
                     .ignoresSafeArea()
@@ -106,7 +115,7 @@ struct StarLoomView: View {
                     .accessibilityHidden(true)
             }
             if desk {
-                deskGlass.ignoresSafeArea()
+                deskGlass.id(session.interactionEpoch).ignoresSafeArea()
             } else if activeFeature {
                 GeometryReader { field in
                     let wide = field.size.width > field.size.height
@@ -123,43 +132,50 @@ struct StarLoomView: View {
                     .onTapGesture { closeFeature() }
                     .accessibilityHidden(true)
                 if session.weatherVisible && live {
-                    FieldTouchArea(session: session, close: closeFeature).ignoresSafeArea()
+                    FieldTouchArea(session: session, close: closeFeature)
+                        .id(session.interactionEpoch).ignoresSafeArea()
                 }
             }
             GeometryReader { geometry in
                 let wide = geometry.size.width > geometry.size.height
                 VStack(spacing: 0) {
-                    if desk { deskHeader } else { header }
+                    if desk { deskHeader.padding(.horizontal, 18) }
+                    else { header(width: geometry.size.width, wide: wide) }
                     Spacer(minLength: 0)
-                    if !desk && activeFeature && export == nil {
-                        instruments(wide: wide)
-                            .buttonStyle(.plain)
-                            .shadow(color: .black.opacity(0.6), radius: 5, y: 1)
-                    } else if desk {
-                        deskFooter
-                    } else if session.meadow && export == nil {
-                        meadowDeck(wide: wide, compact: geometry.size.height < 665)
-                    } else if session.conducting && export != nil {
-                        VStack {
-                            Text(String(localized: "suite_printing", defaultValue: "正在写入立体声音频")).font(.caption)
-                            tools
-                        }
-                    } else if let work = session.work, export == nil {
-                        SuiteDeck(session: session, work: work, wide: wide,
-                                  short: wide ? geometry.size.width < 640 : geometry.size.height < 665,
-                                  guidance: status, failed: failed) { vm.isCardSharePresented = true }
-                    } else if wide {
-                        HStack(spacing: 10) {
-                            caption
-                            Spacer(minLength: 10)
-                            tools
-                        }
-                    } else {
-                        VStack(spacing: geometry.size.height > 650 ? 14 : 4) {
-                            caption
-                            tools
+                    Group {
+                        if !desk && activeFeature && export == nil {
+                            instruments(wide: wide)
+                                .buttonStyle(.plain)
+                                .shadow(color: .black.opacity(0.6), radius: 5, y: 1)
+                        } else if desk {
+                            deskFooter
+                        } else if session.meadow && export == nil {
+                            meadowDeck(wide: wide, compact: geometry.size.height < 665)
+                        } else if session.conducting && export != nil {
+                            VStack {
+                                Text(String(localized: "suite_printing", defaultValue: "正在写入立体声音频")).font(.caption)
+                                tools
+                            }
+                        } else if let work = session.work, export == nil {
+                            SuiteDeck(session: session, work: work, wide: wide,
+                                      short: wide ? geometry.size.width < 640 : geometry.size.height < 665,
+                                      guidance: status, failed: failed) { vm.isCardSharePresented = true }
+                        } else if wide {
+                            HStack(spacing: 10) {
+                                caption
+                                Spacer(minLength: 10)
+                                tools
+                            }
+                        } else {
+                            VStack(spacing: geometry.size.height > 650 ? 14 : 4) {
+                                caption
+                                tools
+                            }
                         }
                     }
+                    // Keep search focus and results when the keyboard changes the safe area.
+                    .id(feature == .music || feature == .wind ? 0 : session.interactionEpoch)
+                    .padding(.horizontal, wide ? 16 : (geometry.size.width < 360 ? 10 : 18))
                 }
                 .opacity(hidden ? 0 : 1)
                 .allowsHitTesting(!tracing && !help && !hidden)
@@ -168,26 +184,25 @@ struct StarLoomView: View {
                 .animation(still ? nil : .easeInOut(duration: 0.23), value: feature)
                 .animation(still ? nil : .easeInOut(duration: 0.23), value: session.pinned != nil)
                 .animation(still ? nil : .easeInOut(duration: 0.32), value: session.meadow)
-                .padding(.horizontal, wide ? 18 : 22)
                 .padding(.top, 4)
                 .padding(.bottom, wide ? 0 : 6)
                 .frame(maxWidth: .infinity)
             }
             .accessibilityHidden(help || hidden)
-            if help { instructions.transition(.opacity) }
             if session.performing {
                 RecitalCurtain(stop: session.stop)
             }
         }
-        .animation(still ? nil : .easeInOut(duration: 0.24), value: help)
         .animation(still ? nil : .easeInOut(duration: 0.26), value: activeFeature)
         .statusBarHidden(hidden)
         .accessibilityAction(.escape) {
             if desk { vm.isTidestoneFullScreenPresented = false }
             else if session.performing { session.stop() }
-            else if help { help = false }
-            else if activeFeature { closeFeature() }
+            else if help { guide = nil }
+            else if let feature { session.setPanel(feature.parent) }
             else if session.unframed { session.toggleFrame() }
+            else if session.pinned != nil { session.returnToSong() }
+            else if !session.meadow { session.showMeadow() }
         }
         .foregroundStyle(pearl)
         .background(Color.black.ignoresSafeArea())
@@ -202,11 +217,13 @@ struct StarLoomView: View {
         }
         .onChange(of: session.room) { _, _ in failed = false }
         .onChange(of: session.conducting) { _, _ in failed = false }
-        .onChange(of: vm.sleepRemainingSeconds) { previous, next in
-            if previous > 0 && next == 0 && !vm.isAnyAudioPlaying { session.stop() }
+        .onReceive(vm.sleepTimerDidExpire) { session.stop() }
+        .task(id: reading) {
+            let request = reading
+            let replay = request.revision != lastReplay && request.lesson != nil
+            if replay { lastReplay = request.revision }
+            await session.revealLesson(request.lesson, replay: replay)
         }
-        .onChange(of: session.weatherVisible) { _, open in if open { feature = nil } }
-        .onChange(of: session.meadow) { _, _ in feature = nil }
         .onChange(of: obscured) { _, shown in
             if shown { session.stop() }
             else if desk { ambientTouch += 1 }
@@ -214,7 +231,7 @@ struct StarLoomView: View {
         .onChange(of: desk, initial: true) { _, active in
             hiding = false
             if active {
-                help = false
+                guide = nil
                 closeFeature()
                 session.stop()
                 if session.unframed { session.toggleFrame() }
@@ -230,6 +247,13 @@ struct StarLoomView: View {
             do { try await Task.sleep(for: .seconds(TidestoneDeskLayoutMetrics.autoHideIntervalSeconds)) }
             catch { return }
             if desk && !obscured { hiding = true }
+        }
+        .sheet(item: $guide, onDismiss: {
+            if !activeFeature { helpRevision += 1 }
+        }) { topic in
+            FieldGuideView(topic: topic)
+                .presentationDragIndicator(.visible)
+                .preferredColorScheme(.dark)
         }
         .sheet(isPresented: $album) {
             AtelierSettingsView(vm: vm, palette: palette) { record in
@@ -263,8 +287,7 @@ struct StarLoomView: View {
         .fullScreenCover(isPresented: $vm.isNightLampPresented) { NightLampTactileSheet(vm: vm) }
         .sheet(item: $sharing, onDismiss: discardFile) { StarShare(film: $0) }
         .onChange(of: tracing) { _, active in
-            if active { feature = nil }
-            else {
+            if !active {
                 suppressUntilLift = false
                 session.finishStroke(answer: false)
             }
@@ -308,6 +331,7 @@ struct StarLoomView: View {
     private func interrupt() {
         // A finger still on the glass when headphones disconnect cannot start the speaker.
         suppressUntilLift = tracing
+        session.cancelInteraction()
         session.stop()
     }
 
@@ -346,7 +370,11 @@ struct StarLoomView: View {
                         if failed { failed = false }
                         session.trace(value.location, in: geo.size)
                     }
-                    .onEnded { _ in session.finishStroke() })
+                    .onEnded { _ in session.finishStroke(answer: live && !suppressUntilLift) })
+                .onChange(of: geo.size) { _, _ in
+                    if tracing { suppressUntilLift = true }
+                    session.cancelInteraction()
+                }
                 .allowsHitTesting(!desk && !activeFeature && !session.performing)
                 .accessibilityHidden(help || desk || activeFeature || session.performing)
                 .accessibilityElement(children: .ignore)
@@ -387,7 +415,14 @@ struct StarLoomView: View {
     }
 
     private var displayTitle: String {
-        if session.weatherVisible { return String(localized: "field_palette", defaultValue: "声景") }
+        switch feature {
+        case .sound: return String(localized: "field_palette", defaultValue: "声景")
+        case .music: return String(localized: "tab_library", defaultValue: "曲库")
+        case .time: return String(localized: "nav_timer", defaultValue: "定时")
+        case .choir: return String(localized: "lib_friends_title", defaultValue: "七弦")
+        case .wind: return String(localized: "nav_presets", defaultValue: "声景组合")
+        case nil: break
+        }
         if session.conducting { return session.scene.name }
         if session.meadow { return overture }
         return session.sketching ? session.sky.title : session.sky.worldName
@@ -405,63 +440,12 @@ struct StarLoomView: View {
         }
     }
 
-    private var instructions: some View {
-        ZStack {
-            Color.black.opacity(0.74).ignoresSafeArea()
-                .onTapGesture { help = false }
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 19) {
-                    HStack {
-                        Text(displayTitle).font(.system(.title, design: .serif))
-                        Spacer()
-                        Button { help = false } label: { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                            .accessibilityLabel(String(localized: "stage_close", defaultValue: "关闭"))
-                    }
-                    if session.conducting {
-                        Text(String(localized: "suite_explain", defaultValue: "每段四小节，五景共用一份乐谱。点「谱成一曲」展开五段，点谱线跳段。旁边的菜单可以续写、移段或单段循环。点最右边的演出键，听完整一曲。"))
-                        Text(String(localized: "relay_lesson", defaultValue: "把下方一个声部拖到另一个上，后者会用自己的音色回答。沿原方向再拖一次，旋律会反向走，第三次解开。合奏会把回应分给其他声部。每一段都能保留自己的连线。"))
-                        ForEach(SuiteScene.allCases, id: \.rawValue) { scene in
-                            Label(scene.tip, systemImage: scene.symbol)
-                        }
-                        Text(String(localized: "suite_tutorial", defaultValue: "点花房的轮转，让和弦从下一朵花开始。到湖上点「记起伏」，拖灯画出强弱，再点「收笔」。普通拖动会把这一声部改回固定音量。每首曲子和即兴各留一份草稿，点书签可以另存一个版本。"))
-                    } else if session.meadow {
-                        Text(String(localized: "suite_intro", defaultValue: "点右上角「合奏」，把天空中的旋律交给四个声部。下次听到同一首曲子，还能接着编。"))
-                        Text(String(localized: "pass_guide", defaultValue: "在天空中写一段旋律，越高音越高。沿光迹滑动跟奏，拖向星轨、行旅或潮汐，用它改写这一声部。"))
-                        Text(String(localized: "pass_duo", defaultValue: "横划远岸移动天光。在近处水面划奏，向右音高上升，靠下进入低音。松手听对岸回应。点「对岸」把回应接入乐句，再点还原。轻点水面静观，再点回来。"))
-                        Text(String(localized: "pass_cut", defaultValue: "点右上角的波纹调自然声。点曲名换曲，点剪刀截取一句。野序菜单中可以反向演奏、重听手绘或打开七弦。留影会记住此刻的旋律。"))
-                    } else {
-                        Text(session.sketching
-                            ? String(localized: "stage_sketch_guide", defaultValue: "在天空中画一段旋律，越高音越高。松手时，最后几颗星会倒着回应。在空白的天空点播放，可以听这一幕的序曲。三片天空各自保存你的手绘。")
-                            : session.sky.instructions)
-                        if !session.inGarden && !session.sketching {
-                            Text(String(localized: "stage_reward", defaultValue: "完成后，点「种进海里」，把这段旋律变成会发光的水母。")).foregroundStyle(accent)
-                        }
-                    }
-                }
-                .font(.body).lineSpacing(6)
-                .frame(maxWidth: 464)
-                .padding(.horizontal, 28)
-                .padding(.vertical, 22)
-                .frame(maxWidth: .infinity)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: 460)
-        }
-        .accessibilityAddTraits(.isModal)
-        .accessibilityAction(.escape) { help = false }
-    }
-
-    private var indexMenu: some View {
+    private func indexMenu(wordmark: Bool) -> some View {
         Menu {
-            Button { session.stop(); help = true } label: { Label(info, systemImage: "questionmark.circle") }
             if !session.conducting {
-                if session.meadow {
-                    Button(action: vm.toggleCurrentTrackFavorite) {
-                        Label(String(localized: "wind_favorite", defaultValue: "收藏或取消收藏当前乐曲"),
-                              systemImage: vm.isCurrentTrackFavorite ? "heart.fill" : "heart")
-                    }
+                if session.meadow && session.pinned == nil {
+                    Button(action: collect) { Label(lift, systemImage: "scissors") }
                 }
-                Button { session.conduct() } label: { Label(SuiteScene.lake.name, systemImage: SuiteScene.lake.symbol) }
                 if session.journal.hasDraft(for: nil), session.journal.lastSuite?.0.source.track != nil {
                     Button {
                         if let hand = session.journal.draft(for: nil) {
@@ -477,18 +461,6 @@ struct StarLoomView: View {
                     }
                 }
             } else {
-                Button { open(.music) } label: {
-                    Label(String(localized: "tab_library", defaultValue: "曲库"), systemImage: "music.note.list")
-                }
-                Button { open(.time) } label: {
-                    Label(String(localized: "player_timer_sheet_title", defaultValue: "定时与专注天光"), systemImage: "clock")
-                }
-                Button { session.toggleWeather() } label: {
-                    Label(String(localized: "sky_weather", defaultValue: "自然声与调音"), systemImage: "cloud.sun")
-                }
-                Button(action: shareSound) {
-                    Label(String(localized: "suite_audio", defaultValue: "导出合奏音频 · WAV"), systemImage: "waveform")
-                }
                 if let movement = session.room.movement {
                     Menu(String(localized: "suite_pages", defaultValue: "换一页乐谱")) {
                         ForEach(1...session.journal.limit(movement), id: \.self) { n in
@@ -499,6 +471,9 @@ struct StarLoomView: View {
                         Label(String(localized: "suite_single", defaultValue: "打开这个声部的独奏手稿"), systemImage: "pencil.line")
                     }
                 }
+                Button(action: shareSound) {
+                    Label(String(localized: "suite_audio", defaultValue: "导出合奏音频 · WAV"), systemImage: "waveform")
+                }
                 Button { session.editMix { mix in
                     let saved = mix.correspondence
                     mix = SuiteMix()
@@ -507,6 +482,16 @@ struct StarLoomView: View {
                     Label(String(localized: "suite_reset", defaultValue: "还原和弦、音量与节拍"), systemImage: "arrow.counterclockwise")
                 }
             }
+            if !session.meadow && !session.conducting {
+                Button(action: session.clear) {
+                    Label(String(localized: "nav_clear", defaultValue: "重来 · 可撤销"), systemImage: "arrow.counterclockwise")
+                }
+                .disabled(session.isEmpty && !session.preview)
+                Button(action: makeFilm) {
+                    Label(String(localized: "stage_share", defaultValue: "短片"), systemImage: "square.and.arrow.up")
+                }
+            }
+            Divider()
             if let last = session.improvisation {
                 Button { session.hold(last, play: true) } label: {
                     Label(String(localized: "wind_take", defaultValue: "刚才的即兴"), systemImage: "scribble")
@@ -560,7 +545,7 @@ struct StarLoomView: View {
                 }
             }
             Divider()
-            if !session.meadow && (!session.isEmpty || session.conducting) {
+            if session.conducting {
                 Button(action: session.carryHome) { Label(homeMelody, systemImage: "sunrise") }
             }
             if session.meadow {
@@ -574,7 +559,9 @@ struct StarLoomView: View {
                     Label(String(localized: "lib_friends_title", defaultValue: "七弦"), systemImage: "pianokeys")
                 }
             }
-            Button { vm.isCardSharePresented = true } label: { Label(photoTitle, systemImage: "camera") }
+            if session.meadow {
+                Button { vm.isCardSharePresented = true } label: { Label(photoTitle, systemImage: "camera") }
+            }
             Button { album = true } label: {
                 Label(String(localized: "sky_album", defaultValue: "留影、足迹与偏好"), systemImage: "book.closed")
             }
@@ -587,33 +574,20 @@ struct StarLoomView: View {
                 Label(String(localized: "player_night_lamp_menu", defaultValue: "夜间暗屏"), systemImage: "moon")
             }
         } label: {
-            HStack(spacing: 8) {
-                if session.meadow {
-                    Canvas { context, size in
-                        let tint = Color(red: 1, green: 0.846, blue: 0.607)
-                        context.fill(Path(ellipseIn: CGRect(x: 7, y: 2, width: 10, height: 10)), with: .color(tint))
-                        for i in 0...2 {
-                            var wave = Path()
-                            let y = 14.0 + 3 * Double(i)
-                            wave.move(to: CGPoint(x: Double(i) * 3, y: y))
-                            wave.addQuadCurve(to: CGPoint(x: size.width - Double(i) * 3, y: y - 1),
-                                              control: CGPoint(x: 12, y: y + 1.6))
-                            context.stroke(wave, with: .color(tint.opacity(1 - Double(i) * 0.23)), lineWidth: 1.1)
-                        }
-                    }.frame(width: 24, height: 24)
-                } else { TidestoneBrandCrestView(isNight: true, size: 24) }
-                if !session.conducting {
+            HStack(spacing: 5) {
+                if wordmark {
+                    TidestoneBrandCrestView(isNight: true, size: 23)
                     Text(String(localized: "ts_brand_short", defaultValue: "野序"))
-                        .font(.system(size: 21, weight: .medium, design: .serif))
-                        .tracking(1.6)
+                        .font(.system(size: 18, weight: .medium, design: .serif))
+                        .tracking(1.2).lineLimit(1).minimumScaleFactor(0.72)
                 }
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 11, weight: .bold))
+                Image(systemName: wordmark ? "chevron.down" : "ellipsis.circle")
+                    .font(.system(size: wordmark ? 11 : 20, weight: .medium))
             }
-            .frame(minHeight: 44)
+            .frame(minWidth: 44, maxWidth: wordmark ? 119 : 44, minHeight: 44)
             .contentShape(Rectangle())
         }
-        .accessibilityLabel(String(localized: "ts_brand_short", defaultValue: "野序"))
+        .accessibilityLabel(String(localized: "nav_more", defaultValue: "更多操作"))
         .disabled(!live)
     }
 
@@ -621,16 +595,11 @@ struct StarLoomView: View {
     private var photoTitle: String { String(localized: "sky_photo", defaultValue: "留下这一幕") }
     private var closeTitle: String { String(localized: "stage_close", defaultValue: "关闭") }
 
-    private func closeFeature() {
-        if feature == .choir { session.projectKeys(nil); session.stopListening() }
-        if session.weatherVisible { session.toggleWeather() }
-        feature = nil
-    }
+    private func closeFeature() { session.setPanel(nil) }
 
-    private func open(_ next: Feature) {
-        closeFeature()
-        if session.conducting && next == .music { session.stop() }
-        feature = next
+    private func open(_ next: FieldPanel) {
+        failed = false
+        session.togglePanel(next)
     }
 
     @ViewBuilder private func instruments(wide: Bool) -> some View {
@@ -647,7 +616,8 @@ struct StarLoomView: View {
                     else { session.hold(clip) }
                 }
             } close: {
-                if session.conducting { session.showMeadow() }
+                session.selectLibraryPlayback()
+                if !session.meadow { session.showMeadow() }
                 if session.meadow { session.returnToSong() }
                 closeFeature()
             }
@@ -658,14 +628,10 @@ struct StarLoomView: View {
                 session.hold(clip)
             }
         case .wind: WindPresets(vm: vm, accent: accent, close: closeFeature)
-        case nil:
+        case nil: EmptyView()
+        case .sound:
             WindWeather(vm: vm, wide: wide, presets: { open(.wind) }, hum: { vm.isHumSheetPresented = true }, session: session)
         }
-    }
-
-    private var weatherSymbol: String {
-        if vm.isResonancePlaying, let voice = vm.fieldMix.active.first { return vm.fieldMix.sound(voice).icon }
-        return vm.isWeatherWashActivelyPlaying(vm.washKind) ? vm.washKind.iconName : "cloud.sun"
     }
 
     private var shoreDestinations: some View {
@@ -694,81 +660,123 @@ struct StarLoomView: View {
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 0) {
-            if activeFeature {
-                SkyButton("xmark", closeTitle, action: closeFeature)
-                Text(displayTitle).font(.system(.headline, design: .serif))
-            } else {
-                if !session.meadow {
-                    SkyButton("chevron.left", overture) {
-                        failed = false
-                        session.showMeadow()
-                    }.disabled(!live)
+    private var soundActive: Bool {
+        (vm.isResonancePlaying && vm.fieldMix.audible) || vm.isWeatherWashActivelyPlaying(vm.washKind)
+    }
+
+    private var panelPlayback: some View {
+        let foreground = session.controlsPerformance
+        let playing = foreground ? session.playing : vm.isAnyAudioPlaying
+        let title = playing ? String(localized: "nav_pause", defaultValue: "暂停")
+                            : String(localized: "nav_play", defaultValue: "播放")
+        let layer = foreground ? session.conducting ? SuiteScene.lake.role : displayPerformance
+            : String(localized: "nav_background", defaultValue: "背景")
+        return FieldShortcut(symbol: playing ? "pause.fill" : "play.fill", title: title, width: 44,
+                             action: session.togglePanelPlayback)
+            .accessibilityLabel(title + " · " + layer)
+    }
+
+    private var displayPerformance: String {
+        session.meadow ? String(localized: "nav_excerpt", defaultValue: "选段") : session.sky.worldName
+    }
+
+    private func header(width: CGFloat, wide: Bool) -> some View {
+        let plan = FieldToolbarLayout(width: width)
+        let slot = plan.slot
+        return VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                if activeFeature {
+                    if feature == .wind {
+                        SkyButton("chevron.left", String(localized: "nav_return_sound", defaultValue: "返回声景")) {
+                            session.setPanel(.sound)
+                        }
+                    } else {
+                        SkyButton("xmark", closeTitle, action: closeFeature)
+                    }
+                    if session.weatherVisible {
+                        if !plan.detachedUndo { fieldUndo }
+                        Button(action: session.togglePathBrush) {
+                            VStack(spacing: 3) {
+                                Image(systemName: session.paintingPath ? "checkmark" : "pencil.and.outline")
+                                    .frame(height: 20)
+                                Text(session.paintingPath ? String(localized: "field_done", defaultValue: "收笔")
+                                     : String(localized: "field_draw", defaultValue: "画路"))
+                                    .font(.system(size: 11, weight: .medium))
+                                    .lineLimit(1).minimumScaleFactor(0.72)
+                            }
+                            .frame(width: 44, height: 46).contentShape(Rectangle())
+                            .foregroundStyle(session.paintingPath ? Color(red: 1, green: 0.82, blue: 0.51) : pearl)
+                        }
+                        .accessibilityAddTraits(session.paintingPath ? .isSelected : [])
+                    } else {
+                        Text(displayTitle)
+                            .font(.system(size: 17, weight: .medium, design: .serif))
+                            .lineLimit(1).minimumScaleFactor(0.66)
+                            .allowsTightening(true)
+                    }
+                } else {
+                    if !session.meadow {
+                        SkyButton("chevron.left", String(localized: "nav_to_meadow", defaultValue: "返回远汀")) {
+                            failed = false
+                            session.showMeadow()
+                        }
+                    }
+                    indexMenu(wordmark: plan.roomForWordmark && session.meadow)
                 }
-                indexMenu
+                Spacer(minLength: 0)
+                if activeFeature {
+                    if feature != .time || session.controlsPerformance { panelPlayback }
+                } else if !session.conducting {
+                    FieldShortcut(symbol: "music.quarternote.3", title: SuiteScene.lake.role, width: slot) {
+                        failed = false
+                        session.conduct()
+                    }
+                    .accessibilityLabel(SuiteScene.lake.name)
+                }
+                FieldShortcut(symbol: "questionmark.circle", title: String(localized: "nav_help", defaultValue: "指引"),
+                              width: slot) {
+                    session.cancelInteraction()
+                    guide = session.guideTopic
+                }
+                .accessibilityLabel(info)
+                FieldShortcut(symbol: "music.note.list", title: String(localized: "tab_library", defaultValue: "曲库"),
+                              width: slot, selected: feature == .music) { open(.music) }
+                FieldShortcut(symbol: "clock", title: String(localized: "nav_timer", defaultValue: "定时"),
+                              width: slot, selected: feature == .time, detail: vm.activeTimerBadgeText,
+                              active: vm.activeTimerBadgeText != nil) { open(.time) }
+                FieldShortcut(symbol: "water.waves", title: String(localized: "field_palette", defaultValue: "声景"),
+                              width: slot, selected: feature == .sound, active: soundActive) { open(.sound) }
+            }
+            .frame(height: 46)
+            .overlay(alignment: .topLeading) {
+                if plan.detachedUndo && session.weatherVisible && session.canUndoField {
+                    fieldUndo.offset(y: 47)
+                }
+            }
+            .padding(.horizontal, plan.inset)
+            if wide, session.meadow, !activeFeature, session.showDiscovery || session.hovered != nil || failed || session.blocked || session.answering {
+                Text(invitation).font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(session.hovered == nil ? pearl : accent)
+                    .frame(height: 19).allowsHitTesting(false)
             }
             if let work = session.work, !activeFeature {
                 SuiteRibbon(session: session, work: work)
-            } else {
-                Spacer(minLength: 0)
-                if session.weatherVisible {
-                    if session.canUndoField {
-                        SkyButton("arrow.uturn.backward", String(localized: "field_undo", defaultValue: "撤销上一次移动"),
-                                  action: session.undoField)
-                    }
-                    Button(action: session.togglePathBrush) {
-                        HStack(spacing: 3) {
-                            Image(systemName: session.paintingPath ? "checkmark" : "pencil.and.outline")
-                            Text(session.paintingPath ? String(localized: "field_done", defaultValue: "收笔")
-                                 : String(localized: "field_draw", defaultValue: "画路"))
-                                .font(.system(size: 14, weight: .medium, design: .serif))
-                        }
-                        .frame(minWidth: 48, minHeight: 44)
-                        .foregroundStyle(session.paintingPath ? Color(red: 1, green: 0.82, blue: 0.48) : pearl)
-                    }
-                    .accessibilityAddTraits(session.paintingPath ? .isSelected : [])
-                }
-                if activeFeature {
-                    SkyButton(vm.isAnyAudioPlaying ? "pause.fill" : "play.fill",
-                              vm.isAnyAudioPlaying ? String(localized: "loom_pause_music", defaultValue: "暂停背景播放")
-                              : String(localized: "action_play_sound", defaultValue: "开始播放"), action: vm.togglePrimaryPlayback)
-
-                }
-                if !activeFeature && (!session.meadow || session.pinned != nil) {
-                    SkyButton("music.note.list", String(localized: "tab_library", defaultValue: "曲库")) { open(.music) }
-                }
-                if feature != .time {
-                    Button { open(.time) } label: {
-                        if let badge = vm.activeTimerBadgeText {
-                            Text(badge).font(.system(size: 12, weight: .semibold).monospacedDigit())
-                                .foregroundStyle(accent).frame(minWidth: 44, minHeight: 44)
-                        } else { Image(systemName: "clock").frame(width: 44, height: 44) }
-                    }
-                    .accessibilityLabel(String(localized: "player_timer_sheet_title", defaultValue: "定时与专注天光"))
-                }
-                if !session.weatherVisible {
-                    SkyButton(weatherSymbol,
-                              String(localized: "sky_weather", defaultValue: "自然声与调音")) {
-                        closeFeature()
-                        session.toggleWeather()
-                    }
-                }
-                if !session.conducting && !activeFeature {
-                    Button {
-                        failed = false
-                        session.conduct()
-                    } label: {
-                        Text(SuiteScene.lake.role).font(.system(size: 15, weight: .semibold, design: .serif))
-                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).foregroundStyle(accent)
-                    }.accessibilityLabel(SuiteScene.lake.name)
-                }
+                    .frame(maxWidth: wide ? 540 : 470)
+                    .padding(.horizontal, plan.inset)
             }
         }
         .disabled(!live)
         .font(.system(size: 17, weight: .medium))
-        .lineLimit(1).minimumScaleFactor(0.65).buttonStyle(.plain)
-        .shadow(color: .black.opacity(0.52), radius: 4, y: 1)
+        .lineLimit(1).minimumScaleFactor(0.74)
+        .buttonStyle(FieldPressStyle())
+        .shadow(color: .black.opacity(0.62), radius: 4, y: 1)
+
+    }
+
+    private var fieldUndo: some View {
+        SkyButton("arrow.uturn.backward", String(localized: "field_undo", defaultValue: "撤销上一次移动"),
+                  action: session.undoField)
+            .disabled(!session.canUndoField).opacity(session.canUndoField ? 1 : 0.32)
     }
 
     private func collect() {
@@ -792,7 +800,7 @@ struct StarLoomView: View {
             }
             return String(localized: "pass_choose", defaultValue: "划选乐句，带到星轨、行旅或潮汐中")
         }
-        return String(localized: "suite_invite", defaultValue: "横划水面演奏，松手听对岸回应")
+        return session.discoveryText
     }
 
     @ViewBuilder private func meadowDeck(wide: Bool, compact: Bool) -> some View {
@@ -803,25 +811,21 @@ struct StarLoomView: View {
                     render(.meadow(clip.kiteScore), phrase: nil)
                 }
             } else {
-                WindTransport(vm: vm, wide: wide, browse: { open(.music) }, collect: collect)
-            }
-            if !wide {
-                Text(invitation)
-                    .font(.system(size: compact ? 11 : 12, weight: .regular))
-                    .tracking(0.6)
-                    .foregroundStyle(session.hovered == nil ? pearl.opacity(0.78) : accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-                    .opacity(inviting || session.hovered != nil || failed || session.blocked ? 1 : 0)
-                    .animation(still ? nil : .easeOut(duration: 0.65), value: inviting)
-                    .allowsHitTesting(false)
-                    .task(id: session.pinned != nil) {
-                        inviting = true
-                        do { try await Task.sleep(for: .seconds(8)) } catch { return }
-                        inviting = false
-                    }
+                WindTransport(vm: vm, wide: wide, browse: { open(.music) }, collect: collect, mixSounds: { open(.sound) })
             }
         }
+        .overlay(alignment: .top) {
+            if (!wide && (session.showDiscovery || session.hovered != nil || failed || session.blocked || session.answering)) {
+                Text(invitation)
+                    .font(.system(size: compact ? 12 : 13, weight: .medium))
+                    .foregroundStyle(session.hovered == nil ? pearl.opacity(0.94) : accent)
+                    .lineLimit(1).minimumScaleFactor(0.76)
+                    .offset(y: wide ? -20 : -22)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+        }
+        .animation(still ? nil : .easeOut(duration: 0.34), value: session.showDiscovery)
         .shadow(color: .black.opacity(0.52), radius: 4, y: 1)
     }
 
@@ -918,12 +922,10 @@ struct StarLoomView: View {
             if session.solved && export == nil {
                 Text(status).font(.caption).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(spacing: 18) {
-                    Button(action: session.carryHome) { Image(systemName: "sunrise").frame(width: 44, height: 44) }
-                        .accessibilityLabel(homeMelody)
                     Button {
                         session.transplant(session.composition)
                     } label: {
-                        Label(plant, systemImage: "water.waves")
+                        Label(plant, systemImage: "water.waves").frame(minHeight: 44)
                     }
                     Button(action: session.nextStage) {
                         HStack(spacing: 5) {
@@ -933,10 +935,11 @@ struct StarLoomView: View {
                             Image(systemName: "arrow.right")
                         }
                     }
+                    .frame(minHeight: 44)
                     .foregroundStyle(accent)
                 }
                 .font(.system(size: 15, weight: .semibold))
-                .frame(minHeight: 40)
+                .frame(minHeight: 44)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
             } else {
@@ -949,6 +952,7 @@ struct StarLoomView: View {
                     .contentTransition(.opacity)
             }
         }
+        .buttonStyle(FieldPressStyle())
         .animation(still ? nil : .easeInOut(duration: 0.24), value: session.sky)
         .shadow(color: .black.opacity(0.87), radius: 3, y: 1)
     }
@@ -988,26 +992,10 @@ struct StarLoomView: View {
                 tool("arrow.uturn.backward", String(localized: "stage_undo", defaultValue: "撤销"),
                      enabled: session.canUndo, action: session.undo)
                 Spacer(minLength: 0)
-                tool("arrow.counterclockwise", String(localized: "stage_reset", defaultValue: "重来"),
-                     enabled: !session.isEmpty || session.preview, action: session.clear)
+                tool("sunrise", homeMelody, enabled: !session.isEmpty, action: session.carryHome)
                 Spacer(minLength: 0)
-                Button(action: session.togglePlay) {
-                    VStack(spacing: 4) {
-                        ZStack {
-                            Circle().fill(RadialGradient(colors: [.white, pearl, accent],
-                                                        center: .topLeading, startRadius: 2, endRadius: 52))
-                                .frame(width: 44, height: 44)
-                                .shadow(color: accent.opacity(0.31), radius: 12)
-                            Image(systemName: session.playing ? "stop.fill" : "play.fill")
-                                .font(.system(size: 17, weight: .semibold))
-                                .offset(x: session.playing ? 0 : 1.5)
-                                .foregroundStyle(Color(red: 0.048, green: 0.124, blue: 0.179))
-                        }
-                    }
-                    .frame(width: 60)
-                    .contentShape(Rectangle())
-                }
-                .accessibilityLabel(playTitle)
+                FieldPlayButton(playing: session.playing, title: playTitle,
+                                action: session.togglePlay, stops: true)
                 Spacer(minLength: 0)
                 if session.inGarden || session.sketching {
                     tool(session.repeating ? "repeat.circle.fill" : "repeat",
@@ -1019,7 +1007,7 @@ struct StarLoomView: View {
                          enabled: !session.solved, action: session.hint)
                 }
                 Spacer(minLength: 0)
-                tool("square.and.arrow.up", String(localized: "stage_share", defaultValue: "短片"), action: makeFilm)
+                tool("bookmark", photoTitle) { vm.isCardSharePresented = true }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.74)
@@ -1029,14 +1017,17 @@ struct StarLoomView: View {
 
     private func tool(_ icon: String, _ label: String, enabled: Bool = true, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 7) {
+            VStack(spacing: 4) {
                 Image(systemName: icon)
-                    .font(.system(size: 19, weight: .medium))
-                    .frame(height: 24)
+                    .font(.system(size: 17, weight: .medium))
+                    .frame(height: 21)
+                Text(label).font(.system(size: 11, weight: .medium))
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
-            .frame(width: 49, height: 58)
+            .frame(minWidth: 44, maxWidth: 60, minHeight: 54)
             .contentShape(Rectangle())
         }
+        .buttonStyle(FieldPressStyle())
         .accessibilityLabel(label)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.34)
@@ -1125,16 +1116,16 @@ private extension StarLoomView {
         GeometryReader { geo in
             Color.clear.contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { value in
+                    .updating($exposure) { value, preview, _ in
                         let dy = value.translation.height
                         if abs(dy) > max(8, abs(value.translation.width)) {
-                            exposure = min(1, max(0.15, vm.fullScreenLuminance - dy / max(1, geo.size.height)))
-                        }
+                            preview = min(1, max(0.15, vm.fullScreenLuminance - dy / max(1, geo.size.height)))
+                        } else { preview = nil }
                     }
                     .onEnded { value in
-                        if let exposure {
-                            vm.setFullScreenLuminance(exposure)
-                            self.exposure = nil
+                        let dy = value.translation.height
+                        if abs(dy) > max(8, abs(value.translation.width)) {
+                            vm.setFullScreenLuminance(min(1, max(0.15, vm.fullScreenLuminance - dy / max(1, geo.size.height))))
                         } else if abs(value.translation.width) > 10 {
                             if !vm.isTidestoneRulerLocked {
                                 let dx = value.translation.width / max(1, geo.size.width)

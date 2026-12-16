@@ -367,4 +367,87 @@ final class ChamberControlTests: XCTestCase {
             XCTAssertEqual(vm.noiseLevel, 0)
         }
     }
+
+    func testPanelNavigationProtectsPlaybackAndCancelledStrokes() throws {
+        try withMixer { vm, store in
+            let session = StarPerformance(vm: vm, preferences: store)
+            session.showMeadow()
+            session.conduct(.house, play: false)
+            defer { session.stop() }
+            let saved = session.work
+            session.playTogether()
+            session.togglePanel(.music)
+            XCTAssertTrue(session.playing)
+            XCTAssertTrue(session.controlsPerformance)
+            session.togglePanel(.sound)
+            session.togglePathBrush()
+            session.togglePanel(.time)
+            XCTAssertFalse(session.paintingPath)
+            XCTAssertTrue(session.playing)
+            session.togglePanelPlayback()
+            XCTAssertFalse(session.playing)
+            session.togglePanelPlayback()
+            XCTAssertTrue(session.playing)
+            session.selectLibraryPlayback()
+            XCTAssertFalse(session.playing)
+            session.togglePanel(.time)
+            XCTAssertNil(session.panel)
+            XCTAssertEqual(session.work, saved)
+            session.show(.iris)
+            let initial = session.reef.printCopy
+            let size = CGSize(width: 390, height: 844)
+            session.trace(CGPoint(x: 154, y: 296), in: size)
+            session.cancelInteraction()
+            XCTAssertEqual(session.reef.printCopy, initial)
+            session.show(.jade, sketch: true)
+            let drawing = session.score
+            session.trace(CGPoint(x: 101, y: 408), in: size)
+            session.trace(CGPoint(x: 289, y: 234), in: size)
+            session.cancelInteraction()
+            XCTAssertEqual(session.score, drawing)
+            session.togglePlay()
+            session.togglePanel(.music)
+            session.selectLibraryPlayback()
+            XCTAssertFalse(session.playing)
+            XCTAssertFalse(session.controlsPerformance)
+        }
+    }
+
+    func testPausingAndResumingTheLastSoundControlsTheSleepClock() throws {
+        try withMixer { vm, store in
+            let session = StarPerformance(vm: vm, preferences: store)
+            defer { session.stop() }
+            session.conduct(.house, play: true)
+            vm.setSleepTimer(minutes: 15)
+            XCTAssertFalse(vm.isAnyAudioPlaying)
+            XCTAssertTrue(vm.sleepTimerCountingDown)
+            vm.toggleField(.birds)
+            vm.toggleField(.birds)
+            XCTAssertFalse(vm.isResonancePlaying)
+            XCTAssertTrue(vm.sleepTimerCountingDown)
+            session.stop()
+            XCTAssertFalse(vm.sleepTimerCountingDown)
+            let remaining = vm.sleepRemainingSeconds
+            session.playTogether()
+            XCTAssertTrue(vm.sleepTimerCountingDown)
+            XCTAssertEqual(vm.sleepRemainingSeconds, remaining)
+            vm.setSleepTimer(minutes: nil)
+            XCTAssertFalse(vm.sleepTimerCountingDown)
+            XCTAssertTrue(session.playing)
+        }
+    }
+
+    func testEditingPausedNaturalSoundsKeepsOtherVoicesSilent() throws {
+        try withMixer { vm, _ in
+            vm.toggleField(.birds)
+            vm.toggleField(.bells)
+            vm.pauseResonancePlayback()
+            vm.toggleField(.birds)
+            XCTAssertFalse(vm.isAnyAudioPlaying)
+            XCTAssertEqual(vm.fieldMix.active, [.bells])
+            vm.setField(.bells, level: 0.41)
+            XCTAssertEqual(vm.fieldMix[.bells], 0.41, accuracy: 0.001)
+            XCTAssertFalse(vm.isAnyAudioPlaying)
+        }
+    }
 }

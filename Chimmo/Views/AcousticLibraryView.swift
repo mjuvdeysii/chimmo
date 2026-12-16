@@ -76,7 +76,23 @@ struct SkyButton: View {
             Image(systemName: symbol).font(.system(size: 17, weight: .medium))
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }
+        .buttonStyle(FieldPressStyle())
         .accessibilityLabel(title)
+    }
+}
+
+/// The same action and state wherever the current work is shown.
+struct TrackHeart: View {
+    @ObservedObject var vm: ResonanceViewModel
+    var body: some View {
+        let favorite = vm.isCurrentTrackFavorite
+        SkyButton(favorite ? "heart.fill" : "heart",
+                  favorite ? String(localized: "archive_unfav_vo", defaultValue: "取消收藏该乐曲")
+                           : String(localized: "archive_fav_vo", defaultValue: "收藏该乐曲"),
+                  action: vm.toggleCurrentTrackFavorite)
+            .foregroundStyle(favorite ? Color(red: 1, green: 0.83, blue: 0.53) : .white.opacity(0.93))
+            .accessibilityAddTraits(favorite ? .isSelected : [])
+            .disabled(vm.activeTrackDocument.specimenKey == nil)
     }
 }
 
@@ -138,6 +154,23 @@ struct WindLibrary: View {
         }
     }
 
+    private var favorites: some View {
+        let active = path == .favorites
+        return Button { path = active ? .all : .favorites } label: {
+            Text(active ? String(localized: "listen_all", defaultValue: "全部") : String(localized: "lib_filter_fav", defaultValue: "已收藏"))
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(active ? accent : .white.opacity(0.87))
+                .frame(minWidth: 48, minHeight: 44)
+                .overlay(alignment: .bottom) {
+                    if active { Capsule().fill(accent).frame(width: 20, height: 2).padding(.bottom, 5) }
+                }
+                .contentShape(Rectangle())
+        }
+        .accessibilityAddTraits(active ? .isSelected : [])
+        .accessibilityHint(active ? String(localized: "archive_nav_title", defaultValue: "40 首完整室内乐")
+                                  : String(localized: "archive_cat_favorites", defaultValue: "收藏曲目"))
+    }
+
     var body: some View {
         let doc = vm.activeTrackDocument
         let collection = songs
@@ -160,16 +193,17 @@ struct WindLibrary: View {
                     if searching {
                         TextField(String(localized: "sky_search", defaultValue: "曲名、作曲家或乐器"), text: $query)
                             .focused($typing).textFieldStyle(.plain).submitLabel(.search)
+                            .frame(minHeight: 44)
+                            .onSubmit { typing = false }
                     } else {
                         select
-                        Spacer(minLength: 0)
+                        Spacer(minLength: 4)
+                        favorites
                         SkyButton(vm.playMode.iconName, vm.playMode.title, action: vm.cyclePlayMode)
-                        SkyButton(vm.isCurrentTrackFavorite ? "heart.fill" : "heart",
-                                  String(localized: "wind_favorite", defaultValue: "收藏或取消收藏当前乐曲"),
-                                  action: vm.toggleCurrentTrackFavorite)
                     }
                     SkyButton(searching ? "xmark" : "magnifyingglass",
-                              String(localized: "sky_search", defaultValue: "曲名、作曲家或乐器")) {
+                              searching ? String(localized: "listen_end_search", defaultValue: "退出搜索")
+                                        : String(localized: "sky_search", defaultValue: "曲名、作曲家或乐器")) {
                         query = ""
                         searching.toggle()
                         typing = searching
@@ -178,24 +212,36 @@ struct WindLibrary: View {
                 ribbon(collection)
             }
             HStack(spacing: 0) {
-                SkyButton(reading ? "chevron.down" : "book",
-                          String(localized: "sky_notes", defaultValue: "曲目赏析")) {
+                Button {
                     typing = false
                     reading.toggle()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: reading ? "chevron.down" : "book").font(.system(size: 15))
+                        Text(doc.shortDisplayTitle)
+                            .font(.system(size: 16, weight: .medium, design: .serif))
+                            .lineLimit(1).minimumScaleFactor(0.65)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                Text(doc.shortDisplayTitle)
-                    .font(.system(size: 16, weight: .medium, design: .serif))
-                    .lineLimit(1).minimumScaleFactor(0.65)
-                Spacer(minLength: 0)
-                SkyButton("backward.fill", String(localized: "action_prev_track", defaultValue: "上一首")) { vm.playPreviousTrack() }
-                SkyButton("forward.fill", String(localized: "action_next_track", defaultValue: "下一首")) { vm.playNextTrack() }
+                .accessibilityLabel(doc.shortDisplayTitle)
+                .accessibilityHint(reading ? String(localized: "listen_back_songs", defaultValue: "返回曲目列表")
+                                           : String(localized: "sky_notes", defaultValue: "曲目赏析"))
+                TrackHeart(vm: vm)
+                SkyButton("backward.fill", String(localized: "action_prev_track", defaultValue: "上一首")) { session.selectLibraryPlayback(); vm.playPreviousTrack() }
+                SkyButton("forward.fill", String(localized: "action_next_track", defaultValue: "下一首")) { session.selectLibraryPlayback(); vm.playNextTrack() }
                 SkyButton("scissors", String(localized: "wind_keep", defaultValue: "截取乐句"), action: take)
-                    .foregroundStyle(accent)
+                    .foregroundStyle(.white.opacity(0.78))
             }
             if vm.isMusicLayerActive && !typing {
-                WindProgress(clock: vm.playbackClock, song: vm.activeTrackDocument, seek: vm.seekCurrentTrack)
+                WindProgress(clock: vm.playbackClock, song: vm.activeTrackDocument) { position in
+                    session.selectLibraryPlayback()
+                    vm.seekCurrentTrack(to: position)
+                }
             }
         }
+        .buttonStyle(FieldPressStyle())
         .frame(maxWidth: wide ? 660 : 466)
         .onAppear {
             drafts = SpecimenLibrary.all.filter { session.journal.hasDraft(for: $0.specimenKey) }
@@ -254,7 +300,19 @@ struct WindLibrary: View {
             .scrollTargetBehavior(.viewAligned)
             .overlay {
                 if line.isEmpty {
-                    Text(String(localized: "sky_empty", defaultValue: "这里还没有曲目")).font(.callout)
+                    if !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Button { query = ""; typing = true } label: {
+                            Label(String(localized: "listen_no_match", defaultValue: "未找到曲目，清除搜索"), systemImage: "xmark.circle")
+                                .font(.callout).frame(minHeight: 44)
+                        }
+                    } else if path == .favorites {
+                        Button { path = .all } label: {
+                            Label(String(localized: "listen_empty_favorites", defaultValue: "去全部曲目，点心形收藏"), systemImage: "heart")
+                                .font(.callout).frame(minHeight: 44)
+                        }
+                    } else {
+                        Text(String(localized: "sky_empty", defaultValue: "这里还没有曲目")).font(.callout)
+                    }
                 }
             }
             .frame(height: wide ? 50 : 88)
@@ -330,6 +388,7 @@ struct WindPresets: View {
             }
             .frame(height: 128)
         }
+        .buttonStyle(FieldPressStyle())
         .frame(maxWidth: 500)
     }
 

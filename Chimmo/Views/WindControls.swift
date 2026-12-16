@@ -56,21 +56,21 @@ struct WindProgress: View {
         let peak = max(1, values.max() ?? 0)
         return values.map { pow($0 / peak, 0.78) }
     }
-    @State private var drag: Double?
-    @GestureState private var touching = false
+    @GestureState private var drag: Double?
 
     var body: some View {
         let total = max(1, clock.totalDuration)
         let elapsed = min(total, drag ?? clock.elapsedSeconds)
         let ticks = attacks.isEmpty ? Self.density(song) : attacks
-        let touchRadius = touching ? 6.0 : 3.45
-        HStack(spacing: 11) {
-            Text(concertTime(elapsed))
-            GeometryReader { geo in
-                let width = max(1, geo.size.width)
-                let position = width * max(0, elapsed / total)
+        let touchRadius = drag == nil ? 3.45 : 5.25
+        GeometryReader { geo in
+            let inset = 6.0
+            let width = max(1, geo.size.width - 2 * inset)
+            let position = width * max(0, elapsed / total)
+            ZStack(alignment: .bottom) {
                 Canvas { context, size in
-                    let mid = size.height * 0.5
+                    context.translateBy(x: inset, y: 0)
+                    let mid = size.height * 0.38
                     let step = width / Double(max(1, ticks.count))
                     let paper = Color(red: 1, green: 0.908, blue: 0.731)
                     let bar = CGRect(x: 0, y: mid - 0.45, width: width, height: 0.9)
@@ -99,100 +99,139 @@ struct WindProgress: View {
                     context.stroke(disc, with: .color(.black.opacity(0.7)), lineWidth: 2.6)
                     context.fill(disc, with: .color(paper))
                 }
-                .frame(width: width, height: geo.size.height)
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0)
-                    .updating($touching) { _, state, _ in state = true }
-                    .onChanged { drag = total * min(1, max(0, $0.location.x / width)) }
-                    .onEnded { value in
-                        seek(total * min(1, max(0, value.location.x / width)))
-                        drag = nil
-                    })
+                HStack(spacing: 2) {
+                    Text(concertTime(elapsed))
+                    Spacer(minLength: 0)
+                    Text(concertTime(total))
+                }
+                .font(.system(size: 11, weight: .medium, design: .rounded).monospacedDigit())
+                .foregroundStyle(.white.opacity(drag == nil ? 0.8 : 1))
+                .padding(.horizontal, 2)
+                .padding(.bottom, 2)
             }
-            Text(concertTime(total))
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0)
+                .updating($drag) { value, preview, _ in
+                    guard abs(value.translation.height) <= 44 else { preview = nil; return }
+                    preview = total * min(1, max(0, (value.location.x - inset) / width))
+                }
+                .onEnded { value in
+                    guard abs(value.translation.height) <= 44 else { return }
+                    seek(total * min(1, max(0, (value.location.x - inset) / width)))
+                })
         }
-        .frame(height: 32)
-        .font(.system(size: 11, weight: .medium, design: .rounded).monospacedDigit())
-        .foregroundStyle(.white.opacity(0.84))
+        .frame(height: 44)
+        .id(song.id)
         .onChange(of: song.id, initial: true) { _, _ in attacks = Self.density(song) }
-        .onChange(of: touching) { _, down in if !down { drag = nil } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "wind_progress", defaultValue: "曲目进度"))
         .accessibilityValue("\(concertTime(elapsed)) / \(concertTime(total))")
+        .accessibilityHint(String(localized: "listen_scrub_hint", defaultValue: "上下轻扫，每次调整十秒"))
         .accessibilityAdjustableAction { direction in
             seek(min(total, max(0, elapsed + (direction == .increment ? 10 : -10))))
         }
     }
 }
 
-/// A single line of music at the bottom of the painting. Title, score, and
-/// weather share the same space, leaving the landscape playable throughout.
+/// The same thumb positions lead playback and the five-voice ensemble.
+/// The score alone observes the playhead. Ambient listening has no clock.
 struct WindTransport: View {
     @ObservedObject var vm: ResonanceViewModel
     let wide: Bool
     let browse: () -> Void
     let collect: () -> Void
+    var mixSounds: (() -> Void)? = nil
+    private var mint: Color { Color(red: 0.7, green: 0.94, blue: 0.87) }
+    private var library: String { String(localized: "tab_library", defaultValue: "曲库") }
 
-    var body: some View {
-        let doc = vm.activeTrackDocument
+    private var heading: some View {
         let music = vm.isMusicLayerActive
-        let title = Button(action: browse) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(music ? doc.composerBadgeLabel : String(localized: "wind_title", defaultValue: "远汀"))
-                    .font(.system(size: 12, weight: .medium, design: .serif)).tracking(1)
-                    .foregroundStyle(Color(red: 0.67, green: 0.91, blue: 0.846))
-                HStack(spacing: 4) {
-                    Text(music ? doc.shortDisplayTitle : vm.activeMasterTitle)
-                        .font(.system(size: 21, weight: .medium, design: .serif))
-                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .medium)).opacity(0.8)
-                }
-                .lineLimit(1).minimumScaleFactor(0.56)
+        let doc = vm.activeTrackDocument
+        let field = String(localized: "sky_weather", defaultValue: "自然声与调音")
+        return Button(action: music ? browse : (mixSounds ?? browse)) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    Text(music ? doc.composerBadgeLabel : field)
+                        .font(.system(size: 12, weight: .medium, design: .serif))
+                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+                }.foregroundStyle(mint)
+                Text(music ? doc.shortDisplayTitle : vm.activeMasterTitle)
+                    .font(.system(size: 18, weight: .medium, design: .serif))
             }
-            .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .accessibilityHint(String(localized: "tab_library", defaultValue: "曲库"))
-        let progress = WindProgress(clock: vm.playbackClock, song: doc, seek: vm.seekCurrentTrack)
-        let instruments = HStack(spacing: 0) {
-            glyph("backward.fill", String(localized: "action_prev_track", defaultValue: "上一首"), { vm.playPreviousTrack() })
-            Button(action: vm.togglePrimaryPlayback) {
-                ZStack {
-                    Circle().fill(Color(red: 1, green: 0.941, blue: 0.809))
-                    Circle().strokeBorder(Color.white.opacity(0.59), lineWidth: 0.8)
-                    Image(systemName: vm.isAnyAudioPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.044, green: 0.165, blue: 0.185))
-                        .offset(x: vm.isAnyAudioPlaying ? 0 : 1.2)
-                }
-                .frame(width: 44, height: 44)
-                .shadow(color: Color(red: 1, green: 0.78, blue: 0.49).opacity(0.19), radius: 11)
-            }
-            .accessibilityLabel(vm.isAnyAudioPlaying
-                ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
-                : String(localized: "action_play_sound", defaultValue: "开始播放"))
-            glyph("forward.fill", String(localized: "action_next_track", defaultValue: "下一首"), { vm.playNextTrack() })
-            glyph("scissors", String(localized: "wind_keep", defaultValue: "截取乐句"), collect)
-        }
-        VStack(spacing: 0) {
-            HStack(spacing: wide ? 16 : 0) {
-                title
-                if wide && music { progress.frame(maxWidth: 246) }
-                instruments
-            }
-            if !wide && music { progress }
-        }
-        .buttonStyle(.plain)
-        .frame(maxWidth: wide ? 730 : 420)
+        .accessibilityHint(music || mixSounds == nil ? library : field)
     }
 
-    private func glyph(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 16, weight: .medium))
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+    private var track: some View {
+        HStack(spacing: 12) {
+            heading
+                .accessibilityAction(named: String(localized: "wind_keep", defaultValue: "截取乐句"), collect)
+            WindProgress(clock: vm.playbackClock, song: vm.activeTrackDocument, seek: vm.seekCurrentTrack)
+                .frame(minWidth: 120, maxWidth: .infinity)
         }
-        .accessibilityLabel(label)
+    }
+
+    private var play: some View {
+        FieldPlayButton(playing: vm.isAnyAudioPlaying,
+                        title: vm.isAnyAudioPlaying
+                        ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
+                        : String(localized: "action_play_sound", defaultValue: "开始播放"),
+                        action: vm.togglePrimaryPlayback)
+    }
+
+    private var controls: some View {
+        HStack(spacing: 0) {
+            SkyButton(vm.playMode.iconName, vm.playMode.title, action: vm.cyclePlayMode)
+                .foregroundStyle(vm.playMode == .repeatAll ? .white.opacity(0.79) : mint)
+                .accessibilityHint(String(localized: "listen_mode_hint", defaultValue: "切换列表循环、单曲循环和随机播放"))
+            Spacer(minLength: 0)
+            SkyButton("backward.fill", String(localized: "action_prev_track", defaultValue: "上一首"), action: vm.playPreviousTrack)
+                .accessibilityHint(String(localized: "listen_previous_hint", defaultValue: "已播放超过四秒时，先回到曲首"))
+            Spacer(minLength: 0)
+            play
+            Spacer(minLength: 0)
+            SkyButton("forward.fill", String(localized: "action_next_track", defaultValue: "下一首")) { vm.playNextTrack() }
+            Spacer(minLength: 0)
+            TrackHeart(vm: vm)
+        }
+        .frame(minWidth: 232, maxWidth: wide ? 275 : 350)
+    }
+
+    var body: some View {
+        Group {
+            if !vm.isMusicLayerActive {
+                HStack(spacing: 8) {
+                    heading
+                    play
+                    HStack {
+                        Spacer(minLength: 0)
+                        Button(action: browse) {
+                            Label(library, systemImage: "music.note.list")
+                                .font(.system(size: 14, weight: .medium, design: .serif))
+                                .foregroundStyle(mint)
+                                .lineLimit(1).minimumScaleFactor(0.75)
+                                .frame(minWidth: 44, minHeight: 44)
+                        }
+                    }.frame(maxWidth: .infinity)
+                }
+                .frame(maxWidth: 408)
+            } else if wide {
+                HStack(spacing: 14) {
+                    track
+                    controls
+                }
+            } else {
+                VStack(spacing: 0) {
+                    track
+                    controls
+                }
+            }
+        }
+        .buttonStyle(FieldPressStyle())
+        .frame(maxWidth: wide ? 730 : 408)
     }
 }
 
@@ -223,7 +262,7 @@ struct WindWeather: View {
     let presets: () -> Void
     let hum: () -> Void
     @ObservedObject var session: StarPerformance
-    @State private var saved = false
+    @State private var feedback: String?
     private var stem: Int {
         get { session.fieldStem }
         nonmutating set { session.fieldStem = newValue }
@@ -234,12 +273,32 @@ struct WindWeather: View {
     private var selected: FieldVoice? { FieldVoice(rawValue: stem - 3) }
 
     private func choose(_ scene: FieldBookmark) {
+        session.silencedField = nil
         vm.playField(scene)
         stem = vm.fieldMix.active.max { vm.fieldMix[$0] < vm.fieldMix[$1] }.map { $0.rawValue + 3 } ?? 1
     }
 
+    private var ambient: Bool { vm.fieldMix.audible || vm.noiseLevel > 0.02 }
+
     private var scenes: some View {
         Menu {
+            if ambient {
+                Button {
+                    session.silencedField = FieldBookmark(vm.fieldMix, weather: vm.washKind,
+                                                          level: vm.noiseLevel, map: vm.fieldMap)
+                    vm.clearField()
+                    stem = 1
+                    feedback = String(localized: "listen_cleared", defaultValue: "自然声已关闭，可在「声景」中恢复")
+                } label: {
+                    Label(String(localized: "field_clear", defaultValue: "关掉全部自然声"), systemImage: "speaker.slash")
+                }
+                Divider()
+            } else if let silenced = session.silencedField {
+                Button { choose(silenced) } label: {
+                    Label(String(localized: "listen_restore", defaultValue: "恢复刚才的自然声"), systemImage: "arrow.uturn.backward")
+                }
+                Divider()
+            }
             ForEach(WildScene.allCases) { recipe in
                 Button(recipe.title) { choose(recipe.scene) }
             }
@@ -253,12 +312,17 @@ struct WindWeather: View {
                     Label(String(localized: "field_recall", defaultValue: "听我的声景"), systemImage: "bookmark.fill")
                 }
             }
-            Button(action: vm.rememberField) {
+            Button {
+                vm.rememberField()
+                feedback = String(localized: "listen_mix_saved", defaultValue: "已存为「我的声景」")
+            } label: {
                 Label(String(localized: "field_save", defaultValue: "把当前组合存为我的声景"), systemImage: "bookmark")
-            }.disabled(!vm.fieldMix.audible && vm.noiseLevel <= 0.02)
+            }.disabled(!ambient)
             if vm.fieldMix.audible {
                 Button {
-                    saved = vm.keepField(session.imprint, night: session.night)
+                    feedback = vm.keepField(session.imprint, night: session.night)
+                        ? String(localized: "field_saved", defaultValue: "已收进留影册")
+                        : String(localized: "listen_mix_failed", defaultValue: "未能保存，请重新选择自然声")
                 } label: {
                     Label(String(localized: "field_keep", defaultValue: "把声音和路径收进留影册"), systemImage: "photo.on.rectangle")
                 }
@@ -273,21 +337,25 @@ struct WindWeather: View {
                     Label(String(localized: "field_reset", defaultValue: "所有声音回到原位"), systemImage: "arrow.counterclockwise")
                 }
             }
-            Button { vm.clearField(); stem = 1 } label: {
-                Label(String(localized: "field_clear", defaultValue: "关掉全部自然声"), systemImage: "speaker.slash")
-            }
             Button(action: presets) {
                 Label(String(localized: "sky_breeze", defaultValue: "风候"), systemImage: "wind")
             }
         } label: {
-            Text(String(localized: "field_palette", defaultValue: "声景"))
-                .font(.system(size: 14, weight: .medium, design: .serif))
-                .lineLimit(1).minimumScaleFactor(0.75).frame(minWidth: 46, minHeight: 44)
+            HStack(spacing: 4) {
+                Text(String(localized: "field_palette", defaultValue: "声景"))
+                    .font(.system(size: 14, weight: .medium, design: .serif))
+                    .lineLimit(1).minimumScaleFactor(0.72)
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold))
+            }.frame(width: 56, height: 44)
         }
     }
 
     private func select(_ sound: FieldSound, solo: Bool = false) {
-        if let voice = vm.chooseField(sound, solo: solo) { stem = 3 + voice.rawValue }
+        if let voice = vm.chooseField(sound, solo: solo) {
+            stem = 3 + voice.rawValue
+        } else {
+            feedback = String(localized: "field_full", defaultValue: "已叠加六种声音，轻点关闭一种，或长按独听")
+        }
     }
 
     private func sounds(_ sounds: [FieldSound]) -> some View {
@@ -295,8 +363,8 @@ struct WindWeather: View {
             ForEach(sounds) { sound in
                 let lane = vm.fieldMix.lane(sound)
                 let level = lane.map { vm.fieldMix[$0] } ?? 0
-                let on = level > 0 && vm.isResonancePlaying
-                let full = lane == nil && vm.isResonancePlaying && vm.fieldMix.active.count == 6
+                let on = level > 0.02 && vm.isResonancePlaying
+                let full = lane == nil && vm.fieldMix.active.count == 6
                 Button {
                     select(sound)
                 } label: {
@@ -304,9 +372,13 @@ struct WindWeather: View {
                         Text(sound.title)
                             .font(.system(size: 13, weight: on ? .semibold : .regular, design: .serif))
                             .lineLimit(1).minimumScaleFactor(0.66)
-                        Capsule().fill(honey).frame(width: 28 * level, height: 1.5).opacity(on ? 1 : 0)
+                        Capsule().fill(.white.opacity(0.19)).frame(width: 26, height: 2)
+                            .overlay(alignment: .leading) {
+                                Capsule().fill(honey).frame(width: max(2, 26 * level), height: 2)
+                            }
+                            .opacity(on ? (vm.isResonancePlaying ? 1 : 0.48) : 0)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
                     .foregroundStyle(on ? honey : .white.opacity(full ? 0.44 : 0.88))
                     .shadow(color: on ? honey.opacity(0.74) : .clear, radius: 7)
                     .contentShape(Rectangle())
@@ -333,8 +405,11 @@ struct WindWeather: View {
                     }
                 }
                 .accessibilityLabel(sound.title)
-                .accessibilityValue(on ? level.formatted(.percent.precision(.fractionLength(0))) : "")
+                .accessibilityValue(on ? (vm.isResonancePlaying ? "" : String(localized: "nav_paused", defaultValue: "已暂停") + " ") + level.formatted(.percent.precision(.fractionLength(0)))
+                                       : String(localized: "listen_off", defaultValue: "已关闭"))
+                .accessibilityHint(full ? String(localized: "field_full", defaultValue: "已叠加六种声音，轻点关闭一种，或长按独听") : tapHint)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityAction(named: String(localized: "field_solo", defaultValue: "只听这一种")) { select(sound, solo: true) }
             }
         }
     }
@@ -351,9 +426,12 @@ struct WindWeather: View {
                         Image(systemName: kind.iconName).font(.system(size: 16)).frame(height: 20)
                         Text(kind.title).font(.system(size: 11)).lineLimit(1).minimumScaleFactor(0.66)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
                     .foregroundStyle(on ? mint : .white.opacity(0.8))
-                    .shadow(color: on ? mint : .clear, radius: 8)
+                    .overlay(alignment: .bottom) {
+                        if on { Capsule().fill(mint).frame(width: 17, height: 2) }
+                    }
+                    .shadow(color: on ? mint : .clear, radius: 7)
                     .contentShape(Rectangle())
                 }
                 .contextMenu {
@@ -365,13 +443,37 @@ struct WindWeather: View {
                     }
                 }
                 .accessibilityLabel(kind.title)
+                .accessibilityHint(tapHint)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityAction(named: String(localized: "field_solo", defaultValue: "只听这一种")) {
+                    stem = 1
+                    vm.soloWeather(kind)
+                }
             }
         }
     }
 
+    private var gainControl: some View {
+        // Ignore late slider callbacks after another finger chooses another
+        // source. A newly assigned recording may reuse the same spatial lane.
+        let target = stem
+        let sound = selected.map(vm.fieldMix.sound)
+        let weather = vm.washKind
+        let gain = Binding<Double>(get: { level }, set: { value in
+            guard session.weatherVisible, stem == target, selected.map(vm.fieldMix.sound) == sound,
+                  target != 1 || vm.washKind == weather else { return }
+            adjust(value)
+        })
+        return Slider(value: gain, in: 0...1)
+            .id(sound.map { $0.rawValue + 3 } ?? target)
+            .id(target == 1 ? weather : nil)
+            .frame(minWidth: stem == 2 ? 54 : 76, minHeight: 44)
+            .accessibilityLabel(stemName)
+            .accessibilityValue(level.formatted(.percent.precision(.fractionLength(0))))
+    }
+
     private var adjustment: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 3) {
             Menu {
                 Button(String(localized: "wind_music", defaultValue: "乐曲")) { stem = 0 }
                 Button(vm.washKind.title) { stem = 1 }
@@ -384,22 +486,23 @@ struct WindWeather: View {
                     Text(stemName).lineLimit(1).minimumScaleFactor(0.62)
                     Image(systemName: "chevron.down").font(.system(size: 9))
                 }
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(width: stem == 2 ? 60 : 72, height: 44, alignment: .leading)
             }
             Button(action: toggle) {
                 Image(systemName: level > 0.02 ? "speaker.wave.2.fill" : "speaker.slash")
-                    .frame(width: 38, height: 44)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
-            .accessibilityLabel(stemName)
-            .accessibilityAddTraits(level > 0.02 ? .isSelected : [])
-            Slider(value: Binding(get: { level }, set: adjust), in: 0...1)
-                .accessibilityLabel(stemName)
+            .accessibilityLabel(stemName + " · " + (level > 0.02
+                ? String(localized: "listen_mute", defaultValue: "静音")
+                : String(localized: "listen_unmute", defaultValue: "开启声音")))
+            gainControl
             if stem == 2 {
                 Button(action: vm.cycleWaveMood) {
                     Text(vm.selectedBand.shortActionLabel).lineLimit(1).minimumScaleFactor(0.64)
-                        .frame(minWidth: 40, minHeight: 44)
+                        .frame(width: 44, height: 44)
                 }
-                Button(action: hum) { Image(systemName: "mic").frame(width: 40, height: 44) }
+                Button(action: hum) { Image(systemName: "mic").frame(width: 44, height: 44) }
                     .accessibilityLabel(String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"))
             } else {
                 scenes
@@ -410,10 +513,9 @@ struct WindWeather: View {
     }
 
     private var hint: some View {
-        Text(saved ? String(localized: "field_saved", defaultValue: "已收进留影册")
-             : session.paintingPath
+        Text(feedback ?? (session.paintingPath
                 ? String(localized: "field_path_hint", defaultValue: "从微景起笔，画线往返，画圈环行")
-                : pathHint)
+                : pathHint))
             .font(.system(size: 11)).foregroundStyle(.white.opacity(0.76))
             .lineLimit(1).minimumScaleFactor(0.75)
     }
@@ -423,12 +525,18 @@ struct WindWeather: View {
         let meadow: [FieldSound] = [.birds, .insects, .frogs, .fire, .bells, .drops]
         VStack(spacing: 1) {
             if wide {
-                if saved || vm.fieldMix.active.count == 6 { hint }
-                HStack(spacing: 12) {
-                    weather.frame(minWidth: 249)
-                    adjustment
+                hint
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        weather.frame(minWidth: 264)
+                        adjustment
+                    }
+                    VStack(spacing: 0) { weather; adjustment }
                 }
-                sounds(wild + meadow)
+                ViewThatFits(in: .horizontal) {
+                    sounds(wild + meadow)
+                    VStack(spacing: 0) { sounds(wild); sounds(meadow) }
+                }
             } else {
                 weather
                 sounds(wild)
@@ -437,27 +545,40 @@ struct WindWeather: View {
                 adjustment
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(FieldPressStyle())
         .tint(selected == nil ? mint : honey)
         .frame(maxWidth: wide ? 744 : 402)
         .onAppear {
             stem = vm.fieldMix.active.max { vm.fieldMix[$0] < vm.fieldMix[$1] }.map { $0.rawValue + 3 } ?? 1
         }
-        .task(id: saved) {
-            guard saved else { return }
-            try? await Task.sleep(for: .seconds(2))
-            if !Task.isCancelled { saved = false }
+        .task(id: feedback) {
+            guard feedback != nil else { return }
+            do { try await Task.sleep(for: .seconds(2.5)) } catch { return }
+            feedback = nil
+        }
+        // Reopening this panel after visiting presets must also notice
+        // a new soundscape that started while the mixer was absent.
+        .onChange(of: ambient && vm.isResonancePlaying, initial: true) { _, active in
+            if active {
+                session.silencedField = nil
+                feedback = nil
+            }
         }
     }
 
+    private var tapHint: String {
+        String(localized: "listen_tap_solo", defaultValue: "轻点开关，长按独听 · 下方调节选中声源的音量")
+    }
+
     private var pathHint: String {
+        guard vm.isResonancePlaying, vm.fieldMix.audible else { return tapHint }
         if vm.fieldMix.active.count == 6 {
             return String(localized: "field_full", defaultValue: "已叠加六种声音，轻点关闭一种，或长按独听")
         }
         if vm.fieldMix.active.contains(where: { vm.fieldMap[$0].travels }) {
             return String(localized: "field_beads", defaultValue: "点亮路上的珠子，经过时会响，再点熄灭")
         }
-        return String(localized: "field_hint", defaultValue: "拖动声纹调整方位，向上推远")
+        return String(localized: "listen_move_solo", defaultValue: "长按名称独听 · 拖动声纹移位，向上推远")
     }
 
     private var stemName: String {
@@ -502,6 +623,7 @@ struct WindEdit: View {
     let film: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @GestureState private var preview: ClosedRange<Int>?
     private var fullRange: ClosedRange<Int> { 0...max(0, source.score.notes.count - 1) }
     private var selected: ClosedRange<Int> { session.answering ? fullRange : session.selection ?? fullRange }
     private var gold: Color { Color(red: 0.991, green: 0.831, blue: 0.571) }
@@ -535,7 +657,7 @@ struct WindEdit: View {
                 if !wide { Spacer(minLength: 0) }
                 if session.selection != nil && !session.answering {
                     Button { session.trim(nil) } label: {
-                        Image(systemName: "arrow.uturn.backward").frame(width: 36, height: 44)
+                        Image(systemName: "arrow.uturn.backward").frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(String(localized: "wind_whole", defaultValue: "恢复整句"))
                 } else if !wide && !session.canAnswer {
@@ -553,7 +675,7 @@ struct WindEdit: View {
                     }
                     .accessibilityAddTraits(session.answering ? .isSelected : [])
                 }
-                Button(action: session.returnToSong) { Image(systemName: "xmark").frame(width: 40, height: 44) }
+                Button(action: session.returnToSong) { Image(systemName: "xmark").frame(width: 44, height: 44) }
                     .accessibilityLabel(String(localized: "pass_song", defaultValue: "回到原曲"))
             }
             .foregroundStyle(gold)
@@ -574,12 +696,17 @@ struct WindEdit: View {
                         contour(elapsed: reduceMotion ? nil : session.selectionTime)
                     }
                     .contentShape(Rectangle())
+                    // Trimming is local until lift. Interrupted strokes leave
+                    // the previous selection and its audition intact.
                     .gesture(DragGesture(minimumDistance: 3)
-                        .onChanged { drag in
-                            let a = nearest(drag.startLocation.x, width: geometry.size.width)
-                            let b = nearest(drag.location.x, width: geometry.size.width)
-                            select(min(a, b)...max(a, b))
+                        .updating($preview) { drag, range, _ in
+                            range = selection(for: drag, width: geometry.size.width)
+                        }
+                        .onEnded { drag in
+                            guard let range = selection(for: drag, width: geometry.size.width) else { return }
+                            select(range)
                         })
+                    .id(geometry.size.width)
                     .accessibilityRepresentation {
                         HStack { boundary(first: true); boundary(first: false) }
                     }
@@ -589,7 +716,15 @@ struct WindEdit: View {
             }
         }
         .frame(maxWidth: wide ? 752 : 412)
-        .buttonStyle(.plain)
+        .buttonStyle(FieldPressStyle())
+    }
+
+    private func selection(for drag: DragGesture.Value, width: CGFloat) -> ClosedRange<Int>? {
+        guard width > 16, abs(drag.translation.height) <= 44,
+              !session.answering, session.original == source else { return nil }
+        let a = nearest(drag.startLocation.x, width: width)
+        let b = nearest(drag.location.x, width: width)
+        return min(a, b)...max(a, b)
     }
 
     private func nearest(_ x: CGFloat, width: CGFloat) -> Int {
@@ -617,7 +752,7 @@ struct WindEdit: View {
 
     private func contour(elapsed: Double?) -> some View {
         let notes = source.score.notes
-        let interval = selected
+        let interval = preview ?? selected
         let dye = gold
         let reflected = session.reflected && !session.answering
         return Canvas { context, size in
@@ -667,19 +802,32 @@ struct FieldTouchArea: View {
     let session: StarPerformance
     let close: () -> Void
     @GestureState private var down = false
+    @State private var travelled = false
 
     var body: some View {
         GeometryReader { geo in
             Color.clear.contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0)
                     .updating($down) { _, down, _ in down = true }
-                    .onChanged { value in session.traceField(value.location, in: geo.size) }
-                    .onEnded { value in
+                    .onChanged { value in
+                        if !travelled && hypot(value.translation.width, value.translation.height) > 10 {
+                            travelled = true
+                        }
                         session.traceField(value.location, in: geo.size)
-                        if session.endFieldTouch() { close() }
+                    }
+                    .onEnded { value in
+                        let tap = !travelled && hypot(value.translation.width, value.translation.height) <= 10
+                        travelled = false
+                        session.traceField(value.location, in: geo.size)
+                        if session.endFieldTouch(), tap { close() }
                     })
         }
-        .onChange(of: down) { _, active in if !active { session.cancelFieldTouch() } }
+        .onChange(of: down) { _, active in
+            if !active {
+                travelled = false
+                session.cancelFieldTouch()
+            }
+        }
         .onDisappear { session.cancelFieldTouch() }
         .accessibilityHidden(true)
     }

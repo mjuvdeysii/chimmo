@@ -219,6 +219,7 @@ public final class ResonanceViewModel: ObservableObject {
 
     @Published public var sleepTimerMinutes: Int? = nil
     @Published public private(set) var sleepRemainingSeconds: Int = 0
+    let sleepTimerDidExpire = PassthroughSubject<Void, Never>()
 
     @Published public var isNightLampPresented: Bool = false
     @Published public var isHumSheetPresented: Bool = false
@@ -288,6 +289,8 @@ public final class ResonanceViewModel: ObservableObject {
     private let nowPlaying: NowPlayingResonanceController
     private var sleepTimerTask: Task<Void, Never>?
     private var sleepMonotonicDeadline: Double?
+    private var performancePlaying = false
+    var sleepTimerCountingDown: Bool { sleepMonotonicDeadline != nil }
     private var tidestonePhaseStartEpoch: Double?
     private var tidestonePhaseDurationSeconds: Double = 25.0 * 60.0
     private var tidestonePausedFraction: Double = 0.0
@@ -1733,12 +1736,36 @@ public final class ResonanceViewModel: ObservableObject {
         stopAmbientMusicLoop()
         stopSpecimenPlayback()
         synth.stopBrainwaveBed()
+        suspendSleepTimerIfSilent()
+        stats.flush()
+        syncTidestoneSharedSnapshot()
+        syncNowPlaying()
+        updateScreenIdleTimerPolicy()
+    }
+
+    // An ensemble, a hand-drawn loop or an excerpt has its own transport.
+    // Muting the background leaves its countdown and the final fade intact.
+    func performancePlaybackChanged(_ active: Bool) {
+        performancePlaying = active
+        guard sleepTimerMinutes != nil, !isResonancePlaying else { return }
+        if active {
+            resumeArmedSleepDeadlineIfNeeded()
+            ensureAcousticProgressLoopIfPlaying()
+        } else {
+            suspendSleepTimerIfSilent()
+        }
+    }
+
+    private func suspendSleepTimerIfSilent() {
+        guard !performancePlaying || sleepTimerMinutes == nil else { return }
         if !tidestonePhase.isRunning {
             sleepTimerTask?.cancel()
             sleepTimerTask = nil
         }
         if let deadline = sleepMonotonicDeadline {
-            sleepRemainingSeconds = max(0, Int(ceil(deadline - CACurrentMediaTime())))
+            // Pause may race the last 160 ms tick. Keep a resumable final
+            // second instead of leaving a timer armed permanently at zero.
+            sleepRemainingSeconds = max(1, Int(ceil(deadline - CACurrentMediaTime())))
         }
         sleepMonotonicDeadline = nil
         // Restore headroom for the independent instrument while the timer is paused.
@@ -1746,10 +1773,6 @@ public final class ResonanceViewModel: ObservableObject {
         if sleepTimerMinutes == nil {
             sleepRemainingSeconds = 0
         }
-        stats.flush()
-        syncTidestoneSharedSnapshot()
-        syncNowPlaying()
-        updateScreenIdleTimerPolicy()
     }
 
     private func resumeArmedSleepDeadlineIfNeeded() {
@@ -1859,6 +1882,14 @@ public final class ResonanceViewModel: ObservableObject {
 
     @discardableResult
     func chooseField(_ sound: FieldSound, solo: Bool = false) -> FieldVoice? {
+        // Editing a paused mix must not audition a muted voice or discard
+        // neighbouring sounds. Explicit solo keeps its immediate audition.
+        if !solo && !isResonancePlaying && fieldMix.audible {
+            guard let lane = fieldMix.place(sound) else { return nil }
+            fieldMix.toggle(lane)
+            if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+            return lane
+        }
         if solo || !isResonancePlaying { prepareFieldSolo() }
         guard let lane = fieldMix.place(sound) else { return nil }
         startedFromWeatherTapWhileIdle = false
@@ -1875,6 +1906,10 @@ public final class ResonanceViewModel: ObservableObject {
     func setField(_ voice: FieldVoice, level: Double) {
         guard level.isFinite else { return }
         if !isResonancePlaying {
+            if fieldMix.audible {
+                fieldMix.set(voice, to: level)
+                return
+            }
             guard level > 0.02 else { return }
             prepareFieldSolo()
         }
@@ -2495,7 +2530,7 @@ public final class ResonanceViewModel: ObservableObject {
         sleepMonotonicDeadline = CACurrentMediaTime() + Double(clamped * 60)
         synth.setSleepFadeMultiplier(1.0)
 
-        if !isResonancePlaying && !isSpecimenPlaying {
+        if !performancePlaying && !isResonancePlaying && !isSpecimenPlaying {
             startResonancePlayback()
         } else {
             startSleepAndProgressLoop()
@@ -2544,6 +2579,7 @@ public final class ResonanceViewModel: ObservableObject {
                         self.sleepRemainingSeconds = 0
                         self.sleepMonotonicDeadline = nil
                         self.sleepTimerMinutes = nil
+                        self.sleepTimerDidExpire.send()
                         self.stats.recordSessionCompleted(band: self.selectedBand)
                         self.pauseTidestoneSession()
                         self.synth.stopAndDeactivate()

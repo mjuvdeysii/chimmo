@@ -47,15 +47,78 @@ final class StarPerformance: ObservableObject {
     private(set) var reflected = false
     private(set) var selection: ClosedRange<Int>?
     private(set) var hovered: StarMovement?
-    private(set) var weatherVisible = false {
+    // A temporary undo snapshot follows the session across panel switches.
+    // It never replaces the user's named soundscape.
+    var silencedField: FieldBookmark?
+    private(set) var interactionEpoch: UInt = 0
+    private(set) var controlsPerformance = false
+    private(set) var panel: FieldPanel? {
         didSet {
-            if !weatherVisible {
+            if panel == nil { controlsPerformance = false }
+            if oldValue == .sound && panel != .sound {
                 cancelFieldTouch()
                 paintingPath = false
                 fieldItems.removeAll(keepingCapacity: true)
             }
         }
     }
+    var weatherVisible: Bool { panel == .sound }
+    private var visibleLesson: FieldLesson?
+    var lesson: FieldLesson {
+        if meadow { return pinned == nil ? .water : .phrase }
+        if sketching { return .sketch }
+        switch scene {
+        case .atlas: return .atlas
+        case .rail: return .rail
+        case .reef: return .reef
+        case .house: return .house
+        case .lake: return .lake
+        }
+    }
+
+    var guideTopic: FieldGuideTopic {
+        if panel == .sound || panel == .wind || panel == .time { return .sound }
+        if panel == .music || panel == .choir { return .score }
+        switch lesson {
+        case .water: return .meadow
+        case .phrase, .sketch: return .score
+        case .atlas: return .atlas
+        case .rail: return .rail
+        case .reef: return .reef
+        case .house: return .house
+        case .lake: return .lake
+        }
+    }
+
+    var showDiscovery: Bool { lesson == visibleLesson && panel == nil }
+    var discoveryText: String {
+        switch lesson {
+        case .lake where work?.mix.threads.isEmpty == true:
+            return String(localized: "relay_invite", defaultValue: "试着把下方的「旋律」拖到「对唱」")
+        case .phrase: return String(localized: "pass_choose", defaultValue: "划选乐句，带到星轨、行旅或潮汐中")
+        case .sketch: return String(localized: "loom_invite", defaultValue: "划过星空，画一段旋律")
+        case .atlas, .rail:
+            if solved { return scene.tip }
+            return lesson == .atlas
+                ? String(localized: "stage_start", defaultValue: "从金环出发，每条银线只走一次")
+                : String(localized: "stage_rotate", defaultValue: "转动浅轨，途经所有绿站。点绿站换节拍")
+        default: return guideTopic.cue
+        }
+    }
+
+    /// Owned by the view's cancellable task. Incomplete readings, including
+    /// an interruption or a quick scene change, remain available next time.
+    func revealLesson(_ next: FieldLesson?, replay: Bool) async {
+        let show = next.flatMap { replay || $0.isPending(in: journal.store) ? $0 : nil }
+        if show != visibleLesson { visibleLesson = show; changed() }
+        guard let show else { return }
+        do { try await Task.sleep(for: .seconds(6)) } catch { return }
+        guard !Task.isCancelled, visibleLesson == show, lesson == show else { return }
+        show.complete(in: journal.store)
+        visibleLesson = nil
+        changed()
+    }
+
     var fieldStem = 1 { didSet { if oldValue != fieldStem { changed() } } }
     private(set) var paintingPath = false
     private var fieldItems = [SIMD4<Float>]()
@@ -106,7 +169,11 @@ final class StarPerformance: ObservableObject {
     private var curtain: Float = 0
     private var lastFrame = 0.0
     private var completed = false
-    @Published private(set) var playing = false
+    @Published private(set) var playing = false {
+        didSet {
+            if playing != oldValue { vm.performancePlaybackChanged(playing) }
+        }
+    }
     @Published var repeating = false
     @Published private(set) var blocked = false
     @Published var register = 0
@@ -202,7 +269,7 @@ final class StarPerformance: ObservableObject {
         let origin = StarLanding.point(for: sky, aspect: aspect)
         stop()
         leaveSuite()
-        weatherVisible = false
+        panel = nil
         transitionOrigin = origin
         journal.meadow = true
         meadow = true
@@ -228,7 +295,7 @@ final class StarPerformance: ObservableObject {
     }
 
     private func setSource(_ clip: StarCut) {
-        weatherVisible = false
+        panel = nil
         original = clip
         selection = nil
         reflected = false
@@ -282,7 +349,7 @@ final class StarPerformance: ObservableObject {
         pinned = nil
         projected = nil
         register = 0
-        weatherVisible = false
+        panel = nil
         updateWind(at: CACurrentMediaTime())
         changed()
     }
@@ -303,7 +370,7 @@ final class StarPerformance: ObservableObject {
         if pinned == nil, let song = currentClipping() { hold(song) }
         guard pinned != nil else { return }
         stopListening()
-        weatherVisible = false
+        panel = nil
         reflected.toggle()
         arrange()
         if let pinned { hear(pinned) }
@@ -311,14 +378,40 @@ final class StarPerformance: ObservableObject {
 
     func toggleFrame() {
         guard meadow else { return }
-        weatherVisible = false
+        panel = nil
         unframed.toggle()
         changed()
     }
 
-    func toggleWeather() {
+    func toggleWeather() { togglePanel(.sound) }
+
+    func togglePanel(_ next: FieldPanel) { setPanel(next.toggled(from: panel)) }
+
+    func setPanel(_ next: FieldPanel?) {
+        guard next != panel, !drawing, !performing else { return }
+        if panel == .choir { projectKeys(nil); stopListening() }
+        if panel == nil {
+            controlsPerformance = playing || (!vm.isAnyAudioPlaying && (conducting || !meadow || pinned != nil))
+        }
+        // Browsing or timing must never steal the playhead. The explicit
+        // selection of a work or a draft handles its own transport change.
         unframed = false
-        weatherVisible.toggle()
+        panel = next
+        changed()
+    }
+
+    func togglePanelPlayback() {
+        guard panel != nil else { return }
+        if controlsPerformance {
+            if meadow, let pinned { hear(pinned) }
+            else { togglePlay() }
+        } else { vm.togglePrimaryPlayback() }
+    }
+
+    /// Only an intentional transport change hands control back to the library.
+    func selectLibraryPlayback() {
+        if playing { stop() }
+        controlsPerformance = false
         changed()
     }
 
@@ -809,7 +902,10 @@ final class StarPerformance: ObservableObject {
     }
 
     func trace(_ location: CGPoint, in size: CGSize) {
-        guard !performing, size.width > 0, size.height > 0, !(sketching && score.isFull) else { return }
+        guard !performing, panel == nil, size.width.isFinite, size.height.isFinite,
+              size.width > 0, size.height > 0, location.x.isFinite, location.y.isFinite,
+              !(sketching && score.isFull) else { return }
+        if drawing, gestureSize != size { finishStroke(answer: false); return }
         let now = CACurrentMediaTime()
         let x = min(1, max(0, location.x / size.width))
         let y = min(1, max(0, location.y / size.height))
@@ -817,6 +913,8 @@ final class StarPerformance: ObservableObject {
         let first = !drawing
         if first {
             beforeGesture = work
+            gestureSize = size
+            soloGesture = !conducting && !meadow ? (current, erased) : nil
             brushed.removeAll(keepingCapacity: true)
             exchangeTarget = nil
             if !conducting && playing && (!inGarden || preview) { stop() }
@@ -930,6 +1028,28 @@ final class StarPerformance: ObservableObject {
         tip = nil
         touchedNode = nil
         drawing = false
+        gestureSize = nil
+        let snapshot = soloGesture
+        soloGesture = nil
+        if !answer, let snapshot {
+            switch snapshot.piece {
+            case let .atlas(map): atlas = map
+            case let .rail(train): rail = train
+            case let .reef(garden): reef = garden
+            case let .sketch(hand, _): score = hand
+            default: break
+            }
+            tuningStar = nil
+            erased = snapshot.erased
+            lastWritten = -10
+            completed = false
+            ornament = nil
+            bell = nil
+            rejected = false
+            if inGarden, let started { start(from: started, direct: false, resume: true) }
+            changed()
+            return
+        }
         if meadow {
             finishMeadow(accept: answer)
             return
@@ -1086,7 +1206,7 @@ final class StarPerformance: ObservableObject {
         if meadow { returnToSong() }
         transitionOrigin = nil
         unframed = false
-        weatherVisible = false
+        panel = nil
         meadow = false
         journal.meadow = false
         sketching = sketch
@@ -1253,6 +1373,8 @@ final class StarPerformance: ObservableObject {
     private(set) var writing = false
     private(set) var focus: Int?
     private var beforeGesture: StarSuite?
+    private var soloGesture: (piece: StarPiece, erased: StarPiece?)?
+    private var gestureSize: CGSize?
     private var revisions = [StarSuite]()
     private var shifted = false
     private var crossedInstrument = false
@@ -1314,7 +1436,7 @@ final class StarPerformance: ObservableObject {
         unframed = false
         meadow = false
         sketching = false
-        weatherVisible = false
+        panel = nil
         repeating = true
         blocked = false
         resumePhase = 0
@@ -1734,6 +1856,14 @@ final class StarPerformance: ObservableObject {
         remember(prior)
         // Volume envelopes change which attack actually leads a response.
         saveSuite(rebuild: room != .lake || !prior.mix.threads.isEmpty)
+    }
+
+    func cancelInteraction() {
+        interactionEpoch &+= 1
+        finishStroke(answer: false)
+        cancelFieldTouch()
+        previewThread(nil)
+        changed()
     }
 
     func placeAccessibleStar() {

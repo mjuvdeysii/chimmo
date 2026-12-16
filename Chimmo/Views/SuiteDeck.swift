@@ -151,16 +151,54 @@ struct ScoreSeal: View {
 }
 
 private extension SuiteThread {
+    var name: String { from.role + " → " + to.role }
+
     func action(_ mix: SuiteMix) -> String {
-        guard let installed = mix.threads.first(where: { $0.from == from && $0.to == to }) else {
+        guard let installed = mix.threads.first(where: { $0.to == to }) else {
             return String(localized: "relay_echo", defaultValue: "应答")
+        }
+        guard installed.from == from else {
+            return String(localized: "bridge_replace", defaultValue: "替换原应答")
         }
         return installed.contrary ? String(localized: "relay_remove", defaultValue: "解开")
             : String(localized: "relay_contrary", defaultValue: "反向应答")
     }
 
+    var state: String {
+        contrary ? String(localized: "relay_contrary", defaultValue: "反向应答")
+            : String(localized: "relay_echo", defaultValue: "应答")
+    }
+
     func label(_ mix: SuiteMix) -> String {
-        from.role + " → " + to.role + "  ·  " + action(mix)
+        name + "  ·  " + action(mix)
+    }
+}
+
+/// A tap and a crossing share one recognizer. Once a finger has travelled,
+/// lifting over the starting voice cancels, even after visiting other voices.
+private struct VoiceTouch {
+    let from: SuiteScene
+    let bounds: CGSize
+    var travelled = false
+
+    init?(point: CGPoint, size: CGSize) {
+        guard size.width > 0, size.height > 0, CGRect(origin: .zero, size: size).contains(point),
+              let place = SuiteScene(rawValue: Int(point.x * 5 / size.width)) else { return nil }
+        from = place
+        bounds = size
+    }
+
+    mutating func move(_ distance: CGSize) {
+        if !travelled && hypot(distance.width, distance.height) > 10 { travelled = true }
+    }
+
+    func route(at point: CGPoint, translation: CGSize) -> SuiteThread? {
+        guard travelled, abs(translation.width) >= bounds.width / 10,
+              (-12...bounds.height + 12).contains(point.y),
+              (0..<bounds.width).contains(point.x),
+              let to = SuiteScene(rawValue: Int(point.x * 5 / bounds.width)),
+              from != to else { return nil }
+        return SuiteThread(from: from, to: to)
     }
 }
 
@@ -168,31 +206,59 @@ private struct VoiceBridge: View {
     @ObservedObject var session: StarPerformance
     let mix: SuiteMix
     let wide: Bool
-    @GestureState private var dragging = false
+    @Binding var travelling: Bool
+    let join: (SuiteThread) -> Void
+    @GestureState private var touching = false
+    @State private var touch: VoiceTouch?
     @Environment(\.accessibilityReduceMotion) private var quiet
 
-    private func preview(_ drag: DragGesture.Value, size: CGSize) -> SuiteThread? {
-        guard size.width > 0, size.height > 0,
-              (-10...size.height + 10).contains(drag.location.y),
-              (0..<size.width).contains(drag.location.x),
-              abs(drag.translation.width) >= size.width / 10,
-              let from = SuiteScene(rawValue: Int(5 * drag.startLocation.x / size.width)),
-              let to = SuiteScene(rawValue: Int(5 * drag.location.x / size.width)),
-              from != to else { return nil }
-        return SuiteThread(from: from, to: to)
+    private func cancel() {
+        touch = nil
+        travelling = false
+        session.previewThread(nil)
+    }
+
+    private func update(_ drag: DragGesture.Value, size: CGSize) {
+        guard var finger = touch ?? VoiceTouch(point: drag.startLocation, size: size),
+              size == finger.bounds else { return }
+        finger.move(drag.translation)
+        if touch == nil || finger.travelled != travelling {
+            touch = finger
+            travelling = finger.travelled
+        }
+        session.previewThread(finger.route(at: drag.location, translation: drag.translation), tracking: true)
+    }
+
+    private func end(_ drag: DragGesture.Value, size: CGSize) {
+        defer { cancel() }
+        guard var finger = touch, finger.bounds == size else { return }
+        finger.move(drag.translation)
+        if !finger.travelled {
+            if session.room != finger.from { session.go(finger.from) }
+        } else if let route = finger.route(at: drag.location, translation: drag.translation),
+                  session.relayPreview == route {
+            join(route)
+        }
     }
 
     private var wires: some View {
         let preview = session.relayPreview
+        var lines = mix.threads
+        if let preview {
+            var pending = mix
+            pending.cross(preview.from, to: preview.to)
+            lines = pending.threads
+        }
+        let frozen = lines
         return Canvas { ctx, size in
             let step = size.width / 5
-            for thread in mix.threads + [preview].compactMap({ $0 }) {
-                let active = preview?.from == thread.from && preview?.to == thread.to
+            for thread in frozen {
+                let active = preview?.to == thread.to
                 let x = step * (CGFloat(thread.from.rawValue) + 0.5)
                 let end = step * (CGFloat(thread.to.rawValue) + 0.5)
                 let sign: CGFloat = x < end ? 1 : -1
-                let startY: CGFloat = wide ? 13 : 12
-                let h = min(15, 6 + abs(end-x) / step * 2)
+                let startY: CGFloat = 11
+                let h = min(18, 5 + abs(end-x) / step * 2 + (sign < 0 ? 4 : 0))
                 let ink = thread.to.tint
                 let control = CGPoint(x:(x+end)/2, y:startY-h)
                 let origin = CGPoint(x:x+sign*8,y:startY)
@@ -200,69 +266,70 @@ private struct VoiceBridge: View {
                 var wire = Path()
                 wire.move(to: origin)
                 wire.addQuadCurve(to: final, control: control)
-                let style = StrokeStyle(lineWidth: active ? 1.65 : 1.1, lineCap: .round,
+                let style = StrokeStyle(lineWidth: active ? 1.75 : 1.15, lineCap: .round,
                                         dash: thread.contrary ? [3,2] : [])
-                ctx.stroke(wire, with:.color(ink.opacity(active ? 1 : 0.82)), style:style)
+                ctx.stroke(wire, with:.color(ink.opacity(active ? 1 : preview == nil ? 0.85 : 0.39)), style:style)
                 let bead = CGRect(x:final.x-2,y:final.y-2,width:4,height:4)
                 ctx.fill(Path(ellipseIn:bead.insetBy(dx:-2,dy:-2)),with:.color(ink.opacity(0.16)))
                 ctx.fill(Path(ellipseIn:bead),with:.color(ink))
             }
         }
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func seal(_ place: SuiteScene) -> some View {
+        let picked = session.room == place
+        let hovered = session.relayPreview?.to == place
+        let pressed = touch?.from == place
+        let bright = picked || hovered || pressed
+        let ink = bright ? place.tint : Color.white.opacity(0.84)
+        let link = mix.threads.first { $0.to == place }
+        return VStack(spacing: 1) {
+            ScoreSeal(place: place, ink: ink)
+                .frame(width: 23, height: 23)
+                .scaleEffect(quiet ? 1 : hovered ? 1.13 : pressed && !travelling ? 0.91 : 1)
+                .shadow(color: bright ? ink.opacity(0.49) : .clear, radius: 6)
+            Text(place.role)
+                .font(.system(size: 11, weight: bright ? .semibold : .medium, design: .serif))
+                .lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, 2)
+            Capsule().fill(ink).frame(width: 15, height: 2).opacity(picked ? 1 : 0)
+        }
+        .padding(.top, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(ink)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(place.name + " · " + place.role)
+        .accessibilityValue(link.map { $0.name + " · " + $0.state } ?? "")
+        .accessibilityAddTraits(picked ? [.isSelected, .isButton] : .isButton)
+        .accessibilityAction { if !picked { session.go(place) } }
+        .accessibilityActions {
+            ForEach(SuiteScene.allCases.filter { $0 != place }, id: \.rawValue) { target in
+                let route = SuiteThread(from: place, to: target)
+                Button(route.label(mix)) { join(route) }
+            }
+        }
     }
 
     var body: some View {
         GeometryReader { box in
             HStack(spacing: 0) {
-                ForEach(SuiteScene.allCases, id: \.rawValue) { place in
-                    let picked = session.room == place
-                    let hovered = session.relayPreview?.to == place
-                    let bright = picked || hovered || session.relayPreview?.from == place
-                    let ink = bright ? place.tint : Color.white.opacity(0.79)
-                    VStack(spacing: 2) {
-                        ScoreSeal(place: place, ink: ink)
-                            .frame(width: 24, height: 24)
-                            .scaleEffect(hovered ? 1.12 : 1)
-                            .shadow(color: bright ? ink.opacity(0.49) : .clear, radius: 6)
-                        if !wide {
-                            Text(place.role).font(.system(size: 11, weight: .medium, design: .serif))
-                                .tracking(0.6).lineLimit(1).minimumScaleFactor(0.69)
-                        }
-                    }
-                    .padding(.top, 8)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .foregroundStyle(ink)
-                    .contentShape(Rectangle())
-                    .onTapGesture { session.go(place) }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(place.name + " · " + place.role)
-                    .accessibilityAddTraits(picked ? [.isSelected, .isButton] : .isButton)
-                    .accessibilityAction { session.go(place) }
-                    .accessibilityActions {
-                        ForEach(SuiteScene.allCases.filter { $0 != place }, id: \.rawValue) { target in
-                            Button(SuiteThread(from: place, to: target).label(mix)) { session.cross(place, to: target) }
-                        }
-                    }
-                }
+                ForEach(SuiteScene.allCases, id: \.rawValue) { place in seal(place) }
             }
             .overlay { wires }
             .contentShape(Rectangle())
-            .simultaneousGesture(DragGesture(minimumDistance: 10)
-                .updating($dragging) { _, active, _ in active = true }
-                .onChanged { value in session.previewThread(preview(value, size: box.size), tracking: true) }
-                .onEnded { value in
-                    if let route = preview(value, size: box.size), session.relayPreview == route {
-                        session.cross(route.from, to: route.to)
-                    } else { session.previewThread(nil) }
-                })
-            .animation(quiet ? nil : .easeOut(duration: 0.18), value: session.relayPreview)
+            .gesture(DragGesture(minimumDistance: 0)
+                .updating($touching) { _, active, _ in active = true }
+                .onChanged { update($0, size: box.size) }
+                .onEnded { end($0, size: box.size) })
+            .animation(quiet ? nil : .easeOut(duration: 0.16), value: session.relayPreview)
+            .animation(quiet ? nil : .easeOut(duration: 0.16), value: session.room)
         }
-        .frame(maxWidth: wide ? 256 : 346, minHeight: wide ? 44 : 51, maxHeight: wide ? 44 : 51)
-        .onChange(of: dragging) { _, active in if !active { session.previewThread(nil) } }
-        .onDisappear { session.previewThread(nil) }
+        .frame(minWidth: 220, maxWidth: wide ? 252 : 346, minHeight: 53, maxHeight: 53)
+        .onChange(of: touching) { _, active in if !active && touch != nil { cancel() } }
+        .onDisappear { cancel() }
     }
 }
-
 
 /// The same five instruments stay within reach as the camera moves. Only the
 /// clock ornament below subscribes to time, keeping the hosting tree at rest.
@@ -276,27 +343,71 @@ struct SuiteDeck: View {
     let keep: () -> Void
     @Environment(\.accessibilityReduceMotion) private var still
 
-    @State private var firstPhrase = true
-    private var room: SuiteScene { session.room }
-    private var tint: Color { room.tint }
+    @State private var travelling = false
+    @State private var confirmation: Confirmation?
 
-    private var seats: some View {
-        VoiceBridge(session: session, mix: work.mix, wide: wide)
+    private struct Confirmation {
+        let id = UUID()
+        let room: SuiteScene
+        let section: Int
+        let text: String
     }
 
-    @ViewBuilder private var pattern: some View {
-        let name = session.writing ? String(localized: "suite_finish", defaultValue: "收笔") : work.mix.label(room)
-        Button(action: session.changePattern) {
-            VStack(spacing: 3) {
-                Image(systemName: room == .lake ? (session.writing ? "stop.circle" : "pencil.and.outline") :
-                        room == .house ? "arrow.triangle.2.circlepath" : "waveform")
-                    .font(.system(size: 16, weight: .medium)).frame(height: 18)
-                Text(name).font(.system(size: 10, weight: .medium)).minimumScaleFactor(0.6).lineLimit(1)
-            }
-            .foregroundStyle(session.writing ? Color(red: 1, green: 0.58, blue: 0.4) : tint)
-            .frame(width: 53, height: 44).contentShape(Rectangle())
+    private var room: SuiteScene { session.room }
+    private var tint: Color { room.tint }
+    private var seats: some View {
+        VoiceBridge(session: session, mix: work.mix, wide: wide, travelling: $travelling, join: join)
+    }
+
+    private func report(_ text: String) {
+        guard let current = session.work else { return }
+        confirmation = Confirmation(room: session.room, section: current.sectionIndex, text: text)
+        AccessibilityNotification.Announcement(text).post()
+    }
+
+    private func join(_ thread: SuiteThread) {
+        session.cross(thread.from, to: thread.to)
+        let result = session.work?.mix.threads.first { $0.from == thread.from && $0.to == thread.to }
+        let message: String
+        if let result {
+            message = result.contrary
+                ? String(localized: "bridge_flipped", defaultValue: "已反向，再拖一次解开")
+                : String(localized: "bridge_added", defaultValue: "已连接，再拖一次反向")
+        } else {
+            message = String(localized: "bridge_released", defaultValue: "已解开，撤销可恢复")
         }
+        report(thread.name + " · " + message)
+    }
+
+    private func key(_ symbol: String, _ name: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 3) {
+                Image(systemName: symbol).font(.system(size: 16, weight: .medium)).frame(height: 18)
+                Text(name).font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.78)
+            }
+            .frame(minWidth: 44, maxWidth: .infinity, minHeight: 46)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(FieldPressStyle())
         .accessibilityLabel(name)
+    }
+
+    private var pattern: some View {
+        let name = session.writing ? String(localized: "suite_finish", defaultValue: "收笔") : work.mix.label(room)
+        let symbol = room == .lake ? (session.writing ? "checkmark" : "pencil.and.outline") :
+            room == .house ? "arrow.triangle.2.circlepath" : "waveform"
+        return key(symbol, name) {
+            session.changePattern()
+            if room == .house {
+                report(String(localized: "bridge_rotated", defaultValue: "和声从下一朵花开始，撤销可恢复"))
+            } else if room == .lake && !session.writing {
+                report(String(localized: "bridge_finished", defaultValue: "已收笔，拖灯可改回固定音量"))
+            } else if !room.isInstrument, let changed = session.work {
+                report(room.role + " · " + changed.mix.label(room))
+            }
+        }
+        .foregroundStyle(session.writing ? Color(red: 1, green: 0.68, blue: 0.48) : tint)
+        .accessibilityHint(room.isInstrument ? "" : String(localized: "bridge_pattern", defaultValue: "轻点切换演奏方式"))
     }
 
     private var tempo: some View {
@@ -308,82 +419,104 @@ struct SuiteDeck: View {
                 }
             }
         } label: {
-            VStack(spacing: 2) {
+            VStack(spacing: 3) {
                 Text(verbatim: String(work.mix.tempo))
                     .font(.system(size: 17, weight: .medium, design: .serif)).monospacedDigit()
-                Text(verbatim: "BPM").font(.system(size: 9, weight: .medium)).tracking(1.2)
+                    .frame(height: 18)
+                HStack(spacing: 3) {
+                    Text(verbatim: "BPM").font(.system(size: 10, weight: .medium)).tracking(0.6)
+                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold))
+                }
             }
-            .frame(width: 46, height: 44).contentShape(Rectangle())
-        }.accessibilityLabel(String(localized: "suite_tempo", defaultValue: "速度"))
+            .frame(minWidth: 44, maxWidth: .infinity, minHeight: 46)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(String(localized: "suite_tempo", defaultValue: "速度"))
+        .accessibilityValue("\(work.mix.tempo) BPM")
     }
 
     private var transport: some View {
         HStack(spacing: 0) {
-            SkyButton("arrow.uturn.backward", String(localized: "stage_undo", defaultValue: "撤销"),
-                      action: session.undoSuite).disabled(!session.canUndo).opacity(session.canUndo ? 1 : 0.33)
-            Spacer(minLength: 0)
-            pattern
-            Spacer(minLength: 0)
-            Button(action: session.playTogether) {
-                ZStack {
-                    Circle().fill(LinearGradient(colors: [.white, tint], startPoint: .topLeading,
-                                                  endPoint: .bottomTrailing))
-                        .shadow(color: tint.opacity(0.27), radius: 9)
-                        .frame(width: 42, height: 42)
-                    if session.playing && !still {
-                        SuiteClock(session: session, tint: tint)
-                    }
-                    Image(systemName: session.playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(Color(red: 0.04, green: 0.11, blue: 0.16))
-                        .offset(x: session.playing ? 0 : 1)
-                }.frame(width: 54, height: 54).contentShape(Rectangle())
+            key("arrow.uturn.backward", String(localized: "stage_undo", defaultValue: "撤销")) {
+                session.undoSuite()
+                report(String(localized: "bridge_undone", defaultValue: "已撤销上一步"))
             }
-            .accessibilityLabel(session.playing ? String(localized: "suite_pause", defaultValue: "暂停合奏") :
-                                    String(localized: "suite_play", defaultValue: "开始合奏"))
-            Spacer(minLength: 0)
+            .disabled(!session.canUndo).opacity(session.canUndo ? 1 : 0.36)
+            pattern
+            FieldPlayButton(playing: session.playing, title: session.playing
+                ? String(localized: "suite_pause", defaultValue: "暂停合奏")
+                : String(localized: "suite_play", defaultValue: "开始合奏"), action: session.playTogether)
+                .overlay {
+                    if session.playing && !still {
+                        SuiteClock(session: session, tint: tint).allowsHitTesting(false)
+                    }
+                }
             tempo
-            Spacer(minLength: 0)
-            SkyButton("bookmark", String(localized: "suite_copy", defaultValue: "留存这一版合奏"), action: keep)
+            key("bookmark", String(localized: "bridge_save", defaultValue: "留存"), action: keep)
+                .accessibilityLabel(String(localized: "suite_copy", defaultValue: "留存这一版合奏"))
         }
-        .frame(maxWidth: wide ? 266 : 338)
+        .frame(minWidth: 236, maxWidth: wide ? 266 : 338)
     }
 
     private var caption: String {
         if session.blocked || failed { return guidance }
         if let route = session.relayPreview { return route.label(work.mix) }
+        if travelling { return String(localized: "bridge_cancel", defaultValue: "拖到另一声部，或松手取消") }
         if session.exchangeTarget != nil {
             return room == .house ? String(localized: "relay_swap", defaultValue: "松手交换两朵花的和声")
                 : String(localized: "relay_swell", defaultValue: "松手让两盏灯轮流领奏")
         }
         if session.writing { return String(localized: "suite_drawing", defaultValue: "拖灯记下起伏，下一轮会照着演奏。点收笔结束") }
         if let part = session.focus, room == .lake { return SuiteScene.allCases[part].role }
+        if room == .reef && (session.reef.duetPreview != nil || session.reef.beats != nil || session.reef.removing) {
+            return guidance
+        }
+        if let confirmation, confirmation.room == room, confirmation.section == work.sectionIndex {
+            return confirmation.text
+        }
         if room == .atlas || room == .rail {
             if !session.solved || session.bell != nil || session.ornament != nil { return guidance }
         }
-        if room == .reef && (session.reef.duetPreview != nil || session.reef.beats != nil) { return guidance }
-        if firstPhrase && room == .lake && work.mix.threads.isEmpty {
-            return String(localized: "relay_invite", defaultValue: "试着把下方的「旋律」拖到「对唱」")
+        if session.showDiscovery { return session.discoveryText }
+        if let link = work.mix.threads.first(where: { $0.to == room }) {
+            return link.name + " · " + link.state
         }
         return room.tip
     }
 
+    private var cue: some View {
+        Text(caption)
+            .font(.system(size: short || wide ? 12 : 13, weight: .medium))
+            .foregroundStyle(session.relayPreview == nil ? Color.white.opacity(0.91) : tint)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+    }
+
     var body: some View {
         Group {
-            if wide {
+            if wide && !short {
                 HStack(spacing: 4) {
                     seats
-                    Spacer(minLength: 0)
-                    if !short {
-                        Text(failed || session.blocked || session.writing || session.relayPreview != nil || session.exchangeTarget != nil ? caption : room.name)
-                            .font(.system(size: failed || session.writing ? 11 : 15, design: .serif))
-                            .lineLimit(2).minimumScaleFactor(0.65)
+                    VStack(spacing: 3) {
+                        Text(room.name).font(.system(size: 15, weight: .medium, design: .serif))
+                            .foregroundStyle(tint).lineLimit(1)
+                        cue
                     }
-                    Spacer(minLength: 0)
+                    .frame(maxWidth: .infinity)
                     transport
                 }
+            } else if wide {
+                VStack(spacing: 1) {
+                    cue
+                    HStack(spacing: 4) {
+                        seats
+                        Spacer(minLength: 0)
+                        transport
+                    }
+                }
             } else {
-                VStack(spacing: short ? 0 : 6) {
+                VStack(spacing: short ? 0 : 5) {
                     HStack(spacing: 9) {
                         Text(room.name).font(.system(size: short ? 16 : 19, weight: .medium, design: .serif))
                             .foregroundStyle(tint).layoutPriority(1)
@@ -391,18 +524,17 @@ struct SuiteDeck: View {
                         Text(work.source.title).font(.system(size: 14, design: .serif)).opacity(0.87)
                     }
                     .lineLimit(1).minimumScaleFactor(0.72)
-                    Text(caption).font(.system(size: short ? 11 : 12)).opacity(0.9)
-                        .lineLimit(1).minimumScaleFactor(0.67)
+                    cue
                     seats
                     transport
                 }
             }
         }
         .buttonStyle(.plain)
-        .task {
-            guard firstPhrase else { return }
-            do { try await Task.sleep(for: .seconds(5)) } catch { return }
-            firstPhrase = false
+        .task(id: confirmation?.id) {
+            guard let current = confirmation else { return }
+            do { try await Task.sleep(for: .seconds(4)) } catch { return }
+            if confirmation?.id == current.id { confirmation = nil }
         }
         .shadow(color: .black.opacity(0.8), radius: 4, y: 1)
     }
@@ -415,7 +547,7 @@ private struct SuiteClock: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.125)) { _ in
             Circle().trim(from: 0, to: session.suitePhase).stroke(tint, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                .rotationEffect(.degrees(-90)).frame(width: 49, height: 49)
+                .rotationEffect(.degrees(-90)).frame(width: 54, height: 54)
         }
         .accessibilityHidden(true)
     }
@@ -435,7 +567,7 @@ extension SuiteVoicing {
 struct SuiteRibbon: View {
     @ObservedObject var session: StarPerformance
     let work: StarSuite
-    @State private var preview: Int?
+    @GestureState private var preview: Int?
     private var tint: Color { session.room.tint }
     private var theme: String { String(localized: "form_theme", defaultValue: "主题") }
     private var sectionTitle: String { String(localized: "form_edit", defaultValue: "编排乐段") }
@@ -448,6 +580,11 @@ struct SuiteRibbon: View {
         let position = "\(index + 1) / \(count)"
         return GeometryReader { box in
             let width = box.size.width / CGFloat(count)
+            let pageAt: (CGPoint) -> Int? = { point in
+                guard width > 0, (-12...box.size.height+12).contains(point.y),
+                      (0..<box.size.width).contains(point.x) else { return nil }
+                return min(count - 1, Int(point.x / width))
+            }
             VStack(spacing: 1) {
                 Canvas { ctx, size in
                     for (i, page) in pages.enumerated() {
@@ -481,18 +618,16 @@ struct SuiteRibbon: View {
             .frame(height: 44)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    preview = max(0, min(count - 1, Int(value.location.x / max(1, width))))
-                }
-                .onEnded { _ in
-                    session.turn(to: index)
-                    preview = nil
+                .updating($preview) { value, page, _ in page = pageAt(value.location) }
+                .onEnded { value in
+                    if let page = pageAt(value.location) { session.turn(to: page) }
                 })
         }
-        .frame(maxWidth: 348, minHeight: 44, maxHeight: 44)
+        .frame(maxWidth: 400, minHeight: 44, maxHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue(position)
+        .accessibilityHint(String(localized: "bridge_scrub", defaultValue: "上下轻扫切换乐段"))
         .accessibilityAdjustableAction { direction in
             session.turn(to: index + (direction == .increment ? 1 : -1))
         }
@@ -550,17 +685,17 @@ struct SuiteRibbon: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
+            Image(systemName: "slider.horizontal.3").font(.system(size: 16, weight: .medium))
+                .frame(width: 44, height: 44).contentShape(Rectangle())
         }.accessibilityLabel(sectionTitle)
     }
 
     var body: some View {
         HStack(spacing: 0) {
-            Spacer(minLength: 0)
             if work.sectionCount == 1 {
                 Button(action: session.compose) {
                     HStack(spacing: 4) {
-                        Image(systemName: "music.note.list")
+                        Image(systemName: "music.quarternote.3")
                             .font(.system(size: 13))
                         Text(String(localized: "form_expand", defaultValue: "谱成一曲"))
                             .font(.system(size: 15, weight: .medium, design: .serif))
@@ -569,16 +704,29 @@ struct SuiteRibbon: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
-            } else { strip.padding(.leading, 9) }
-            Spacer(minLength: 0)
+                .buttonStyle(FieldPressStyle())
+            } else { strip }
+            Spacer(minLength: 4)
             menu
-            SkyButton("play.rectangle", String(localized: "form_perform", defaultValue: "全屏演奏整首作品"), action: session.perform)
+            Button(action: session.perform) {
+                HStack(spacing: 5) {
+                    Image(systemName: "play.rectangle").font(.system(size: 16, weight: .medium))
+                    Text(String(localized: "bridge_play_all", defaultValue: "演出"))
+                        .font(.system(size: 13, weight: .medium, design: .serif))
+                        .lineLimit(1).minimumScaleFactor(0.84)
+                }
+                .frame(minHeight: 44).padding(.horizontal, 5).contentShape(Rectangle())
+            }
+            .buttonStyle(FieldPressStyle())
+            .accessibilityLabel(String(localized: "form_perform", defaultValue: "全屏演奏整首作品"))
         }
+        .frame(maxWidth: 544)
     }
 }
 
 struct RecitalCurtain: View {
     let stop: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var still
     @State private var visible = true
     private var hint: String { String(localized: "form_exit", defaultValue: "轻触画面，回到乐谱") }
     var body: some View {
@@ -595,7 +743,7 @@ struct RecitalCurtain: View {
         }
         .task {
             do { try await Task.sleep(for: .seconds(2.5)) } catch { return }
-            withAnimation(.easeOut(duration: 0.65)) { visible = false }
+            withAnimation(still ? nil : .easeOut(duration: 0.65)) { visible = false }
         }
     }
 }

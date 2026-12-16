@@ -396,9 +396,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "野序 · 回声织谱。进入合奏，把下方的「旋律」拖到「对唱」，听水母接过乐句。沿原方向再拖一次，回答反向走，第三次解开。\n"
-        "在花房交换两朵花，在湖上把一盏灯拖给另一盏。打开一种自然声，再把「和声」拖到「合奏」。\n"
-        "欢迎反馈横竖屏切换时的落点、声音层次和长时间演奏后的机身温度。"
+        "野序 · 随手可奏。播放、切歌、收藏都在远汀下方。试着拖动进度，松手跳转，向上移开再松手取消。\n"
+        "点「指引」试弹。八组无声练习不改动作品。回到合奏，切换曲库、定时和声景，再点同一入口收起。\n"
+        "只听合奏时设定 15 分钟停止，再加入一种自然声。欢迎反馈横竖屏下的操作、暂停恢复与定时体验。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -408,9 +408,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Across the water. In Lake Pavilion, drag Melody onto Reply. Follow the light to hear the reply. Repeat to invert its melody and once more to release it.\n"
-        "Trade two flowers in the conservatory or drag one lantern to another on the lake. Turn on a field sound and drag Chords onto Mix.\n"
-        "Feedback on rotation, sound balance and device warmth after playing is welcome."
+        "At your fingertips. Play, skip and save favourites in Stillwater. Drag to preview a seek, then lift to jump or move away vertically to cancel.\n"
+        "Open Guide for eight silent exercises that leave your score untouched. Try switching between Library, Timer and Sounds during a performance. Tap the same tool to close it.\n"
+        "Set a 15-minute stop during an ensemble and add a field sound. We welcome feedback on rotation, playback and the timer."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

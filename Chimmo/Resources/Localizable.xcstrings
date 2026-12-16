@@ -1,6 +1,1791 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
+    "nav_background": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背景"
+          }
+        }
+      }
+    },
+    "nav_excerpt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excerpt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选段"
+          }
+        }
+      }
+    },
+    "nav_minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d min"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d 分"
+          }
+        }
+      }
+    },
+    "nav_paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停"
+          }
+        }
+      }
+    },
+    "nav_resume_mix": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resume the score and soundscape"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续合奏并恢复声景"
+          }
+        }
+      }
+    },
+    "field_enabled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已开启"
+          }
+        }
+      }
+    },
+    "field_fold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Double-tap to close."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点两下关闭"
+          }
+        }
+      }
+    },
+    "nav_more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多操作"
+          }
+        }
+      }
+    },
+    "nav_timer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定时"
+          }
+        }
+      }
+    },
+    "nav_presets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soundscapes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声景组合"
+          }
+        }
+      }
+    },
+    "nav_clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start over (undo available)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重来 · 可撤销"
+          }
+        }
+      }
+    },
+    "nav_to_meadow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return to Stillwater"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回远汀"
+          }
+        }
+      }
+    },
+    "nav_return_sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回声景"
+          }
+        }
+      }
+    },
+    "nav_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guide"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "指引"
+          }
+        }
+      }
+    },
+    "nav_pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂停"
+          }
+        }
+      }
+    },
+    "nav_play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放"
+          }
+        }
+      }
+    },
+    "nav_durations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More timer durations"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多定时时长"
+          }
+        }
+      }
+    },
+    "bridge_replace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace reply"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替换原应答"
+          }
+        }
+      }
+    },
+    "bridge_flipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inverted. Drag again to release."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已反向，再拖一次解开"
+          }
+        }
+      }
+    },
+    "bridge_added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linked. Drag again to invert."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连接，再拖一次反向"
+          }
+        }
+      }
+    },
+    "bridge_released": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Released. Undo to restore."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已解开，撤销可恢复"
+          }
+        }
+      }
+    },
+    "bridge_rotated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next flower leads. Undo to restore."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和声从下一朵花开始，撤销可恢复"
+          }
+        }
+      }
+    },
+    "bridge_finished": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved. Drag a lantern to set a fixed level."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收笔，拖灯可改回固定音量"
+          }
+        }
+      }
+    },
+    "bridge_pattern": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to change the playing style"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点切换演奏方式"
+          }
+        }
+      }
+    },
+    "bridge_undone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last change undone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已撤销上一步"
+          }
+        }
+      }
+    },
+    "bridge_save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "留存"
+          }
+        }
+      }
+    },
+    "bridge_cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to another voice or lift to cancel"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖到另一声部，或松手取消"
+          }
+        }
+      }
+    },
+    "bridge_scrub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe up or down to change sections"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下轻扫切换乐段"
+          }
+        }
+      }
+    },
+    "bridge_play_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perform"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "演出"
+          }
+        }
+      }
+    },
+    "listen_scrub_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe up or down to move ten seconds."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下轻扫，每次调整十秒"
+          }
+        }
+      }
+    },
+    "listen_mode_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cycle through repeat all, repeat one and shuffle."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换列表循环、单曲循环和随机播放"
+          }
+        }
+      }
+    },
+    "listen_previous_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After four seconds, tap once to go back to the start."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已播放超过四秒时，先回到曲首"
+          }
+        }
+      }
+    },
+    "listen_end_search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出搜索"
+          }
+        }
+      }
+    },
+    "listen_back_songs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return to the track list"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回曲目列表"
+          }
+        }
+      }
+    },
+    "listen_no_match": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matches. Clear search"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到曲目，清除搜索"
+          }
+        }
+      }
+    },
+    "listen_empty_favorites": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse all tracks and tap a heart to save one."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "去全部曲目，点心形收藏"
+          }
+        }
+      }
+    },
+    "listen_all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部"
+          }
+        }
+      }
+    },
+    "listen_cleared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nature sounds off. Restore them in Scenes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自然声已关闭，可在「声景」中恢复"
+          }
+        }
+      }
+    },
+    "listen_restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore previous nature sounds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复刚才的自然声"
+          }
+        }
+      }
+    },
+    "listen_mix_saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved to My Soundscape"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已存为「我的声景」"
+          }
+        }
+      }
+    },
+    "listen_mix_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not save. Choose a nature sound and try again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能保存，请重新选择自然声"
+          }
+        }
+      }
+    },
+    "listen_tap_solo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to toggle. Hold to solo. Adjust volume below."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点开关，长按独听 · 下方调节选中声源的音量"
+          }
+        }
+      }
+    },
+    "listen_move_solo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold to solo. Drag sounds up to move them farther away."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长按名称独听 · 拖动声纹移位，向上推远"
+          }
+        }
+      }
+    },
+    "listen_off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已关闭"
+          }
+        }
+      }
+    },
+    "listen_mute": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mute"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "静音"
+          }
+        }
+      }
+    },
+    "listen_unmute": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启声音"
+          }
+        }
+      }
+    },
+    "guide_meadow_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glide slowly along the shore. Play a few notes, then lift."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "慢慢横划近岸水面，奏出几个音再松手"
+          }
+        }
+      }
+    },
+    "guide_atlas_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a lit star to vary its note. Sweep several in a row."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点亮星换花音，连划几颗编成一串"
+          }
+        }
+      }
+    },
+    "guide_rail_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a station for rhythm. Brush connected rails for bells."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点车站换节拍，沿通车的轨道拨风铃"
+          }
+        }
+      }
+    },
+    "guide_reef_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag one jellyfish onto another to start a duet."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把一只水母拖到另一只上，松手对唱"
+          }
+        }
+      }
+    },
+    "guide_house_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag up to open a bloom. Tap to change its chord."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下拖动开合花瓣，点花换和弦"
+          }
+        }
+      }
+    },
+    "guide_lake_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide a lantern to set its level. Tap to mute or restore."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下推灯调音量，轻点静音或恢复"
+          }
+        }
+      }
+    },
+    "guide_sound_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move a sound across the scene. Push up for distance."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动声纹改变方位，向上推远"
+          }
+        }
+      }
+    },
+    "guide_score_cue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag Melody onto Reply to hear an answer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把「旋律」拖到「对唱」，听它接过乐句"
+          }
+        }
+      }
+    },
+    "guide_meadow_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glide slowly to the right on either side of the boat. Play a few notes and lift to hear a reply. Try again near the reeds, an octave lower. Tap the water to hide or show the controls."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在小舟两侧慢慢向右划出几个音，松手听回应。靠近芦苇再划一遍，听低八度的旋律。轻点水面藏起控件，再点就回来。"
+          }
+        }
+      }
+    },
+    "guide_atlas_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a finished chart, tap a star to cycle through the plain note, a rising arpeggio and a low echo. In the ensemble, sweep several stars to change each one once."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星图已经连好时，点亮星可以在原音、上行琶音和低声回响之间切换。合奏时划过一串星，每颗都换一次。"
+          }
+        }
+      }
+    },
+    "guide_rail_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once the route is complete, tap a track between stations to cycle through high, low and triplet chimes, then back to the original. Tap a station to change the beat. In an arrangement, swipe across several tracks to edit them together."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路接通后，反复点车站之间的轨道，依次听高音、低音和三连音，再点还原。点车站换节拍。合奏时沿路划过几处，一起改写。"
+          }
+        }
+      }
+    },
+    "guide_reef_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap open water to add up to eight jellyfish. Drag vertically to tune a voice or horizontally to change the beats in its cycle. Tap an existing one to delay its entrance by a quarter beat."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在空处点出水母，最多八只。上下拖动调音高，左右拖动改变每轮的拍数。轻点已有的水母，让它晚四分之一拍入场。"
+          }
+        }
+      }
+    },
+    "guide_house_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each flower holds one bar, in order. Tap to change its chord. Drag up to open the petals or down to close them. Try changing just the last bloom while the phrase plays."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四朵花依次对应四个小节。点一朵换和弦，向上拖让花瓣舒展，向下拖让它合拢。播放时试试只改最后一朵。"
+          }
+        }
+      }
+    },
+    "guide_lake_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lanterns control Melody, Rhythm, Reply and Chords. Raise one to bring it forward. Tap to mute it and tap again to bring it back."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "四盏灯分别控制旋律、节奏、对唱与和声。推高一盏灯，听它靠近。轻点让它静音，再点让它回来。"
+          }
+        }
+      }
+    },
+    "guide_sound_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a sound to turn it on or off. Touch and hold for Listen on its own. Tap the name to the left of the volume slider to choose a sound, then drag the slider."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点声音名称开启，再点关闭。长按可选「只听这一种」。点音量条左侧的名称，选好要调的声音，再拖动滑块。"
+          }
+        }
+      }
+    },
+    "guide_score_firststeps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Stillwater, tap Mix at the top. Tap a voice below to change scenes. Drag Melody onto Reply to let the jellyfish answer. Repeat in the same direction to invert the reply, then once more to unlink."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在远汀点顶部「合奏」，点下方声部切景。把「旋律」拖到「对唱」，听水母接过乐句。沿原方向再拖一次，回答的高低走势翻转，第三次解开。"
+          }
+        }
+      }
+    },
+    "guide_meadow_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When Answer appears, tap to add the reply. Tap again to undo. Or take a phrase from the library and drag its trail in the sky to Orbit, Passage or Tide to start an arrangement."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出现「对岸」时，点一下接上回答，再点还原。也可在曲库截取乐句，把天空中的光迹拖向星轨、行旅或潮汐，听它变成合奏。"
+          }
+        }
+      }
+    },
+    "guide_atlas_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In an arrangement, switch to Orbit and open the instrument’s sketchbook from the menu. From the gold ring, tap or glide to the next star along a silver line. Revisit stars, but use each line only once."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合奏时切到星轨，从菜单打开独奏手稿。从金环出发，沿银线点按或滑向下一颗星。星星可以重访，每条线只走一次。"
+          }
+        }
+      }
+    },
+    "guide_rail_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In an arrangement, switch to Passage and open the instrument’s sketchbook from the menu. Tap a pale turntable to rotate it clockwise. Visit every green station on the way to the bell tower."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合奏时切到行旅，从菜单打开独奏手稿。点浅色转盘顺时针转轨，让列车经过所有绿站，驶向钟楼。"
+          }
+        }
+      }
+    },
+    "guide_reef_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag one onto another and lift. The second answers half a beat later. Repeat in the same direction to invert the reply, then once more to release it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把一只拖到另一只身上松手，它们会隔半拍对唱。沿原方向再拖一次，回答会反向走，第三次解开。"
+          }
+        }
+      }
+    },
+    "guide_house_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag one bloom onto another to trade both chord and opening. Tap Rotate to start with the second flower and move the first to the end."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把一朵花拖到另一朵上，和弦与开合程度一起交换。点「轮转」，让第二朵领头，原来的第一朵移到结尾。"
+          }
+        }
+      }
+    },
+    "guide_lake_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag one lantern onto another to trade the lead. To shape your own dynamics, tap Write, move a lantern up and down in time and tap Done."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把一盏灯拖到另一盏上，让两个声部交替领奏。想自己写强弱，点「记起伏」，随乐声上下拖灯，再点「收笔」。"
+          }
+        }
+      }
+    },
+    "guide_sound_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push a sound up to move it farther away. Tap Draw and trace a line from it for a return journey or a loop for a circuit. Tap beads on the path to hear a call as the sound passes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先把声纹向上推远。点「画路」，从声纹起笔，画线让它往返，画圈让它环行。点亮路上的珠子，声音经过时会回应。"
+          }
+        }
+      }
+    },
+    "guide_score_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each four-bar section keeps its own links. Tap Compose to make five sections. Tap the score to jump between them. Use the section menu to reorder or loop a section."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每段四小节，连线各自保留。点「谱成一曲」展开五段。点谱线跳到另一段，用乐段菜单调整顺序或循环这一段。"
+          }
+        }
+      }
+    },
+    "guide_meadow_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the title to browse or the heart to save or unsave a track. To hear your last take again, choose My last improvisation in the menu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点曲名进曲库，点心形收藏或取消。想回到刚才的演奏，到菜单里找「刚才的即兴」。"
+          }
+        }
+      }
+    },
+    "guide_atlas_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the ensemble, Undo restores an entire sweep. At a dead end in the sketchbook, undo a step to return to the last star and try a different line."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在合奏里点撤销，整次划过的星都会还原。独奏时走进死路，撤一步回到上颗星，试试另一条银线。"
+          }
+        }
+      }
+    },
+    "guide_rail_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the sketchbook, start the train and watch for a red light at the break. Undo returns the last rail you turned to its previous position."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想知道哪里没接通，在独奏手稿里发车，看红灯停在哪里。点撤销，让刚转过的轨道回到原位。"
+          }
+        }
+      }
+    },
+    "guide_reef_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to either side edge and lift to remove a jellyfish. Pull back before lifting to keep it. If you already let go, tap Undo to bring it back."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把水母拖到左、右边缘，松手移除。松手前往里拖就能留住它。已经移除时，点撤销把它带回来。"
+          }
+        }
+      }
+    },
+    "guide_house_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To cancel a trade, slide back to the original flower before lifting. After a trade, tap Undo to restore the pair."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交换前想改变主意，把手指拖回原来的花再松开。已经换好时，点撤销即可还原。"
+          }
+        }
+      }
+    },
+    "guide_lake_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull back to the first lamp before lifting to cancel a handoff. After writing, a normal vertical drag sets a fixed level. Tap Undo to recover the curve."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "交接时拖回原灯再松手可取消。收笔后普通上下拖动会把这盏灯改回固定音量，点撤销可找回原来的起伏。"
+          }
+        }
+      }
+    },
+    "guide_sound_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Undo to restore the previous position. To stop playback later, tap Timer at the top and pick a duration under Sleep timer. Tap Turn off timer to cancel."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点撤销找回上一次移动前的位置。想让声音按时停下，点顶部「定时」，在「定时停止」下选时长。点「关闭定时」可取消。"
+          }
+        }
+      }
+    },
+    "guide_score_recovery": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Save, then Keep in my journal. To continue later, open the postcard in Postcards, listening & settings from the menu. Tap Undo to step back one edit."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点「留存」，再点「收进本机手记」。想续写，从菜单的「留影、足迹与偏好」中打开这张留影。改错时点撤销即可退回上一步。"
+          }
+        }
+      }
+    },
+    "guide_meadow_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sweep right to see the notes rise"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从左向右划，看看音符如何升高"
+          }
+        }
+      }
+    },
+    "guide_atlas_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the gold ring, tap or trace each star in order."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从金环出发，沿线逐颗点亮星星"
+          }
+        }
+      }
+    },
+    "guide_rail_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the turntable to join the tracks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点中间的转盘接通两段轨道"
+          }
+        }
+      }
+    },
+    "guide_reef_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the left jellyfish onto the right"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把左边的水母拖到右边那只上"
+          }
+        }
+      }
+    },
+    "guide_house_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the left flower onto the right to trade"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把左边的花拖给右边，交换花色"
+          }
+        }
+      }
+    },
+    "guide_lake_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the left lamp onto the right to pass the lead"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把左边的灯拖到右边，交出领奏"
+          }
+        }
+      }
+    },
+    "guide_sound_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide the sound from side to side"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左右拖动声纹，试试不同方位"
+          }
+        }
+      }
+    },
+    "guide_score_exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the left voice onto the right to link them"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把左边的声部拖到右边，连起应答"
+          }
+        }
+      }
+    },
+    "guide_meadow_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glide back left to bring the notes down"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向左划回去，音符会跟着落下"
+          }
+        }
+      }
+    },
+    "guide_atlas_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The path is lit. Tap the gold ring to start again."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "星线已点亮，点金环再来一遍"
+          }
+        }
+      }
+    },
+    "guide_rail_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The track is open. Keep tapping to turn it back"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路通了，继续点可以转回原位"
+          }
+        }
+      }
+    },
+    "guide_reef_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A half-beat reply. Repeat to invert it"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔半拍回应，再拖一次反唱"
+          }
+        }
+      }
+    },
+    "guide_house_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chords exchanged. Repeat to restore them"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两朵花交换了和弦，再拖一次还原"
+          }
+        }
+      }
+    },
+    "guide_lake_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lamps trade the lead. Repeat to try again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两盏灯轮流领奏，再拖一次重练"
+          }
+        }
+      }
+    },
+    "guide_sound_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sound follows your finger. Try the other side"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "声音跟着手指移动，试着换一边"
+          }
+        }
+      }
+    },
+    "guide_score_result": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The voices are linked. Repeat to invert the tune"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已连起应答，再拖一次翻转旋律"
+          }
+        }
+      }
+    },
+    "guide_sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nature"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自然声"
+          }
+        }
+      }
+    },
+    "guide_score": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arranging"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编曲"
+          }
+        }
+      }
+    },
+    "guide_start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First steps"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从这里开始"
+          }
+        }
+      }
+    },
+    "guide_further": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go further"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一步"
+          }
+        }
+      }
+    },
+    "guide_back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjust and restore"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整与找回"
+          }
+        }
+      }
+    },
+    "guide_demo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silent practice. Your work stays intact."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无声练习，不改动作品"
+          }
+        }
+      }
+    },
+    "guide_invert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reply inverted. Repeat to unlink."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答已反向，再拖一次解开"
+          }
+        }
+      }
+    },
+    "guide_practice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try the next step"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试演下一步"
+          }
+        }
+      }
+    },
+    "guide_reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset practice"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重置练习"
+          }
+        }
+      }
+    },
+    "guide_phrases": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw or select a phrase"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手绘与选段"
+          }
+        }
+      }
+    },
+    "guide_editing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Freehand in the menu. Draw higher for higher notes. To trim a phrase, return to Stillwater, open the library and tap Take a phrase. Swipe across the notes to select a passage. Tap the curved arrow to restore the full phrase."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从菜单进入「自由手绘」，画得越高，音越高。要选段，先回远汀，打开曲库点「截取乐句」。在音符上横划选段，点回转箭头恢复整句。"
+          }
+        }
+      }
+    },
     "relay_invite": {
       "extractionState": "manual",
       "localizations": {

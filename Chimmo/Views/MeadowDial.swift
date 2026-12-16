@@ -20,44 +20,78 @@ struct MeadowDial: View {
         return String(format: String(localized: "wind_mins", defaultValue: "%d 分钟"), vm.tidestoneFocusMinutes)
     }
 
+    private var sleepTitle: String { String(localized: "wind_sleep", defaultValue: "定时停止") }
+    private var off: String { String(localized: "wind_timer_off", defaultValue: "关闭定时") }
+
+    /// Sleep belongs to the current mix. Arming it never changes focus mode.
     private var times: some View {
-        Menu {
-            ForEach([5, 10, 15, 20, 30, 45, 60, 90, 120, 180], id: \.self) { m in
-                Button(String(format: String(localized: "wind_mins", defaultValue: "%d 分钟"), m)) {
-                    vm.setSleepTimer(minutes: m)
-                }
-            }
+        HStack(spacing: 4) {
+            Image(systemName: "moon.zzz").foregroundStyle(accent).accessibilityHidden(true)
             if vm.sleepTimerMinutes != nil {
-                Button(String(localized: "wind_timer_off", defaultValue: "关闭定时")) {
-                    vm.setSleepTimer(minutes: nil)
+                if !vm.sleepTimerCountingDown {
+                    Image(systemName: "pause.fill").font(.caption)
+                        .accessibilityLabel(String(localized: "nav_paused", defaultValue: "已暂停"))
+                }
+                Text(concertTime(Double(vm.sleepRemainingSeconds)))
+                    .monospacedDigit().foregroundStyle(accent)
+                    .accessibilityLabel(sleepTitle + " " + concertTime(Double(vm.sleepRemainingSeconds)))
+                Spacer(minLength: 0)
+                Button { vm.setSleepTimer(minutes: nil) } label: {
+                    Text(off).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                }.foregroundStyle(accent)
+            } else {
+                Text(sleepTitle)
+                Spacer(minLength: 0)
+                ForEach([15, 30, 60], id: \.self) { m in
+                    Button { vm.setSleepTimer(minutes: m) } label: {
+                        Text(String(format: String(localized: "nav_minutes", defaultValue: "%d 分"), m)).monospacedDigit()
+                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .foregroundStyle(accent)
+                    .accessibilityLabel(sleepTitle + " " + minutes(m))
                 }
             }
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "moon.zzz")
-                if vm.sleepTimerMinutes != nil {
-                    Text(concertTime(Double(vm.sleepRemainingSeconds))).monospacedDigit()
-                } else {
-                    Text(String(localized: "wind_sleep", defaultValue: "定时停止"))
+            Menu {
+                ForEach([5, 10, 15, 20, 30, 45, 60, 90, 120, 180], id: \.self) { m in
+                    Button {
+                        vm.setSleepTimer(minutes: m)
+                    } label: {
+                        if vm.sleepTimerMinutes == m { Label(minutes(m), systemImage: "checkmark") }
+                        else { Text(minutes(m)) }
+                    }
                 }
-            }.frame(minHeight: 44)
+            } label: {
+                Image(systemName: "ellipsis.circle").font(.system(size: 17))
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .accessibilityLabel(String(localized: "nav_durations", defaultValue: "更多定时时长"))
         }
+        .font(.system(size: 14, weight: .medium))
+    }
+
+    private func minutes(_ m: Int) -> String {
+        String(format: String(localized: "wind_mins", defaultValue: "%d 分钟"), m)
     }
 
     var body: some View {
         VStack(spacing: wide ? 0 : 6) {
+            times
             HStack(spacing: 6) {
                 ForEach(TidestoneMode.allCases) { mode in
                     Button {
                         if vm.tidestoneMode != mode { vm.selectTidestoneMode(mode) }
                     } label: {
-                        Text(mode.shortTitle).frame(minWidth: 42, minHeight: 44)
+                        Text(mode.shortTitle).frame(minWidth: 44, maxWidth: .infinity, minHeight: 44)
                             .foregroundStyle(vm.tidestoneMode == mode ? accent : .white.opacity(0.77))
+                            .overlay(alignment: .bottom) {
+                                if vm.tidestoneMode == mode {
+                                    Capsule().fill(accent).frame(width: 20, height: 2)
+                                }
+                            }
+                            .contentShape(Rectangle())
                     }
                     .accessibilityAddTraits(vm.tidestoneMode == mode ? .isSelected : [])
                 }
-                Spacer(minLength: 0)
-                times
             }
             .font(.system(size: 14, weight: .medium))
             if vm.tidestoneMode == .focus {
@@ -99,13 +133,16 @@ struct MeadowDial: View {
                     SkyButton("forward.end", String(localized: "sky_skip", defaultValue: "跳至下一段"),
                               action: vm.advanceTidestonePhase)
                 }
-                SkyButton(running ? "pause.fill" : "play.fill", running
-                          ? String(localized: "sky_pause", defaultValue: "暂停计时")
-                          : String(localized: "sky_start", defaultValue: "开始计时"), action: vm.toggleTidestoneSession)
-                    .background(accent.opacity(0.17), in: Circle())
+                let timing = running ? String(localized: "sky_pause", defaultValue: "暂停计时")
+                    : String(localized: "sky_start", defaultValue: "开始计时")
+                let listening = running ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
+                    : String(localized: "action_play_sound", defaultValue: "开始播放")
+                FieldPlayButton(playing: running, title: vm.tidestoneMode == .whiteNoise ? listening : timing,
+                                action: vm.toggleTidestoneSession)
             }
         }
         .frame(maxWidth: 444)
+        .buttonStyle(FieldPressStyle())
         .lineLimit(1).minimumScaleFactor(0.64)
         .onChange(of: dragging) { _, active in if !active { draft = nil } }
     }

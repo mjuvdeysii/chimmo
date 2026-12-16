@@ -2,6 +2,35 @@
 
 ## 3.1.0 - 2026-12-16
 
+### At your fingertips · 随手可奏 (Build 367)
+
+- Keep Guide, Library, Timer and Sounds in the same place across all six scenes. Tap the active tool to close it or switch directly. A short hint appears on the first visit to each instrument and can be replayed from the guide.
+- Centre the main transport in Stillwater. Put repeat, skip and favourite within reach. Preview a seek, lift to commit or move away vertically to cancel. A soundscape on its own shows its own controls.
+- Pair each part of the ensemble with its name and show the direction of a musical reply. Keep undo, performance and saving close to the score. Move export and reset into the menu. Cancel unfinished strokes on rotation or interruption.
+- Practise eight gestures silently without writing a note to the score. The illustrated guide opens at the current instrument and explains what to listen for, what to try next and how to recover.
+- Adjust a paused field mix quietly and restore a cleared mix after changing tools. Set a 15, 30 or 60 minute stop without starting a second piece. Only pause the countdown when both the performance and its backing are silent.
+
+<details>
+<summary>Build 367 interaction checks</summary>
+
+- **Layout.** The top shade reaches the edge of the canvas. The landscape cue clears the three destinations. A macOS SwiftUI harness produced 65 stills from synthetic data and Metal backgrounds at 320 × 568, 375 × 667, 390 × 844, 667 × 375 and 844 × 390 points. Toolbar geometry was checked at every whole width from 320 through 1024.
+- **Exploration.** The practice touch zones follow the star path, turntable and drag destinations. Vertical gestures can scroll the guide. Completion stays local to each topic. Selecting a track ends a solo loop as well as an ensemble.
+- **Listening.** An isolated test of the production timer functions with a synthetic clock covered switching the backing off, pausing both layers, resuming, fading, pausing on the last tick, expiring once and cancelling 60 times. Manual cancellation leaves the performance alone.
+- **Continuity.** A synthetic controller run switched panels 160 times with 40 interruptions. The score and its transport survived. A search retains its identity when the keyboard resizes the content. The motion, thermal and power budget tests passed.
+- **Regression.** The 172 portable tests passed. Existing translations are unchanged. All 105 new entries were checked in both compiled languages. The iOS test bundle was compiled for a generic device. Physical touch, audio routing and sustained thermal behaviour still need device observation.
+
+The shaders and render scale are unchanged. The same M1 Metal detail probe at 585 × 1266 paint and 878 × 1899 presentation measured the following water-pass medians in milliseconds.
+
+| Condition | Build 366 | Build 367 |
+| --- | ---: | ---: |
+| Day | 4.135 | 4.226 |
+| Rain | 4.482 | 4.479 |
+| Touch | 4.258 | 4.268 |
+
+Both phases passed for all six scenes. The maximum Tide channel difference from full redraw remained 1/255. The probe excludes SwiftUI and these medians exceed the 4 ms target.
+
+</details>
+
 ### Across the water · 回声织谱 (Build 366)
 
 - Let one voice answer another by dragging between the five engraved symbols. Repeat to reverse the melodic contour, then release the thread. The answer follows the harmony and the sounding level of the caller. Loops cannot feed themselves. Each section remembers its own arrangement, including in saved editions, recitals and audio exports.
