@@ -33,6 +33,9 @@ final class StarPerformance: ObservableObject {
     private var thread: SIMD2<Float>?
     private var carried: StarCut?
     private var projected: StarScore?
+    private var keyboard: StarScore?
+    private(set) var callChoir = 0
+    private var greeting = false
     private(set) var original: StarCut?
     private(set) var pinned: StarCut?
     private(set) var reflected = false
@@ -44,7 +47,7 @@ final class StarPerformance: ObservableObject {
 
     private var visibleNotes: StarScore {
         if touchMode == .draw { return pen.score }
-        return projected ?? wind.score
+        return keyboard ?? projected ?? wind.score
     }
     var night = false
     private(set) var preview = false
@@ -60,6 +63,13 @@ final class StarPerformance: ObservableObject {
     private var drawing = false
     private var previousHaptic = -10.0
     private var touchedNode: Int?
+    private var tuningStar: Int?
+    private(set) var ornament: Int?
+    private(set) var bell: Int?
+    var amber = false
+    var hideMiniatures = false
+    private var curtain: Float = 0
+    private var lastFrame = 0.0
     private var completed = false
     @Published private(set) var playing = false
     @Published var repeating = false
@@ -300,8 +310,21 @@ final class StarPerformance: ObservableObject {
                 changed()
             }
             return
-        case .mie, .mou, .blank:
-            if moved > 0.118 { touchMode = .blank }
+        case .mie, .mou:
+            // A stroke between the two figures invites all seven friends.
+            // Keep the original tap actions and cancel an incomplete crossing.
+            if moved > 0.118 || greeting {
+                let hit = MeadowTouch.start(p, aspect: aspect, score: visibleNotes)
+                let other = touchMode == .mie ? MeadowTouch.mou : .mie
+                if hit == other && !greeting && vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
+                greeting = hit == other
+                if !greeting && (p.y < 0.47 || p.y > 0.705) { touchMode = .blank }
+                tip = SIMD2<Float>(p)
+                thread = SIMD2<Float>(touchOrigin)
+                if surface?.isPaused == true { surface?.setNeedsDisplay() }
+            }
+            return
+        case .blank:
             return
         }
         let target = StarLanding.hit(p, aspect: aspect)
@@ -315,6 +338,9 @@ final class StarPerformance: ObservableObject {
 
     private func finishMeadow(accept: Bool) {
         let mode = touchMode
+        let joined = greeting
+        let travelled = thread != nil
+        greeting = false
         let landing = hovered
         let take = mode == .draw ? pen.finish() : strand.release()
         let gift = carried
@@ -337,10 +363,13 @@ final class StarPerformance: ObservableObject {
             if let light { vm.scrubTidestoneRuler(to: light) }
             else if weatherVisible { toggleWeather() }
             else { toggleFrame() }
-        case .mie:
-            recall()
-        case .mou:
-            turnAround()
+        case .mie, .mou:
+            if joined {
+                if unframed { toggleFrame() }
+                callChoir &+= 1
+            } else if !travelled {
+                if mode == .mie { recall() } else { turnAround() }
+            }
         case .visit(let scene):
             if landing == scene { visit(scene) }
         case .play, .draw:
@@ -388,6 +417,25 @@ final class StarPerformance: ObservableObject {
         save()
     }
 
+    var imprint: StarImprint {
+        let sky = atmosphere
+        return StarImprint(piece: current, cut: cut, sun: sky.sun, intensity: sky.intensity, pitch: sky.pitch)
+    }
+
+    func carryHome() {
+        if let melody = imprint.melody { hold(melody, play: true) }
+    }
+
+    func projectKeys(_ score: StarScore?) {
+        keyboard = score.flatMap { StarPhrase(notes: $0.notes)?.score }
+        if surface?.isPaused == true { surface?.setNeedsDisplay() }
+    }
+
+    func playKey(_ note: StarNote) {
+        if playing { stop() }
+        audition(note)
+    }
+
     func currentClipping() -> StarCut? {
         updateWind(at: CACurrentMediaTime())
         return wind.clipping
@@ -418,7 +466,7 @@ final class StarPerformance: ObservableObject {
             ? vm.tidestoneEbbProgress : 0.34
         let previewWeather = turningWind.flatMap { TidestoneWashDescriptor(rawValue: $0.rawValue) }
         let gain = audible ? min(1, 0.42 + 0.58 * vm.noiseLevel) : 0
-        return StarAtmosphere(style: night ? .nightBasalt : .dayPaper, sun: sunlight ?? day,
+        return StarAtmosphere(style: amber ? .oledAmber : night ? .nightBasalt : .dayPaper, sun: sunlight ?? day,
                               weather: previewWeather ?? vm.currentTidestoneWashDescriptor,
                               intensity: previewWeather == nil ? gain : 0.89)
     }
@@ -436,15 +484,19 @@ final class StarPerformance: ObservableObject {
         if meadow || accompanying {
             updateWind(at: now)
             let clock = vm.playbackClock.position(at: now, advancing: accompanying) - wind.start
-            if meadow, !listeningToCut { head = accompanying && pinned == nil && !drawing ? clock : nil }
+            if meadow, !listeningToCut { head = accompanying && pinned == nil && keyboard == nil && !drawing ? clock : nil }
             if accompanying, let n = wind.score.notes.last(where: { $0.time <= clock }) {
                 sky.pitch = max(0, min(1, Double(n.midi - 36) / 60))
             }
         }
+        let step = Float(min(1, max(0, now - lastFrame) * 4.6))
+        lastFrame = now
+        if still { curtain = hideMiniatures ? 1 : 0 }
+        else { curtain = min(1, max(0, curtain + (hideMiniatures ? step : -step))) }
         return StarPlate(piece: preview ? composition : current, time: time, playhead: head,
                          touch: lastHit, age: now - lastStrike, tip: tip,
                          energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky,
-                         destination: hovered, thread: thread)
+                         destination: hovered, thread: thread, curtain: curtain)
     }
 
     var interactive: Bool { drawing || (!playing && CACurrentMediaTime() - lastStrike < 0.55) }
@@ -488,7 +540,7 @@ final class StarPerformance: ObservableObject {
     }
 
     func trace(_ location: CGPoint, in size: CGSize) {
-        guard size.width > 0, size.height > 0, !solved, !(sketching && score.isFull) else { return }
+        guard size.width > 0, size.height > 0, !(sketching && score.isFull) else { return }
         let now = CACurrentMediaTime()
         let x = min(1, max(0, location.x / size.width))
         let y = min(1, max(0, location.y / size.height))
@@ -498,6 +550,8 @@ final class StarPerformance: ObservableObject {
             if playing && (!inGarden || preview) { stop() }
             if !playing { timeline?.cancel() }
             drawing = true
+            ornament = nil
+            bell = nil
             rejected = false
         }
         if meadow {
@@ -519,6 +573,13 @@ final class StarPerformance: ObservableObject {
         switch sky {
         case .jade:
             let node = atlas.hit(SIMD2(x, y), aspect: ratio)
+            if first, let node, node == atlas.path.last || atlas.isSolved {
+                tuningStar = node
+                touchedNode = node
+                return
+            }
+            if node != tuningStar { tuningStar = nil }
+            guard !atlas.isSolved else { return }
             tip = node == nil && !atlas.isEmpty ? SIMD2(Float(x), Float(y)) : nil
             defer { touchedNode = node }
             guard let node, node != touchedNode, node != atlas.path.last else {
@@ -528,23 +589,26 @@ final class StarPerformance: ObservableObject {
             rejected = !atlas.visit(node)
             if !rejected {
                 erased = nil
-                let n = atlas.note(node, at: 0, aspect: ratio)
-                audition(variation?.voice(n, index: atlas.path.count - 1) ?? n)
+                previewStar(node, aspect: ratio)
                 completed = atlas.isSolved
             }
             changed()
         case .apricot:
             guard first else { return }
+            let connected = rail.isSolved
             if let n = rail.tap(x: x, y: y, aspect: ratio) {
                 erased = nil
                 let index = rail.phraseIndex(x: x, y: y, aspect: ratio)
-                audition(variation?.voice(n, index: index) ?? n)
-                completed = rail.isSolved
+                bell = rail.bell(x: x, y: y, aspect: ratio)
+                let lead = bell == 2 ? n.midi + 12 : n.midi - 12
+                audition(variation?.voice(n, index: index, answering: lead) ?? n)
+                completed = !connected && rail.isSolved
             } else { rejected = true }
             changed()
         case .iris:
             let beats = reef.beats
             let removing = reef.removing
+            let duet = reef.duetPreview
             let note = first ? reef.begin(x: x, y: y, aspect: ratio) : reef.move(x: x, y: y, aspect: ratio)
             // Rebuild only when a voice crosses a musical division. Sub-pixel motion
             // still goes straight to Metal without waking the view hierarchy.
@@ -553,8 +617,23 @@ final class StarPerformance: ObservableObject {
                 lastWritten = now
                 audition(note)
             }
-            if first || beats != reef.beats || removing != reef.removing { changed() }
+            if first || beats != reef.beats || removing != reef.removing || duet != reef.duetPreview { changed() }
             else if surface?.isPaused == true { surface?.setNeedsDisplay() }
+        }
+    }
+
+    private func previewStar(_ node: Int, aspect: Double) {
+        timeline?.cancel()
+        let notes = atlas.preview(node, aspect: aspect, phrase: variation)
+        guard let lead = notes.first else { return }
+        audition(lead)
+        guard !blocked, notes.count > 1 else { return }
+        let origin = CACurrentMediaTime()
+        timeline = Task { [weak self] in
+            for reply in notes.dropFirst() {
+                do { try await Self.wait(until: origin + reply.time) } catch { return }
+                guard self?.ring(reply, direct: false) == true else { return }
+            }
         }
     }
 
@@ -567,6 +646,14 @@ final class StarPerformance: ObservableObject {
             finishMeadow(accept: answer)
             return
         }
+        // Only a stationary tap retunes a star. Dragging from the last
+        // vertex still resumes the path without changing the arrangement.
+        if let node = tuningStar, answer, atlas.turn(node) {
+            ornament = atlas.ornament(node)
+            erased = nil
+            previewStar(node, aspect: aspect)
+        }
+        tuningStar = nil
         if inGarden { reef.end() }
         save()
         let celebrate = completed
@@ -682,6 +769,8 @@ final class StarPerformance: ObservableObject {
         sketching = sketch
         journal.sketching = sketch
         sky = world
+        ornament = nil
+        bell = nil
         blocked = false
         rejected = false
         erased = nil
@@ -762,6 +851,8 @@ final class StarPerformance: ObservableObject {
 
     func undo() {
         stop()
+        ornament = nil
+        bell = nil
         rejected = false
         if let erased {
             switch erased {
@@ -784,6 +875,8 @@ final class StarPerformance: ObservableObject {
 
     func clear() {
         stop()
+        ornament = nil
+        bell = nil
         rejected = false
         if !isEmpty && !inGarden { erased = current }
         if sketching { score = StarScore() }
@@ -813,8 +906,10 @@ final class StarPerformance: ObservableObject {
         }
         let points: [SIMD2<Double>]
         switch sky {
-        case .jade: points = atlas.choices.map { atlas.center($0, aspect: aspect) }
-        case .apricot: points = rail.controls(aspect: aspect)
+        case .jade:
+            let choices = solved ? Array(atlas.chart.stars.indices) : atlas.choices + Array(atlas.path.suffix(1))
+            points = choices.map { atlas.center($0, aspect: aspect) }
+        case .apricot: points = rail.playableControls(aspect: aspect)
         case .iris:
             return reef.centers + (reef.isFull ? [] : StarReef.prelude.centers.filter { p in
                 reef.centers.allSatisfy { q in hypot(q.x - p.x, q.y - p.y) > 0.114 }
@@ -825,7 +920,6 @@ final class StarPerformance: ObservableObject {
     }
 
     func placeAccessibleStar() {
-        guard !solved else { nextStage(); return }
         let options = targets
         guard !options.isEmpty else { return }
         let point = options[min(register, options.count - 1)]

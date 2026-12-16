@@ -48,31 +48,6 @@ public enum ChimmoAppearanceMode: String, CaseIterable, Codable, Sendable, Ident
     }
 }
 
-/// Top-level 3-tab IA: Listen (聆听), Repertoire (曲库), and Atelier (我的).
-public enum ResonanceTab: String, CaseIterable, Identifiable, Hashable, Sendable {
-    case field
-    case library
-    case atelier
-
-    public var id: String { rawValue }
-
-    public var title: String {
-        switch self {
-        case .field: return String(localized: "tab_tidestone", defaultValue: "聆听")
-        case .library: return String(localized: "tab_library", defaultValue: "曲库")
-        case .atelier: return String(localized: "tab_atelier", defaultValue: "我的")
-        }
-    }
-
-    public var iconName: String {
-        switch self {
-        case .field: return "water.waves"
-        case .library: return "music.note.list"
-        case .atelier: return "person.crop.circle"
-        }
-    }
-}
-
 public enum ChimmoPlayMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case repeatAll
     case repeatOne
@@ -137,7 +112,6 @@ public final class ResonanceViewModel: ObservableObject {
     public let stats: ResonanceStatsStore
     public let playbackClock = TrackPlaybackClock()
 
-    @Published public var selectedTab: ResonanceTab = .field
     @Published public var selectedBand: BrainwaveBand = .alpha
     @Published public var beatHz: Double = BrainwaveBand.alpha.defaultBeatHz
     @Published public var carrierHz: Double = BrainwaveBand.alpha.defaultCarrierHz
@@ -191,8 +165,6 @@ public final class ResonanceViewModel: ObservableObject {
 
     @Published public var isTidestoneFullScreenPresented: Bool = false
     @Published public var isTidestoneGuidePresented: Bool = false
-    @Published public var isCustomDurationSheetPresented: Bool = false
-    @Published public var isMusicPickerPresented: Bool = false
     @Published public var tidestonePostcardInscription: String = ""
 
     public private(set) var liveAcousticEnergy: Double = 0.0
@@ -893,25 +865,19 @@ public final class ResonanceViewModel: ObservableObject {
 
         switch host {
         case "fullscreen":
-            selectedTab = .field
             isTidestoneFullScreenPresented = true
         case "focus":
-            selectedTab = .field
             selectTidestoneMode(.focus, autoStart: !tidestonePhase.isRunning)
             isTidestoneFullScreenPresented = true
         case "pomodoro":
-            selectedTab = .field
             selectTidestoneMode(.pomodoro, autoStart: !tidestonePhase.isRunning)
             isTidestoneFullScreenPresented = true
         case "whitenoise":
-            selectedTab = .field
             selectTidestoneMode(.whiteNoise, autoStart: !isResonancePlaying)
             isTidestoneFullScreenPresented = true
         case "postcard":
-            selectedTab = .field
             isCardSharePresented = true
-        default:
-            selectedTab = .field
+        default: break
         }
     }
 
@@ -1216,8 +1182,23 @@ public final class ResonanceViewModel: ObservableObject {
         SpecimenLibrary.all.filter { stats.isFavoriteSpecimen($0.specimenKey) }
     }
 
+    // Freeze a filtered queue when the listener chooses a work. Reordering
+    // Recent on each play must not change the route under the listener.
+    private var route = [MelodyDocument]()
+    var musicRoute: [MelodyDocument] {
+        guard !route.isEmpty, route.contains(where: { $0.id == activeTrackDocument.id }) else {
+            return SpecimenLibrary.all
+        }
+        return route
+    }
+
+    func follow(_ work: MelodyDocument, through collection: [MelodyDocument]) {
+        route = collection
+        playTrack(work)
+    }
+
     public var nextUpTrackDocument: MelodyDocument? {
-        let all = SpecimenLibrary.all
+        let all = musicRoute
         guard !all.isEmpty else { return nil }
         if playMode == .repeatOne {
             return activeTrackDocument
@@ -1354,7 +1335,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func playNextTrack(autoPlay: Bool = true) {
-        let all = SpecimenLibrary.all
+        let all = musicRoute
         guard !all.isEmpty else { return }
         let currentIdx = all.firstIndex(where: { $0.specimenKey == activeTrackDocument.specimenKey }) ?? 0
         let nextIdx: Int
@@ -1389,7 +1370,7 @@ public final class ResonanceViewModel: ObservableObject {
             seekCurrentTrack(to: 0.0)
             return
         }
-        let all = SpecimenLibrary.all
+        let all = musicRoute
         guard !all.isEmpty else { return }
         let currentIdx = all.firstIndex(where: { $0.specimenKey == activeTrackDocument.specimenKey }) ?? 0
         let prevIdx = (currentIdx - 1 + all.count) % all.count
@@ -1415,6 +1396,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func shufflePlayAllMusic() {
+        route = []
         playMode = .shuffle
         let all = SpecimenLibrary.all
         guard !all.isEmpty else { return }
@@ -1425,6 +1407,7 @@ public final class ResonanceViewModel: ObservableObject {
     }
 
     public func playAllMusicInOrder() {
+        route = []
         playMode = .repeatAll
         let first = SpecimenLibrary.all.first ?? currentAmbientSpecimen
         playTrack(first, keepNatureLayer: true)
@@ -1441,6 +1424,7 @@ public final class ResonanceViewModel: ObservableObject {
             return
         }
         playMode = shuffled ? .shuffle : .repeatAll
+        route = favs
         let target = shuffled ? (favs.randomElement() ?? favs[0]) : favs[0]
         playTrack(target, keepNatureLayer: true)
     }
@@ -1448,6 +1432,7 @@ public final class ResonanceViewModel: ObservableObject {
     public func playVoiceCollection(_ voice: MelodyVoice) {
         let matches = SpecimenLibrary.all.filter { $0.preferredVoice == voice }
         guard !matches.isEmpty else { return }
+        route = matches
         let currentKey = activeTrackDocument.specimenKey
         let target: MelodyDocument
         if let currentIdx = matches.firstIndex(where: { $0.specimenKey == currentKey }), matches.count > 1 {

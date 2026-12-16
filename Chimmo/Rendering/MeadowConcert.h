@@ -738,7 +738,10 @@ fragment float4 meadowConcertFragment(MeadowVertexOut in [[stage_in]], constant 
     rgb = concertAnemones(rgb,c,u);
     rgb = concertLeaves(rgb,c);
     rgb = concertPollen(rgb,c,u);
-    rgb = meadowPassage::passage(rgb,c,u);
+    if (u._pad0 > -.999) {
+        float3 miniatures = meadowPassage::passage(rgb,c,u);
+        rgb = mix(miniatures,rgb,smoothstep(0.,1.,-u._pad0));
+    }
     float2 edge = (c.uv-.5)*float2(1.13,1.);
     rgb *= 1.-.387*dot(edge,edge);
     if (c.amber>.001) {

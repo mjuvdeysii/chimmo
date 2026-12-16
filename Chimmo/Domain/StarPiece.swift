@@ -1,7 +1,7 @@
 import Foundation
 
 /// Capture one immutable performance for playback and offscreen rendering.
-enum StarPiece: Sendable {
+enum StarPiece: Codable, Sendable {
     case meadow(StarScore)
     case atlas(StarAtlas)
     case rail(StarRail)
@@ -31,28 +31,15 @@ enum StarPiece: Sendable {
         switch self {
         case let .meadow(score): return score.notes
         case let .atlas(map):
-            let events = map.events(aspect: aspect)
-            guard let phrase else { return events }
-            // A bass shares the index of its pole. The closing echoes visit the
-            // same three poles in reverse, even on a noncanonical path.
-            var cursor = 0
-            var echo = 0
-            return events.map { event in
-                if cursor >= map.path.count {
-                    defer { echo += 1 }
-                    return phrase.voice(event, index: max(0, cursor - 1 - echo))
-                }
-                let result = phrase.voice(event, index: cursor)
-                if event.strength > 0.4 { cursor += 1 }
-                return result
-            }
+            return map.events(aspect: aspect, phrase: phrase)
         case let .rail(train):
             let events = train.notes(aspect: aspect)
             guard let phrase else { return events }
             var cursor = -1
+            var lead = 0
             return events.map { note in
-                if note.strength > 0.4 { cursor += 1 }
-                return phrase.voice(note, index: max(0, cursor))
+                if note.strength > 0.4 { cursor += 1; lead = note.midi }
+                return phrase.voice(note, index: max(0, cursor), answering: lead)
             }
         case let .reef(garden): return garden.notes
         case let .sketch(score, _): return score.events
@@ -232,5 +219,120 @@ struct StarJournal {
             write("reef.\(page(.iris))", garden)
         default: break
         }
+    }
+}
+
+/// A postcard keeps the actual score and the light, never pixels, samples or
+/// playback permissions. A later edit of the live page cannot change the print.
+struct StarImprint: Codable, Sendable {
+    let piece: StarPiece
+    let cut: StarCut?
+    let sun: Double
+    let intensity: Double
+    let pitch: Double
+
+    private var valid: Bool {
+        guard (0...1).contains(sun), (0...1).contains(intensity), (0...1).contains(pitch),
+              cut?.isValid != false else { return false }
+        switch piece {
+        case let .atlas(map): return map.isValid
+        case let .rail(train): return train.isValid
+        case let .reef(garden): return garden.isValid
+        case let .sketch(score, _), let .meadow(score): return score.isValid
+        }
+    }
+
+    var data: Data? {
+        let encoder = PropertyListEncoder()
+        encoder.outputFormat = .binary
+        var print = self
+        // Keep undo snapshots in the journal only. In particular a reef can
+        // contain 24 earlier arrangements which do not belong in a keepsake.
+        if case let .reef(garden) = piece {
+            print = Self(piece: .reef(garden.printCopy), cut: cut, sun: sun, intensity: intensity, pitch: pitch)
+        }
+        guard print.valid, let bytes = try? encoder.encode(print), bytes.count <= 65_536 else { return nil }
+        return bytes
+    }
+
+    static func read(_ data: Data?) -> Self? {
+        guard let data, data.count <= 65_536,
+              let print = try? PropertyListDecoder().decode(Self.self, from: data), print.valid else { return nil }
+        return print
+    }
+
+    /// The sky is a single string. Keep the lead of each chord and its rests,
+    /// proportionally fitting a long journey to the 16-second drawing limit.
+    var melody: StarCut? {
+        let notes: [StarNote]
+        switch piece {
+        case let .meadow(score), let .sketch(score, _): notes = score.notes
+        default: notes = piece.events(aspect: 976.0 / 678, phrase: cut?.phrase)
+        }
+        guard let first = notes.first, let last = notes.last else { return nil }
+        let tempo = min(1, 15.95 / max(0.1, last.time - first.time))
+        var line = [StarNote]()
+        for note in notes {
+            let onset = max(0, (note.time - first.time) * tempo)
+            if let previous = line.last, onset < previous.time + 0.10 {
+                guard note.strength > previous.strength else { continue }
+                line.removeLast()
+                line.append(StarNote(x: note.x, y: note.y, time: previous.time, midi: note.midi,
+                                     strength: note.strength, beginsStroke: previous.beginsStroke))
+            } else {
+                line.append(StarNote(x: note.x, y: note.y, time: onset, midi: note.midi,
+                                     strength: note.strength, beginsStroke: line.isEmpty || note.beginsStroke))
+            }
+        }
+        // A fully ornamented chart can have 85 events. Keep both ends and
+        // favour accents, turns and isolated notes over dense subdivisions.
+        while line.count > StarScore.limit {
+            var weakest = 1
+            var priority = Double.infinity
+            for i in 1..<(line.count - 1) {
+                let a = line[i - 1], n = line[i], b = line[i + 1]
+                let turn = (n.midi - a.midi) * (b.midi - n.midi) < 0
+                let room = min(n.time - a.time, b.time - n.time)
+                let weight = n.strength + min(0.24, room * 0.35) + (turn ? 0.06 : 0)
+                if weight < priority { priority = weight; weakest = i }
+            }
+            line.remove(at: weakest)
+        }
+        guard let phrase = StarPhrase(notes: line), !phrase.score.notes.isEmpty else { return nil }
+        return StarCut(score: phrase.score, track: nil, sketch: nil, offset: 0)
+    }
+}
+
+/// The seven glazed figures play the scale of the present work. Their old
+/// welcome tune remains playable until the first key starts a new phrase.
+struct MeadowChoir {
+    private(set) var notes = [StarNote]()
+    private var lastAttack: Double?
+    var score: StarScore { StarScore(notes: notes) }
+
+    @discardableResult
+    mutating func press(_ degree: Int, in work: MelodyDocument, at now: Double) -> StarNote? {
+        guard now.isFinite, (1...7).contains(degree), !score.isFull else { return nil }
+        let gap = lastAttack.map { min(1.25, max(0.12, now - $0)) } ?? 0
+        let time = (notes.last?.time ?? 0) + gap
+        let onset = min(time, StarScore.end)
+        let midi = work.scaleMode.midiNote(rootMIDI: max(48, min(72, work.rootMIDI)), degree: degree, octaveOffset: 0)
+        let note = StarNote(x: Double(degree) / 8, y: 0.44 - 0.035 * Double(degree), time: onset,
+                            midi: midi, strength: gap > 0.6 || notes.isEmpty ? 0.71 : 0.54, beginsStroke: true)
+        lastAttack = now
+        notes.append(note)
+        return note
+    }
+
+    mutating func undo() {
+        if !notes.isEmpty { notes.removeLast() }
+    }
+
+    static func welcome(_ work: MelodyDocument) -> Self {
+        var chorus = Self()
+        for (degree, onset) in zip([1, 3, 5, 6, 5, 3, 2, 1], [0.0, 0.32, 0.64, 1.16, 1.50, 1.84, 2.18, 2.54]) {
+            chorus.press(degree, in: work, at: onset)
+        }
+        return chorus
     }
 }

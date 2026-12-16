@@ -53,6 +53,7 @@ public enum ResonanceCardExporter {
         public let inscription: String
         public let isNight: Bool
         public let generatedDate: Date
+        public let scoreData: Data?
 
         public init(
             mode: TidestoneMode,
@@ -63,7 +64,8 @@ public enum ResonanceCardExporter {
             activeSoundTitle: String,
             inscription: String = "",
             isNight: Bool = false,
-            generatedDate: Date = Date()
+            generatedDate: Date = Date(),
+            scoreData: Data? = nil
         ) {
             self.mode = mode
             self.ebbProgress = ebbProgress.isFinite ? max(0.0, min(1.0, ebbProgress)) : 0.0
@@ -74,6 +76,7 @@ public enum ResonanceCardExporter {
             self.inscription = String(inscription.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
             self.isNight = isNight
             self.generatedDate = generatedDate
+            self.scoreData = scoreData
         }
     }
 
@@ -199,7 +202,9 @@ public enum ResonanceCardExporter {
 
             drawMosshiCeladonEmblem(in: cg, center: CGPoint(x: 132, y: 125), side: 38, isNight: night)
 
-            let headerLeft = String(localized: "ts_postcard_header", defaultValue: "咩哞 · 草甸留影")
+            let headerLeft = spec.scoreData == nil
+                ? String(localized: "ts_postcard_header", defaultValue: "咩哞 · 草甸留影")
+                : String(localized: "sky_print", defaultValue: "咩哞 · 星弦留影")
             drawText(
                 headerLeft,
                 font: serifFont(size: 27, weight: .semibold),
@@ -225,7 +230,9 @@ public enum ResonanceCardExporter {
             let plateRect = CGRect(x: 112, y: 174, width: 976, height: 678)
             let washDesc = TidestoneWashDescriptor(rawValue: spec.washKind.rawValue) ?? .kilnOvertone
             let plateOutline = UIBezierPath(roundedRect: plateRect, cornerRadius: 24)
-            if let metalPlate = MeadowMetalOffscreenRenderer.renderPlateUIImage(
+            let imprint = StarImprint.read(spec.scoreData)
+            let stagePrint = imprint?.image(width: 976, height: 678, night: night, wash: washDesc)
+            if let metalPlate = stagePrint.map({ UIImage(cgImage: $0) }) ?? MeadowMetalOffscreenRenderer.renderPlateUIImage(
                 pixelWidth: Int(plateRect.width.rounded()),
                 pixelHeight: Int(plateRect.height.rounded()),
                 ebbProgress: spec.ebbProgress,
@@ -258,7 +265,7 @@ public enum ResonanceCardExporter {
             plateOutline.stroke()
 
             drawText(
-                String(localized: "ts_plate_title", defaultValue: "山坡与天光"),
+                imprint?.title ?? String(localized: "ts_plate_title", defaultValue: "山坡与天光"),
                 font: serifFont(size: 22, weight: .medium),
                 color: inkSecondary,
                 in: CGRect(x: 116, y: 868, width: 380, height: 32),
@@ -266,7 +273,7 @@ public enum ResonanceCardExporter {
                 kern: 0.8
             )
             drawText(
-                "Mie & Mou · Meadow & Skylight",
+                imprint == nil ? "Mie & Mou · Meadow & Skylight" : "Mie & Mou · Star Loom",
                 font: UIFont.italicSystemFont(ofSize: 19.5),
                 color: celadonJade.withAlphaComponent(0.90),
                 in: CGRect(x: 620, y: 868, width: 422, height: 32),

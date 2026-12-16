@@ -82,7 +82,11 @@ struct StarRail: Codable, Equatable, Sendable {
     private(set) var stage = 1
     private(set) var moves = 0
     private var turns = lines[0].initial
+    // Retain legacy 0..<20 turntable edits. A chime edit is one board higher.
+    // Leaving the optional bank absent preserves the original save format.
     private var history = [UInt8]()
+    private var bells: [UInt8]?
+    var bellCount: Int { bells?.reduce(0) { $0 + ($1 == 0 ? 0 : 1) } ?? 0 }
     private var line: Line { Self.lines[stage - 1] }
     var isEmpty: Bool { moves == 0 }
     var canUndo: Bool { !history.isEmpty }
@@ -97,13 +101,26 @@ struct StarRail: Codable, Equatable, Sendable {
         for (i, value) in turns.enumerated() {
             guard value <= 3, value == 0 || (line.tiles[i].exists && line.tiles[i].station == 0) else { return false }
         }
-        var restored = turns
-        for id in history.reversed() {
-            let i = Int(id)
-            guard i < Self.size, line.tiles[i].exists, line.tiles[i].station == 0 else { return false }
-            restored[i] = (restored[i] + 3) % 4
+        if let bells {
+            guard bells.count == Self.size, bells.contains(where: { $0 != 0 }),
+                  bells.allSatisfy({ $0 < 4 }) else { return false }
+            let path = isSolved ? itinerary.map(\.id) : []
+            for i in bells.indices where bells[i] != 0 {
+                guard line.tiles[i].station > 0 || path.contains(i) else { return false }
+            }
         }
-        return moves != history.count || restored == line.initial
+        var restored = self
+        while let edit = restored.history.last {
+            let i = Int(edit) % Self.size
+            guard Int(edit) < 2 * Self.size, line.tiles[i].exists else { return false }
+            if Int(edit) < Self.size {
+                guard line.tiles[i].station == 0 else { return false }
+            } else if line.tiles[i].station == 0 {
+                guard restored.isSolved, restored.itinerary.contains(where: { $0.id == i }) else { return false }
+            }
+            restored.undo()
+        }
+        return restored.moves != 0 || (restored.turns == line.initial && restored.bells == nil)
     }
 
     private static func center(_ cell: Int) -> SIMD2<Double> {
@@ -157,6 +174,8 @@ struct StarRail: Codable, Equatable, Sendable {
         var exit: Int
         var arrival: Double
         var departure: Double
+        var incoming: Double
+        var outgoing: Double
     }
 
     private var itinerary: [Visit] {
@@ -167,18 +186,36 @@ struct StarRail: Codable, Equatable, Sendable {
         route.reserveCapacity(Self.size)
         var seen: UInt32 = 0
         var clock = 0.0
+        var pace = Self.beat
+        var station = 0
+        var leg = 0
         while (seen & (1 << cell)) == 0 {
             let tile = tiles[cell]
             guard tile.exists, let exit = tile.mate(entry, turns: Int(turns[cell])) else { break }
             let pause = tile.station == 2 ? Self.stop : tile.station == 1 ? 0.24 : 0
-            route.append(Visit(id: cell, entry: entry, exit: exit, arrival: clock, departure: clock + pause))
+            // Each station conducts the following section. The rocking metre
+            // borrows time on alternate sleepers and gives it back on the next.
+            let incoming = pace
+            if tile.station != 0 {
+                station = cell
+                leg = 0
+            }
+            switch bells?[station] ?? 0 {
+            case 1: pace = 0.45
+            case 2: pace = leg.isMultiple(of: 2) ? 0.65 : 0.47
+            case 3: pace = 0.69
+            default: pace = Self.beat
+            }
+            leg += 1
+            route.append(Visit(id: cell, entry: entry, exit: exit, arrival: clock, departure: clock + pause,
+                               incoming: incoming, outgoing: pace))
             if tile.station == 3 { break }
             seen |= 1 << cell
             let next = Self.center(cell) + Self.compass[exit]
             guard next.x >= 0, next.x < 4, next.y >= 0, next.y < 5 else { break }
             cell = Int(next.x) + 4 * Int(next.y)
             entry = (exit + 2) % 4
-            clock += pause + Self.beat
+            clock += pause + pace
         }
         return route
     }
@@ -217,6 +254,27 @@ struct StarRail: Codable, Equatable, Sendable {
         }
     }
 
+    /// Before departure only the stations can be tuned. Once the whole line
+    /// connects, play it as a sequencer without disturbing the solved track.
+    func playableControls(aspect: Double) -> [SIMD2<Double>] {
+        let camera = Camera(aspect)
+        if isSolved { return itinerary.map { camera.project(Self.center($0.id)) } }
+        return line.tiles.indices.compactMap { line.tiles[$0].exists ? camera.project(Self.center($0)) : nil }
+    }
+
+    func bell(x: Double, y: Double, aspect: Double) -> Int? {
+        guard let id = Camera(aspect).hit(x,y), line.tiles[id].station != 0
+                || (isSolved && itinerary.contains(where: { $0.id == id })) else { return nil }
+        return Int(bells?[id] ?? 0)
+    }
+
+    private func chime(_ voice: StarNote, interval: Int, delay: Double, strength: Double) -> StarNote {
+        // Keep echoes below the phrase cursor threshold so an imported melody
+        // advances exactly once per tile, even in the three-note figure.
+        StarNote(x: voice.x, y: voice.y, time: voice.time + delay, midi: voice.midi + interval,
+                 strength: strength, beginsStroke: true)
+    }
+
     var notes: [StarNote] { notes(aspect: 9.0 / 19.5) }
 
     func notes(aspect: Double) -> [StarNote] {
@@ -228,10 +286,20 @@ struct StarRail: Codable, Equatable, Sendable {
             // A softer answer during the dwell. The last station resolves to
             // the tonic across two registers, while a short test run stays open.
             let station = line.tiles[visit.id].station
-            if station > 0 {
-                events.append(StarNote(x: voice.x, y: voice.y, time: voice.time + 0.18,
-                                       midi: voice.midi + (station == 3 ? -12 : 7),
-                                       strength: 0.32, beginsStroke: true))
+            let mode = bells?[visit.id] ?? 0
+            let beat = visit.outgoing
+            switch mode {
+            case 1:
+                events.append(chime(voice, interval: 12, delay: beat / 4, strength: 0.31))
+            case 2:
+                events.append(chime(voice, interval: -12, delay: beat * 0.6, strength: 0.38))
+            case 3:
+                events.append(chime(voice, interval: -12, delay: beat / 3, strength: 0.34))
+                events.append(chime(voice, interval: 12, delay: 2 * beat / 3, strength: 0.23))
+            default:
+                if station > 0 {
+                    events.append(chime(voice, interval: station == 3 ? -12 : 7, delay: 0.18, strength: 0.32))
+                }
             }
         }
         return events
@@ -242,22 +310,51 @@ struct StarRail: Codable, Equatable, Sendable {
     @discardableResult
     mutating func tap(x: Double, y: Double, aspect: Double) -> StarNote? {
         let camera = Camera(aspect)
-        guard let cell = camera.hit(x,y), line.tiles[cell].exists, line.tiles[cell].station == 0 else { return nil }
-        turns[cell] = (turns[cell] + 1) % 4
+        guard let cell = camera.hit(x,y), line.tiles[cell].exists else { return nil }
+        let voice = note(for: cell, at: 0, camera: camera)
+        let edit: Int
+        let preview: StarNote
+        if line.tiles[cell].station != 0 || isSolved {
+            guard line.tiles[cell].station != 0 || itinerary.contains(where: { $0.id == cell }) else { return nil }
+            edit = cell + Self.size
+            switch tune(cell, by: 1) {
+            case 1: preview = chime(voice, interval: 12, delay: 0, strength: 0.39)
+            case 2: preview = chime(voice, interval: -12, delay: 0, strength: 0.39)
+            case 3: preview = chime(voice, interval: 12, delay: 0, strength: 0.25)
+            default: preview = voice
+            }
+        } else {
+            edit = cell
+            turns[cell] = (turns[cell] + 1) % 4
+            preview = voice
+        }
         if history.count == Self.historyLimit { history.removeFirst() }
-        history.append(UInt8(cell))
+        history.append(UInt8(edit))
         moves = min(moves + 1, Int(Int32.max))
-        return note(for: cell, at: 0, camera: camera)
+        return preview
+    }
+
+    @discardableResult
+    private mutating func tune(_ cell: Int, by step: UInt8) -> UInt8 {
+        var bank = bells ?? Array(repeating: 0, count: Self.size)
+        bank[cell] = (bank[cell] + step) % 4
+        bells = bank.contains(where: { $0 != 0 }) ? bank : nil
+        return bank[cell]
     }
 
     mutating func undo() {
         guard let id = history.popLast() else { return }
-        turns[Int(id)] = (turns[Int(id)] + 3) % 4
+        if Int(id) < Self.size {
+            turns[Int(id)] = (turns[Int(id)] + 3) % 4
+        } else {
+            tune(Int(id) - Self.size, by: 3)
+        }
         moves -= 1
     }
 
     mutating func reset() {
         turns = line.initial
+        bells = nil
         moves = 0
         history = []
     }
@@ -270,10 +367,11 @@ struct StarRail: Codable, Equatable, Sendable {
     /// Analytic quarter-circles meet each tangent without a heading discontinuity.
     private func locomotive(_ path: [Visit], at seconds: Double?) -> (SIMD2<Double>, SIMD2<Double>) {
         let time = max(0, seconds ?? 0)
-        let index = path.lastIndex(where: { $0.arrival - Self.beat * 0.5 <= time }) ?? 0
+        let index = path.lastIndex(where: { $0.arrival - $0.incoming * 0.5 <= time }) ?? 0
         let visit = path[index]
         let from = Self.compass[visit.entry], to = Self.compass[visit.exit]
-        var t = (time < visit.arrival ? time - visit.arrival : max(0, time - visit.departure)) / Self.beat
+        var t = time < visit.arrival ? (time - visit.arrival) / visit.incoming
+                                     : max(0, time - visit.departure) / visit.outgoing
         let station = line.tiles[visit.id].station
         // Hermite tangents keep the carriage at cruising speed at the edge of
         // each turntable and bring it gently to rest in front of the platform.
@@ -318,7 +416,7 @@ struct StarRail: Codable, Equatable, Sendable {
         let solved = line.tiles[last.id].station == 3
             && path.filter { line.tiles[$0.id].station != 0 }.count == stationCount
         var board = [SIMD4<Float>]()
-        board.reserveCapacity(Self.size + 5 + stationCount)
+        board.reserveCapacity(Self.size + 11 + stationCount)
         board.append(SIMD4(Float(x.x),Float(x.y),Float(y.x),Float(y.y)))
         board.append(SIMD4(0.5,0.448,Float(camera.scale),Float(stage)))
         board.append(SIMD4(Float(train.0.x),Float(train.0.y),Float(train.1.x),Float(train.1.y)))
@@ -331,8 +429,21 @@ struct StarRail: Codable, Equatable, Sendable {
             let stamp = connected.map { Float($0.arrival + 1) } ?? 0
             board.append(SIMD4(Float(part), Float(orientation), Float(tile.station), stamp))
         }
-        board.append(SIMD4(Float(stationCount),Float(last.arrival),0,0))
+        // Give a struck bell a brief flare, but let the score as a whole set
+        // the pigments of the sky. Playback never jumps between colour grades.
+        var glaze = SIMD4<Float>.zero
+        if let bells {
+            for mode in bells where mode > 0 { glaze[Int(mode) - 1] += 1 }
+            glaze /= Float(max(2, bellCount))
+            if let playhead, let ring = path.last(where: { $0.arrival <= playhead && bells[$0.id] > 0 }) {
+                glaze.w = Float(max(0, 1 - (playhead - ring.arrival) * 1.9))
+            }
+        }
+        board.append(SIMD4(Float(stationCount),Float(last.arrival),0,Float(bellCount)))
+        // Six stations fit exactly into twelve bits of the spare header lane.
+        var stationBells = 0
         for id in line.path where line.tiles[id].station > 0 {
+            stationBells |= Int(bells?[id] ?? 0) << (2 * (board.count - 25))
             let tile = line.tiles[id]
             let normal = simd_normalize(camera.axes * Self.compass[tile.orientation])
             let here = camera.axes * (Self.center(id) - SIMD2(1.5,2.0))
@@ -350,6 +461,13 @@ struct StarRail: Codable, Equatable, Sendable {
             let arrived = path.first(where: { $0.id == id }).map { Float($0.arrival + 1) } ?? 0
             board.append(SIMD4(Float(location.x), Float(location.y), Float(tile.station), arrived))
         }
+        board[24].z = Float(stationBells)
+        for row in 0..<5 {
+            let offset = row * Self.columns
+            board.append(SIMD4(Float(bells?[offset] ?? 0), Float(bells?[offset+1] ?? 0),
+                               Float(bells?[offset+2] ?? 0), Float(bells?[offset+3] ?? 0)))
+        }
+        board.append(glaze)
         return board
     }
 }

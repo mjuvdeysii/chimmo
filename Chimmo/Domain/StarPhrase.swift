@@ -102,11 +102,11 @@ struct StarPhrase: Equatable, Sendable {
 
     /// The caller supplies a melodic step, shared by a lead and its quiet answer.
     /// A station or intersection can then sound an octave without consuming a step.
-    func voice(_ original: StarNote, index: Int) -> StarNote {
+    func voice(_ original: StarNote, index: Int, answering lead: Int? = nil) -> StarNote {
         let step = (index % notes.count + notes.count) % notes.count
         var midi = notes[step].midi
         if original.strength <= 0.40 {
-            let octave = original.midi <= 62 ? -12 : 12
+            let octave = original.midi <= (lead ?? 62) ? -12 : 12
             midi += (36...96).contains(midi + octave) ? octave : -octave
         }
         return StarNote(x: original.x, y: original.y, time: original.time, midi: midi,

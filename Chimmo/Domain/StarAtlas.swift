@@ -49,6 +49,18 @@ struct StarAtlas: Codable, Equatable, Sendable {
               [0,1,2,10,8,9,7,6,5,4,3,10,4,8,5,9,6,3,2,7,0,8,1], 57)
     ]
 
+    // A turn belongs to a star, so revisiting it later in the trail recalls the
+    // same instrument. Keeping the amendment optional preserves old route files.
+    private struct Arrangement: Codable, Equatable, Sendable {
+        struct Change: Codable, Equatable, Sendable {
+            let depth: Int
+            let node: Int
+        }
+        var modes: [UInt8]
+        var history = [Change]()
+    }
+
+    private var arrangement: Arrangement?
     private(set) var index = 0
     private(set) var path: [Int] = []
     var chart: Chart { Self.charts[index] }
@@ -62,6 +74,18 @@ struct StarAtlas: Codable, Equatable, Sendable {
     var isValid: Bool {
         guard Self.charts.indices.contains(index), path.count <= chart.route.count,
               path.allSatisfy(chart.stars.indices.contains) else { return false }
+        if let a = arrangement {
+            guard a.modes.count == chart.stars.count, a.history.count <= 96 else { return false }
+            for (node, mode) in a.modes.enumerated() where mode != 0 {
+                guard mode <= 2, path.contains(node) else { return false }
+            }
+            var prior = 1
+            for change in a.history {
+                guard change.depth >= prior, change.depth <= path.count,
+                      path.prefix(change.depth).contains(change.node) else { return false }
+                prior = change.depth
+            }
+        }
         return traversed.count == max(0, path.count - 1) && traversed.isSubset(of: chart.edges)
     }
 
@@ -129,8 +153,54 @@ struct StarAtlas: Codable, Equatable, Sendable {
         return true
     }
 
-    mutating func undo() { _ = path.popLast() }
-    mutating func reset() { path.removeAll() }
+    func ornament(_ node: Int) -> Int {
+        guard let a = arrangement, a.modes.indices.contains(node) else { return 0 }
+        return Int(a.modes[node])
+    }
+
+    /// Tapping the active pole turns its movement. A complete chart frees
+    /// every pole for arranging without disturbing its one-stroke solution.
+    @discardableResult
+    mutating func turn(_ node: Int) -> Bool {
+        guard chart.stars.indices.contains(node), path.last == node || (isSolved && path.contains(node)) else {
+            return false
+        }
+        var a = arrangement ?? Arrangement(modes: Array(repeating: 0, count: chart.stars.count))
+        if a.history.count == 96 { a.history.removeFirst() }
+        a.history.append(.init(depth: path.count, node: node))
+        a.modes[node] = (a.modes[node] + 1) % 3
+        arrangement = a
+        return true
+    }
+
+    /// The two registers colour the sky and wind independent hands on the dial.
+    var resonance: SIMD4<Float> {
+        guard let a = arrangement, !a.modes.isEmpty else { return .zero }
+        let n = Float(a.modes.count)
+        var upper: Float = 0, lower: Float = 0
+        for mode in a.modes {
+            if mode == 1 { upper += 1 }
+            if mode == 2 { lower += 1 }
+        }
+        return SIMD4(upper / n, lower / n, upper, lower)
+    }
+
+    mutating func undo() {
+        if var a = arrangement, let change = a.history.last, change.depth == path.count {
+            a.history.removeLast()
+            a.modes[change.node] = (a.modes[change.node] + 2) % 3
+            arrangement = a.history.isEmpty && a.modes.allSatisfy({ $0 == 0 }) ? nil : a
+        } else if let node = path.popLast() {
+            if path.isEmpty { arrangement = nil }
+            else if !path.contains(node) { arrangement?.modes[node] = 0 }
+        }
+    }
+
+    mutating func reset() {
+        path.removeAll()
+        arrangement = nil
+    }
+
     mutating func advance() {
         index = (index + 1) % Self.charts.count
         reset()
@@ -150,42 +220,83 @@ struct StarAtlas: Codable, Equatable, Sendable {
                         strength: 0.68, beginsStroke: false)
     }
 
-    /// Long spans hold for three eighth notes, short ones for one. Returning to a
-    /// previously sounded pole adds a low answering voice without moving the playhead.
+    /// One to three eighth notes per edge. An arpeggio adds an eighth and
+    /// a delayed answer adds a sixteenth. Count ticks to avoid clock drift.
     var times: [Double] {
-        var result = [Double]()
-        var beat = 0
-        for (i, vertex) in path.enumerated() {
+        var ticks = 0
+        return path.enumerated().map { i, vertex in
             if i > 0 {
-                let d = chart.stars[vertex] - chart.stars[path[i - 1]]
-                beat += min(3, max(1, Int((hypot(d.x, d.y) * 2.35).rounded())))
+                let from = path[i - 1]
+                let d = chart.stars[vertex] - chart.stars[from]
+                ticks += 2 * min(3, max(1, Int((hypot(d.x, d.y) * 2.35).rounded())))
+                switch ornament(from) {
+                case 1: ticks += 2
+                case 2: ticks += 1
+                default: break
+                }
             }
-            result.append(0.19 * Double(beat))
+            return 0.095 * Double(ticks)
         }
-        return result
     }
 
-    func events(aspect: Double) -> [StarNote] {
+    private func lead(_ index: Int, at time: Double, aspect: Double, phrase: StarPhrase?) -> StarNote {
+        let voice = note(path[index], at: time, aspect: aspect)
+        return phrase?.voice(voice, index: index) ?? voice
+    }
+
+    // A rising turn unfolds an open fifth or fourth, chosen by the direction
+    // of approach. A dark turn answers with the previous melody in a lower
+    // register. Both use the imported pitches when a player brings a kite.
+    private func figure(_ i: Int, at time: Double, span: Double, aspect: Double, phrase: StarPhrase?) -> [StarNote] {
+        let n = lead(i, at: time, aspect: aspect, phrase: phrase)
+        let mode = ornament(path[i])
+        guard mode != 0 else { return [n] }
+        let previous = i == 0 ? n : lead(i - 1, at: 0, aspect: aspect, phrase: phrase)
+        func voice(_ key: Int, _ position: Double, _ gain: Double) -> StarNote {
+            let midi = key < 36 ? key + 12 : key > 96 ? key - 12 : key
+            return StarNote(x: n.x, y: n.y, time: time + position * span, midi: midi,
+                            strength: gain, beginsStroke: false)
+        }
+        if mode == 1 {
+            let interval = previous.midi > n.midi ? 5 : 7
+            return [n, voice(n.midi + interval, 1.0 / 3, 0.38), voice(n.midi + 12, 2.0 / 3, 0.28)]
+        }
+        return [n, voice(n.midi - 12, 0.50, 0.38), voice(previous.midi - 12, 0.79, 0.23)]
+    }
+
+    func preview(_ node: Int, aspect: Double, phrase: StarPhrase? = nil) -> [StarNote] {
+        guard let i = path.lastIndex(of: node) else { return [] }
+        let clock = times
+        let span = i + 1 < clock.count ? clock[i + 1] - clock[i] : 0.48
+        return figure(i, at: 0, span: span, aspect: aspect, phrase: phrase)
+    }
+
+    private var tail: Double { path.last.map { ornament($0) == 0 ? 0 : 0.42 } ?? 0 }
+
+    func events(aspect: Double, phrase: StarPhrase? = nil) -> [StarNote] {
         var notes = [StarNote]()
         var heard = Set<Int>()
-        for (i, t) in times.enumerated() {
-            let n = note(path[i], at: t, aspect: aspect)
+        let clock = times
+        for (i, t) in clock.enumerated() {
+            let span = i + 1 < clock.count ? clock[i + 1] - t : 0.48
+            let line = figure(i, at: t, span: span, aspect: aspect, phrase: phrase)
             if !heard.insert(path[i]).inserted || i == 0 {
-                notes.append(StarNote(x: n.x, y: n.y, time: t, midi: chart.tonic - 12,
-                                      strength: 0.4, beginsStroke: false))
+                let bass = StarNote(x: line[0].x, y: line[0].y, time: t, midi: chart.tonic - 12,
+                                    strength: 0.4, beginsStroke: false)
+                notes.append(phrase?.voice(bass, index: i) ?? bass)
             }
-            notes.append(n)
+            notes.append(contentsOf: line)
         }
-        // The sky answers the last three vertices in reverse on a high, quiet register.
-        if isSolved, let end = times.last {
+        if isSolved, let end = clock.last {
             for (i, node) in path.suffix(3).reversed().enumerated() {
-                let tone = note(node, at: end + 0.22 * Double(i + 1), aspect: aspect)
-                notes.append(StarNote(x: tone.x, y: tone.y, time: tone.time, midi: min(91, tone.midi + 12),
-                                      strength: 0.36 - 0.085 * Double(i), beginsStroke: false))
+                let tone = note(node, at: end + tail + 0.22 * Double(i + 1), aspect: aspect)
+                let echo = StarNote(x: tone.x, y: tone.y, time: tone.time, midi: min(91, tone.midi + 12),
+                                    strength: 0.36 - 0.085 * Double(i), beginsStroke: false)
+                notes.append(phrase?.voice(echo, index: path.count - 1 - i) ?? echo)
             }
         }
         return notes
     }
 
-    var duration: Double { (times.last ?? 0) + (isSolved ? 2.76 : 2.1) }
+    var duration: Double { (times.last ?? 0) + tail + (isSolved ? 2.76 : 2.1) }
 }

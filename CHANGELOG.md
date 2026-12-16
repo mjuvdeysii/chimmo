@@ -2,6 +2,15 @@
 
 ## 3.1.0 - 2026-12-16
 
+### A Melody Comes Home · 旋律归来 (Build 357)
+
+- The meadow, three acts and widget launches now share one stage. Removed the separate three-tab player, mini-player and duplicate queues. Tap a title for the 40 opening scores, search, listening notes, favorites, history, instruments and filtered playback. Use the clock for focus, intervals and sleep. The windmill handles the six skies, twelve mixes and optional hum tuning.
+- Swipe from Mie to Mou. Seven porcelain figures play in the key of the current work. Their notes rise as kites and travel into any act.
+- The atlas gains a moving aurora, a sailing boat and individually tunable stars. Revisit a lit star to add an arpeggio or a low reply. Every star stays playable after completing the route.
+- Change tempo at green stations. Once the railway connects, hang bells anywhere along the line. Balloons and a distant viaduct follow the mountain light.
+- Link jellyfish to add a delayed answer, invert it or dissolve the thread. Chain voices or make pairs. Undo, saved pages, live playback and film export share the same musical events.
+- A local postcard now remembers the scene, the arrangement and the light. Bring its lead melody back into the meadow, edit it or send it to another world. Older cards still open and can restore their light and weather. Image exports remain standard 1200 × 1540 PNGs.
+
 ### In the Grass · 草里的三扇门 (Build 356)
 
 - The meadow has three destinations. A brass armillary sphere, a steam train and a translucent jellyfish live among the blades of grass. Tap to visit or drag a kite onto one to carry a phrase there. A gold thread follows the finger. The next scene opens in a ripple from the landing point.

@@ -114,7 +114,49 @@ static inline float3 breakers(float3 col,float x,float y,float px,float t) {
     return col;
 }
 
-static inline float3 landscape(float2 uv,float aspect,float px,float t,float stage, scorelight::Air air) {
+// A pleated paper aerostat. Its ribs taper into the throat, with a gold
+// garland sewn between them. The burner answers the carriage bells below.
+static inline float3 aerostat(float3 col,float2 p,float px,float radius,float3 dye,float pulse) {
+    p /= radius;
+    px /= radius;
+    if (abs(p.x)>1.32 || p.y < -1.24 || p.y > 2.57) return col;
+    float y = p.y;
+    float2 side = float2(abs(p.x),y);
+    float rope = stroke(side,float2(.846,.543),float2(.187,1.986));
+    rope = min(rope,stroke(side,float2(.386,1.073),float2(.084,1.981)));
+    col = mix(col,ink,cut(rope-.013,px)*.86);
+    float basket = box(p-float2(0.,2.068),float2(.228,.167),.051);
+    col = mix(col,ink,cut(basket-.026,px));
+    col = mix(col,y<1.993?brass:mix(umber,lacquer,step(-.079,p.x)),cut(basket,px));
+    col = mix(col,cream,cut(abs(p.x)+abs(y-2.063)-.067,px));
+    float h = max(0.,y-.586);
+    float radiusAtY = sqrt(max(0.,1.-pow(clamp(y,-1.,.586),2.)))-h*.738;
+    float width = max(.17,radiusAtY);
+    float sector = asin(clamp(p.x/width,-1.,1.))*2.8648+.458;
+    float gore = abs(fract(sector)-.5);
+    float d = y<0. ? length(p)-1. : max(side.x-radiusAtY,y-1.437);
+    d += .086*gore*gore;
+    float aa = clamp(px*2.8/width,.01,.8);
+    float stripe = smoothstep(-aa,aa,-sin(sector*3.14159)*.31831);
+    float3 textile = mix(dye,cream,stripe);
+    float band = y+.17*p.x*p.x;
+    float seam = band-.242+.49*gore*gore;
+    float3 braid = mix(brass,ink,filament(seam+.108,.065,px*1.5));
+    textile = mix(textile,braid,filament(seam+.085,.136,px*1.5));
+    textile = mix(textile,dye*.81,cut(.889-band,px));
+    textile = mix(textile,brass,filament(band-.94,.023,px));
+    textile *= .69+.35*smoothstep(-.89,.663,p.x)-.13*gore;
+    textile += cream*.118*silk(length((p-float2(.35,-.47))*float2(.87,1.14)),.44);
+    textile += brass*(.061+.81*pulse)*silk(length(p-float2(0.,1.155)),.55);
+    col = mix(col,ink,cut(d-.023,px)*.73);
+    col = mix(col,textile,cut(d,px));
+    col = mix(col,ink,cut(box(p-float2(0.,1.426),float2(.203,.058),.023),px));
+    col += brass*(.29+.71*pulse)*silk(length(p-float2(0.,1.557)),.148);
+    return col;
+}
+
+static inline float3 landscape(float2 uv,float aspect,float px,float t,float stage,
+                                scorelight::Air air,float4 bells) {
     float x = (uv.x-.5)*aspect;
     float y = uv.y;
     float unit = min(1.,aspect);
@@ -124,6 +166,12 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
     float3 dusk = mix(float3(.262,.433,.512),float3(.436,.284,.383),autumn);
     float3 apricot = mix(float3(.493,.644,.686),float3(1.,.552,.315),autumn);
     float3 gold = float3(1.,.835,.591);
+    float amount = bells.x+bells.y+bells.z;
+    dusk = dusk*(1.-amount)+pigment(bells.xyz,float3(.53,.226,.272),
+                                  float3(.076,.276,.383),float3(.148,.112,.313));
+    apricot = apricot*(1.-amount)+pigment(bells.xyz,float3(1.,.506,.153),
+                               float3(.268,.689,.663),float3(.386,.32,.591));
+    gold = mix(gold,float3(.864,.587,.607),bells.z);
     dusk = mix(dusk,float3(.147,.327,.407),air.rain);
     apricot = mix(apricot,float3(.496,.692,.747),air.rain);
     gold = mix(gold,float3(.827,.891,.846),air.rain);
@@ -207,6 +255,9 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float snow = .173+unit*(.036+.029*abs(fract(z*32.)-.5)+.022*abs(sin(58.*z))+.047*facet);
         float3 cap = mix(float3(.845,.651,.586),cream,smoothstep(-.1,.21,crest+facet*.51));
         cap *= .918+.56*facet;
+        face = mix(face,float3(.095,.492,.487)+face*.37,bells.y*.82);
+        face = mix(face,float3(.115,.101,.267)+face*.39,bells.z);
+        cap = mix(cap,float3(.72,.722,.906)+cap*.14,bells.z);
         face = mix(face,float3(.286,.445,.529)+face*.27,air.rain*.89);
         face = mix(face,float3(.103,.493,.436)+face*.38,air.brook*.68);
         face = mix(face,float3(.129,.126,.244)+face*.27,air.storm*.84);
@@ -241,6 +292,8 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
     // Vermilion rail bridge across the far valley.
     float edge = .301+.034*cos(u*7.1)+.017*sin(u*18.7+.5)+.007*sin(u*48.);
     float3 distance = mix(float3(.645,.369,.328),float3(.943,.643,.416),smoothstep(.284,.44,y));
+    distance = mix(distance,float3(.222,.506,.517),bells.y*.66);
+    distance = mix(distance,float3(.354,.286,.474),bells.z*.82);
     col = sheet(col,distance,y-edge,px,.014);
     if (y>.311 && y<.679) {
         float deck = .37+.033*u;
@@ -277,10 +330,21 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float glint = scorelight::braid(float2(u,v-.076),t,pixel);
         col = mix(col,float3(.079,.514,.548)+cream*.54*glint,air.brook*run);
     }
+    if (y<.40 && u<.0) {
+        float harbor = -.38*smoothstep(1.,2.,aspect);
+        float drift = .023*sin(t*.247+stage*.713);
+        float2 p = float2(u+.367-harbor+drift,(y-.197)/unit+.024*cos(t*.36));
+        float3 dye = mix(lacquer,float3(.717,.182,.418),bells.z);
+        col = aerostat(col,p,pixel,.053,dye,bells.w);
+        p = float2(u+.266-harbor+drift*.63,(y-.148)/unit-.017*cos(t*.52+.48));
+        col = mix(col,aerostat(col,p,pixel,.024,teal*1.247,bells.w),.863);
+    }
     float bank = .479+.047*sin(u*8.+.2)+.021*sin(u*19.+.2)+.013*sin(u*34.);
     float3 cedar = mix(float3(.328,.313,.323),float3(.792,.512,.371),smoothstep(.39,.654,y));
     float c = u*84.;
     float leaf = .015*hash12(float2(floor(c),2.5))*(1.-abs(fract(c)-.5)*2.);
+    cedar = mix(cedar,float3(.142,.325,.382)+cedar*.24,bells.y*.82);
+    cedar = mix(cedar,float3(.169,.139,.328)+cedar*.19,bells.z*.89);
     col = sheet(col,cedar,y-bank+leaf,px,.003);
     float fall = .501+.118*cos(u*4.+.5)+.012*sin(u*39.);
     col = sheet(col,mix(float3(.191,.258,.277),float3(.592,.368,.32),smoothstep(.38,.71,y)),y-fall,px,.009);
@@ -346,6 +410,32 @@ static inline float3 base(float3 col,float2 grid,float px,float4 axes,constant f
     return col;
 }
 
+// Each chime is blown glass with a brass lip, a bead and a folded paper tail.
+// The three cuts (round, faceted, fluted) also distinguish them without hue.
+static inline float3 windBell(float3 col,float2 p,float mode,float px,float t,float strike) {
+    if (abs(p.x)>.16 || abs(p.y)>.24) return col;
+    float3 dye = mode<1.5 ? float3(.999,.509,.081)
+               : mode<2.5 ? float3(.019,.789,.729) : float3(.716,.41,.967);
+    p.x += (.11+p.y)*(.13*sin(t*2.7)+.36*sin(8.*strike)*strike);
+    float2 body = p+float2(0.,.047);
+    float belly = mode<1.5 ? length(body)-.084 : mode<2.5 ? abs(body.x)+.82*abs(body.y)-.095
+                  : length(body*float2(.97,1.11))-.082-.016*sin(body.x*102.);
+    float lid = max(belly,p.y-.0);
+    float ribbon = max(max(abs(p.x)-.025,abs(p.y-.106)-.064),p.y-.139-abs(p.x)*.96);
+    col *= 1.-.34*silk(length(body-float2(-.017,.019)),.115);
+    col = mix(col,ink,cut(min(lid,ribbon)-.016,px));
+    col = mix(col,mix(dye,cream,step(0.,p.x)*.49),cut(ribbon,px));
+    float3 glaze = mix(dye*.49,dye,smoothstep(-.116,.009,p.x));
+    glaze += cream*.51*silk(length(body-float2(.027,-.021)),.023);
+    col = mix(col,glaze,cut(lid,px));
+    col = mix(col,ink,cut(box(p,float2(.106,.021),.008),px));
+    col = mix(col,brass,cut(box(p,float2(.097,.009),.007),px));
+    col = mix(col,ink,cut(length(p-float2(0.,.035))-.033,px));
+    col = mix(col,cream,cut(length(p-float2(0.,.032))-.019,px));
+    col += (cream*.31+dye*.32)*strike*silk(length(body),.099);
+    return col;
+}
+
 static inline float3 table(float3 col,float2 grid,float px,float4 axes,constant float4 *board,
                            float2 impact,float pulse,float t) {
     float2 cell = round(grid);
@@ -356,6 +446,10 @@ static inline float3 table(float3 col,float2 grid,float px,float4 axes,constant 
     float r = length(p);
     bool station = tile.z>0.;
     bool on = tile.w>0.;
+    float mode = board[25+int(board[24].x)+int(cell.y)][int(cell.x)];
+    float strike = distance(cell,impact)<.06 ? pulse : 0.;
+    float3 dye = mode<1.5 ? float3(.993,.469,.077) : mode<2.5 ?
+                            float3(.012,.706,.676) : float3(.608,.354,.856);
     bool passed = on && board[3].w>=tile.w-1.;
     float near = smoothstep(-.54,.46,q.x-q.y);
     float3 stone = station ? mix(float3(.267,.502,.445),float3(.568,.79,.566),near)
@@ -385,9 +479,15 @@ static inline float3 table(float3 col,float2 grid,float px,float4 axes,constant 
         col = mix(col,cream,cut(length(hole-float2(.299,.268))-.013,px));
     }
 
+    if (mode>0.) {
+        col = mix(col,dye,filament(r-.397,.034,px));
+        col = mix(col,cream,filament(r-.422,.006,px));
+        col = mix(col,dye,.22*cut(r-.361,px));
+        if (strike>0.) col += cream*strike*.57*filament(r-.425+.112*strike,.015,px);
+    }
     // Active turntable rotates into its detent. A reduced-motion frame has no pulse.
     float sweep = 0.;
-    if (!station && board[3].w<0. && distance(cell,impact)<.06)
+    if (!station && board[3].z<.5 && board[3].w<0. && distance(cell,impact)<.06)
         sweep = smoothstep(.36,.997,pulse);
     float theta = (tile.y-sweep)*1.570796327;
     float2 axis = float2(cos(theta),sin(theta));
@@ -422,6 +522,13 @@ static inline float3 table(float3 col,float2 grid,float px,float4 axes,constant 
             float wave = saturate((board[3].w-tile.w+1.)*2.2);
             col += cream*(.38*filament(r-wave*.427,.014,px)*(1.-wave));
         }
+    }
+    if (mode>0. && !station) {
+        float2 normal = float2(-axis.y,axis.x);
+        float2 anchor = tile.x>1. ? -.155*(axis+normal)
+                         : normal*(transform(normal,axes).y>0. ? .283 : -.283);
+        float2 local = q-transform(anchor,axes);
+        col = windBell(col,local/.838,mode,px/.838,t+cell.x+3.*cell.y,strike);
     }
     return col;
 }
@@ -473,14 +580,14 @@ static inline float3 carriage(float3 col,float2 grid,float px,float4 axes,float4
 
 // A cream station house, bell-tower and cloth pennant. Roof edges are
 // hand-curved, the clock and lanterns are independent of the rotating decks.
-static inline float3 station(float3 col,float2 p,float4 house,float px,float t,float run) {
+static inline float3 station(float3 col,float2 p,float4 house,float px,float t,float run,float mode) {
     bool terminus = house.z == 3.;
     bool start = house.z == 1.;
     bool live = house.w > 0.;
     float k = terminus ? 1.18 : (start?.83:.98);
     p /= k;
     px /= k;
-    if (abs(p.x)>.294 || p.y>.102 || p.y<-.753) return col;
+    if (abs(p.x)>.36 || p.y>.102 || p.y<-.924) return col;
     float3 lantern = float3(1.,.692,.236);
     float3 glass = live ? float3(.997,.787,.346):float3(.095,.263,.30);
     float arrive = run<0. || !live ? 0. : silk(run+1.-house.w,.42);
@@ -492,12 +599,23 @@ static inline float3 station(float3 col,float2 p,float4 house,float px,float t,f
     float extent = terminus?.163:.177;
 
     float flagpole = terminus ? -.643 : -.44;
-    float sway = .012*sin(t*2.8+p.x*15.);
-    col = mix(col,ink,cut(box(p-float2(.071,flagpole+.09),float2(.008,.113)),px));
-    float2 fp = p-float2(.071,flagpole+sway);
-    float flag = max(abs(fp.y)-.043+fp.x*.11,max(-fp.x,fp.x-.137+abs(fp.y)*.83));
-    col = mix(col,live?float3(.996,.778,.199):float3(.97,.263,.076),cut(flag,px));
-    col = mix(col,cream,cut(length(p-float2(.067,flagpole-.029))-.017,px));
+    if (mode>0.) {
+        // Hang tuned station chimes from the roof mast, clear of the train.
+        float2 hook = float2(.066,flagpole-.118);
+        float post = min(stroke(p,hook,hook+float2(0.,.291)),
+                         stroke(p,hook,hook+float2(.157,0.)));
+        col = mix(col,ink,cut(post-.014,px));
+        col = mix(col,brass,cut(post-.005,px));
+        float2 bell = p-hook-float2(.124,.112);
+        col = windBell(col,bell/.84,mode,px/.84,t+house.x,arrive);
+    } else {
+        float sway = .012*sin(t*2.8+p.x*15.);
+        col = mix(col,ink,cut(box(p-float2(.071,flagpole+.09),float2(.008,.113)),px));
+        float2 fp = p-float2(.071,flagpole+sway);
+        float flag = max(abs(fp.y)-.043+fp.x*.11,max(-fp.x,fp.x-.137+abs(fp.y)*.83));
+        col = mix(col,live?float3(.996,.778,.199):float3(.97,.263,.076),cut(flag,px));
+        col = mix(col,cream,cut(length(p-float2(.067,flagpole-.029))-.017,px));
+    }
 
     float base = box(p-float2(0.,-.043),float2(extent+.019,.049),.017);
     col = mix(col,ink,cut(base,px));
@@ -646,7 +764,7 @@ static inline float3 railway(float3 col,float2 uv,float aspect,float px,constant
     float2 midpoint = float2(1.5,2.);
     float2 grid = restore((uv-board[1].xy)*metric/scale,axes)+midpoint;
     float2 impact = restore((f.light.xy-board[1].xy)*metric/scale,axes)+midpoint;
-    if (any(grid<float2(-1.)) || any(grid>float2(4.,5.))) return col;
+    if (any(grid<float2(-1.85)) || any(grid>float2(4.85,5.85))) return col;
     px = px/scale;
     float millTime = f.time+scorelight::read(f.climate).wind*.71*sin(.72*f.time);
     if(board[8].x==0. && board[9].x==0.) {
@@ -666,7 +784,8 @@ static inline float3 railway(float3 col,float2 uv,float aspect,float px,constant
     float2 plane = transform(grid-midpoint,axes);
     for (int i=0; i<int(board[24].x); i++) {
         float4 house = board[25+i];
-        col = station(col,plane-house.xy,house,px,f.time,board[3].w);
+        float mode = float((int(board[24].z) >> (2*i)) & 3);
+        col = station(col,plane-house.xy,house,px,f.time,board[3].w,mode);
     }
     float2 signal = transform(grid-board[3].xy,axes);
     if (board[3].z<.5) {
@@ -691,7 +810,8 @@ fragment float4 paperRailFragment(MeadowVertexOut in [[stage_in]], constant Loom
     float aspect = f.resolution.x/f.resolution.y;
     float px = 1./f.resolution.y;
     scorelight::Air air = scorelight::read(f.climate);
-    float3 col = paper::landscape(in.uv,aspect,px,f.time,board[1].w,air);
+    float4 bells = board[30+int(board[24].x)];
+    float3 col = paper::landscape(in.uv,aspect,px,f.time,board[1].w,air,bells);
     if(air.rain>0.) {
         float scale = min(aspect,1.);
         float2 p = in.uv*float2(aspect,1.)/scale;

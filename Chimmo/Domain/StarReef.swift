@@ -4,6 +4,7 @@ import Foundation
 struct StarReef: Codable, Equatable, Sendable {
     private static let divisions = [3, 4, 5, 6, 7, 8, 9, 12]
     private static let scale = [50, 53, 55, 57, 60, 62, 65, 67, 69, 72, 74, 77, 79]
+    private static let response = [0, 1, 0, 2, 1, -1]
     private static let horizontal = 0.066...0.934
     private static let vertical = 0.176...0.698
     private static let capacity = 8
@@ -18,11 +19,19 @@ struct StarReef: Codable, Equatable, Sendable {
         }
     }
 
+    // One outgoing voice per singer. These indices belong to the snapshot, so
+    // reopening a page or undoing a removal restores both ends of every duet.
+    private struct Duet: Codable, Equatable, Sendable {
+        var target: Int
+        let inverted: Bool
+    }
+
     private struct Flower: Codable, Equatable, Sendable {
         var x: Double
         var y: Double
         var phase: Int
         var graft: Graft?
+        var duet: Duet?
         var position: SIMD2<Double> { SIMD2(x, y) }
         var beats: Int { divisions[min(7, max(0, Int(x * 8)))] }
         var pitch: Int { Int(((0.698 - y) * 22).rounded()) }
@@ -32,17 +41,36 @@ struct StarReef: Codable, Equatable, Sendable {
             return offset.truncatingRemainder(dividingBy: period)
         }
 
-        func note(_ step: Int, at time: Double) -> StarNote {
+        // A linked singer opens up its ostinato into a six-note phrase. A
+        // transplanted melody keeps its opening pitch, even in a duet.
+        func contour(_ step: Int) -> Int {
+            if step == 0 { return 0 }
+            return response[(step + phase) % response.count]
+        }
+
+        func note(_ step: Int, at time: Double, replying interval: Int? = nil) -> StarNote {
             // A lower, slower voice marks the ground. The high voices turn around their
             // chosen pitch, so nudging the phase changes both the rhythm and the answer.
             let turn = (step + phase) % 6
-            let distance = beats <= 4 ? 0 : (turn == 3 ? 2 : (turn == 5 ? -1 : 0))
+            let turnStep = beats <= 4 ? 0 : (turn == 3 ? 2 : (turn == 5 ? -1 : 0))
+            let distance = interval ?? (duet == nil ? turnStep : contour(step))
             let index = min(scale.count - 1, max(0, pitch + distance))
             let weight = turn.isMultiple(of: 3) ? 0.66 : 0.46
-            let played = max(36, min(96, scale[index] + (graft?.transpose ?? 0)))
+            var played = scale[index] + (graft?.transpose ?? 0)
+            if interval != nil || duet != nil {
+                // Continue the pentatonic scale across the top and bottom of
+                // the garden instead of flattening a high or low answer.
+                let degree = pitch + distance
+                if degree < 0 { played += scale[degree + 5] - 12 - scale[index] }
+                if degree >= scale.count { played += scale[degree - 5] + 12 - scale[index] }
+                while played > 96 { played -= 12 }
+                while played < 36 { played += 12 }
+            }
+            played = max(36, min(96, played))
             let gain = graft.map { 0.62 + 0.68 * $0.strength } ?? 1
+            let volume = weight * gain * (1.08 - 0.024 * Double(beats))
             return StarNote(x: x, y: y, time: time, midi: played,
-                            strength: weight * gain * (1.08 - 0.024 * Double(beats)), beginsStroke: true)
+                            strength: interval == nil ? volume : volume * 0.61, beginsStroke: interval == nil)
         }
     }
 
@@ -51,6 +79,7 @@ struct StarReef: Codable, Equatable, Sendable {
         let origin: SIMD2<Double>
         let before: [Flower]
         var moved = false
+        var partner: Int?
     }
 
     private var flowers = [Flower]()
@@ -94,6 +123,12 @@ struct StarReef: Codable, Equatable, Sendable {
     }
 
     let duration = 12.0
+    var printCopy: Self {
+        var copy = Self()
+        copy.flowers = flowers
+        return copy
+    }
+
     var isEmpty: Bool { flowers.isEmpty }
     var isFull: Bool { count >= Self.capacity }
     var count: Int { flowers.count }
@@ -103,9 +138,17 @@ struct StarReef: Codable, Equatable, Sendable {
     var phaseIndex: Int? { drag.map { flowers[$0.index].phase } }
     var isValid: Bool { Self.valid(flowers) }
 
+    /// The next action if released now. Zero unthreads an existing pair.
+    var duetPreview: Int? {
+        guard let drag, let target = drag.partner else { return nil }
+        guard let duet = drag.before[drag.index].duet, duet.target == target else { return 1 }
+        return duet.inverted ? 0 : 2
+    }
+
     private static func valid(_ garden: [Flower]) -> Bool {
         guard garden.count <= capacity else { return false }
         for (i, flower) in garden.enumerated() {
+            if let duet = flower.duet, !garden.indices.contains(duet.target) || duet.target == i { return false }
             guard horizontal.contains(flower.x), vertical.contains(flower.y),
                   (0...3).contains(flower.phase), flower.graft?.isValid != false,
                   !garden[..<i].contains(where: { $0.position == flower.position }) else { return false }
@@ -122,6 +165,13 @@ struct StarReef: Codable, Equatable, Sendable {
             for k in 0..<flower.beats {
                 let time = flower.start + Double(k) * interval
                 events.append(flower.note(k, at: time))
+                // Only originals send a reply. A cycle of eight linked singers
+                // cannot recursively multiply notes or extend the twelve seconds.
+                let answer = time + interval * 0.5
+                if let duet = flower.duet, answer < duration - 1e-9 {
+                    let degree = flower.contour(k) * (duet.inverted ? -1 : 1)
+                    events.append(flowers[duet.target].note(k, at: answer, replying: degree))
+                }
             }
         }
         return events.sorted { $0.time < $1.time }
@@ -173,28 +223,59 @@ struct StarReef: Codable, Equatable, Sendable {
         let delta = (SIMD2(x, y) - edit.origin) * metric
         guard edit.moved || hypot(delta.x, delta.y) > 0.018 else { return nil }
         edit.moved = true
-        drag = edit
         removing = x < 0.025 || x > 0.975
         let i = edit.index
         let old = flowers[i]
         let position = Self.constrained(SIMD2(x, y))
-        if let (_, r) = closest(position, metric: metric, ignoring: i), r < 0.113 { return nil }
+        let prior = edit.partner
+        edit.partner = nil
+        if let (j, r) = closest(position, metric: metric, ignoring: i), r < 0.113 {
+            let pointer = (flowers[j].position - SIMD2(x, y)) * metric
+            let radius = prior == j ? 0.111 : 0.084
+            if !removing, i < edit.before.count, hypot(pointer.x, pointer.y) < radius {
+                // Returning the caller to its original position makes the two
+                // endpoints audible and visible before the user lets go.
+                edit.partner = j
+                flowers[i] = edit.before[i]
+                drag = edit
+                guard prior != j else { return nil }
+                return flowers[j].note(0, at: 0)
+            }
+            drag = edit
+            return nil
+        }
+        drag = edit
         flowers[i].x = position.x
         flowers[i].y = position.y
-        guard !removing, old.pitch != flowers[i].pitch || old.beats != flowers[i].beats else { return nil }
+        guard !removing, prior != nil || old.pitch != flowers[i].pitch || old.beats != flowers[i].beats else { return nil }
         return flowers[i].note(0, at: 0)
     }
 
     mutating func end() {
         guard let edit = drag else { return }
         if removing {
-            flowers.remove(at: edit.index)
+            remove(at: edit.index)
+        } else if let target = edit.partner, let action = duetPreview {
+            flowers[edit.index].duet = action == 0 ? nil : Duet(target: target, inverted: action == 2)
         } else if !edit.moved && flowers.count == edit.before.count {
             flowers[edit.index].phase = (flowers[edit.index].phase + 1) % 4
         }
         if flowers != edit.before { remember(edit.before) }
         drag = nil
         removing = false
+    }
+
+    private mutating func remove(at index: Int) {
+        flowers.remove(at: index)
+        for i in flowers.indices {
+            guard var duet = flowers[i].duet, duet.target >= index else { continue }
+            if duet.target == index {
+                flowers[i].duet = nil
+            } else {
+                duet.target -= 1
+                flowers[i].duet = duet
+            }
+        }
     }
 
     private mutating func remember(_ snapshot: [Flower]) {
@@ -205,7 +286,7 @@ struct StarReef: Codable, Equatable, Sendable {
     mutating func undo() {
         end()
         if let previous = history.popLast() { flowers = previous }
-        else { _ = flowers.popLast() }
+        else if !flowers.isEmpty { remove(at: flowers.count - 1) }
     }
 
     mutating func reset() {
@@ -306,11 +387,38 @@ struct StarReef: Codable, Equatable, Sendable {
             let tick = max(0, elapsed + 1e-9) / step
             let age = max(0, elapsed) - floor(tick) * step
             let pulse = clock != nil && elapsed >= 0 ? exp(-max(0, age) * 4.3) : 0
-            let link = near.map { flowers[$0.0].position } ?? flower.position
+            let candidate = drag?.index == i ? drag?.partner : nil
+            let target = candidate ?? flower.duet?.target ?? near?.0 ?? i
+            let link = flowers[target].position
+            var mode = clock != nil && elapsed >= 0 ? 1 : 0
+            var progress = age
+            if flower.duet != nil || candidate != nil {
+                // One unit is the half beat it takes a pearl to cross the water.
+                progress = clock != nil && elapsed >= 0 ? 2 * max(0, age) / step : -1
+                if candidate != nil, let action = duetPreview {
+                    mode = action == 0 ? 6 : 3 + action
+                } else {
+                    mode = flower.duet?.inverted == true ? 3 : 2
+                }
+            }
             buffer.append(SIMD4(Float(flower.x), Float(flower.y), Float(radius), Float(flower.beats)))
             let colour = Double(flower.pitch) + (flower.graft.map { ($0.strength - 0.56) * 6 } ?? 0)
             buffer.append(SIMD4(Float(flower.phase), Float(tick), Float(pulse), Float(colour)))
-            buffer.append(SIMD4(Float(link.x), Float(link.y), Float(age), clock != nil && elapsed >= 0 ? 1 : 0))
+            buffer.append(SIMD4(Float(link.x), Float(link.y), Float(progress), Float(mode)))
+        }
+        // Receiving a pearl strikes the listener as well. Keep its own pulse
+        // independent of the number of incoming duets, including reciprocal pairs.
+        if let clock {
+            for flower in flowers {
+                guard let duet = flower.duet else { continue }
+                let period = duration / Double(flower.beats)
+                let elapsed = clock - flower.start - 0.5 * period
+                guard elapsed >= -1e-9 else { continue }
+                // Do not cut the receiver's afterglow when a new pearl leaves.
+                let age = max(0, elapsed - floor((elapsed + 1e-9) / period) * period)
+                let receiver = 2 + 3 * duet.target
+                buffer[receiver].z = max(buffer[receiver].z, Float(exp(-age * 4.3)))
+            }
         }
         return buffer
     }

@@ -1,6 +1,8 @@
 // Glass Reef. Sunlight enters the garden through the underside of the sea.
 // All strokes are measured against the short edge, independent of orientation.
 static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scorelight::Air air) {
+    // The opaque basalt shelf completely replaces water below this point.
+    if (uv.y>.917) return float3(0.);
     float x = (uv.x-.5)*metric.x;
     float y = uv.y;
     float source = .103 + .039*sin(t*.103);
@@ -33,6 +35,10 @@ static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scor
     float light = silk(beam,.43)*silk(y-.335,.316);
     float3 water = mix(ink,ocean,silk(y-.39,.27));
     water += resin*light;
+    // A deep shelf of lapis separates the translucent creatures from the
+    // aperture. Glints in the glass retain their colour over bright water.
+    float shade = smoothstep(.173,.378,y);
+    water *= mix(float3(1.),float3(.74,.594,.793),shade);
     // Shafts fan out from the same moving aperture as the surface illumination.
     float a = beam+.006*sin(17.*beam-t*.27);
     float coarse = gradNoise2D(float2(13.*a,t*.142));
@@ -89,8 +95,11 @@ static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scor
         }
     }
     if (air.fog>0.) {
-        float mist = scorelight::mist(float2(x,(y-.32)*metric.y*.76),t);
-        float milk = scorelight::mist(float2(-x,(y-.55)*metric.y*.71),-t);
+        float upper = (y-.32)*metric.y*.76;
+        float lower = (y-.55)*metric.y*.71;
+        float mist = 0., milk = 0.;
+        if (abs(upper)<.354) mist = scorelight::mist(float2(x,upper),t);
+        if (abs(lower)<.354) milk = scorelight::mist(float2(-x,lower),-t);
         water = mix(water,float3(.858,.851,.843),(.49*mist+.22*milk)*air.fog);
     }
     return water;
@@ -108,21 +117,27 @@ static inline float3 reefCliffs(float2 uv,float2 metric,float px,float3 sea) {
     float3 col = sea;
     if(y > .247) {
         float2 q = float2(x,y*metric.y);
-        float ridge = .601-.255*shore*shore + .047*sin(x*11.+1.31) + .058*sin(x*19.9)
-                    +.19*(fbm3(q*float2(7.15,1.65)+2.4)-.5);
-        float high = smoothstep(ridge-.004,ridge+.004,y);
-        float rim = silk(y-ridge,.037);
-        col = mix(col,sea*.54+blue*.44+foam*.102*rim,high*.78);
         float2 side = float2(x-.013*sin(y*13.),.53+.152*y);
         float n = fbm3(side*float2(6.4,3.45)+.211);
         float cut = .733-.361*pow(shore,3.1)+.066*sin(11.7*x-.21)+.21*(n-.5);
         float mask = smoothstep(cut-.002,cut+.002,y);
+        // Opaque basalt hides the farther ridge. Conversely, transparent
+        // water above the shelf needs no stone grain or foreground lighting.
+        if (mask<1.) {
+            float ridge = .601-.255*shore*shore + .047*sin(x*11.+1.31) + .058*sin(x*19.9)
+                        +.19*(fbm3(q*float2(7.15,1.65)+2.4)-.5);
+            float high = smoothstep(ridge-.004,ridge+.004,y);
+            float rim = silk(y-ridge,.037);
+            col = mix(col,sea*.54+blue*.44+foam*.102*rim,high*.78);
+            if (mask<=0. && y<.50) return col;
+        }
         float face = fbm2(q*float2(24.,14.)-n*3.);
         float lit = silk(y-cut,.092)*(.32+face);
         float3 mid = mix(shadow,blue,saturate(.35+lit*.61+(n-.5)*.82));
         mid += foam*lit*max(0.,face-.393)*.66;
         mid += foam*.16*silk(y-cut,.005)*(1.-shore*.31);
         col = mix(col,mid,mask);
+        if (y<.50) return col;
         float shelf = .793-.183*shore*shore+.034*cos(x*17.+1.8)+.091*(gradNoise2D(float2(x*24.,1.32))-.5);
         float3 stone = mix(deep,blue,.28*silk(y-shelf,.085)+.117*face);
         stone += float3(.19,.366,.461)*silk(y-shelf,.019)*face;
@@ -191,6 +206,7 @@ static inline float3 reefGarden(float3 col,float2 uv,float2 metric,float px,floa
             float freq = 24.+layer*17.;
             float land = .792-.55*shoulder*shoulder + .023*sin(14.*uv.x+.21*layer) + layer*.041;
             float h = (land-y)*metric.y;
+            if (h<-.077 || h>.323) continue;
             float shift = sin(17.*h+t*.67+layer*2.)*.107*h;
             float stemX = uv.x*metric.x+.147*h+shift;
             float s = stemX*freq;
@@ -198,6 +214,7 @@ static inline float3 reefGarden(float3 col,float2 uv,float2 metric,float px,floa
             float root = .055*seed.y;
             float stem = (.073+.217*seed.x*seed.x)*height*(1.-layer*.16);
             float k = (h+root)/stem;
+            if (k<-.05 || k>1.31) continue;
             float d = (fract(s)-.5)/freq;
             float focus = (1.-smoothstep(.98,1.,k))*smoothstep(-.043,.53,k)*smoothstep(.485,.596,y);
             float w = (.174+.219*seed.y)/freq*(1.-k*.85);
@@ -207,9 +224,15 @@ static inline float3 reefGarden(float3 col,float2 uv,float2 metric,float px,floa
             blade += float3(.167,.24,.237)*filament(d-w*.67,.0007,px);
             col = mix(col,blade,cut*.82);
             float cap = length(float2(d,(k-1.)*stem*.69));
-            float aperture = smoothstep(.492,.77,seed.x)*(.58+.25*sin(t*.63+56.*seed.x));
+            float aperture = smoothstep(.392,.73,seed.x)*(.615+.231*sin(t*.63+56.*seed.x));
             float3 fire = mix(rose,float3(1.,.825,.474),seed.y);
             col += fire*aperture*smoothstep(.485,.611,y)*(filament(cap,.0021+.0013*seed.y,px)+.25*silk(cap,.014));
+            if (layer==0. && cap<.018 && aperture>.087) {
+                float2 floret = float2(abs(d)-.0044,(k-1.)*stem-.0052);
+                float petal = length(floret*float2(1.34,.75));
+                float mask = filament(petal,.0043,px)*aperture*smoothstep(.485,.611,y);
+                col += fire*mask*.549;
+            }
         }
     }
     // Shadow gathers at the roots, where small luminous discs colonise the rock.
@@ -261,22 +284,24 @@ static inline float3 reefFlower(float3 col,float2 local,float px,float t,float4 
     float2 v = local/breadth;
     float reach = 1.65 + .24*max(0.,v.y);
     if (abs(v.x)>reach || v.y< -1.67 || v.y>3.97) return col;
-    float angle = .12*sin(t*.48+seed)+.16*cos(seed);
+    float angle = .104*sin(t*.48+seed)+.127*cos(seed);
     float2 p = float2(v.x*cos(angle)-v.y*sin(angle),v.y*cos(angle)+v.x*sin(angle));
     float e = min(.05,px/breadth);
     float beats = crown.w;
     float tint = saturate(cycle.w/12.+.142*cos(1.570796*cycle.x+.43));
-    float3 flame = float3(1.,.418,.268);
-    float3 lilac = float3(.61,.347,1.);
-    float3 mint = float3(.095,.918,.811);
+    float3 flame = float3(1.,.357,.172);
+    float3 lilac = float3(.517,.226,1.);
+    float3 mint = float3(.083,.964,.838);
     float3 pearl = float3(1.,.938,.749);
     float3 bright = mix(mint,lilac,smoothstep(.092,.575,tint));
     bright = mix(bright,flame,smoothstep(.513,.717,tint));
     if(active<0.) bright = float3(1.,.19,.24);
     float3 edge = mix(bright,pearl,.53);
-    float3 ink = float3(.072,.064,.292);
+    float3 ink = float3(.033,.023,.179);
     float glow = silk(length(p),.702)*(1.-smoothstep(1.28,1.61,length(p)));
-    col += bright*glow*(.214+pulse*.475);
+    float shadow = silk(length((p-float2(0.,.41))*float2(.841,.64)),.764);
+    col *= 1.-shadow*.404*(1.-smoothstep(1.28,1.61,abs(v.x)))*smoothstep(-1.669,-1.316,v.y);
+    col += bright*glow*(.186+pulse*.437);
     // Three ribbons turn around the central axis and seven fine roots trail in the current.
     if(p.y>-.15 && p.y<3.78) {
         float h = p.y;
@@ -287,14 +312,15 @@ static inline float3 reefFlower(float3 col,float2 local,float px,float t,float4 
         float impulse = silk(h-3.21*(1.-pulse),.294)*pulse;
         if (abs(tx)<1.36) for(int j=0;j<7;j++) {
             float i=float(j)-3.;
-            float length = 3.06-.41*abs(i)+.34*sin(i*6.64+seed);
+            float length = 3.16-.362*abs(i)+.34*sin(i*6.64+seed);
             float a = phase*.93+i*2.34;
             float furl = .118*sin(a)+.061*sin(a*1.74+3.);
             float stalk = i*(.257-.11*smoothstep(.04,2.56,h)) + furl*(.5+.62*h);
             float d = tx-stalk;
-            float width = .009 + .006*cos(a);
+            if (abs(d)>.25) continue;
+            float width = .009 + .005*cos(a);
             float strand = filament(d,width,e);
-            float knot = silk(d,.022+e*.41)*silk(fract(h*3.68+t*.276+i*.31)-.5,.118);
+            float knot = silk(d,.022+e*.41)*silk(fract(h*3.68-t*.276+i*.31)-.5,.118);
             float fall = 1.-smoothstep(length-.41,length,h);
             col += (edge*strand*.43 + bright*silk(d,.073)*.096 + pearl*knot*.48)*fade*fall*(.81+impulse);
             if(j==2 || j==4) {
@@ -302,12 +328,16 @@ static inline float3 reefFlower(float3 col,float2 local,float px,float t,float4 
                 float ribbon = 1.-smoothstep(flounce-e,flounce+e,abs(d));
                 float sheen = silk(d-flounce*.74,.029+e*.43);
                 float height = fade*(1.-smoothstep(1.02,2.37,h));
-                float3 satin = mix(ink,bright,.45+.38*cos(a*1.98));
+                float fold = d/max(.018,flounce);
+                float3 satin = mix(ink,bright,.456+.341*cos(a*1.98+.466*fold));
+                satin += edge*silk(fold+.264,.17)*.23;
                 col = mix(col,satin,ribbon*height*.62);
                 col += (bright*sheen*.29+edge*filament(d+flounce,e*.63,e)*.44)*height;
             }
         }
     }
+    // The bell, stamen, beat pearls and reflected wave fit one disc.
+    if (dot(p,p)>2.33) return col;
     float wave = sin(t*1.31+seed);
     float rise = .681+.33*tint+.087*wave-.156*pulse;
     float2 q = float2(p.x,(p.y-.067)/rise);
@@ -343,15 +373,36 @@ static inline float3 reefFlower(float3 col,float2 local,float px,float t,float4 
         float param = (ribAngle/3.141593+.5)*beats;
         float d = abs(fract(param+.5)-.5);
         float rib = silk(d,.045+e*1.2)*smoothstep(-1.,-.532,q.y);
-        float shell = .468+.262*lip+.112*iridescence;
+        float shell = .627+.204*lip+.089*iridescence;
+        // Refracted light pools just inside the bell. Each rib splits into
+        // hairline veins higher up the dome, then gathers at a bead.
+        float filigree = abs(d-.184-.123*sin(6.46*p.y+t*.376));
+        float glint = silk(filigree,.026+.47*e)*smoothstep(-.769,-.216,q.y);
+        float nacre = .5+.5*sin(9.76*q.y+4.2*q.x+1.348*t+.66*cos(6.28318*param));
+        float3 shellHue = mix(float3(.249,.537,1.),float3(1.,.296,.569),nacre);
+        pigment = mix(pigment,shellHue,.238*iridescence);
+        pigment += edge*(.176*glint+.071*nacre);
         col = mix(col,pigment,mask*shell);
         float sheen = silk(r-.952,.057) + .61*silk(r-.79,.022)*ndl;
         float speck = silk(length((q-float2(.296,-.676))*float2(.74,1.76)),.127);
         float3 lace = bright*(.163*silk(d,.257)+.19*rib)+edge*(.236*sheen+.288*speck);
-        col += lace*mask;
+        float crescent = silk(r-.739,.024+e*.31)*silk(q.x-.391,.178)*smoothstep(.264,.55,-q.y);
+        float3 specular = mix(mint,pearl,.64);
+        col += (lace + specular*(.429*crescent+.211*speck+.148*rib))*mask;
         col += edge*filament(dist,.0068+e*.13,e)*.749*(1.-smoothstep(hem-.05,hem,p.y));
         float rim = silk(p.y-hem,.017+e*.49);
         col += (edge*rim*.432+bright*silk(p.y-hem,.081)*.192)*smoothstep(-e,e,1.-abs(p.x));
+        // A suspended blossom opens with the note. The folded sepals
+        // surround the amber seed, cupped inside the bell instead of on top.
+        float2 stem = float2(p.x,(p.y+.071)*1.347);
+        float phase = atan2(stem.y,stem.x+.00001)+.17*sin(.651*t+seed);
+        float width = .158+.041*pulse;
+        float petalR = length(stem)-width*(.857+.328*cos(phase*5.+seed));
+        float throat = silk(petalR,.023+e*.472);
+        float3 blush = mix(float3(1.,.274,.435),pearl,.226+pulse*.231);
+        float core = silk(length(stem),.213);
+        col = mix(col,ink,.274*core*mask);
+        col += (blush*throat*.523+flame*core*.19)*mask;
         // One pearl for every onset in a bar, one warm travelling reflection.
         float meridian = (atan2(q.x,-min(-.001,q.y))/3.141593+.5)*beats;
         float tick = abs(floor(cycle.y)-floor(meridian));
@@ -359,13 +410,26 @@ static inline float3 reefFlower(float3 col,float2 local,float px,float t,float4 
         float2 bead = float2((fract(meridian)-.5)*2.551/ beats,r-.817);
         float spot = length(bead);
         float gate = 1.-smoothstep(-.036,.014,q.y);
-        float diameter = .025+e*.53+.021*shimmer;
+        float diameter = .027+e*.39+.036*shimmer;
         float halo = silk(spot,diameter*1.61);
-        col = mix(col,ink,halo*.69*gate);
+        col = mix(col,ink,halo*.724*gate);
+        float2 star = abs(bead);
+        float crossRay = silk(star.x,.014+e*.45)*silk(star.y,.128)+silk(star.x,.097)*silk(star.y,.011+e*.54);
+        col += pearl*crossRay*shimmer*gate*.573;
         col += (pearl*silk(spot,diameter)*.96+flame*halo*shimmer*.69)*gate;
     }
+    // A tiny crown of suspended droplets refracts the moving skylight.
+    if (r<.766 && r>.357 && q.y<-.05) {
+        float2 grid = q*6.771;
+        float2 seedlet = hash22(floor(grid)+seed);
+        float2 fragmentPos = (fract(grid)-.237-.526*seedlet)*.148;
+        float s = .0061+.011*seedlet.x+.28*e;
+        float gleam = .48+.334*cos(8.96*r+t+12.7*seedlet.y);
+        float bed = smoothstep(.359,.477,r)*(1.-smoothstep(.609,.764,r));
+        col += edge*silk(length(fragmentPos),s)*bed*gleam*seedlet.y;
+    }
     float seedLight = length((p-float2(0.,.018))*float2(.88,1.42));
-    col += pearl*silk(seedLight,.071)*(.757+.243*pulse);
+    col += pearl*silk(seedLight,.058)*(.791+.273*pulse);
     col += flame*silk(seedLight,.211)*(.234+.48*pulse);
     float waveR = 1.415-.729*pulse;
     if(pulse>.01) col += edge*filament(length(p)-waveR,e*.52,e)*pulse*.247;
@@ -405,6 +469,59 @@ static inline float3 reefCurrent(float3 col,float2 local,float2 chord,float age,
     return col + (mote*aura + glimmer*beam*tail)*fade;
 }
 
+// A single spun gold thread for imitation, two crossing silk strands for
+// contrary motion. The glissando takes exactly half a beat of the caller.
+// Opposing voices bow to opposite sides, even on reciprocal links.
+static inline float3 reefDuet(float3 col,float2 local,float2 chord,float4 link,float px,float t) {
+    float sq = dot(chord,chord);
+    if (sq<.001) return col;
+    // Reject pixels outside the whole arc before dividing in chord space.
+    if (any(abs(local-.5*chord)>.5*abs(chord)+.219)) return col;
+    float along = dot(local,chord)/sq;
+    if (along<0. || along>1.) return col;
+    float span = sqrt(sq);
+    float lateral = dot(local,float2(-chord.y,chord.x))/span;
+    float arc = min(.123,span*.246);
+    if (abs(lateral)>arc+.097) return col;
+    float bow = sin(along*3.14159265);
+    float wave = sin(10.*along-t*1.236+chord.x*3.);
+    float d = lateral+bow*(arc+.014*wave);
+    if (abs(d)>.073) return col;
+    bool mirror = link.w==3. || link.w==5.;
+    bool detach = link.w==6.;
+    bool preview = link.w>=4.;
+    float stepTime = preview ? fract(t*.79) : link.z;
+    float twist = mirror ? sin(along*11.96-t*1.261)*.0128*bow : 0.;
+    float z = abs(d)-abs(twist);
+    float3 brass = float3(1.,.673,.296);
+    float3 rose = float3(.986,.367,.694);
+    float3 pearl = float3(1.,.979,.846);
+    float3 ice = float3(.492,.934,1.);
+    float3 dye = detach ? float3(1.,.22,.188) : mirror ? mix(rose,ice,smoothstep(-.002,.002,d-twist)) : brass;
+    float3 ink = float3(.025,.038,.162);
+    float opacity = preview ? 1. : .74;
+    float taper = smoothstep(.022,.235,bow)*opacity;
+    if (detach) taper *= smoothstep(.16,.35,abs(along-.5));
+    float w = .00088+px*.267;
+    float strand = filament(z,w,px);
+    float halo = silk(z,.0073);
+    col = mix(col,ink,taper*(.38*halo+.32*strand));
+    col += (dye*strand*.843+pearl*halo*.113)*taper;
+    // The slow capillary glimmer still indicates direction while silent.
+    float phase = (along*span*.99-t*.047)*10.96;
+    float bead = length(float2(z,(fract(phase)-.5)*.091));
+    col += (pearl*silk(bead,.00231+.37*px)*.62+dye*silk(bead,.008)*.24)*taper;
+    if (stepTime>=0. && stepTime<1.17 && !detach) {
+        float x = (along-stepTime)*span;
+        float head = length(float2(d-twist,x));
+        float tail = silk(x,.119)*smoothstep(-.036,.0,-x);
+        float spark = silk(head,.0056+.38*px)+.456*silk(head,.019);
+        float flare = silk(x,.0021)*silk(d-twist,.027)+silk(x,.039)*silk(d-twist,.0019);
+        col += (pearl*(spark+.423*flare)+dye*tail*(strand*.51+halo*.274))*taper;
+    }
+    return col;
+}
+
 fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant LoomFrame &f [[buffer(0)]],
                                   constant float4 *board [[buffer(1)]]) {
     float2 uv = in.uv;
@@ -417,6 +534,18 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
     float current = air.wind*(.24+.12*sin(5.*uv.y-t*1.14))
                   + air.sea*.122*sin(t*1.22-uv.y*6.7);
     col = reefCliffs(uv,metric,px,col);
+    // Loops of refracted light gather in the deep ravine. Distortions run
+    // in opposite directions around the same swaying sea grass.
+    if (uv.y>.538 && uv.y<.809) {
+        float2 q = (uv-float2(.5,.683))*metric;
+        float y = q.y+.137*abs(q.x)+.041*sin(q.x*8.7-t*.427);
+        float glow = silk(y,.136)*smoothstep(.538,.606,uv.y)*(1.-smoothstep(.712,.809,uv.y));
+        float lens = sin(q.x*37.-t*.873+1.59*sin(16.*y+q.x*8.7));
+        float light = cos(y*57.-.614*t+1.316*sin(16.*q.x+t*.53));
+        float seam = silk(lens+light,.13);
+        float3 film = mix(float3(.039,.234,.267),float3(.292,.147,.426),smoothstep(-.853,.902,lens));
+        col += film*(.191+.265*seam)*glow*(.65+.51*air.music);
+    }
     col = reefGarden(col,uv,metric,px,t);
     int n = clamp(int(board[0].x),0,8);
     if (n == 0) {
@@ -426,12 +555,19 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
         float3 ghost = reefFlower(col,(uv-c)*metric,px,t,bud,float4(0.,0.,.12+.12*sin(.73*t),8.),0.);
         col = mix(col,ghost,.53+.06*sin(.619*t));
     }
+    // Thread behind the bells, so a strand can never obscure a third player.
+    for(int i=0;i<n;i++) {
+        float4 link=board[3+i*3];
+        if(link.w<2.) continue;
+        float2 from=board[1+i*3].xy;
+        col=reefDuet(col,(uv-from)*metric,(link.xy-from)*metric,link,px,t);
+    }
     for(int i=0;i<n;i++) {
         float4 bud=board[1+i*3];
         float4 status=board[2+i*3];
         float2 local=(uv-bud.xy)*metric;
         float4 link=board[3+i*3];
-        if(link.w>.5) col = reefCurrent(col,local,(link.xy-bud.xy)*metric,link.z,px);
+        if(link.w==1.) col = reefCurrent(col,local,(link.xy-bud.xy)*metric,link.z,px);
         float active = i==int(board[0].y) ? (board[0].z>0.?-1.:1.) : 0.;
         float distance = length((bud.xy-f.light.xy)*metric);
         float contact = f.light.z*silk(distance,.068);

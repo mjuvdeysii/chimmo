@@ -1,19 +1,19 @@
 import SwiftUI
 
-/// Personal Atelier Tab (Tab 3):
-/// Quiet editorial hub for music collection, 7-day listening footprint, keepsake gallery,
-/// unified appearance & haptics controls, guide, and non-medical disclosures.
-public struct AtelierSettingsView: View {
+struct AtelierSettingsView: View {
     @ObservedObject public var vm: ResonanceViewModel
     public let palette: ChimmoPalette
 
+    @Environment(\.dismiss) private var dismiss
     @State private var showResetConfirmation: Bool = false
     @State private var inspectingPostcard: ResonanceStatsStore.TidestonePostcardRecord? = nil
     @Environment(\.dynamicTypeSize) private var type
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
 
-    public init(vm: ResonanceViewModel, palette: ChimmoPalette) {
+    let recall: (ResonanceStatsStore.TidestonePostcardRecord) -> Void
+    init(vm: ResonanceViewModel, palette: ChimmoPalette, recall: @escaping (ResonanceStatsStore.TidestonePostcardRecord) -> Void) {
+        self.recall = recall
         self.vm = vm
         self.palette = palette
     }
@@ -49,13 +49,11 @@ public struct AtelierSettingsView: View {
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 24) {
-                        myMusicCollectionSection(accent: accent)
-
-                        listeningSummaryCard(accent: accent)
-
                         if !vm.stats.snapshot.savedPostcards.isEmpty {
                             postcardHerbariumSection(accent: accent)
                         }
+
+                        listeningSummaryCard(accent: accent)
 
                         appearanceAndHapticsSection(accent: accent)
 
@@ -65,16 +63,28 @@ public struct AtelierSettingsView: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
-                    .padding(.bottom, 98)
+                    .padding(.bottom, 24)
                 }
             }
             .navigationTitle(String(localized: "tab_atelier", defaultValue: "我的"))
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(String(localized: "action_done", defaultValue: "完成")) { dismiss() }
+                }
+            }
+            .sheet(isPresented: $vm.isTidestoneGuidePresented) {
+                TidestoneGuideSheet(vm: vm, palette: palette)
+            }
             .sheet(item: $inspectingPostcard) { record in
                 TidestonePostcardArchiveDetailSheet(
                     record: record,
                     palette: palette,
                     hapticsEnabled: vm.hapticsEnabled,
+                    recall: { record in
+                        inspectingPostcard = nil
+                        recall(record)
+                    },
                     onUpdateInscription: { newText in
                         if let updated = vm.stats.updatePostcardInscription(id: record.id, inscription: newText) {
                             inspectingPostcard = updated
@@ -92,221 +102,6 @@ public struct AtelierSettingsView: View {
     }
 
     // MARK: - My Music Collection Hub (`我的音乐藏馆`)
-
-    private func myMusicCollectionSection(accent: Color) -> some View {
-        let favTracks = vm.favoriteTrackDocuments
-        let favPresetsCount = vm.stats.snapshot.favoritePresetIDs.count
-
-        let headerTitle = HStack(alignment: .center, spacing: 9) {
-            ChimmoResonanceBead(size: 10, isNight: palette.isNight, tint: accent)
-            Text(String(localized: "atelier_my_music_title", defaultValue: "我的音乐藏馆"))
-                .font(ChimmoTypography.title(.headline, weight: .bold))
-                .tracking(ChimmoTypography.sectionTracking)
-                .foregroundStyle(palette.primaryInk)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-
-        let catalogBadge = HStack(spacing: 5) {
-            ChimmoCraftMark(.soundLibrary, color: accent)
-                .frame(width: 11.5, height: 11.5)
-            Text(String(localized: "archive_nav_title", defaultValue: "40 首完整室内乐"))
-                .font(ChimmoTypography.controlFixed(size: 11, weight: .semibold))
-                .foregroundStyle(accent)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 4)
-        .background(
-            Capsule()
-                .fill(palette.mintMist.opacity(palette.isNight ? 0.50 : 0.74))
-        )
-
-        return VStack(alignment: .leading, spacing: 14) {
-            if type.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    headerTitle
-                    catalogBadge
-                }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 8) {
-                        headerTitle
-                        Spacer(minLength: 4)
-                        catalogBadge
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        headerTitle
-                        catalogBadge
-                    }
-                }
-            }
-
-            let favTracksLabel = HStack(spacing: 8) {
-                Image(systemName: "heart.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(palette.homeAnchor)
-                Text(
-                    String(
-                        format: String(localized: "atelier_fav_tracks_count_fmt", defaultValue: "%lld 首收藏乐曲"),
-                        Int64(favTracks.count)
-                    )
-                )
-                .font(ChimmoTypography.control(.caption, weight: .semibold))
-                .foregroundStyle(palette.primaryInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.84)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 11)
-
-            let favPresetsLabel = HStack(spacing: 8) {
-                ChimmoCraftMark(.washDroplet, color: accent)
-                    .frame(width: 13, height: 13)
-                Text(
-                    String(
-                        format: String(localized: "atelier_fav_presets_count_fmt", defaultValue: "%lld 组收藏声景"),
-                        Int64(favPresetsCount)
-                    )
-                )
-                .font(ChimmoTypography.control(.caption, weight: .semibold))
-                .foregroundStyle(palette.primaryInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.84)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 11)
-
-            if type >= .xxLarge {
-                VStack(spacing: 0) {
-                    favTracksLabel
-                    Rectangle()
-                        .fill(palette.divider)
-                        .frame(height: 0.5)
-                        .padding(.horizontal, 12)
-                    favPresetsLabel
-                }
-                .background(
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill(palette.insetStageSurface.opacity(palette.isNight ? 0.65 : 0.75))
-                )
-            } else {
-                HStack(spacing: 0) {
-                    favTracksLabel
-                        .frame(maxWidth: .infinity)
-                    Rectangle()
-                        .fill(palette.divider)
-                        .frame(width: 0.5, height: 22)
-                    favPresetsLabel
-                        .frame(maxWidth: .infinity)
-                }
-                .background(
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .fill(palette.insetStageSurface.opacity(palette.isNight ? 0.65 : 0.75))
-                )
-            }
-
-            if !favTracks.isEmpty {
-                let playFavsBtn = Button {
-                    vm.playFavoriteTracks(shuffled: false)
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "play.fill")
-                            .font(.caption.weight(.bold))
-                        Text(String(localized: "atelier_play_favorites", defaultValue: "播放我的收藏"))
-                            .font(ChimmoTypography.control(.subheadline, weight: .bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.85)
-                    }
-                    .foregroundStyle(palette.contrastInkOnAccent)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: ChimmoAffordance.minHitTarget)
-                    .background {
-                        Capsule()
-                            .fill(accent)
-                            .shadow(color: accent.opacity(palette.isNight ? 0.28 : 0.18), radius: 7, y: 2.5)
-                    }
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 1.0))
-
-                let openFavsLink = NavigationLink {
-                    SpecimenArchiveSheet(vm: vm, palette: palette, initialEra: .favorites)
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "heart.fill")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(palette.homeAnchor)
-                        Text(String(localized: "archive_cat_favorites", defaultValue: "收藏曲目"))
-                            .font(ChimmoTypography.control(.caption, weight: .semibold))
-                            .foregroundStyle(palette.primaryInk)
-                            .lineLimit(1)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(palette.secondaryInk.opacity(0.52))
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(maxWidth: type.isAccessibilitySize ? .infinity : nil)
-                    .frame(minHeight: ChimmoAffordance.minHitTarget)
-                    .background {
-                        whisperCapsuleSurface
-                    }
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-
-                if type.isAccessibilitySize {
-                    VStack(spacing: 10) {
-                        playFavsBtn
-                        openFavsLink
-                    }
-                } else {
-                    HStack(spacing: 10) {
-                        playFavsBtn
-                        openFavsLink
-                    }
-                }
-            } else {
-                NavigationLink {
-                    SpecimenArchiveSheet(vm: vm, palette: palette)
-                } label: {
-                    HStack(spacing: 10) {
-                        ChimmoCraftMark(.soundLibrary, color: accent)
-                            .frame(width: 16, height: 16)
-                        Text(String(localized: "lib_archive_link_title", defaultValue: "全部 40 首完整室内乐"))
-                            .font(ChimmoTypography.control(.subheadline, weight: .semibold))
-                            .foregroundStyle(palette.primaryInk)
-                            .lineLimit(1)
-                        Spacer(minLength: 4)
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 11.5, weight: .semibold))
-                            .foregroundStyle(palette.secondaryInk.opacity(0.50))
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 46)
-                    .background {
-                        RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .fill(palette.insetStageSurface.opacity(palette.isNight ? 0.56 : 0.68))
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                                    .strokeBorder(hairlineBorderColor, lineWidth: hairlineBorderWidth)
-                            }
-                    }
-                    .contentShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                }
-                .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-            }
-        }
-        .padding(18)
-        .background {
-            editorialPorcelainCard(cornerRadius: 20, activeTint: accent)
-        }
-    }
-
-    // MARK: - Listening Summary Card
 
     private func listeningSummaryCard(accent: Color) -> some View {
         let snap = vm.stats.snapshot
@@ -544,28 +339,21 @@ public struct AtelierSettingsView: View {
             )
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {
+                LazyHStack(spacing: 12) {
                     ForEach(records) { record in
                         Button {
                             inspectingPostcard = record
                         } label: {
                             VStack(alignment: .leading, spacing: 6) {
                                 ZStack(alignment: .bottomTrailing) {
-                                    TidestonePlateCanvasView(
-                                        ebbProgress: record.ebbProgress,
-                                        isNight: record.isNight,
-                                        wash: record.washDescriptor,
-                                        isPlaying: false,
-                                        compactDetail: true,
-                                        deckledClip: true
-                                    )
+                                    PostcardWindow(record: record)
                                     .aspectRatio(1440.0 / 1000.0, contentMode: .fit)
 
                                     TidestoneArtistChopView(size: 14, isNight: record.isNight)
                                         .padding(5)
                                 }
 
-                                Text(record.stage.title)
+                                Text(record.windowTitle)
                                     .font(ChimmoTypography.poetic(.caption, weight: .bold))
                                     .foregroundStyle(palette.primaryInk)
                                     .lineLimit(1)
@@ -588,7 +376,7 @@ public struct AtelierSettingsView: View {
                             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
                         .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.9))
-                        .accessibilityLabel("\(record.stage.title)，\(record.inscription.isEmpty ? record.soundTitle : record.inscription)")
+                        .accessibilityLabel("\(record.windowTitle)，\(record.inscription.isEmpty ? record.soundTitle : record.inscription)")
                     }
                 }
                 .padding(.horizontal, 1)
@@ -970,6 +758,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
     let record: ResonanceStatsStore.TidestonePostcardRecord
     let palette: ChimmoPalette
     let hapticsEnabled: Bool
+    let recall: (ResonanceStatsStore.TidestonePostcardRecord) -> Void
     let onUpdateInscription: (String) -> Void
     let onDelete: () -> Void
 
@@ -993,7 +782,8 @@ private struct TidestonePostcardArchiveDetailSheet: View {
             activeSoundTitle: record.soundTitle,
             inscription: record.inscription,
             isNight: record.isNight,
-            generatedDate: record.createdAt
+            generatedDate: record.createdAt,
+            scoreData: record.scoreData
         )
     }
 
@@ -1087,6 +877,14 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                 .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.8))
                             }
 
+                            Button {
+                                recall(record)
+                            } label: {
+                                Label(StarImprint.read(record.scoreData)?.melody != nil
+                                      ? String(localized: "sky_home", defaultValue: "把旋律带回草甸")
+                                      : String(localized: "sky_light", defaultValue: "找回天光与天气"), systemImage: "sunrise")
+                            }
+                            .buttonStyle(.chimmoVinyl(palette: palette, tint: accent, prominent: true))
                             if isEditingNote {
                                 VStack(alignment: .leading, spacing: 8) {
                                     TextField(
@@ -1215,7 +1013,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                     .padding(18)
                 }
             }
-            .navigationTitle(record.stage.title)
+            .navigationTitle(record.windowTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -1342,4 +1140,31 @@ private struct KeepsakeGalleryLightboxView: View {
             }
         }
     }
+}
+
+private struct PostcardWindow: View {
+    let record: ResonanceStatsStore.TidestonePostcardRecord
+    @State private var image: CGImage?
+    var body: some View {
+        Group {
+            if let image {
+                Image(decorative: image, scale: 1).resizable()
+            } else {
+                TidestonePlateCanvasView(ebbProgress: record.ebbProgress, isNight: record.isNight,
+                                         wash: record.washDescriptor, isPlaying: false, compactDetail: true)
+            }
+        }
+        .task(id: record.id) {
+            guard let data = record.scoreData else { return }
+            let item = record
+            let frame = await Task.detached(priority: .utility) {
+                StarImprint.read(data)?.image(width: 320, height: 222, night: item.isNight, wash: item.washDescriptor)
+            }.value
+            if !Task.isCancelled { image = frame }
+        }
+    }
+}
+
+private extension ResonanceStatsStore.TidestonePostcardRecord {
+    var windowTitle: String { StarImprint.read(scoreData)?.title ?? stage.title }
 }

@@ -154,7 +154,7 @@ public struct TidestoneGuideSheet: View {
                 usageRow(
                     symbol: .fullScreenFrame,
                     title: String(localized: "ts_guide_surf_full_t", defaultValue: "桌边满屏静观（横竖屏常亮）"),
-                    body: String(localized: "ts_guide_surf_full_b", defaultValue: "轻点首页山坡视窗即入满屏。横放桌边支架可作常亮微缩自然绘本窗；上下轻滑无级调节床头亮度，想看精确分钟再点「看余时」。"),
+                    body: String(localized: "ts_guide_surf_full_b", defaultValue: "在草甸左上角选「静观天光」。上下滑调亮度，横划移动天光，轻点唤回控件。四秒后画面会自动隐去文字。"),
                     tint: seaAccent
                 )
 

@@ -31,8 +31,23 @@ struct StarProof {
         }
         var garden = StarReef()
         garden.transplant(phrase.notes)
+        atlas = atlas.demonstration
+        for node in atlas.chart.stars.indices {
+            for _ in 0..<(node % 3) { atlas.turn(node) }
+        }
+        for (i, p) in rail.playableControls(aspect: aspect).enumerated() where i.isMultiple(of: 2) {
+            for _ in 0...((i / 2) % 3) { rail.tap(x: p.x, y: p.y, aspect: aspect) }
+        }
+        for i in 0..<min(3, garden.count) {
+            let a = garden.centers[i], b = garden.centers[(i + 1) % garden.count]
+            for _ in 0...(i % 2) {
+                garden.begin(x: a.x, y: a.y, aspect: aspect)
+                garden.move(x: b.x, y: b.y, aspect: aspect)
+                garden.end()
+            }
+        }
         let worlds: [(String, StarPiece)] = [
-            ("Overture", .meadow(phrase.score)), ("Atlas", .atlas(atlas.demonstration)),
+            ("Overture", .meadow(phrase.score)), ("Atlas", .atlas(atlas)),
             ("Rail", .rail(rail)), ("Reef", .reef(garden))
         ]
         let openings: [StarPiece] = [.meadow(second.score), .atlas(StarAtlas()), .rail(StarRail()), .reef(.seed)]
@@ -41,6 +56,20 @@ struct StarProof {
             let atmosphere = StarAtmosphere(style: i == 0 ? .dayPaper : .nightBasalt, sun: 0.48,
                                             weather: weather[i], intensity: 0.78, pitch: 0.63)
             let variation = i == 1 || i == 2 ? phrase : nil
+            let take = variation.map { StarCut(score: $0.score, track: nil, sketch: nil, offset: 0) }
+            let imprint = StarImprint(piece: piece, cut: take, sun: atmosphere.sun, intensity: atmosphere.intensity,
+                                    pitch: atmosphere.pitch)
+            let window = root.appendingPathComponent("\(name)-print.png")
+            guard let saved = StarImprint.read(imprint.data), saved.melody?.isValid == true,
+                  let image = saved.image(width: 976, height: 678, night: i != 0, wash: weather[i]),
+                  let file = CGImageDestinationCreateWithURL(window as CFURL, UTType.png.identifier as CFString, 1, nil)
+            else { throw StarRenderer.Failure.render }
+            CGImageDestinationAddImage(file, image, nil)
+            guard CGImageDestinationFinalize(file) else { throw StarRenderer.Failure.render }
+            if i == 0 {
+                let copper = StarPlate(piece: piece, time: 2.4, atmosphere: StarAtmosphere(style: .oledAmber))
+                try prove(renderer, copper, root.appendingPathComponent("OLED.png"), 585, 1266)
+            }
             let clock = (piece.duration - 1.55) * 0.64
             let hit = piece.events(aspect: aspect, phrase: variation).last { $0.time <= clock }
             let plate = StarPlate(piece: piece, time: 4.48, playhead: clock, touch: hit,
@@ -102,6 +131,12 @@ struct StarProof {
         var data = Data(count: w*h*4)
         data.withUnsafeMutableBytes {
             tex.getBytes($0.baseAddress!, bytesPerRow: w*4, from: MTLRegionMake2D(0,0,w,h), mipmapLevel: 0)
+        }
+        if plate.atmosphere.style == .oledAmber {
+            guard data.prefix(4 * w * Int(Double(h) * 0.08)).enumerated().allSatisfy({ offset, byte in
+                offset % 4 == 3 || byte == 0
+            }) else { throw StarRenderer.Failure.render }
+            print("OLED zenith RGB 0,0,0")
         }
         let format = CGBitmapInfo.byteOrder32Little.union(CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue))
         guard let provider = CGDataProvider(data: data as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB),

@@ -408,9 +408,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "草里的三扇门。把风筝拖到天体仪、蒸汽火车或水母上，听这句旋律在另一个世界响起。\n"
-        "在天空画一笔。点咩找回以前画过的旋律，点哞让它倒过来唱。划过风车挑天气，轻点湖面藏起文字和控件。\n"
-        "点曲名挑曲，点剪刀选音。选段、混音和 40 首室内乐的开头都留在草甸里。左上角可以回到完整播放器。"
+        "从咩滑到哞，叫醒七位朋友。弹一小段，点箭头把它挂上天空。风筝可以拖进星盘、列车或海里。\n"
+        "再点亮星编入回声，点车站改变节拍，通车后沿路挂风铃。把水母拖到另一朵上听对唱，再拖一次听反唱。\n"
+        "点曲名挑曲，用时钟画一道光弧。点左上角留影，收进本机手记，改天再把那一刻的旋律带回草甸。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -420,9 +420,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Three paths through the grass. Drag a kite to the brass globe, steam train or jellyfish to carry a melody into a new world.\n"
-        "Draw in the sky. Tap Mie for a past drawing or Mou to hear a phrase backwards. Drag from the windmill to change the weather. Tap the lake to hide or restore the controls.\n"
-        "Browse all 40 opening melodies, trim notes and mix the sound without leaving the meadow. The full player is in the top left menu."
+        "Swipe from Mie to Mou to wake the seven friends. Play a tune and lift it into the sky. Drag a kite to the star dial, train or sea.\n"
+        "Tap a lit star for echoes. Change tempo at a station and hang bells along the finished route. Drag one jellyfish onto another for a duet, then repeat to invert the reply.\n"
+        "Tap the title for music or the clock to set a timer along an arc of light. Keep a postcard in your journal and bring its tune back to the meadow later."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

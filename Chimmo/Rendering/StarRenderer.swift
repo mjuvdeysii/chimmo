@@ -1,3 +1,4 @@
+import CoreGraphics
 import CoreVideo
 import Foundation
 import Metal
@@ -23,6 +24,7 @@ struct StarPlate {
     var atmosphere = StarAtmosphere()
     var destination: StarMovement?
     var thread: SIMD2<Float>?
+    var curtain: Float = 0
 
     var movement: SIMD3<Float> {
         if case let .sketch(_, sky) = piece { return sky.weights }
@@ -125,7 +127,7 @@ struct StarPlate {
             let active = beacon == i
             let shimmer = still ? 0 : Float(0.42 + 0.24 * sin(time * 3.8))
             let intensity = active ? max(shimmer, pulse) : 0
-            let state = SIMD4<Float>(2, visible.contains(i) ? 1 : 0, intensity, active ? 1 : 0)
+            let state = SIMD4<Float>(2 + 0.2 * Float(atlas.ornament(i)), visible.contains(i) ? 1 : 0, intensity, active ? 1 : 0)
             marks.append(StarMark(ends: SIMD4(a.x, a.y, a.x, a.y), state: state))
         }
         return marks
@@ -286,7 +288,9 @@ final class StarRenderer: @unchecked Sendable {
                 tether = SIMD4(start.x, start.y, end.x, end.y)
             }
             encoder.setFragmentBytes(&tether, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
-            uniforms.pad0 = Float((plate.destination?.rawValue ?? -1) + 1)
+            // A negative value fades the three destinations into the grass
+            // when their touch area is occupied by music or clock controls.
+            uniforms.pad0 = plate.curtain > 0 ? -plate.curtain : Float((plate.destination?.rawValue ?? -1) + 1)
             let gain = Float(min(1, max(0, sky.intensity)).squareRoot())
             uniforms.weatherA *= gain
             uniforms.weatherB.x *= gain
@@ -305,6 +309,7 @@ final class StarRenderer: @unchecked Sendable {
             let progress = (Double(lit) + partial) / Double(total)
             let finale = plate.still ? 3 : min(3, max(0, elapsed - (times.last ?? 0)))
             board = [SIMD4(Float(map.index), lit == total ? 1 : 0, Float(progress), Float(finale))]
+            board.append(map.resonance)
             marks = plate.constellation(map, aspect: aspect, pulse: frame.light.z)
         case let .rail(train):
             encoder.setRenderPipelineState(rail)
@@ -385,5 +390,35 @@ extension StarRenderer {
                                   age: hit.map { clock - $0.time } ?? 10, atmosphere: atmosphere)
             try surface.paint(plate, to: pixel)
         }, audio: pcm, progress: progress)
+    }
+}
+
+extension StarImprint {
+    /// Only called on an export or thumbnail worker. No readback on the live surface.
+    func image(width: Int, height: Int, night: Bool, wash: TidestoneWashDescriptor) -> CGImage? {
+        guard (1...4096).contains(width), (1...4096).contains(height), let renderer = StarRenderer.shared else { return nil }
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: width,
+                                                            height: height, mipmapped: false)
+        desc.storageMode = .shared
+        desc.usage = .renderTarget
+        let sky = StarAtmosphere(style: night ? .nightBasalt : .dayPaper, sun: sun, weather: wash,
+                                 intensity: intensity, pitch: pitch)
+        let plate = StarPlate(piece: piece, time: 7.25, playhead: nil, touch: nil, energy: 0.16, atmosphere: sky)
+        guard let texture = renderer.device.makeTexture(descriptor: desc),
+              let commands = try? renderer.draw(plate, to: texture) else { return nil }
+        commands.commit()
+        commands.waitUntilCompleted()
+        guard commands.status == .completed else { return nil }
+        var data = Data(count: width * height * 4)
+        data.withUnsafeMutableBytes {
+            texture.getBytes($0.baseAddress!, bytesPerRow: width * 4,
+                             from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
+        }
+        let format = CGBitmapInfo.byteOrder32Little.union(CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue))
+        guard let provider = CGDataProvider(data: data as CFData), let space = CGColorSpace(name: CGColorSpace.sRGB)
+        else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                       space: space, bitmapInfo: format, provider: provider, decode: nil,
+                       shouldInterpolate: true, intent: .defaultIntent)
     }
 }

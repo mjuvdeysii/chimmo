@@ -700,6 +700,7 @@ public final class ResonanceStatsStore: ObservableObject {
         public let soundTitle: String
         public let inscription: String
         public let isNight: Bool
+        public let scoreData: Data?
 
         public init(
             id: String = UUID().uuidString,
@@ -710,7 +711,8 @@ public final class ResonanceStatsStore: ObservableObject {
             washRawValue: String,
             soundTitle: String,
             inscription: String,
-            isNight: Bool
+            isNight: Bool,
+            scoreData: Data? = nil
         ) {
             self.id = id
             self.createdAt = createdAt
@@ -721,6 +723,7 @@ public final class ResonanceStatsStore: ObservableObject {
             self.soundTitle = String(soundTitle.prefix(48))
             self.inscription = String(inscription.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
             self.isNight = isNight
+            self.scoreData = scoreData
         }
 
         public var washDescriptor: TidestoneWashDescriptor {
@@ -994,6 +997,7 @@ public final class ResonanceStatsStore: ObservableObject {
            abs(latest.createdAt.timeIntervalSince(record.createdAt)) < 60.0,
            abs(latest.ebbProgress - record.ebbProgress) < 0.02,
            latest.inscription == record.inscription,
+           latest.scoreData == record.scoreData,
            latest.washRawValue == record.washRawValue {
             return
         }
@@ -1021,7 +1025,8 @@ public final class ResonanceStatsStore: ObservableObject {
             washRawValue: existing.washRawValue,
             soundTitle: existing.soundTitle,
             inscription: inscription,
-            isNight: existing.isNight
+            isNight: existing.isNight,
+            scoreData: existing.scoreData
         )
         var next = snapshot.savedPostcards
         next[idx] = updated

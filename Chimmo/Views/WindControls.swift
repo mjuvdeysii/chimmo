@@ -152,7 +152,7 @@ struct WindTransport: View {
 }
 
 /// This small, lazily drawn score is the actual opening of the selected work.
-private struct OpeningBars: View {
+struct OpeningBars: View {
     let song: MelodyDocument
     let color: Color
     var body: some View {
@@ -172,55 +172,11 @@ private struct OpeningBars: View {
     }
 }
 
-struct WindLibrary: View {
-    @ObservedObject var vm: ResonanceViewModel
-    let wide: Bool
-    let close: () -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: 12) {
-                        ForEach(SpecimenLibrary.all) { song in
-                            let active = song.specimenKey == vm.activeTrackDocument.specimenKey
-                            let ink = active ? Color(red: 1, green: 0.855, blue: 0.6) : .white.opacity(0.83)
-                            Button {
-                                vm.playTrack(song, keepNatureLayer: true)
-                                close()
-                            } label: {
-                                VStack(spacing: 4) {
-                                    OpeningBars(song: song, color: ink).frame(width: 87, height: wide ? 14 : 27)
-                                    Text(song.shortDisplayTitle)
-                                        .font(.system(size: 16, weight: .medium, design: .serif))
-                                    if !wide { Text(song.composerBadgeLabel).font(.caption2).opacity(0.76) }
-                                }
-                                .foregroundStyle(ink)
-                                .lineLimit(1).minimumScaleFactor(0.64)
-                                .frame(width: 108, height: wide ? 48 : 88)
-                                .contentShape(Rectangle())
-                            }
-                            .accessibilityAddTraits(active ? .isSelected : [])
-                            .id(song.id)
-                        }
-                    }
-                    .scrollTargetLayout()
-                }
-                .scrollTargetBehavior(.viewAligned)
-                .onAppear { proxy.scrollTo(vm.activeTrackDocument.id, anchor: .center) }
-            }
-            Button(action: close) { Image(systemName: "xmark").frame(width: 44, height: 44) }
-                .accessibilityLabel(String(localized: "stage_close", defaultValue: "关闭"))
-        }
-        .buttonStyle(.plain)
-        .frame(maxWidth: 780)
-        .frame(height: wide ? 50 : 90)
-    }
-}
-
 struct WindWeather: View {
     @ObservedObject var vm: ResonanceViewModel
     let wide: Bool
+    let presets: () -> Void
+    let hum: () -> Void
     @State private var stem = 1
     private var mint: Color { Color(red: 0.64, green: 0.945, blue: 0.868) }
 
@@ -270,27 +226,19 @@ struct WindWeather: View {
                 .accessibilityAddTraits(level > 0.02 ? .isSelected : [])
                 Slider(value: Binding(get: { level }, set: adjust), in: 0...1)
                     .accessibilityLabel(stemName)
-                Menu {
-                    ForEach([10, 20, 30, 45, 60, 90], id: \.self) { m in
-                        Button(String(format: String(localized: "wind_mins", defaultValue: "%d 分钟"), m)) {
-                            vm.setSleepTimer(minutes: m)
-                        }
+                if stem == 2 {
+                    Button(action: vm.cycleWaveMood) {
+                        Text(vm.selectedBand.shortActionLabel).lineLimit(1).minimumScaleFactor(0.64)
+                            .frame(minWidth: 40, minHeight: 44)
                     }
-                    if vm.sleepTimerMinutes != nil {
-                        Button(String(localized: "wind_timer_off", defaultValue: "关闭定时")) {
-                            vm.setSleepTimer(minutes: nil)
-                        }
+                    Button(action: hum) { Image(systemName: "mic").frame(width: 40, height: 44) }
+                        .accessibilityLabel(String(localized: "hum_sheet_title", defaultValue: "跟着轻哼调音高"))
+                } else {
+                    Button(action: presets) {
+                        Label(String(localized: "sky_breeze", defaultValue: "风候"), systemImage: "wind")
+                            .lineLimit(1).minimumScaleFactor(0.72).frame(minWidth: 54, minHeight: 44)
                     }
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "moon.zzz")
-                        if vm.sleepTimerMinutes != nil {
-                            Text(concertTime(Double(vm.sleepRemainingSeconds))).monospacedDigit()
-                        }
-                    }
-                    .frame(minWidth: 44, minHeight: 44)
                 }
-                .accessibilityLabel(String(localized: "wind_sleep", defaultValue: "定时停止"))
             }
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(mint)
