@@ -568,6 +568,7 @@ final class StarPerformance: ObservableObject {
             plate.motif = staff
             plate.focus = focus
             plate.pausedPhase = resumePhase
+            plate.movingGeometry = drawing
             if !still {
                 if let recital, let head {
                     plate.flight = recital.flight(section: work.sectionIndex, time: head)
@@ -584,6 +585,7 @@ final class StarPerformance: ObservableObject {
                          touch: lastHit, age: now - lastStrike, tip: tip,
                          energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky,
                          destination: hovered, thread: thread, curtain: curtain, motif: variation?.score.staff ?? 0)
+        plate.movingGeometry = !meadow && drawing
         if meadow, !still, !weatherVisible, now - rippleAt < 2 {
             plate.ripple = SIMD4(ripple.x, ripple.y, Float(max(0, now - rippleAt)), ripplePower)
         }
@@ -1621,7 +1623,7 @@ struct StarSurface: UIViewRepresentable {
             guard active else { return }
             let now = CACurrentMediaTime()
             if now >= nextCheck {
-                nextCheck = now + 3
+                nextCheck = now + 1
                 let process = ProcessInfo.processInfo
                 let updated = StarRenderBudget(thermal: process.thermalState, conserving: process.isLowPowerModeEnabled)
                 if budget != updated {
@@ -1637,25 +1639,24 @@ struct StarSurface: UIViewRepresentable {
                 sample = nil
             }
             let ceiling = min(budget.ceiling, scale.scale)
-            // Resizing invalidates both presentation textures. Hold changes
-            // across a turn unless a thermal or battery limit demands one.
-            if let surface = view as? Surface, surface.ceiling != ceiling,
-               !transition.isActive || surface.ceiling > budget.ceiling {
-                surface.ceiling = ceiling
-                surface.setNeedsLayout()
+            let surface = view as? Surface
+            if let surface, !transition.isActive || surface.ceiling > budget.ceiling {
+                let paired = budget.allowsPairedSamples && engine.canReconstruct && transition.supportsPair
+                surface.adjust(ceiling: ceiling, enhanced: paired)
             }
             if motion { time += cadence.step(at: now, rate: view.preferredFramesPerSecond) }
             let frame = performance.plate(time: motion ? time : 0, still: !motion)
             guard let drawable = view.currentDrawable else { return }
             if let commands = try? transition.draw(frame, with: engine, to: drawable.texture,
                                                    origin: performance.transitionOrigin, now: now,
-                                                   resolve: budget.active == 60 && ceiling >= 1.2) {
+                                                   resolve: budget.active == 60 && ceiling >= 1.15,
+                                                   sourceSize: surface?.sourceSize) {
                 let moving = transition.isActive || performance.animating(at: now)
                 let fps = cadence.rate(at: now, moving: moving, budget: budget)
                 if motion && view.preferredFramesPerSecond != fps { view.preferredFramesPerSecond = fps }
                 // No wait, readback or completion callback on the live path.
                 if motion && !transition.isActive && now >= nextSample && sample == nil {
-                    nextSample = now + 0.16
+                    nextSample = now + 0.12
                     sample = commands
                 }
                 commands.present(drawable)
@@ -1665,12 +1666,28 @@ struct StarSurface: UIViewRepresentable {
     }
 
     final class Surface: MTKView {
-        var ceiling: CGFloat = 1.5
+        private(set) var ceiling: CGFloat = 1.5
+        private var enhanced = false
+        private(set) var sourceSize: SIMD2<Int>?
+
+        func adjust(ceiling: CGFloat, enhanced: Bool) {
+            guard self.ceiling != ceiling || self.enhanced != enhanced else { return }
+            self.ceiling = ceiling
+            self.enhanced = enhanced
+            fit()
+        }
+
+        private func fit() {
+            guard let raster = StarCanvasRaster(points: bounds.size, screen: traitCollection.displayScale,
+                                                ceiling: ceiling, enhanced: enhanced) else { return }
+            sourceSize = raster.usesPair ? raster.paint : nil
+            let size = CGSize(width: raster.display.x, height: raster.display.y)
+            if drawableSize != size { drawableSize = size }
+        }
+
         override func layoutSubviews() {
             super.layoutSubviews()
-            let scale = min(ceiling, max(traitCollection.displayScale, 1))
-            let size = CGSize(width: (bounds.width * scale).rounded(), height: (bounds.height * scale).rounded())
-            if size.width > 0, size.height > 0, drawableSize != size { drawableSize = size }
+            fit()
         }
     }
 

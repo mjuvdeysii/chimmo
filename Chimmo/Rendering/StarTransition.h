@@ -27,9 +27,8 @@ fragment float4 starTransitionFragment(MeadowVertexOut in [[stage_in]],
     constexpr sampler glass(coord::normalized, address::clamp_to_edge, filter::linear);
     float2 uv = in.uv;
     float t = state.z;
-    uint2 pixel = uint2(in.position.xy);
-    if (t <= 0.) return previous.read(pixel);
-    if (t >= 1.) return current.read(pixel);
+    if (t <= 0.) return previous.sample(glass,uv);
+    if (t >= 1.) return current.sample(glass,uv);
 
     float2 size = float2(previous.get_width(),previous.get_height());
     float px = 1./min(size.x,size.y);
@@ -42,8 +41,8 @@ fragment float4 starTransitionFragment(MeadowVertexOut in [[stage_in]],
     float ease = t*(1.38+t*(.24-.62*t));
     float radius = mix(-.064,cover+.17,ease);
     float d = radius-r;
-    if (d < -.26) return previous.read(pixel);
-    if (d > .42) return current.read(pixel);
+    if (d < -.26) return previous.sample(glass,uv);
+    if (d > .42) return current.sample(glass,uv);
 
     // Surface tension and two slowly precessing harmonics break the symmetry.
     float a = atan2(radial.y,radial.x+.000001);
@@ -91,8 +90,8 @@ fragment half4 starEdgeFragment(MeadowVertexOut in [[stage_in]],
                                 texture2d<half> scene [[texture(0)]]) {
     constexpr sampler linear(coord::pixel, address::clamp_to_edge, filter::linear);
     constexpr half3 luma = half3(.25h,.625h,.125h);
-    float2 p = in.position.xy;
-    half3 c = scene.read(uint2(p)).rgb;
+    float2 p = in.uv*float2(scene.get_width(),scene.get_height());
+    half3 c = scene.sample(linear,p).rgb;
     half3 n = scene.sample(linear,p+float2(0,-1)).rgb;
     half3 s = scene.sample(linear,p+float2(0, 1)).rgb;
     half3 w = scene.sample(linear,p+float2(-1,0)).rgb;
@@ -123,4 +122,53 @@ fragment half4 starEdgeFragment(MeadowVertexOut in [[stage_in]],
     }
     ink = mix(ink,(n+s+w+e)*.25h,.36h*spike);
     return half4(mix(c,ink,strength),1.h);
+}
+
+// Two complementary quarter-pixel offsets form a square lattice rotated 45
+// degrees. Offset only the artwork UVs. Textures, taps and HUD stay registered.
+vertex MeadowVertexOut fieldSampleVertex(uint id [[vertex_id]],
+                                         constant float2 &offset [[buffer(0)]]) {
+    float2 p = float2(float((id << 1u) & 2u), float(id & 2u));
+    MeadowVertexOut out;
+    out.position = float4(2.f*p-1.f,0.f,1.f);
+    out.uv = float2(p.x,1.f-p.y) + offset;
+    return out;
+}
+
+// Reconstruct in the rotated grid, without accumulating a recursive history.
+// Each output pixel can use only the current and immediately preceding sample.
+// The two drawings at opposite corners always come from the same exposure.
+fragment half4 fieldResolveFragment(MeadowVertexOut in [[stage_in]],
+                                    constant float4 &state [[buffer(0)]],
+                                    texture2d<half> paint [[texture(0)]],
+                                    texture2d<half> prior [[texture(1)]]) {
+    constexpr sampler point(coord::pixel, address::clamp_to_edge, filter::nearest);
+    constexpr sampler linear(coord::pixel, address::clamp_to_edge, filter::linear);
+    float2 p = in.uv * state.xy - state.z;
+    half3 current = paint.sample(linear, p).rgb;
+    if (state.w < .5) return half4(current,1.h);
+
+    float2 base = floor(p)+.5;
+    float2 f = p-base;
+    float2 side = select(float2(-1.f),float2(1.f),f>=0.f);
+    bool horizontal = abs(f.x)>abs(f.y);
+    float2 major = horizontal ? float2(side.x,0.f) : float2(0.f,side.y);
+    float2 across = side-major;
+    half2 dist = half2(abs(f));
+    half u = dist.x+dist.y;
+    half v = abs(dist.x-dist.y);
+    float2 mid = base+major*.5+2.f*state.z;
+    half3 a = paint.sample(point,base).rgb;
+    half3 b = prior.sample(point,mid+.5*across).rgb;
+    half3 c = prior.sample(point,mid-.5*across).rgb;
+    half3 d = paint.sample(point,base+major).rgb;
+    half3 fine = mix(mix(a,b,u),mix(c,d,u),v);
+
+    // The same still pixel must be independent of which diagonal arrived
+    // last. Account for unresolved fine stripes with a symmetric wider footprint.
+    half3 previous = prior.sample(linear,p+2.f*state.z).rgb;
+    half3 delta = abs(current-previous);
+    half contrast = smoothstep(.065h,.31h,max(delta.r,max(delta.g,delta.b)));
+    half3 ink = mix(fine,(current+previous)*.5h,.12h+.33h*contrast);
+    return half4(ink,1.h);
 }

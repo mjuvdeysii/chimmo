@@ -50,17 +50,31 @@ final class StarTransition {
     private var size = SIMD2<Int>.zero
     private var ripple: Ripple?
     private var color: MTLTexture?
+    private var front: MTLTexture?
+    private var back: MTLTexture?
+    private var phase: Float = 0
+    private var lastExposure: Double?
+    private var blocked = false
     var isActive: Bool { ripple != nil }
+    var supportsPair: Bool { !blocked }
 
     func reset() {
         previous = nil
         ripple = nil
         color = nil
+        releasePair()
     }
 
-    private func canvas(_ engine: StarRenderer) throws -> MTLTexture {
+    private func releasePair() {
+        front = nil
+        back = nil
+        phase = 0
+        lastExposure = nil
+    }
+
+    private func canvas(_ engine: StarRenderer, format: MTLPixelFormat = .bgra8Unorm) throws -> MTLTexture {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-            pixelFormat: .bgra8Unorm, width: size.x, height: size.y, mipmapped: false
+            pixelFormat: format, width: size.x, height: size.y, mipmapped: false
         )
         descriptor.usage = [.renderTarget, .shaderRead]
         descriptor.storageMode = .private
@@ -98,28 +112,65 @@ final class StarTransition {
         }
     }
 
+    // Keep a maximum of two 32-bit textures. Both are private to this view
+    // and read/written on the same serial command queue. A new scene never
+    // borrows the old scene's exposure, even after an interrupted turn.
+    private func reconstruct(_ plate: StarPlate, engine: StarRenderer, target: MTLTexture,
+                             now: Double) throws -> MTLCommandBuffer {
+        let texture = try back ?? canvas(engine, format: .rgb10a2Unorm)
+        let interval = now - (lastExposure ?? -.infinity)
+        let stable = previous.map {
+            $0.atmosphere.style == plate.atmosphere.style &&
+            $0.atmosphere.weather == plate.atmosphere.weather &&
+            abs($0.atmosphere.sun - plate.atmosphere.sun) < 0.002 &&
+            abs($0.atmosphere.intensity - plate.atmosphere.intensity) < 0.05
+        } ?? false
+        let stationary = !plate.still && !plate.movingGeometry
+        let continuous = stationary && interval > 0 && interval < 0.075 && stable
+        let offset: Float = stationary ? (continuous && phase > 0 ? -0.25 : 0.25) : 0
+        let history = continuous && phase == -offset ? front : nil
+        let exposure = StarRenderer.Exposure(target: target, previous: history, offset: offset)
+        let buffer = try engine.makeCommands()
+        try engine.encode(plate, to: texture, using: buffer, exposure: exposure)
+        back = front
+        front = texture
+        phase = offset
+        lastExposure = now
+        return buffer
+    }
+
     func draw(_ plate: StarPlate, with engine: StarRenderer, to texture: MTLTexture,
-              origin: SIMD2<Double>?, now: Double, resolve: Bool = true) throws -> MTLCommandBuffer {
-        let nextSize = SIMD2(texture.width, texture.height)
+              origin: SIMD2<Double>?, now: Double, resolve: Bool = true,
+              sourceSize: SIMD2<Int>? = nil) throws -> MTLCommandBuffer {
+        let output = SIMD2(texture.width, texture.height)
+        let nextSize = sourceSize ?? output
         if size != nextSize {
             reset()
             size = nextSize
         }
-        guard !plate.still, let pipeline = engine.transition else {
-            previous = nil
-            ripple = nil
-            return try single(plate, engine: engine, target: texture, resolve: resolve)
-        }
         defer { previous = plate }
-        let turning = previous.map { Scene($0.piece) != Scene(plate.piece) } ?? false
+        let animate = !plate.still && engine.transition != nil
+        let turning = animate && (previous.map { Scene($0.piece) != Scene(plate.piece) } ?? false)
+        if !animate { ripple = nil }
         if !turning, let wave = ripple, now - wave.start >= Self.duration {
             color = wave.live
             ripple = nil
         }
-        guard turning || isActive else {
-            return try single(plate, engine: engine, target: texture, resolve: resolve)
+        guard turning || isActive, let pipeline = engine.transition else {
+            if resolve, sourceSize != nil, engine.canReconstruct, !blocked {
+                color = nil
+                do {
+                    return try reconstruct(plate, engine: engine, target: texture, now: now)
+                } catch {
+                    // Do not retry a failed allocation every frame.
+                    blocked = true
+                }
+            }
+            releasePair()
+            return try single(plate, engine: engine, target: texture, resolve: resolve || output != size)
         }
 
+        releasePair()
         do {
             let buffer = try engine.makeCommands()
             if turning, let previous {

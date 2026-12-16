@@ -33,6 +33,7 @@ struct StarPlate {
     var inConcert = false
     var flight = [SIMD4<Float>]()
     var pausedPhase: Double = 0
+    var movingGeometry = false
     var relics = [SIMD4<Float>]()
     var ribbons = [SIMD4<Float>]()
     var ribbonLights = SIMD8<UInt32>.zero
@@ -189,7 +190,7 @@ private struct StarMark {
 }
 
 private struct LoomFrame {
-    let resolution: SIMD2<Float>
+    var resolution: SIMD2<Float>
     let time: Float
     let energy: Float
     let light: SIMD4<Float>
@@ -222,19 +223,23 @@ final class StarRenderer: @unchecked Sendable {
     static let shared = try? StarRenderer()
     let device: MTLDevice
     private let queue: MTLCommandQueue
-    private let landscape: MTLRenderPipelineState
-    private let ink: MTLRenderPipelineState
-    private let meadow: MTLRenderPipelineState
-    private let kites: MTLRenderPipelineState
-    private let atlas: MTLRenderPipelineState
-    private let atlasInk: MTLRenderPipelineState
-    private let rail: MTLRenderPipelineState
-    private let house: MTLRenderPipelineState
-    private let lake: MTLRenderPipelineState
-    private let relicInk: MTLRenderPipelineState
-    private let ribbonInk: MTLRenderPipelineState
-    private let flightInk: MTLRenderPipelineState
-    private let reef: MTLRenderPipelineState
+    // Only opaque backgrounds need a second format. Keep all handwriting,
+    // note contours and acoustic paths in the final presentation pass.
+    private struct Paint {
+        let landscape, meadow, atlas, rail, house, lake, reef: MTLRenderPipelineState
+    }
+
+    struct Exposure {
+        let target: MTLTexture
+        let previous: MTLTexture?
+        let offset: Float
+    }
+
+    private let base: Paint
+    private let deep: Paint?
+    private let reconstruction: MTLRenderPipelineState?
+    var canReconstruct: Bool { deep != nil && reconstruction != nil }
+    private let ink, kites, atlasInk, relicInk, ribbonInk, flightInk: MTLRenderPipelineState
     let transition: MTLRenderPipelineState?
     let edgeResolve: MTLRenderPipelineState?
 
@@ -256,7 +261,7 @@ final class StarRenderer: @unchecked Sendable {
         #else
         let library = try device.makeDefaultLibrary(bundle: Bundle(for: StarRenderer.self))
         #endif
-        func pipeline(_ vertex: String, _ fragment: String, blend: Bool) throws -> MTLRenderPipelineState {
+        func pipeline(_ vertex: String, _ fragment: String, blend: Bool, format: MTLPixelFormat = .bgra8Unorm) throws -> MTLRenderPipelineState {
             let desc = MTLRenderPipelineDescriptor()
             desc.label = fragment
             // Metal accepts a pipeline without a fragment function. That
@@ -267,7 +272,7 @@ final class StarRenderer: @unchecked Sendable {
             desc.vertexFunction = vertices
             desc.fragmentFunction = pixels
             let color = desc.colorAttachments[0]!
-            color.pixelFormat = .bgra8Unorm
+            color.pixelFormat = format
             if blend {
                 color.isBlendingEnabled = true
                 color.sourceRGBBlendFactor = .sourceAlpha
@@ -278,15 +283,21 @@ final class StarRenderer: @unchecked Sendable {
         }
         self.device = device
         self.queue = queue
-        landscape = try pipeline("meadowSkylightVertex", "starLoomFragment", blend: false)
-        meadow = try pipeline("meadowSkylightVertex", "meadowConcertFragment", blend: false)
+        func paint(_ format: MTLPixelFormat) throws -> Paint {
+            func make(_ fragment: String) throws -> MTLRenderPipelineState {
+                try pipeline(format == .bgra8Unorm ? "meadowSkylightVertex" : "fieldSampleVertex",
+                             fragment, blend: false, format: format)
+            }
+            return try Paint(landscape: make("starLoomFragment"), meadow: make("meadowConcertFragment"),
+                             atlas: make("atlasFragment"), rail: make("paperRailFragment"),
+                             house: make("harmonicHouseFragment"), lake: make("lakePavilionFragment"),
+                             reef: make("glassReefFragment"))
+        }
+        base = try paint(.bgra8Unorm)
+        deep = try? paint(.rgb10a2Unorm)
+        reconstruction = try? pipeline("meadowSkylightVertex", "fieldResolveFragment", blend: false)
         kites = try pipeline("loomInkVertex", "windScoreFragment", blend: true)
-        atlas = try pipeline("meadowSkylightVertex", "atlasFragment", blend: false)
         atlasInk = try pipeline("loomInkVertex", "atlasInkFragment", blend: true)
-        rail = try pipeline("meadowSkylightVertex", "paperRailFragment", blend: false)
-        house = try pipeline("meadowSkylightVertex", "harmonicHouseFragment", blend: false)
-        lake = try pipeline("meadowSkylightVertex", "lakePavilionFragment", blend: false)
-        reef = try pipeline("meadowSkylightVertex", "glassReefFragment", blend: false)
         relicInk = try pipeline("fieldRelicVertex", "fieldRelicFragment", blend: true)
         ribbonInk = try pipeline("fieldThreadVertex", "fieldThreadFragment", blend: true)
         flightInk = try pipeline("scoreFlightVertex", "scoreFlightFragment", blend: true)
@@ -306,14 +317,25 @@ final class StarRenderer: @unchecked Sendable {
         return buffer
     }
 
-    func encode(_ input: StarPlate, to texture: MTLTexture, using buffer: MTLCommandBuffer) throws {
+    func encode(_ input: StarPlate, to texture: MTLTexture, using buffer: MTLCommandBuffer,
+                exposure: Exposure? = nil) throws {
+        let material: Paint
+        if let exposure {
+            guard let deep, canReconstruct, texture.pixelFormat == .rgb10a2Unorm,
+                  exposure.target.pixelFormat == .bgra8Unorm else { throw Failure.unavailable }
+            material = deep
+        } else { material = base }
         let plate = input.projection
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
         pass.colorAttachments[0].loadAction = .dontCare
         pass.colorAttachments[0].storeAction = .store
-        guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass)
+        guard var encoder = buffer.makeRenderCommandEncoder(descriptor: pass)
         else { throw Failure.buffer }
+        if let exposure {
+            var offset = SIMD2(exposure.offset / Float(texture.width), exposure.offset / Float(texture.height))
+            encoder.setVertexBytes(&offset, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
+        }
         var frame = LoomFrame(plate, width: texture.width, height: texture.height)
         let stride = MemoryLayout<LoomFrame>.stride
         let aspect = Double(texture.width) / Double(texture.height)
@@ -323,11 +345,11 @@ final class StarRenderer: @unchecked Sendable {
         encoder.setFragmentBytes(&frame, length: stride, index: 0)
         switch plate.piece {
         case let .suite(work, scene):
-            encoder.setRenderPipelineState(scene == .house ? house : lake)
+            encoder.setRenderPipelineState(scene == .house ? material.house : material.lake)
             board = work.mix.uniforms(scene, aspect: aspect, head: plate.playhead,
                                       focus: plate.focus, pulse: plate.pulses, paused: plate.pausedPhase)
         case let .meadow(score):
-            encoder.setRenderPipelineState(meadow)
+            encoder.setRenderPipelineState(material.meadow)
             let sky = plate.atmosphere
             var uniforms = MeadowMetalUniforms.makeStatic(
                 pixelWidth: Float(texture.width), pixelHeight: Float(texture.height),
@@ -354,7 +376,7 @@ final class StarRenderer: @unchecked Sendable {
             overlay = kites
             marks = plate.kites(score, aspect: aspect, pulse: frame.light.z)
         case let .atlas(map):
-            encoder.setRenderPipelineState(atlas)
+            encoder.setRenderPipelineState(material.atlas)
             overlay = atlasInk
             let elapsed = plate.playhead ?? .infinity
             let times = map.times
@@ -367,13 +389,13 @@ final class StarRenderer: @unchecked Sendable {
             board.append(map.resonance)
             marks = plate.constellation(map, aspect: aspect, pulse: frame.light.z)
         case let .rail(train):
-            encoder.setRenderPipelineState(rail)
+            encoder.setRenderPipelineState(material.rail)
             board = train.uniforms(time: plate.time, playhead: plate.playhead, aspect: aspect)
         case let .reef(garden):
-            encoder.setRenderPipelineState(reef)
+            encoder.setRenderPipelineState(material.reef)
             board = garden.uniforms(time: plate.time, playhead: plate.playhead, aspect: aspect)
         case let .sketch(score, _):
-            encoder.setRenderPipelineState(landscape)
+            encoder.setRenderPipelineState(material.landscape)
             marks = plate.marks(score, pulse: frame.light.z)
         }
         guard marks.count <= 128, board.count <= 256 else {
@@ -384,6 +406,31 @@ final class StarRenderer: @unchecked Sendable {
             board.withUnsafeBytes { encoder.setFragmentBytes($0.baseAddress!, length: $0.count, index: 1) }
         }
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        if let exposure, let reconstruction {
+            encoder.endEncoding()
+            let target = exposure.target
+            let composite = MTLRenderPassDescriptor()
+            composite.colorAttachments[0].texture = target
+            composite.colorAttachments[0].loadAction = .dontCare
+            composite.colorAttachments[0].storeAction = .store
+            guard let next = buffer.makeRenderCommandEncoder(descriptor: composite) else { throw Failure.buffer }
+            encoder = next
+            // Always present the negative phase first. Reversing the order
+            // of half-precision arithmetic can toggle the last bit of color.
+            let swapOrder = exposure.previous != nil && exposure.offset > 0
+            let other = exposure.previous ?? texture
+            var state = SIMD4<Float>(Float(texture.width), Float(texture.height),
+                                     swapOrder ? -exposure.offset : exposure.offset,
+                                     exposure.previous == nil ? 0 : 1)
+            encoder.setRenderPipelineState(reconstruction)
+            encoder.setFragmentBytes(&state, length: MemoryLayout<SIMD4<Float>>.stride, index: 0)
+            encoder.setFragmentTexture(swapOrder ? other : texture, index: 0)
+            encoder.setFragmentTexture(swapOrder ? texture : other, index: 1)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            // These vectors are drawn once at output resolution. They never
+            // go through the temporal filter, including the fingertip.
+            frame.resolution = SIMD2(Float(target.width), Float(target.height))
+        }
         if !marks.isEmpty {
             encoder.setRenderPipelineState(overlay)
             encoder.setFragmentBytes(&frame, length: stride, index: 0)

@@ -7,7 +7,7 @@ constant float3 dusk = float3(.047,.108,.131);
 constant float3 onyx = float3(.014,.048,.067);
 
 static inline float edge(float d,float px) {
-    return 1.-smoothstep(-.59*px,.66*px,d);
+    return 1.-smoothstep(-.76*px,.81*px,d);
 }
 
 static inline float crossLight(float2 p,float arm,float px) {
@@ -26,13 +26,17 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
     col = mix(col,col*float3(.72,.63,.79),storm);
 
     if (y<.547) {
-        float2 grid = float2(x,y*h)*15.;
-        float2 seed = hash22(floor(grid));
-        float2 d = (fract(grid)-.187-.626*seed)/15.;
-        float lit = silk(length(d),.00083+.39*px);
-        if (seed.x>.89) lit+=.69*crossLight(d,.0058,px)+.16*silk(length(d),.009);
-        float flicker=.62+.28*sin(seed.x*47.+t*(.52+seed.y));
-        col += mix(milk,float3(.51,.81,1.),seed.y)*(lit*flicker*seed.x*(1.-smoothstep(.27,.466,y)));
+        float2 grid=float2(x,y*h)*10.;
+        float2 seed=hash22(floor(grid));
+        float2 d=(fract(grid)-.179-.642*seed)*.1;
+        float r2=dot(d,d);
+        if(r2<.00075 && seed.x>.31) {
+            float size=.00113+.431*px;
+            float lit=exp2(-r2/(size*size));
+            if(seed.x>.916) lit+=.58*crossLight(d,.006,px)+.146*exp2(-r2/.00008);
+            float gleam=.657+.151*sin(seed.x*47.+t*(.52+seed.y));
+            col+=mix(milk,float3(.51,.81,1.),seed.y)*(lit*gleam*seed.x*(1.-smoothstep(.27,.466,y)));
+        }
         // Thin caustic aureole around a moon still lit by the earth.
         float2 m = float2(x,(y-.253)*h);
         float r = length(m);
@@ -43,20 +47,29 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
             float inner = length(m-float2(-.366,-.294)*radius);
             float phase = edge(r-radius,px);
             float crescent = edge(radius*.93-inner,px);
-            col = mix(col,mix(float3(.176,.298,.339),milk,crescent),phase);
-            col += halo*(.22*silk(r-radius,.009)*crescent+.064*silk(r-radius*1.42,.00052+.31*px));
+            float terminator=inner-radius*.93;
+            // Outside the lunar disc use a broad directional glow. Masking
+            // the halo by the terminator would leave a second dark circle.
+            float incidence=dot(m,float2(.77,.64))/radius;
+            float3 earth=mix(float3(.131,.237,.287),float3(.211,.339,.384),smoothstep(-.94,.79,incidence));
+            float3 disc=mix(earth,milk,crescent);
+            disc+=float3(.064,.083,.095)*silk(terminator,.011);
+            col=mix(col,disc,phase);
+            float aura=smoothstep(-.414,.744,incidence);
+            col+=halo*((.222*silk(r-radius,.013)+.073*silk(r-radius,.045))*aura);
+            col+=halo*.016*silk(r-radius*1.42,.007);
         }
     }
 
     if(y>.255 && y<.60) {
         // Ribbon clouds. Wind pulls the top of each sheet ahead of its base.
         float2 q = float2(x*3.-(.034+air.wind*.025)*t,y*18.+.45*sin(x*4.8));
-        float veil = fbm3(q*float2(1.,1.71));
-        float lace = smoothstep(.52,.77,veil);
-        float fold = silk(veil-.589,.048);
+        float veil = fbm2(q*float2(1.,1.46));
+        float lace = smoothstep(.454,.731,veil);
+        float fold = silk(veil-.589,.074);
         float sunlit = silk(y-.445,.128)*smoothstep(.256,.323,y)*(1.-smoothstep(.511,.598,y));
         float3 cloud = mix(float3(.361,.476,.52),float3(.963,.738,.542),sunlit);
-        col = mix(col,cloud,(.368*lace+.147*fold)*sunlit);
+        col = mix(col,cloud,(.294*lace+.108*fold)*sunlit);
         if (air.fog>0.) col = mix(col,float3(.764,.771,.867),air.fog*sunlit*.35);
     }
     if(y>.195 && y<.406) {
@@ -78,48 +91,66 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
 }
 
 static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) {
-    if(y<.184) return col;
-    float x0 = abs(x);
-    float facets=fbm2(float2(x*16.-1.24*y,4.76*y-2.2*x0));
-    float3 mist = float3(.779,.592,.442);
-    for(int i=0;i<3;++i) {
+    if(y<.217) return col;
+    float x0=abs(x);
+    float peak=.212*x0/(.38+x0);
+    float3 mist=float3(.826,.657,.511);
+    float3 ranges=0.;
+    float trans=1.;
+    // Work toward the far ridge. Once timber fills the view, the other
+    // slopes need no shading. Integrate small treetops into a continuous crown.
+    for(int i=2;i>=0;--i) {
         float j=float(i);
         float u=x*3.17+j*7.54;
+        float level=y-.465-.074*j+peak*.49;
+        if(level<-.158) continue;
         float n=fbm3(float2(u,1.7+j));
-        float peak = .212*x0/(.38+x0);
-        float v=y-.465-.074*j+peak*.49+.184*(n-.5)+.036*sin(9.*x+3.*j);
+        float v=level+.184*(n-.5)+.036*sin(9.*x+3.*j);
         if(v<-.042) continue;
-        float3 base = mix(float3(.326,.451,.486),dusk,j*.431);
-        float shade = .524+.22*sin(u*14.+7.*n+17.*y)+.31*facets;
-        float3 rock = mix(base*.51,base*1.03,shade);
-        float light=silk(x+.14*j-.28,.13+.087*j);
-        rock+=mist*.095*light*silk(v,.082);
-        float wisp=gradNoise2D(float2(u*.78+.021*t,y*46.+j));
-        float bank=silk(v-.056,.063)*(.48+.52*wisp)*(.51-.157*j);
-        rock=mix(rock,mist,bank*.74);
-        v+=.028*(gradNoise2D(float2(u*8.5,j))-.5);
-        rock = mix(rock,mist,smoothstep(.007,.144,v)*(.63-.237*j));
-        // Needles taper toward the ridgeline, with a scattering of dark
-        // trees on the nearer bank. Keep the individual clumps in scale.
-        if(i>0 && v<.057) {
-            float cell=x*(i==1?251.:167.);
+        float crag=gradNoise2D(float2(u*8.5,j))-.5;
+        v+=.027*crag;
+        float margin=px*(1.74-.133*j);
+        float canopy=0.;
+        float forest=0.;
+        if(i>0 && abs(v)<.051) {
+            float frequency=i==1?213.:149.;
+            float cell=x*frequency;
             float seed=hash12(float2(floor(cell),j));
-            float slope=1.-abs(fract(cell)-.5)*1.92;
-            float needles=slope*(.14+.86*seed)*(i==1?.0117:.023);
-            float forest=edge(-v*h-needles,px);
-            col=mix(col,rock*.874,forest);
+            float slope=1.-smoothstep(.041,.478,abs(fract(cell)-.5));
+            float band=smoothstep(.113,.499,frequency*px);
+            float size=i==1?.0069:.0126;
+            canopy=mix(slope*(.319+.681*seed),.316,band)*size;
+            margin+=.59*frequency*px*size*(1.-band);
+            forest=silk(v,.026);
         }
-        col = mix(col,rock,edge(-v+facets*.027-.012,px/h));
-        if(i==2 && v>.004) {
-            // A string of warm windows in the lakeside village.
-            float2 id = float2(x*118.,(y+.019*sin(12.*x))*h*97.);
-            float2 seed = hash22(floor(id));
-            float2 local=fract(id)-.5;
-            float glow = silk(local.x,.166)*silk(local.y,.112);
-            float lights = smoothstep(.767,.96,seed.x)*(.87+.13*sin(97.*seed.y+t));
-            col += mix(gilt,milk,seed.x)*lights*(glow+silk(length(local),.365)*.262);
+        float cover=smoothstep(-margin,margin,v*h+canopy);
+        if(cover<.001) continue;
+        float3 base=mix(float3(.347,.448,.479),dusk,j*.44);
+        float tint=gradNoise2D(float2(x*14.-y,4.76*y-2.2*x0));
+        float3 rock=base*(.724+.227*tint+.085*sin(8.*u+19.*y));
+        float light=silk(x+.14*j-.28,.13+.087*j);
+        rock+=mist*(.093*light+.077*crag)*silk(v,.082);
+        float wisp=gradNoise2D(float2(u*.78+.021*t,y*44.+j));
+        float bank=silk(v-.044,.055)*(.28+.83*wisp)*(.49-.161*j);
+        rock=mix(rock,mist,bank*.824+smoothstep(.012,.141,v)*(.465-.202*j));
+        rock*=1.-.119*forest;
+        if(i==2 && v>.002) {
+            // Street lights settle in pockets along the shore. Their halos
+            // overlap at a distance, with a dark path between settlements.
+            float2 grid=float2(x*58.,(y+.018*sin(12.*x))*h*68.);
+            float2 seed=hash22(floor(grid));
+            float2 local=fract(grid)-.359-.282*seed;
+            float glow=silk(local.x,.181)*silk(local.y,.136);
+            float lights=smoothstep(.676,.974,seed.x)*(.82+.09*sin(97.*seed.y+t));
+            float density=.166+.72*silk(v-.017-.023*tint,.026);
+            float amber=lights*density*smoothstep(.002,.014,v);
+            rock+=mix(gilt,milk,.46*seed.x)*amber*(glow+.342*silk(length(local),.39));
         }
+        ranges+=rock*(trans*cover);
+        trans*=1.-cover;
+        if(trans<=0.) break;
     }
+    col=ranges+col*trans;
     return col;
 }
 
@@ -221,14 +252,16 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         float crownRim=.107+.079*rose;
         float heart=.062+.021*abs(sin(angle*8.));
         float key = fract(x*33.+.5)-.5;
-        float shaft = smoothstep(.33,.46,abs(key));
+        float shaft = smoothstep(.239,.486,abs(key));
         float3 pipes = mix(float3(.708,.369,.169),milk,smoothstep(.28,.496,y)*.79);
         float3 gold = mix(pipes,bronze,shaft*.62+.24)*(.767+.21*signLight);
-        gold += .33*milk*silk(key-.198,.074);
+        float streak=.083+px*16.;
+        gold+=milk*.268*silk(key-.146,streak)*(.125/streak);
+        gold+=gilt*.094*silk(p.x-.157,.137);
         float fan=.707-.213*x-.116*cos(19.*x);
         wall=mix(wall,gold,edge(y-fan,px));
-        wall*=.81+.11*cos(42.*y);
-        wall*=.894+.106*cos(68.*x);
+        wall*=.794+.102*cos(22.*y-.424);
+        wall*=.907+.074*cos(39.*x);
         wall=mix(wall,bronze*.49,filament(abs(key)-.24,.045,px*33.)*silk(y-.157,.045));
         wall+=gilt*.86*filament(y-.109,.006,px);
         wall+=gilt*.84*filament(y-.142,.0032,px);
@@ -236,14 +269,20 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         wall+=float3(.146,.106,.081)*beam*silk(x-.125,.136);
         wall = mix(wall,onyx,edge(wheel-.032,px));
         if(radius<.23) {
-            float3 glass=mix(float3(.075,.402,.462),milk,.32+.465*rose);
-            float3 petals=mix(float3(.632,.347,.189),milk,.48+.528*sin(radius*28.-.725));
-            glass=mix(glass,petals,edge(radius-crownRim,px));
-            float cut=min(abs(radius-crownRim),min(abs(wheel),rose*radius*.123));
-            glass=mix(glass,dusk,edge(cut-.0043,px));
-            glass=mix(glass,dusk*.6,edge(radius-heart,px));
-            glass+=gilt*.98*filament(radius-heart,.0037,px);
-            glass+=milk*.74*filament(radius-.218,.005,px);
+            // The lead runs around two petal profiles. Convert each radial
+            // distance into a perpendicular distance before antialiasing it.
+            float innerEdge=(radius-heart)*rsqrt(1.+5.36*rose*rose);
+            float outerEdge=(radius-crownRim)*rsqrt(1.+21.6*(1.-rose*rose));
+            float fall=smoothstep(.053,.211,radius);
+            float3 glass=mix(float3(.043,.273,.287),milk,.391+.39*rose);
+            float3 petals=mix(float3(.661,.278,.129),milk,.442+.439*sin(radius*28.-.725));
+            glass=mix(glass,petals,edge(outerEdge,px));
+            glass*=.893+.12*fall;
+            float cut=min(abs(outerEdge),min(abs(wheel),rose*radius*.123));
+            glass=mix(glass,dusk,edge(cut-.0038,px));
+            glass=mix(glass,dusk*.61,edge(innerEdge,px));
+            glass+=gilt*.725*filament(innerEdge,.0033,px);
+            glass+=milk*.618*filament(radius-.218,.005,px);
             float2 axis=float2(sin(phase*6.2831853),cos(phase*6.2831853));
             float2 hand=lens*float2(sign(p.x),1.);
             float lead=dot(hand,axis);
@@ -261,8 +300,9 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         wall += gilt*(.86*filament(dist+.024,.005,px)+.97*filament(dist,.0054,px));
         wall += gilt*.5*filament(dist+.054,.0022,px);
         col = mix(col,wall,edge(dist-.011,px));
-        col+=gilt*(.16+volume*.24)*silk(radius,.23);
     }
+    // A continuous aureole at the edge of the rose's recess.
+    col+=gilt*(.133+volume*.192)*silk(radius,.268)*smoothstep(.089,.143,y);
     if(abs(x-.971)<.059 && y<.807 && y>.087) {
         float u=x-.966;
         float d=abs(u)+.018*smoothstep(.528,.729,y);
@@ -316,8 +356,8 @@ static inline float emblem(float2 q,int i,float px) {
 }
 
 static inline float3 brassWire(float x,float y) {
-    float3 wire=mix(float3(.195,.112,.061),gilt,.42+.42*sin(8.1*x+1.46*y));
-    return wire+milk*(.57*silk(x+.195,.082)+.327*silk(x-.33,.039));
+    float3 wire=mix(float3(.211,.119,.047),gilt,.467+.391*sin(5.12*x+1.36*y));
+    return wire+milk*(.511*silk(x+.195,.121)+.321*silk(x-.33,.073));
 }
 
 static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float px,bool touched) {
@@ -390,24 +430,25 @@ static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float
         float rib=min(abs(abs(cells)-1.33),abs(abs(cells)-2.018));
         float band=filament(rib,.037,px*2.);
         float bead=abs(fract((y+.073*z)*6.)-.5);
-        float wire=filament(bead,.024,px*6.);
+        float wire=filament(bead,.029,px*6.);
         // Silk over ribs, lit from within. A translucent seam is
         // picked up by the high window on the left, not a glossy spot.
         float fold=abs(fract(3.85*u+.5)-.5);
-        float transmission=.41+.47*z+.041*cos(12.*u)+.076*cos(3.*y+u);
+        float transmission=.377+.504*z+.038*cos(12.*u)+.085*cos(3.*y+u);
         transmission*=1.-.073*silk(fold,.086)-.14*silk(v-.76,.106);
         float3 jewel=mix(dusk,color,.287+.507*gleam);
         float3 flame=mix(color,milk,.588+.252*gleam);
         float3 body=mix(jewel,flame,silk(u,.938)*(.413+.676*gleam));
         body*=transmission*(.976+.228*gleam);
-        body*=1.-.16*wire-.086*silk(y-.16,.24);
+        body*=1.-.112*wire-.092*silk(y-.16,.24);
+        body+=light*.118*silk(.38*y+u+.416,.149)*silk(v-.577,.266)*gleam;
         body+=color*.192*silk(u+.696,.13);
         body+=milk*.209*silk(u+.76,.051)*silk(y+.29,.56);
         float petal=abs(fract(2.74*u+.5)-.5);
         float damask=filament(v-.854+.183*petal,.009,px)+filament(v-.887+.112*petal,.01,px);
-        body+=gilt*.492*damask;
+        body+=gilt*.336*damask;
         float glint=silk(v-.816,.024)*silk(petal,.066);
-        body+=milk*.82*glint;
+        body+=milk*.392*glint;
         float3 metal=brassWire(q.x,y);
         body=mix(body,metal*.707,band*.82);
         float inset=length(q);
@@ -415,8 +456,9 @@ static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float
         gem=mix(gem,milk,.26*silk(inset,.323));
         gem=mix(gem*.174+dusk*.484,gem,.96*lit+.04);
         body=mix(body,gem*(.98-.14*inset+.046*q.x-.079*q.y),edge(inset-.558,px)*.93);
-        float3 symbol=mix(color*.503+milk*.537,mix(onyx,color*.141,.367),lit);
-        body=mix(body,symbol,emblem(q,i,px));
+        float3 bronze=mix(dusk*.46,gilt,.064+.182*silk(q.x-.54*q.y+.216,.237));
+        float3 symbol=mix(color*.503+milk*.513,bronze,lit);
+        body=mix(body,symbol,emblem(q,i,px*1.17));
         body+=milk*(.124+.13*pulse)*silk(inset-.51,.033)*silk(y+.4,.19);
         body+=.57*light*pulse*silk(inset-.567,.063);
         body=mix(body,metal,filament(inset-.569,.022,px));
@@ -448,12 +490,12 @@ static inline float3 motes(float2 p,float px,float t,float gain) {
     p.y+=.021*cos(t*.356+p.x*12.)+.014*t;
     float2 id=floor(p*9.);
     float2 seed=hash22(id);
-    if(seed.y<.659) return float3(0.);
+    if(seed.y<.839) return float3(0.);
     float2 d=(fract(p*9.)-.244-.453*seed)/9.;
     float blink=.558+.421*sin(t*(.658+seed.x)+seed.x*87.);
     float r=length(d);
-    float mote=silk(r,.00122+px*.347)+.24*silk(r,.008);
-    if(seed.y>.958) mote+=.42*crossLight(d,.009,px);
+    float mote=.582*silk(r,.00153+px*.362)+.18*silk(r,.008);
+    if(seed.y>.973) mote+=.317*crossLight(d,.009,px);
     return mix(gilt,milk,seed.x)*mote*blink*(.71+gain*.314);
 }
 
@@ -563,11 +605,13 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
     float vertical=max(.89,scale/(h*.309));
     p.y*=vertical;
     // The solid footing and lancets completely replace the far shore.
-    if(abs(p.x)>.969 || p.y>.158) {
+    float2 gate=float2(abs(p.x)+.115,max(0.,p.y-.453));
+    bool solid=p.y>.096 && dot(gate,gate)<.426*.426;
+    if(!solid && (abs(p.x)>.969 || p.y>.158)) {
         col=vault(x,y,h,px,t,air);
         col=fjord(col,x,y,h,px,t);
     }
-    float hallPixel=px*(1.+.93*smoothstep(.0,.08,z));
+    float hallPixel=px*(1.+1.33*smoothstep(.0,.098,z));
     col=hall(col,p,hallPixel/scale,vertical,board);
     if(z>0.) {
         col=surface(col,float2(x,z),waves,px,t,h,metric,board);

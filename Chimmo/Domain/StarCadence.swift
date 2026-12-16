@@ -33,3 +33,35 @@ struct StarCadence {
         return tick + correction
     }
 }
+
+/// Separate the expensive paint pass from display composition. At nominal
+/// power, a 390 x 844 canvas still shades only 585 x 1266 landscape samples.
+/// The inexpensive reconstruction and vector strokes can use a finer grid.
+struct StarCanvasRaster: Equatable {
+    let paint: SIMD2<Int>
+    let display: SIMD2<Int>
+    var usesPair: Bool { paint != display }
+
+    init?(points: CGSize, screen: CGFloat, ceiling: CGFloat, enhanced: Bool) {
+        guard points.width.isFinite, points.height.isFinite, screen.isFinite, ceiling.isFinite,
+              (1...16384).contains(points.width), (1...16384).contains(points.height),
+              screen > 0, ceiling > 0 else { return nil }
+        let area = points.width * points.height
+        func pixels(_ scale: CGFloat) -> SIMD2<Int> {
+            SIMD2(max(1, Int((points.width * scale).rounded())),
+                  max(1, Int((points.height * scale).rounded())))
+        }
+        // Limit private memory on large displays and in resizable windows.
+        let field = min(screen, 1.5, ceiling, sqrt(1_120_000 / area))
+        paint = pixels(field)
+        let output = min(screen, 2.25, field * 1.5, sqrt(2_000_000 / area))
+        // A GPU timing adjustment is not a thermal warning. Keep the paired
+        // reconstruction as the paint grid shrinks so a small load change
+        // cannot collapse fine lettering and lines from 2.25x to 1.45x.
+        display = enhanced && ceiling >= 1.15 && output > field * 1.08 ? pixels(output) : paint
+    }
+}
+
+extension StarRenderBudget {
+    var allowsPairedSamples: Bool { ceiling >= 1.5 && active == 60 }
+}

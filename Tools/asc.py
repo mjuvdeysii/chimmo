@@ -396,9 +396,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "野序 · 远汀。本版改善了画面颗粒和切景时的停顿。看一看松岸倒影、细雨、远处的列车和湖上的灯影。\n"
-        "试着在湖面连续划奏，等涟漪消退后进入合奏。切换几个声部，看看乐句与光影是否连贯。\n"
-        "如仍有闪点或卡顿，欢迎告诉我们 iPhone 机型、所在场景和是否开启了低电量模式。"
+        "野序 · 远汀。云雾、山脊、松枝和芦苇重新入画，沿着空中的乐句走进星轨，看看釉面上细细的刻纹。\n"
+        "在行旅中转动黄铜轨盘，在潮汐中拖动透光的水母。花房的叶脉、湖上的丝灯与倒影也有了新的光泽。\n"
+        "这一版会根据设备负载和电量调整画面细节。欢迎反馈长时间演奏时的流畅度、温度和画面质感。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -408,9 +408,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Stillwater. This build reduces shimmer in the pine reflections, rain, distant train and lantern light. It also smooths movement between scenes.\n"
-        "Play a phrase across the lake. Watch the last ripples settle, then switch between parts while an ensemble is playing.\n"
-        "If you see a stutter or shimmering detail, please include your iPhone model, the scene and whether Low Power Mode was on."
+        "Stillwater. Watch the mist drift between the pines and follow a phrase into Orbit to see fine engraving on the dial.\n"
+        "Turn the brass switches in Passage, move the translucent bells in Tide and look for light filtering through petals and silk lanterns.\n"
+        "Picture detail adapts to power and device load. Feedback on image quality, motion and device warmth during longer performances is welcome."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

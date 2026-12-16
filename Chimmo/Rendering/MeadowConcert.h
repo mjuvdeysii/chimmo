@@ -75,41 +75,54 @@ static inline float3 sky(float2 uv,Air a) {
     float r=length(d);
     float radius=min(.069*a.aspect,.044);
     float n=a.night;
-    float3 high=mix(float3(.061,.211,.276),float3(.122,.155,.232),a.late);
+    float3 high=mix(float3(.066,.225,.288),float3(.129,.163,.257),a.late);
     float3 middle=mix(float3(.403,.637,.685),float3(.692,.514,.468),a.late);
-    float3 low=mix(float3(.987,.842,.672),float3(1.078,.636,.321),a.late);
+    float3 low=mix(float3(.984,.858,.728),float3(.996,.655,.411),a.late);
     high=mix(high,float3(.011,.036,.079),n);
     middle=mix(middle,float3(.069,.153,.245),n);
     low=mix(low,float3(.273,.418,.498),n);
-    float h=y-.027*x+.008*sin(14.*x);
-    float3 col=mix(high,middle,smoothstep(.026,.274,h));
-    col=mix(col,low,smoothstep(.144,.377,h));
+    // Thin air is cooler across the light than directly towards it.
+    // A single continuously turning wash replaces a stack of straight bands.
+    float h=y-.034*x+.016*sin(8.41*x+.64);
+    float height=smoothstep(-.006,.41,h);
+    float3 col=mix(mix(high,middle,height),mix(middle,low,height),height);
+    float across=smoothstep(.033,.388,abs(d.x));
+    col=mix(col,middle,.216*across*smoothstep(.088,.279,y));
     float3 overcast=mix(float3(.114,.188,.232),float3(.621,.716,.723),smoothstep(.064,.433,y));
     col=mix(col,overcast*(1.-.631*n),a.wet*.749);
     float transmission=1.-.633*a.wet-.206*a.mist;
-    float halo=exp2(-r*9.47)*transmission*smoothstep(.011,.227,y);
-    col=mix(col,a.light,halo*(.452-.088*n));
-    col+=a.light*halo*(.169+.023*n);
-    float corona=silk(r-radius,.035);
-    col+=float3(1.,.936,.767)*corona*(.042+.017*n)*transmission;
+    float halo=exp2(-r*8.53)*transmission*smoothstep(.011,.227,y);
+    col=mix(col,a.light,halo*(.508-.081*n));
+    col+=a.light*halo*(.183+.014*n);
+    float corona=silk(r-radius,.021+.022*n);
+    col+=float3(1.,.945,.829)*corona*(.059+.039*n)*transmission;
 
-    float travelled=a.t*(.0023+.0047*a.wind);
-    float2 q=float2(x-travelled,y+.058*x-.036*cos(x*2.73+.329));
-    float a0=wash(q*float2(3.99,16.97));
-    float a1=wash(q*float2(9.13,51.6)+float2(3.14,a0*1.94));
-    float a2=wash(q*float2(18.,136.)+float2(0.,1.64*a1+4.13*a0));
-    float stream=.489*a0+.327*a1+.184*a2;
-    float cover=smoothstep(.347,.794,stream);
-    float glint=silk(stream-.599,.059)*smoothstep(.321,.891,a2);
-    float clouds=smoothstep(.012,.231,y)*(1.-smoothstep(.313,.439,y));
-    float detail=1.-smoothstep(.25,.84,a.px*322.6);
-    float wisp=mix(.5,wash(q*float2(31.3,322.6)+1.445*a2+.8*a1),detail);
-    glint+=.481*silk(stream+.053*wisp-.65,.037)*wisp;
-    float3 cirrus=mix(float3(.987,.864,.761),a.light,.389+.367*halo);
-    cirrus*=1.-.619*n;
-    float thickness=(.218+.254*a.wet+.117*a.mist)*clouds;
-    col=mix(col,cirrus,thickness*cover);
-    col+=cirrus*glint*.124*clouds;
+    // Shear each altitude independently. Broad rolling banks are cooler
+    // underneath, with a comb of cirrus catching light along the upper edge.
+    float wind=a.t*(.0023+.0047*a.wind);
+    float2 q=float2(x-wind,y+.093*x-.023*cos(4.172*x+.774));
+    float a0=wash(q*float2(6.84,19.07)+float2(-.36*q.y+.735,1.09));
+    float a1=wash(q*float2(12.17,47.6)+float2(.53*q.y-.371*wind+3.217,1.493*a0+.373));
+    float a2=wash(q*float2(28.34,129.4)+float2(.841*a0,1.19*a1+2.337*a0));
+    float detail=1.-smoothstep(.233,.756,a.px*219.);
+    float curl=.336*a0+.397*a1+.267*a2;
+    float filament=wash(q*float2(58.27,219.)+float2(-wind,1.522*a2+2.71*a1));
+    float cover=smoothstep(.368,.836,curl);
+    float clouds=smoothstep(.015,.166,y)*(1.-smoothstep(.317,.438,y));
+    float folds=saturate(.196+.369*a1+.233*a0+.52*(a2-.267));
+    float3 lead=mix(float3(.176,.371,.446),float3(.42,.279,.426),a.late)*(1.-.757*n);
+    float3 cirrus=mix(float3(.958,.909,.836),a.light,.24+.54*halo);
+    cirrus=mix(cirrus,float3(.484,.619,.713),n);
+    float flare=(halo*.247+(.626+.057*across)*(.57+.43*smoothstep(.05,.217,y)))*(1.-.663*n);
+    float shadow=cover*(.134+.319*a.wet)*(1.-.641*n);
+    float haze=smoothstep(.261,.813,folds)*(.693+.33*detail*(filament-.54));
+    float hem=silk(curl-(.571+.078*filament),.054)*smoothstep(.416,.83,a1);
+    float streak=silk(curl+.122*a2+.048*filament-.661,.022)*detail*filament;
+    col=mix(col,lead,shadow*clouds);
+    col=mix(col,cirrus,clouds*flare*(cover*haze+.327*hem+.194*streak));
+    // Warm filaments run along the shear through cooler, receding vapour.
+    float trace=silk(curl-.546-.083*a1+.054*filament,.087);
+    col+=cirrus*trace*(.046+.084*halo)*clouds*(.37+.63*a1);
     col+=a.lightning*(.42+.64*a0);
     if(n>.01 && y<.359 && r>radius+.002) {
         float2 f=float2(x,y)*37.39;
@@ -127,11 +140,14 @@ static inline float3 sky(float2 uv,Air a) {
     }
     if(r<radius+.023) {
         float edge=stroke(r-radius,a.px);
-        float3 paper=mix(float3(1.,.997,.958),float3(.956,.976,.947),n);
-        float3 sun=mix(paper,a.light,.146*smoothstep(-radius,radius,d.y));
-        float maria=.028*wash(d*118.)+.019*wash(d*241.);
+        float3 paper=mix(float3(1.,.998,.941),float3(.93,.974,.977),n);
+        float radial=saturate(r/radius);
+        float3 sun=mix(paper,a.light,.197*smoothstep(-radius,radius,d.y));
+        sun*=1.-.038*radial*radial*radial;
+        float shelf=wash(float2(d.x+d.y,d.y-d.x)*63.);
+        float maria=.067*smoothstep(.43,.78,shelf+.136*wash(d*169.))+.023*wash(d*259.);
         sun-=maria*n;
-        float filter=1.-a.wet*.41-a.mist*.113-cover*.16;
+        float filter=1.-a.wet*.41-a.mist*.113-cover*(.105+.178*smoothstep(.457,.931,a1));
         col=mix(col,sun,edge*filter);
         col+=a.light*.034*silk(r-radius,.005)*transmission;
     }
@@ -262,54 +278,74 @@ static inline float3 skiff(float3 col,float2 uv,Air a) {
 
 // Foreshortened silvergrass. Each blade bends from a fixed root into
 // the wind. The upper rachis carries staggered, backlit sprays of seed.
-static inline float3 grass(float3 col,float2 uv,Air a) {
-    float y=uv.y;
-    if(y<.549) return col;
-    float x=(uv.x-.5)*a.aspect;
+struct Bank {
+    float border, fog, shore;
+};
+
+static inline Bank bank(float2 uv,Air a) {
     float border=smoothstep(.159,.51,abs(uv.x-.503));
+    float x=(uv.x-.5)*a.aspect;
+    float fog=wash(float2(x*4.9,uv.y*28.3))*(1.-smoothstep(.762,.84,uv.y));
+    return {border,fog,.721-.046*border+.014*fog-.027*clamp(x,-.43,.43)};
+}
+
+static inline float3 grass(float3 col,float2 uv,Air a,Bank ground) {
+    float y=uv.y;
+    float x=(uv.x-.5)*a.aspect;
+    float border=ground.border;
     float3 green=mix(float3(.034,.112,.113),float3(.021,.062,.088),a.night);
+    if(y>=.84) return green*.67;
     float3 reflected=mix(float3(.407,.477,.324),float3(.109,.261,.247),a.night);
-    float fog=wash(float2(x*4.9,y*28.3));
-    float shore=.721-.046*border+.014*fog-.027*clamp(x,-.43,.43);
+    float fog=ground.fog;
+    float shore=ground.shore;
     float mud=smoothstep(shore-.079,shore+.015,y);
     col=mix(col,green*(.67+.299*fog),mud);
-    if(y>.858 || abs(uv.x-.5)<.054) return col;
-    float breeze=.46+.31*a.wind+.19*sin(.754*a.t+x*7.);
+    if(y>.837 || abs(uv.x-.5)<.054) return col;
+    // Each patch has its own height and lean. The stem and its plume
+    // share a moving centreline to keep the seed head attached in the wind.
+    float breeze=.343+.266*a.wind+.164*sin(.754*a.t+x*7.);
     float dazzle=silk((uv.x-a.sun.x)*a.aspect,.246);
-    float3 light=mix(float3(.898,.708,.424),a.light,.417);
-    for (int i=0;i<3;i++) {
+    float3 light=mix(float3(.899,.732,.437),a.light,.439);
+    float cluster=drift(28.42*x+19.643);
+    for(int i=0;i<3;i++) {
         float k=float(i);
-        float base=shore+.021*k;
-        float along=base-y;
-        float freq=146.-36.*k;
-        float height=(.046+.088*border)*(.531+.194*k);
-        if(along<-.087 || along>height+.039) continue;
-        float bend=breeze*(.374+.325*sin(12.*x+a.t*.611+3.551*k));
-        float axis=x-along*(bend+along*1.47);
+        float along=shore+.018*k-y;
+        float freq=121.-36.*k;
+        float height=(.059+.094*border)*(.53+.229*k);
+        if(along<-.072 || along>height+.017) continue;
+        float gust=.552+.36*sin(11.73*x+a.t*.611+3.551*k);
+        float bend=breeze*gust+.071-.13*cluster;
+        float axis=x-along*(bend+along*1.73);
         float cell=axis*freq+16.739*k;
         float2 seed=hash22(float2(floor(cell),14.71*k));
-        float z=along/(height*(.374+.637*seed.x));
-        if(z>1.23) continue;
-        float j=fract(cell)-.32-.26*seed.y;
-        j+=.092*z*sin(3.77*z+seed.y*41.84);
+        float z=along/(height*(.384+.511*seed.x+.13*cluster));
+        if(z>1.104) continue;
+        float j=fract(cell)-.321-.254*seed.y;
+        j+=.129*z*sin(3.47*z+seed.y*41.84);
         float d=abs(j);
-        float edge=a.px*freq*1.756;
-        float blade=stroke(d-(.061+.101*seed.y)*(1.-smoothstep(.0,.886,z)),edge);
-        float stem=stroke(d-.059,edge)*smoothstep(.141,.461,z)*(1.-smoothstep(.843,1.114,z));
-        float cover=max(blade,stem)*(1.-smoothstep(.182,1.86,-z));
-        cover*=smoothstep(-.087,-.046,along);
-        float density=smoothstep(.109,.359,abs(uv.x-.5)+.116*(seed.x-.5));
-        float3 tone=mix(green*.382,reflected,saturate(seed.x*.43+.21*z-.11*k));
-        float rim=silk(j-.066,.018+.317*edge);
-        tone+=light*.193*rim*seed.x*saturate(z+.131);
-        col=mix(col,tone,cover*.901*density);
-        if(seed.y>.493 && z>.536) {
-            float fine=1.-smoothstep(.093,.265,edge);
-            float fiber=.736+fine*(.532*abs(sin(z*23.-d*5.26))-.338);
-            float rachis=(.079+.148*seed.y)*silk(z-.864,.149)*fiber;
-            float plume=stroke(d-rachis,edge)*smoothstep(.562,.721,z)*(1.-smoothstep(.891,1.021,z));
-            float tint=seed.y*(.492+.369*dazzle)*(.702+.298*fiber);
-            col=mix(col,mix(reflected,light,tint),plume*.843*density);
+        float edge=a.px*freq*1.87;
+        float bloom=smoothstep(.428,.534,seed.y);
+        float lamina=saturate(1.-meadowSquare((z-.244)/.638));
+        float blade=(.102+.149*seed.x)*(.81-.376*bloom)*lamina;
+        float width=max(blade,(.037+.017*bloom)*(1.-smoothstep(.682,.996,z)));
+        float cover=stroke(d-width,edge)*smoothstep(-.057,-.019,along);
+        cover*=1.-smoothstep(.846,1.018,z);
+        float density=smoothstep(.106,.33,abs(uv.x-.5)+.118*(seed.x-.5));
+        float body=saturate(seed.x*.527+.231*z-.127*k);
+        float3 tone=mix(green*.441,reflected,body);
+        float ridge=silk(j-.046,.021+edge*.313);
+        tone+=light*(.079+.187*seed.y)*ridge*saturate(z+.18);
+        col=mix(col,tone,cover*.931*density);
+        if(bloom>.001 && z>.52) {
+            float plume=saturate(1.-meadowSquare((z-.82)/.226));
+            float strand=sin(z*36.2-d*7.34+seed.x*4.7);
+            float fine=1.-smoothstep(.092,.249,edge);
+            float widthSeed=plume*(.116+.076*seed.y)*(.815+.181*fine*strand);
+            float seedCover=stroke(d-widthSeed,edge*1.17)*smoothstep(.584,.839,z);
+            seedCover*=1.-smoothstep(.916,1.052,z);
+            float tint=seed.y*(.493+.369*dazzle)*(.834+.119*fine*strand);
+            float3 seedColor=mix(reflected,light,tint)+.164*light*ridge;
+            col=mix(col,seedColor,bloom*seedCover*.771*density);
         }
     }
     return col;
@@ -374,7 +410,10 @@ static inline float3 render(float2 uv,Air a,float4 touch,float amber,float2 pixe
     if (amber>.5 && uv.y<=.082) return 0.;
     float3 col;
     if (uv.y<waterline) {
-        col=landscape(sky(uv,a),uv,a,.0);
+        // The highest possible screen y of the opaque rear range is
+        // below .40 in the image coordinate system.
+        float3 firmament=uv.y<.401 ? sky(uv,a) : a.veil;
+        col=landscape(firmament,uv,a,.0);
         col=passage(col,uv,a);
         if(touch.y<.478 && touch.w>.001) {
             float2 q=(uv-touch.xy)*float2(a.aspect,1.);
@@ -383,11 +422,13 @@ static inline float3 render(float2 uv,Air a,float4 touch,float amber,float2 pixe
             float struck=silk(edge-.082*sqrt(max(.0,touch.z)),.0029);
             col+=a.light*touch.w*(.136*diffuse+.047*struck);
         }
-    } else if(uv.y<.763) {
-        col=lake(uv,a,touch);
+    } else {
+        // Skip the reflected landscape once the shore fully covers it.
+        Bank ground=(uv.y>.549 && uv.y<.84) ? bank(uv,a) : Bank{0.,0.,.721};
+        col=uv.y<ground.shore+.015 ? lake(uv,a,touch) : blueInk;
         if(uv.y<.632) col=skiff(col,uv,a);
-    } else col=blueInk;
-    col=grass(col,uv,a);
+        if(uv.y>.549) col=grass(col,uv,a,ground);
+    }
     col=shower(col,uv,a);
     float2 lens=(uv-.5)*float2(.833,.991);
     col*=1.-.154*dot(lens,lens);

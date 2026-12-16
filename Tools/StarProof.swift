@@ -3,7 +3,8 @@
 // xcrun --sdk macosx swiftc -O -target arm64-apple-macos14.0 Shared/Tidestone{Models,PrintCanvas}.swift Chimmo/Domain/{Field*,Star*}.swift \
 //   Chimmo/Domain/{ChamberExcerpt,ChamberWind,SpecimenLibrary,MusicModels,ChimmoMember,TheoryLensEngine,BrainwaveModels}.swift Chimmo/Theme/ChimmoTheme.swift \
 //   Chimmo/Rendering/{FieldCanvas,MeadowMetalRenderer,StarMovie,StarRenderer,StarTransition}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
-// "$out/stars" --motion  (live canvas measurements only, no files written)
+// "$out/stars" --motion  (standard live canvas, no files written)
+// "$out/stars" --detail  (10-bit live composition and phase stability, no files written)
 // "$out/stars" "$out" [--movie]
 import AVFoundation
 import CoreGraphics
@@ -17,8 +18,8 @@ struct StarProof {
         guard CommandLine.arguments.count >= 2 else { throw StarRenderer.Failure.unavailable }
         let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let renderer = try StarRenderer()
-        if CommandLine.arguments[1] == "--motion" {
-            try motion(renderer)
+        if ["--motion", "--detail"].contains(CommandLine.arguments[1]) {
+            try motion(renderer, enhanced: CommandLine.arguments[1] == "--detail")
             return
         }
         var rail = StarRail()
@@ -118,8 +119,11 @@ struct StarProof {
     /// three-frame second difference suppresses steady motion and highlights
     /// sudden changes. This measures image stability, not iPhone display FPS.
     @MainActor
-    static func motion(_ renderer: StarRenderer) throws {
-        let w = 585, h = 1266
+    static func motion(_ renderer: StarRenderer, enhanced: Bool) throws {
+        guard let raster = StarCanvasRaster(points: CGSize(width: 390, height: 844), screen: 3,
+                                             ceiling: 1.5, enhanced: enhanced),
+              !enhanced || (renderer.canReconstruct && raster.usesPair) else { throw StarRenderer.Failure.render }
+        let w = raster.display.x, h = raster.display.y
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
         desc.usage = .renderTarget
         desc.storageMode = .shared
@@ -128,7 +132,36 @@ struct StarProof {
         else { throw StarRenderer.Failure.render }
         let bank = MTLRegionMake2D(0, Int(0.483 * Double(h)), w, Int(0.137 * Double(h)))
         let samples = w * bank.size.height
-        print(renderer.device.name, w, h, "edge resolve", renderer.edgeResolve != nil)
+        print(renderer.device.name, w, h, "paint", raster.paint, "paired", raster.usesPair)
+        if enhanced {
+            let cut = StarCut(score: phrase.score, track: nil, sketch: nil, offset: 0)
+            let work = StarSuite(source: cut, atlas: StarAtlas(), rail: StarRail(), reef: .seed)
+            let plates: [StarPiece] = [.meadow(phrase.score)] + SuiteScene.allCases.map { .suite(work, $0) }
+            // Freeze the artwork but keep advancing the sample phases. Every
+            // neighboring frame after warm-up must produce the same pixels.
+            for piece in plates {
+                let transition = StarTransition()
+                let plate = StarPlate(piece: piece, time: 3.4)
+                var previous = [UInt32]()
+                for step in 0..<4 {
+                    try autoreleasepool {
+                        let cmd = try transition.draw(plate, with: renderer, to: tex, origin: nil,
+                                                      now: Double(step) / 30, sourceSize: raster.paint)
+                        cmd.commit()
+                        cmd.waitUntilCompleted()
+                        guard cmd.status == .completed, transition.supportsPair else { throw StarRenderer.Failure.render }
+                        guard step >= 2 else { return }
+                        var pixels = [UInt32](repeating: 0, count: w * h)
+                        pixels.withUnsafeMutableBytes {
+                            tex.getBytes($0.baseAddress!, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+                        }
+                        guard previous.isEmpty || pixels == previous else { throw StarRenderer.Failure.render }
+                        previous = pixels
+                    }
+                }
+            }
+            print("Verified both phases on", plates.count, "scenes")
+        }
         for scene in ["day", "rain", "touch"] {
             let transition = StarTransition()
             var pixels = [UInt32](repeating: 0, count: samples)
@@ -144,7 +177,8 @@ struct StarProof {
                         plate.atmosphere.intensity = 1
                     }
                     if scene == "touch", i >= 0 { plate.ripple = SIMD4(0.44, 0.582, Float(t), 0.76) }
-                    let cmd = try transition.draw(plate, with: renderer, to: tex, origin: nil, now: plate.time)
+                    let cmd = try transition.draw(plate, with: renderer, to: tex, origin: nil, now: plate.time,
+                                                  sourceSize: raster.usesPair ? raster.paint : nil)
                     cmd.commit()
                     cmd.waitUntilCompleted()
                     guard cmd.status == .completed else { throw StarRenderer.Failure.render }

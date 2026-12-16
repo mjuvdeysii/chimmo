@@ -2,6 +2,13 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Stillwater · Light and materials (Build 364)
+
+- Repainted the cloud canopy, folded ridges, pine branches and reed heads. The celestial dial has a glazed face and continuous engraving. Warm light catches the inner edges of viaduct arches and the brass of the switches.
+- Replaced dense flecks in Tide with sparse bubbles at different depths. Light passes through the bells, petals and conservatory panes. The lake pavilion has finer silk, softer mountain silhouettes and a clearer rose window.
+- On supported displays the live renderer stores two offset samples in 10-bit color, with a single landscape pass per frame at up to 1.5x. It reconstructs the picture and draws the musical lines, touch feedback and moving sound symbols at up to 2.25x. Energy, heat and GPU time still limit the work.
+- The reconstruction skips earlier samples during object drags, scene changes, large light changes and interruptions. The reduced-motion view uses a single stationary sample. Offline exports retain their original dimensions.
+
 ### Stillwater · Motion and fine detail (Build 363)
 
 - Filter receding ripples, reflected pine needles and moving rain at their projected size. Smooth the fine highlights on the astronomical dial, distant train, glass bells, conservatory water and lantern reflections.
