@@ -267,6 +267,48 @@ final class StarSuiteTests: XCTestCase {
         for (key, suite) in expected { XCTAssertEqual(reopen.draft(for: key), suite) }
     }
 
+    func testMovingBetweenRoomsHonoursOtherJournalWritesAndRestoresTheScene() throws {
+        let name = "app.chimmo.test.cameracut." + UUID().uuidString
+        let storage = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { storage.removePersistentDomain(forName: name) }
+        let journal = StarJournal(store: storage)
+        let second = StarJournal(store: storage)
+        let piece = work().song().selecting(2)
+        journal.keep(piece, scene: .atlas)
+        journal.keep(piece, scene: .lake)
+        XCTAssertEqual(second.lastSuite?.1, .lake)
+        var revision = piece
+        revision.mix.tempo = 102
+        second.keep(revision, scene: .rail)
+        XCTAssertEqual(journal.draft(for: nil), revision)
+        journal.keep(piece, scene: .reef)
+        XCTAssertEqual(second.lastSuite?.0, piece)
+        XCTAssertEqual(second.lastSuite?.1, .reef)
+    }
+
+    func testVisuallyIdenticalReefWithNewUndoHistoryRewritesTheBook() throws {
+        let name = "app.chimmo.test.reefundo." + UUID().uuidString
+        let storage = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { storage.removePersistentDomain(forName: name) }
+        let journal = StarJournal(store: storage)
+        let original = work().song()
+        journal.keep(original, scene: .reef)
+        var edited = original.selecting(1)
+        let p = try XCTUnwrap(edited.reef.centers.first)
+        for _ in 0..<4 {
+            edited.reef.begin(x: p.x, y: p.y, aspect: aspect)
+            edited.reef.end()
+        }
+        edited = edited.selecting(0)
+        XCTAssertEqual(edited, original)
+        journal.keep(edited, scene: .house)
+        let reopened = StarJournal(store: storage)
+        var reef = try XCTUnwrap(reopened.draft(for: nil)?.selecting(1).reef)
+        reef.undo()
+        XCTAssertEqual(reef.count, original.reef.count)
+        XCTAssertNotEqual(reef, original.reef)
+    }
+
     func testCorruptMixCannotReplaceAValidDraftOrOpenAsAPrint() throws {
         let name = "app.chimmo.test.invalid." + UUID().uuidString
         let storage = try XCTUnwrap(UserDefaults(suiteName: name))

@@ -61,7 +61,12 @@ fragment float4 fieldRelicFragment(FieldRelic in [[stage_in]],constant LoomFrame
     float wave=.52+.48*cos(theta*2.+f.time*.37+float(index));
     float base=.337+selected*.039+.057*envelope;
     float extent=.042+level*(.29+.048*wave+.133*envelope);
-    float rays=filament(angle,.171,px*10.)*filament((r-base)-.5*extent,extent*.5,px);
+    // A spoke covers a smaller angular interval at the rim. Integrate its
+    // area near the hub where several spokes can land in a single pixel.
+    float footprint=7.63944*px/max(base,r);
+    float radial=filament((r-base)-.5*extent,extent*.5,px);
+    float sector=filament(angle,.171,footprint);
+    float rays=mix(sector,.342,smoothstep(.48,1.,footprint))*radial;
     float inner=filament(r-(base-.037),.41*px,px);
     float pin=filament(r,.049+.039*envelope,px);
     float note=filament(r-(.094+.174*envelope),.7*px,px)*(.19+.81*envelope);

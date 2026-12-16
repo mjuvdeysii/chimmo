@@ -6,7 +6,7 @@ struct LoomFrame {
     float energy;
     float4 light;    // x,y: last strike. z: impulse, w: opening
     float4 edition;  // barycentric weights for the three movements, train position
-    float2 blink;
+    float2 paper;    // night, amber
     float2 drift;
     float4 climate;  // soundscape index, intensity, chamber energy, pitch
 };
@@ -165,7 +165,7 @@ vertex LoomInk loomInkVertex(uint v [[vertex_id]], uint i [[instance_id]],
     float2 axis = dot || span<.00001 ? float2(1.,0.) : edge/span;
     float radius = .041+.068*mark.state.z;
     if (mark.state.z>.012) radius = max(radius, .097-.078*mark.state.z);
-    float width = mark.state.x>2.5 ? max(.085,mark.state.w*5.) : (mark.state.x>1.5 ? .085 : (dot ? radius : .012));
+    float width = mark.state.x>2.5 ? (mark.state.z > .001 ? .075 : .032) : (mark.state.x>1.5 ? .085 : (dot ? radius : .012));
     float2 p = corners[v]*float2(span+width*2.,width)-float2(width,0.);
     float2 uv = mark.ends.xy+(axis*p.x+float2(-axis.y,axis.x)*p.y)/metric;
     LoomInk out;

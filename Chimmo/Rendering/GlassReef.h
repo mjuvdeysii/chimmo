@@ -41,7 +41,10 @@ static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scor
     float a = beam+.006*sin(17.*beam-t*.27);
     float coarse = gradNoise2D(float2(13.*a,t*.142));
     float slit = gradNoise2D(float2(63.*a,t*.19-3.44));
-    float flow = gradNoise2D(float2(147.*a+.36*coarse,t*.385));
+    // The thin shafts diverge at depth. Suppress only frequencies
+    // beyond the footprint near the surface, keeping the mean light.
+    float detail = 1.-smoothstep(.18,.61,147.*px/(.59+1.49*y));
+    float flow = mix(.5,gradNoise2D(float2(147.*a+.36*coarse,t*.385)),detail);
     float caustic = max(0.,coarse*1.4+slit*.52+.29*flow-.76);
     float rays = .55*caustic+caustic*caustic;
     rays *= 1.+air.music*.324*silk(beam-.317*(air.pitch-.5),.13);
@@ -56,7 +59,8 @@ static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scor
         q += bend*.127 + float2(-s*.122,s*.064);
         float f = fbm2(q*1.76);
         float h = fbm2(q*float2(2.2,3.31)+float2(f*.86,s*.13));
-        float ridge = silk(h+f*.42-.663,.055);
+        float band=.055+min(.067,1.42*scale*scale*px/metric.y);
+        float ridge = silk(h+f*.42-.663,band)*(.055/band);
         float white = smoothstep(.55,.77,h+.12*f);
         float window = silk(y-.166,.075)*silk(u,.57)*(1.-smoothstep(.262,.333,y));
         float spark = silk(u,.192)*silk(depth,.042);
@@ -269,16 +273,24 @@ static inline float3 reefPlankton(float3 col, float2 p,float px,float t) {
         if ((layer==0 && seed.x<.709) || (layer!=0 && seed.y<=.673)) continue;
         float2 d = (fract(q)-.19-.62*seed)/freq;
         d.x += .084/freq*sin(34.*seed.x+t*.76+2.*p.y);
+        if (dot(d,d) > (layer==0 ? .00012 : .0016)) continue;
         float r = length(d);
         float power = .64+.35*cos(45.*seed.y+t*(.5+seed.x));
         float3 c = mix(float3(.488,.762,.829),float3(1.,.72,.47),seed.x*seed.x);
         if (layer==0) {
-            col += c*power*silk(r,.00086+.42*px)*smoothstep(.59,.95,seed.x)*.47;
+            // Conserve the energy of a pinprick as it travels between pixels.
+            float core=.00086+.42*px;
+            float area=core*core;
+            float spread=area+.00000056;
+            col += c*power*exp2(-dot(d,d)/spread)*(area/spread)*smoothstep(.59,.95,seed.x)*.47;
         } else {
             float radius = (.0011+.0065*seed.x*seed.x*seed.x)*(.73+.22*layer);
             float3 glint = float3(.83,.979,1.);
-            float l = silk(length(d+.48*radius),.26*radius+.45*px);
-            float outline = filament(r-radius, max(.36*px,.12*radius),px);
+            float core=.26*radius+.45*px;
+            float spread=core*core+.00000073;
+            float2 spot=d+.48*radius;
+            float l = exp2(-dot(spot,spot)/spread)*(core*core/spread);
+            float outline = filament(r-radius, max(.36*px,.12*radius),px+.00056);
             col += (glint*l*.614+c*outline*.294+c*silk(r,1.8*radius)*.071)*power;
         }
     }
@@ -392,7 +404,10 @@ static inline float3 reefFlower(float3 col,float2 local,float px,float t,float4 
         float fork = .247*smoothstep(.219,.726,radius);
         float split = .104*smoothstep(.534,.981,radius);
         float hair = abs(abs(d-fork)-split);
-        float rib = silk(hair,.016+.882*e)*smoothstep(.047,.277,radius);
+        // The canal pattern compresses at grazing angles on the bell.
+        float nominal=.016+.882*e;
+        float span=min(.119,max(nominal,e*beats*.098/max(.152,z)));
+        float rib = silk(hair,span)*(nominal/span)*smoothstep(.047,.277,radius);
         float filamentBed = silk(d-fork,.109)*smoothstep(.142,.781,radius);
         float ray = silk(r-.922,.033+e)*ndl;
         float lens = silk((r-.764)-.022*cos(7.7*facing),.018+.51*e)

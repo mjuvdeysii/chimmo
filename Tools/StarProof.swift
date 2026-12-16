@@ -1,8 +1,9 @@
 // At the repository root, build with the macOS SDK. Only built-in scores and synthetic gestures are used.
 // out=$(mktemp -d /tmp/chimmo-stars.XXXXXX)
-// xcrun --sdk macosx swiftc -O -target arm64-apple-macos14.0 Shared/Tidestone{Models,PrintCanvas}.swift Chimmo/Domain/Star*.swift \
-//   Chimmo/Domain/{ChamberExcerpt,SpecimenLibrary,MusicModels,ChimmoMember,TheoryLensEngine,BrainwaveModels}.swift Chimmo/Theme/ChimmoTheme.swift \
-//   Chimmo/Rendering/{MeadowMetalRenderer,StarMovie,StarRenderer,StarTransition}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
+// xcrun --sdk macosx swiftc -O -target arm64-apple-macos14.0 Shared/Tidestone{Models,PrintCanvas}.swift Chimmo/Domain/{Field*,Star*}.swift \
+//   Chimmo/Domain/{ChamberExcerpt,ChamberWind,SpecimenLibrary,MusicModels,ChimmoMember,TheoryLensEngine,BrainwaveModels}.swift Chimmo/Theme/ChimmoTheme.swift \
+//   Chimmo/Rendering/{FieldCanvas,MeadowMetalRenderer,StarMovie,StarRenderer,StarTransition}.swift Chimmo/Audio/StarInstrument.swift Tools/StarProof.swift -o "$out/stars"
+// "$out/stars" --motion  (live canvas measurements only, no files written)
 // "$out/stars" "$out" [--movie]
 import AVFoundation
 import CoreGraphics
@@ -16,6 +17,10 @@ struct StarProof {
         guard CommandLine.arguments.count >= 2 else { throw StarRenderer.Failure.unavailable }
         let root = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
         let renderer = try StarRenderer()
+        if CommandLine.arguments[1] == "--motion" {
+            try motion(renderer)
+            return
+        }
         var rail = StarRail()
         let aspect = 585.0 / 1266
         for _ in 0..<4 { rail.advance() }
@@ -106,6 +111,63 @@ struct StarProof {
             }
             print("movie", timing.seconds, "seconds", tracks.count, "tracks")
             try FileManager.default.copyItem(at: url, to: root.appendingPathComponent("\(name).mp4"))
+        }
+    }
+
+    /// Compare identical portions of the water in successive frames. A
+    /// three-frame second difference suppresses steady motion and highlights
+    /// sudden changes. This measures image stability, not iPhone display FPS.
+    @MainActor
+    static func motion(_ renderer: StarRenderer) throws {
+        let w = 585, h = 1266
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: w, height: h, mipmapped: false)
+        desc.usage = .renderTarget
+        desc.storageMode = .shared
+        guard let tex = renderer.device.makeTexture(descriptor: desc),
+              let phrase = StarPhrase(document: SpecimenLibrary.satieGymnopedieSeed, at: 0)
+        else { throw StarRenderer.Failure.render }
+        let bank = MTLRegionMake2D(0, Int(0.483 * Double(h)), w, Int(0.137 * Double(h)))
+        let samples = w * bank.size.height
+        print(renderer.device.name, w, h, "edge resolve", renderer.edgeResolve != nil)
+        for scene in ["day", "rain", "touch"] {
+            let transition = StarTransition()
+            var pixels = [UInt32](repeating: 0, count: samples)
+            var prior = pixels, older = pixels
+            var timings = [Double]()
+            var sum = 0.0
+            for i in -8..<40 {
+                try autoreleasepool {
+                    let t = Double(i)/30
+                    var plate = StarPlate(piece: .meadow(phrase.score), time: 3 + t)
+                    if scene == "rain" {
+                        plate.atmosphere.weather = .rainBrown
+                        plate.atmosphere.intensity = 1
+                    }
+                    if scene == "touch", i >= 0 { plate.ripple = SIMD4(0.44, 0.582, Float(t), 0.76) }
+                    let cmd = try transition.draw(plate, with: renderer, to: tex, origin: nil, now: plate.time)
+                    cmd.commit()
+                    cmd.waitUntilCompleted()
+                    guard cmd.status == .completed else { throw StarRenderer.Failure.render }
+                    if i < 0 { return }
+                    timings.append((cmd.gpuEndTime - cmd.gpuStartTime) * 1000)
+                    pixels.withUnsafeMutableBytes {
+                        tex.getBytes($0.baseAddress!, bytesPerRow: w * 4, from: bank, mipmapLevel: 0)
+                    }
+                    if i >= 2 {
+                        for j in pixels.indices {
+                            let current = Int((pixels[j] >> 8) & 255)
+                            let middle = Int((prior[j] >> 8) & 255)
+                            let first = Int((older[j] >> 8) & 255)
+                            let change = current - 2 * middle + first
+                            sum += Double(change * change)
+                        }
+                    }
+                    swap(&older, &prior)
+                    swap(&prior, &pixels)
+                }
+            }
+            let rms = sqrt(sum / Double(samples * (timings.count - 2)))
+            print(scene, String(format: "water green RMS %.3f, median GPU %.3f ms", rms, timings.sorted()[20]))
         }
     }
 

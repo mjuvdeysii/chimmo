@@ -64,12 +64,15 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         }
     }
     // Crags, shaded gullies, and aeolian mist share a single backlight.
-    if(y>.184) {
+    // The first foreground ridge covers both the bridge and the distant crags below this point.
+    if(y>.184 && y<.622) {
         float key=u+.16;
         float ridge=.196+unit*(.116*abs(sin(key*4.6))+.113*abs(key));
         float n=fbm3(float2(u*7.1,stage*.247));
         ridge+=unit*(.194*(n-.5)+.032*(gradNoise2D(float2(u*86.,1.5))-.5));
-        ridge+=unit*.015*(hash12(float2(floor(327.*u),1.))-.5);
+        // The distant crags taper into mist before they reach the pixel grid.
+        float crest=gradNoise2D(float2(234.*u,1.71))-.5;
+        ridge+=unit*.017*crest*(1.-.6*smoothstep(.25,.64,234.*pixel));
         ridge=max(.186,ridge);
         float rock=y-ridge;
         float valleyDepth=y-.196-unit*(.106*abs(sin(key*4.6))+.09*abs(key));
@@ -88,7 +91,7 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         col=mix(col,mist,silk(y-.304,.084)*haze*(.583+.274*air.fog));
     }
     // Stone viaduct. The light comes through from the right.
-    if (y>.311 && y<.679) {
+    if (y>.311 && y<.622) {
         float deck = .37+.033*u;
         float py = (y-deck)/unit;
         float tx = (u+.044)/.22;
@@ -108,13 +111,17 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         col = mix(col,umber,cut(poles,pixel)*.83);
         col = mix(col,umber,filament(py+.029+.003*cos(tx*6.283),.00082,pixel)*.74);
         float localTrain = fract(.29+t*.025)*3.-1.5-u;
-        if(localTrain>0. && localTrain<.28) {
+        if(localTrain>-.003 && localTrain<.283) {
             float car = fract(localTrain/.07)-.5;
             float railcar = box(float2(car*.07,py+.014),float2(.034,.011),.003);
-            float3 paint = py<-.009?cream:lacquer;
-            paint = mix(paint,teal,filament(py+.016,.0039,pixel)
-                        *filament((fract(car*5.)-.5)*.014,.004,pixel));
-            col = mix(col,paint,cut(railcar,pixel));
+            // Account for the travel of the distant carriages during a
+            // display interval. Keep their outline sharp along the rails.
+            float pane=sqrt(pixel*pixel+.000007);
+            float3 paint = mix(cream,lacquer,smoothstep(-.009-pixel,-.009+pixel,py));
+            paint = mix(paint,teal,.79*filament(py+.016,.0039,pixel)
+                        *filament((fract(car*5.)-.5)*.014,.004,pane));
+            float ends=cut(abs(localTrain-.14)-.139,pane);
+            col = mix(col,paint,ends*cut(railcar,mix(pixel,pane,smoothstep(.36,.47,abs(car)))));
         }
     }
     if(y>.338) {
@@ -122,15 +129,21 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float wood=.634+.057*sin(7.6*u+.4)+.021*cos(19.*u);
         float detail=fbm2(float2(14.3*u,2.));
         float forest=hash12(float2(floor(196.*u),3.91));
-        float treetops=(1.-abs(fract(196.*u)-.5)*1.98)*(.002+.0074*forest)+.056*(detail-.5);
+        float canopy=1.-abs(fract(196.*u)-.5)*1.98;
+        // Integrate height and silhouette together. Averaging only the
+        // silhouette leaves a discontinuity at every tree boundary.
+        float crowd=smoothstep(.12,.58,196.*pixel);
+        float tree=mix(canopy*(.002+.0074*forest),.00285,crowd);
+        float treetops=tree+.056*(detail-.5);
+        float bankAA=px+pixel*mix(.21,.87,forest)*(1.-crowd);
         float valleyDrift=gradNoise2D(float2(49.*u,17.));
         float3 first=mix(water,mist,.17*smoothstep(.421,.682,y));
-        col=mix(col,first,smoothstep(-px,px,y-near+treetops+.016*(valleyDrift-.5)));
+        col=mix(col,first,smoothstep(-bankAA,bankAA,y-near+treetops+.016*(valleyDrift-.5)));
         float skyLight=silk(y-.588,.119)*(.26+.63*air.fog);
         float valley=fbm2(float2(2.1*u+.022*t,y*28.));
         col=mix(col,mist,valley*skyLight);
         float front=y-wood+treetops+.023*(valleyDrift-.5);
-        col=mix(col,mix(water,ink*.44,smoothstep(.644,.833,y)),smoothstep(-px,px,front));
+        col=mix(col,mix(water,ink*.44,smoothstep(.644,.833,y)),smoothstep(-bankAA,bankAA,front));
         if(front<.047 && front>-.054) {
             float2 id=float2(u*126.,y*168.);
             float2 seed=hash22(floor(id));

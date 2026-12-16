@@ -68,11 +68,11 @@ vertex MeadowVertexOut meadowSkylightVertex(uint vid [[vertex_id]]) {
 
 // MARK: - Shared display dithering
 
-// Sub-LSB triangular Interleaved Gradient Noise dithering (0.45 / 255.0 ONLY -> zero banding, zero visible grain)
+// Static, zero-mean quantization offset. Keep it below a quarter of an
+// 8-bit step so a still sky never needs a moving layer of film grain.
 static inline float triangularIGN(float2 fragCoord) {
-    float n1 = fract(52.9829189 * fract(dot(fragCoord, float2(0.06711056, 0.00583715))));
-    float n2 = fract(52.9829189 * fract(dot(fragCoord + float2(13.0, 29.0), float2(0.06711056, 0.00583715))));
-    return (n1 - n2) * (0.45 / 255.0);
+    float v = fract(52.9829189 * fract(dot(fragCoord, float2(.06711056, .00583715))));
+    return (v - .5) * (.46 / 255.);
 }
 
 // MARK: - Smooth C2 Quintic Gradient Noise & fBM (Zero Grid Artifacts)

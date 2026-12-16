@@ -2,6 +2,13 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Stillwater · Motion and fine detail (Build 363)
+
+- Filter receding ripples, reflected pine needles and moving rain at their projected size. Smooth the fine highlights on the astronomical dial, distant train, glass bells, conservatory water and lantern reflections.
+- Keep the faster draw rate through a performance, its final ripple and scene changes. Smooth irregular display callbacks on the scenery clock alone. Music, gestures and playback position keep their original timing.
+- Resolve high-contrast edges along their direction on the live canvas. Reuse the outgoing frame when turning to another scene. Keep direct rendering for power-limited devices and full-resolution exports.
+- Avoid encoding an unchanged arrangement again on a scene change or pause. Check the stored bytes before reusing a saved copy so edits from another window remain visible.
+
 ### Stillwater · 远汀 (Build 362)
 
 - Play the lake. A horizontal stroke follows the key of the current piece. Moving closer to the reeds lowers the register. A phrase from across the water answers the contour and rests. Tap Answer to keep it or tap again to recover the original.

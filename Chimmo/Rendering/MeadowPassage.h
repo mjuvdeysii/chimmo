@@ -17,14 +17,18 @@ static inline float shoulder(float x,float seed,float footprint) {
 // The outline of each stand is stitched from two rows of trees. Needles
 // disappear into the wash at the point the canopy becomes subpixel.
 static inline float firs(float x,float h,float density,float seed,float px) {
+    float width=px*density;
+    if(width>=.637) return .181*h;
     float q=x*density+seed;
     float2 pin=hash22(float2(floor(q),seed));
     float f=fract(q)-.323-.35*pin.x;
     float height=h*(.241+.507*pin.y);
-    float spine=1.-smoothstep(.033,.479,abs(f));
-    float boughs=.76+.232*cos(64.*abs(f)+12.*pin.y);
-    float visibility=1.-smoothstep(.27,.94,px*density);
-    return height*spine*mix(.748,boughs,visibility);
+    // The mean canopy gradually takes over as the projected tree spacing
+    // drops below three pixels. A branch tuft must span two samples.
+    float visibility=1.-smoothstep(.186,.637,width);
+    float spine=1.-smoothstep(.041,.422,abs(f));
+    float boughs=.783+.154*cos(17.*abs(f)+12.*pin.y)*(1.-smoothstep(.076,.223,width));
+    return mix(.181*h,height*spine*boughs,visibility);
 }
 
 static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,float nearHaze,
@@ -32,8 +36,9 @@ static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,floa
     float y=uv.y;
     float n=a.night;
     float px=a.px*(1.+reflection*.51);
+    float canopy=px*(a.width/a.aspect);
     float scale=saturate(.993/a.width);
-    float detail=1.-smoothstep(.76,2.,px*414./max(.39,a.aspect));
+    float detail=1.-smoothstep(.26,.941,canopy*417.73);
     float3 deep=mix(float3(.029,.134,.153),float3(.094,.124,.151),a.late);
     deep=mix(deep,float3(.018,.064,.101),n);
     float3 blue=mix(float3(.209,.493,.537),float3(.509,.381,.349),a.late);
@@ -67,7 +72,11 @@ static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,floa
     float fracture=wash(float2(x*49.73+y*18.34,y*17.31)+grain*1.69);
     float relief=grain*.546+fracture*.454;
     float humid=.41*a.mist+.22*a.wet;
-    for(int i=0;i<6;i++) {
+    // Accumulate from the near ridge. An opaque foot hides every
+    // subsequent layer, particularly along the bank and in its reflection.
+    float3 pigment=0.;
+    float uncovered=1.;
+    for(int i=5;i>=0;i--) {
         float layer=float(i);
         float depth=layer*.2;
         float part=line[i];
@@ -77,12 +86,14 @@ static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,floa
         float ridge=part+(.031-.017*depth)*profile;
         float h=y-ridge;
         if (h<-.037) continue;
-        if (i>1 && h<.002) {
-            float trees=firs(u,.007*depth*depth,374.-167.*depth,21.03+layer,px);
-            if(i>3) trees=max(trees,firs(u,.011*depth*depth,184.7,11.3+layer,px));
-            h+=trees;
+        float width=px*1.56+.0011*(1.-depth);
+        float outline=h;
+        if (i>1 && h<width && h>-.009-width) {
+            float trees=firs(u,.007*depth*depth,374.-167.*depth,21.03+layer,canopy);
+            if(i>3) trees=max(trees,firs(u,.011*depth*depth,184.7,11.3+layer,canopy));
+            outline+=trees;
         }
-        float mask=stroke(-h,px*1.28+.00093*(1.-depth));
+        float mask=stroke(-outline,width);
         if(mask<=.001) continue;
         float phase=farHaze*(1.-depth)+nearHaze*depth;
         float cloud=smoothstep(.096,.876,phase);
@@ -98,16 +109,18 @@ static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,floa
         rock=mix(rock,mist,distance);
         rock+=a.light*(.07+.084*apron)*shaft*(1.-.86*depth)*(1.-n*.67);
         rock+=blue*(.067+.076*scale)*depth*(relief-.48);
-        col=mix(col,rock,mask);
+        pigment+=rock*(uncovered*mask);
+        uncovered*=1.-mask;
+        if(uncovered<.0005) break;
     }
-    return col;
+    return pigment+uncovered*col;
 }
 
 // The closest peninsula carries isolated stone pines above the low wood.
 static inline float3 pine(float3 col,float2 p,float size,float lean,float seed,float3 bark,float px) {
     p/=size;
     if(p.y<-.12 || p.y>1.19 || abs(p.x)>.73) return col;
-    float aa=px/size;
+    float aa=min(px/size,.121);
     float height=saturate(p.y);
     float center=lean*height*height+.039*sin(10.74*height+seed);
     float trunk=abs(p.x-center)-.027*(1.-height*.71);
@@ -126,14 +139,15 @@ static inline float3 pine(float3 col,float2 p,float size,float lean,float seed,f
         ink=max(ink,stroke(max(limb,max(-q.x,q.x-width)),aa));
         float2 tuft=(q-float2(width*.797,.061+.133*scatter.y))/float2(width,.134-.064*at);
         float knots=length(tuft)-.807;
-        if(knots<.45) {
+        if(knots<1.16) {
             float fringes=wash(q*float2(25.,47.)+seed);
-            float foliage=knots+.447*(fringes-.5)+.109*sin(q.x*62.);
+            float branch=1.-smoothstep(.393,1.63,aa*31.);
+            float foliage=knots+branch*(.387*(fringes-.5)+.092*sin(q.x*43.));
             ink=max(ink,stroke(foliage,aa*9.78));
         }
     }
     float tip=length((p-float2(lean,.948))*float2(.77,1.92))-.109;
-    ink=max(ink,stroke(tip+.039*sin(76.*p.x),aa));
+    ink=max(ink,stroke(tip+.031*sin(51.*p.x),1.36*aa));
     return mix(col,bark,ink);
 }
 
@@ -152,10 +166,11 @@ static inline float3 peninsula(float3 col,float2 uv,float x,Air a,float gap,floa
     float3 barkInk=mix(bark,pineInk,.28+.38*a.mist);
     if (d>.155 && shore<h+.039) {
         float seed=34.38+32.13*side;
-        float tree=firs(d,.014*dark,159.,seed,px);
-        tree=max(tree,firs(d,.011*dark,219.,seed+11.,px));
+        float canopy=px*(a.width/a.aspect);
+        float tree=firs(d,.014*dark,159.,seed,canopy);
+        tree=max(tree,firs(d,.011*dark,219.,seed+11.,canopy));
         float bank=h+tree+.0031*drift(d*83.3);
-        float mask=stroke(shore-bank,px*1.287)*smoothstep(.15,.22,d);
+        float mask=stroke(shore-bank,px*1.62)*smoothstep(.155,.22,d);
         float3 land=mix(pineInk,bark,smoothstep(.001,.019,h-shore));
         col=mix(col,land,mask);
     }

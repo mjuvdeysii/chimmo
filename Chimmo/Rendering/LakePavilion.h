@@ -80,6 +80,7 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
 static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) {
     if(y<.184) return col;
     float x0 = abs(x);
+    float facets=fbm2(float2(x*16.-1.24*y,4.76*y-2.2*x0));
     float3 mist = float3(.779,.592,.442);
     for(int i=0;i<3;++i) {
         float j=float(i);
@@ -89,7 +90,6 @@ static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) 
         float v=y-.465-.074*j+peak*.49+.184*(n-.5)+.036*sin(9.*x+3.*j);
         if(v<-.042) continue;
         float3 base = mix(float3(.326,.451,.486),dusk,j*.431);
-        float facets=fbm2(float2(x*16.-1.24*y,4.76*y-2.2*abs(x)));
         float shade = .524+.22*sin(u*14.+7.*n+17.*y)+.31*facets;
         float3 rock = mix(base*.51,base*1.03,shade);
         float light=silk(x+.14*j-.28,.13+.087*j);
@@ -543,19 +543,32 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
     if(z>0.) {
         float inv=1./(.16+z);
         float2 water=float2(x*inv*1.53,-inv*9.12+.515*t);
-        waves=gradNoise2D(water)*1.55+.53*gradNoise2D(water*2.43-float2(.23*t,.77*t))-1.04;
-        waves+=.134*sin(673.*z+4.2*x+t+waves*6.);
+        // Perspective compresses the second octave to less than one pixel
+        // close to the quay. Integrate it out before it bends the light.
+        float footprint=9.12*inv*inv*px;
+        float fine=1.-smoothstep(.093,.398,footprint);
+        float coarse=(gradNoise2D(water)-.5)*1.55;
+        waves=coarse*(1.-.44*smoothstep(.21,.654,footprint));
+        if(fine>0.) waves+=fine*.53*(gradNoise2D(water*2.43-float2(.23*t,.77*t))-.5);
+        waves+=.134*(.36+.64*fine)*sin(673.*z+4.2*x+t+coarse*2.15);
+        // Little crests scatter light. Only broad slopes displace the
+        // reflection, keeping individual window tracery from strobing.
         float ripple=smoothstep(0.,.043,z)*(.015+.149*z+.019*air.sea);
-        x+=waves*ripple;
-        y=horizon-(z*.823+waves*ripple*.636)/h;
+        float shift=coarse*ripple*(.434+.332*fine);
+        x+=shift;
+        y=horizon-(z*.823+shift*.636)/h;
     }
-    col=vault(x,y,h,px,t,air);
-    col=fjord(col,x,y,h,px,t);
     float scale=mix(.426,.547,smoothstep(1.,1.98,metric.x));
     float2 p=float2(x,(horizon-y)*h)/scale;
     float vertical=max(.89,scale/(h*.309));
     p.y*=vertical;
-    col=hall(col,p,px/scale,vertical,board);
+    // The solid footing and lancets completely replace the far shore.
+    if(abs(p.x)>.969 || p.y>.158) {
+        col=vault(x,y,h,px,t,air);
+        col=fjord(col,x,y,h,px,t);
+    }
+    float hallPixel=px*(1.+.93*smoothstep(.0,.08,z));
+    col=hall(col,p,hallPixel/scale,vertical,board);
     if(z>0.) {
         col=surface(col,float2(x,z),waves,px,t,h,metric,board);
         if(air.brook>0.) {

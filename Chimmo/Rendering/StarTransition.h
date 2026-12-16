@@ -83,3 +83,44 @@ fragment float4 starTransitionFragment(MeadowVertexOut in [[stage_in]],
     color += (1.-color)*saturate(light*breath);
     return float4(color,1.);
 }
+
+// Live-only coverage resolve. Reconstruct the direction of high-contrast
+// contours from four neighbours. Only sample along the contour, never across
+// the whole image. No frame history, so moving lights leave no afterimage.
+fragment half4 starEdgeFragment(MeadowVertexOut in [[stage_in]],
+                                texture2d<half> scene [[texture(0)]]) {
+    constexpr sampler linear(coord::pixel, address::clamp_to_edge, filter::linear);
+    constexpr half3 luma = half3(.25h,.625h,.125h);
+    float2 p = in.position.xy;
+    half3 c = scene.read(uint2(p)).rgb;
+    half3 n = scene.sample(linear,p+float2(0,-1)).rgb;
+    half3 s = scene.sample(linear,p+float2(0, 1)).rgb;
+    half3 w = scene.sample(linear,p+float2(-1,0)).rgb;
+    half3 e = scene.sample(linear,p+float2( 1,0)).rgb;
+    half y = dot(c,luma);
+    half2 a = half2(dot(n,luma),dot(w,luma));
+    half2 b = half2(dot(s,luma),dot(e,luma));
+    half2 high = max(a,b);
+    half2 low = min(a,b);
+    half hi = max(high.x,high.y);
+    half lo = min(low.x,low.y);
+    half span = max(hi,y) - min(lo,y);
+    if (span < .024h) return half4(c,1.h);
+
+    // A line has two neighbours at its own brightness even if it is just
+    // one pixel wide. Only attenuate isolated over/undershoots.
+    half spike = saturate(max(y-hi,lo-y)/span);
+    half2 axis = (a-b)*half2(1.h,-1.h);
+    half d = max(abs(axis.x),abs(axis.y));
+    half strength = smoothstep(.025h,.125h,span);
+    half3 ink = c;
+    if (d > .012h) {
+        float2 offset = float2(axis * (.86h/d));
+        half3 pair = (scene.sample(linear,p+offset).rgb+scene.sample(linear,p-offset).rgb)*.5h;
+        half bend = abs(dot(pair,luma)-y)/span;
+        half edge = smoothstep(.12h,.77h,d/span);
+        ink = mix(c,pair,.68h*edge*(1.h-smoothstep(.32h,.65h,bend)));
+    }
+    ink = mix(ink,(n+s+w+e)*.25h,.36h*spike);
+    return half4(mix(c,ink,strength),1.h);
+}

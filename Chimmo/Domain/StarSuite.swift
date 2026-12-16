@@ -268,6 +268,18 @@ struct StarSuite: Codable, Equatable, Sendable {
 }
 
 extension StarJournal {
+    /// A single disposable entry per open journal. Validate the stored bytes
+    /// even on a cache hit because another window may edit the same piece.
+    final class SavedSuite {
+        fileprivate let score: StarSuite
+        fileprivate let data: Data
+
+        fileprivate init(_ score: StarSuite, _ data: Data) {
+            self.score = score
+            self.data = data
+        }
+    }
+
     private var suiteKey: String { "app.chimmo.suite.v1." }
 
     private func slot(_ track: String?) -> String {
@@ -280,19 +292,37 @@ extension StarJournal {
     }
 
     func draft(for track: String?) -> StarSuite? {
-        guard let data = store.data(forKey: suiteKey + slot(track)), data.count <= StarSuite.byteLimit,
-              let suite = try? PropertyListDecoder().decode(StarSuite.self, from: data),
-              suite.isValid, slot(suite.source.track) == slot(track) else { return nil }
+        let location = slot(track)
+        guard let data = store.data(forKey: suiteKey + location), data.count <= StarSuite.byteLimit else { return nil }
+        if let saved = suiteCache.object(forKey: "last"), saved.data == data,
+           slot(saved.score.source.track) == location { return saved.score }
+        guard let suite = try? PropertyListDecoder().decode(StarSuite.self, from: data),
+              suite.isValid, slot(suite.source.track) == location else { return nil }
         return suite
     }
 
     func keep(_ suite: StarSuite, scene: SuiteScene) {
-        let writer = PropertyListEncoder()
-        writer.outputFormat = .binary
-        guard suite.isValid, let data = try? writer.encode(suite), data.count <= StarSuite.byteLimit else { return }
-        store.set(data, forKey: suiteKey + slot(suite.source.track))
-        store.set(suite.source.track ?? "", forKey: suiteKey + "source")
-        store.set(scene.rawValue, forKey: suiteKey + "scene")
+        guard suite.isValid else { return }
+        let key = suiteKey + slot(suite.source.track)
+        // A scene change or pause often carries exactly the previous score.
+        // Save edits synchronously, but do not encode all eight pages again
+        // on the first frame of a camera transition.
+        let cacheable = suite.pages.allSatisfy { $0.reef.isPrintCopy }
+        let saved = cacheable ? suiteCache.object(forKey: "last") : nil
+        if saved?.score != suite || saved?.data != store.data(forKey: key) {
+            let writer = PropertyListEncoder()
+            writer.outputFormat = .binary
+            guard let data = try? writer.encode(suite), data.count <= StarSuite.byteLimit else { return }
+            store.set(data, forKey: key)
+            if cacheable { suiteCache.setObject(SavedSuite(suite, data), forKey: "last") }
+        }
+        let source = suite.source.track ?? ""
+        if store.string(forKey: suiteKey + "source") != source {
+            store.set(source, forKey: suiteKey + "source")
+        }
+        if store.object(forKey: suiteKey + "scene") as? Int != scene.rawValue {
+            store.set(scene.rawValue, forKey: suiteKey + "scene")
+        }
     }
 
     var lastSuite: (StarSuite, SuiteScene)? {
@@ -352,6 +382,12 @@ struct StarFrameScale {
     private var total = 0.0
     private(set) var scale: CGFloat = 1.5
 
+    mutating func discardSamples() {
+        count = 0
+        slowest = 0
+        total = 0
+    }
+
     mutating func observe(seconds: Double, ceiling: CGFloat) {
         guard seconds.isFinite, seconds > 0, ceiling > 0 else { return }
         let ms = min(50, seconds * 1000)
@@ -360,9 +396,7 @@ struct StarFrameScale {
         count += 1
         guard count >= 12 else { return }
         let mean = (total - slowest) / Double(count - 1)
-        count = 0
-        slowest = 0
-        total = 0
+        discardSamples()
         let effective = min(scale, ceiling)
         if mean > 4.12 {
             let requested = Double(effective) * sqrt(3.85 / mean)

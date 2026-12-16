@@ -87,6 +87,7 @@ struct StarCut: Codable, Equatable, Sendable {
 /// Keep the current attempt and the last complete performance separately.
 struct StarJournal {
     let store: UserDefaults
+    let suiteCache = NSCache<NSString, SavedSuite>()
     private let prefix = "app.chimmo.star.journal.v1."
 
     var meadow: Bool {

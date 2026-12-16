@@ -396,9 +396,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "野序 · 远汀。在小舟两侧的水面横划演奏，向右音高上升，靠近芦苇低一个八度。松手听对岸回应。点「对岸」接上这一句，再点还原。\n"
-        "把乐句拖到星轨、行旅或潮汐，试着编进合奏。沿远岸横划移动天光，轻点水面静观。点右上角的波纹，在「声景」里听鹤群越过溪水。\n"
-        "雨、溪、风、浪和四种指尖音色已重新调校。请留意划奏的跟手程度、远近声场和长听时的设备温度。"
+        "野序 · 远汀。本版改善了画面颗粒和切景时的停顿。看一看松岸倒影、细雨、远处的列车和湖上的灯影。\n"
+        "试着在湖面连续划奏，等涟漪消退后进入合奏。切换几个声部，看看乐句与光影是否连贯。\n"
+        "如仍有闪点或卡顿，欢迎告诉我们 iPhone 机型、所在场景和是否开启了低电量模式。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -408,9 +408,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Stillwater. Sweep slowly across the lake near the boat. Move right to rise in pitch or closer to the reeds for a lower octave. Lift to hear a reply. Tap Answer to keep it or tap again to undo.\n"
-        "Carry a phrase into Orbit, Passage or Tide. Slide along the far shore to shift the light. Tap the water for an unobstructed view. Open the wave icon and choose Scenes to hear cranes crossing the stream.\n"
-        "Listen for changes in the four instruments, rain, stream, wind and waves. Feedback on touch response, depth and device warmth during longer sessions is welcome."
+        "Stillwater. This build reduces shimmer in the pine reflections, rain, distant train and lantern light. It also smooths movement between scenes.\n"
+        "Play a phrase across the lake. Watch the last ripples settle, then switch between parts while an ensemble is playing.\n"
+        "If you see a stutter or shimmering detail, please include your iPhone model, the scene and whether Low Power Mode was on."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

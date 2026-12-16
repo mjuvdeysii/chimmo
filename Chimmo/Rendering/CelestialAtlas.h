@@ -132,8 +132,10 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
     if (y<.443) return sky;
     float glow = silk(x-.41,.24);
     float tide = max(y-horizon,0.);
+    // Narrow highlights become a wider glint on the distant horizon.
+    float footprint = smoothstep(.15,.75,472.*px);
     float wave = tide>0. ? gradNoise2D(float2(x*38.+t*.24,y*472.-t*.42))-.5 : 0.;
-    float py = horizon-abs(y-horizon) + wave*tide*.58;
+    float py = horizon-abs(y-horizon) + wave*tide*(.58-.277*footprint);
     float swell = sin(16.*x-1.19*t)+.32*sin(29.*x-.56*t);
     if(air.sea>0.) py += air.sea*.038*swell*smoothstep(0.,.081,tide);
     float3 ink = float3(.021,.056,.151);
@@ -161,9 +163,11 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
         float surface = saturate(.63+.47*sin(u*22.)+2.4*(face-.53));
         float3 color = mix(blue,jade,surface*exp(-8.*max(0.,z)));
         float veins = abs(fract(face*6.+z*16.)-.5);
-        color += gold*.128*exp(-z*26.)*silk(veins,.052);
+        float veinWidth=.052+min(.127,42.*px/aspect);
+        color += gold*.128*exp(-z*26.)*silk(veins,veinWidth)*(.052/veinWidth);
         color = mix(color,float3(.45,.72,.674),.44*smoothstep(.002,.116,z)*(1.-l*.23));
-        float gilt = silk(z,.002)+.34*silk(z,.006);
+        float rim=.002+.23*px/aspect;
+        float gilt = silk(z,rim)*(.002/rim)+.34*silk(z,.006);
         color = mix(color,gold,gilt*(.3+.54*surface));
         if(air.brook>0. && layer < 3) {
             // Rivulets follow the stone faces down to the lake and into its reflection.
@@ -176,7 +180,8 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
         color = mix(color,float3(.26,.23,.41)+color*.35,air.storm*.49);
         color = mix(color,float3(.218,.441,.538)+color*.32,air.rain*.36);
         color = mix(color,float3(.101,.296,.694)+color*.36,air.sea*.38);
-        float cover = smoothstep(-px,px,z);
+        float aa = max(px,.84*px/aspect);
+        float cover = smoothstep(-aa,aa,z);
         stone += color*(uncovered*cover);
         uncovered *= 1.-cover;
         if (uncovered<=0.) break;
@@ -185,7 +190,7 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
     if (tide>0.) {
         pigment = mix(pigment,ink,.43+smoothstep(0.,.13,tide)*.51);
         pigment += gold*glow*(.28+wave*.66)*silk(tide,.082);
-        pigment += float3(.53,.92,1.)*smoothstep(.22,.33,wave)*.28;
+        pigment += float3(.53,.92,1.)*smoothstep(.22-.032*footprint,.33+.044*footprint,wave)*.28;
     }
     if(air.rain>0. && tide>0.) {
         float circles = scorelight::impact(float2(x,tide*2.6),t,px*2.);
@@ -267,7 +272,9 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
     // Mineral wash. Two speeds and a variable brush width keep the current coherent.
     // The lake erases the star field under its blue glaze.
     // Use two exposures for the pigment behind the dial.
-    if (uv.y<.787) {
+    // These two opaque annuli entirely replace the sky and mountain wash.
+    bool rim = (r>.883 && r<.961) || (r>.982 && r<1.025);
+    if (!rim && uv.y<.787) {
         float2 q = p*float2(.58,.87) + float2(.21*sheet,-.02*t);
         float vapor = fbm2(q+float2(.12*t*.13,5.7));
         float2 warp = float2(.5-vapor, .5-gradNoise2D(q*1.75+3.04));
@@ -350,7 +357,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
         sky = scorelight::cantabile(sky,uv,aspect,pixel,t,leaf,paper,f.light,.92,f.edition.x);
         sky = mix(sky,night,smoothstep(.715,.787,uv.y));
     }
-    sky = atlasMountains(uv,1./f.resolution.y,t,aspect,sky,leaf,solved,air);
+    if (!rim) sky = atlasMountains(uv,1./f.resolution.y,t,aspect,sky,leaf,solved,air);
     // The observer's projected parallels follow the axis of this chart.
     // They continue behind the brass dial, with a clear sky above the pole.
     float3 brass = mix(float3(.47,.326,.192),paper,saturate(.41+.23*cos(angle*18.+.42)+.18*sin(3.*angle+t*.25)));

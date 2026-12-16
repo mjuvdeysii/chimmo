@@ -1,7 +1,7 @@
 // A single line of music. The eye follows the illuminated edge between
 // attacks. In the rests a narrow shadow keeps the staff visible against mist.
 namespace windScore {
-static inline float4 phrase(LoomInk s) {
+static inline float4 phrase(LoomInk s, float2 paper) {
     float2 p=s.point;
     float px=s.pixel;
     float u=saturate(p.x/max(s.span,px));
@@ -9,11 +9,16 @@ static inline float4 phrase(LoomInk s) {
     float rise=min(.0064,s.span*.058)*taper;
     float d=length(float2(p.x-s.span*u,p.y-rise));
     float travel=silk((u-s.state.y)*s.span,.019)*s.state.z;
-    float body=filament(d,.32*px+.00023+.00039*travel,px);
-    float under=filament(d,.96*px+.00034,px);
-    float3 glint=mix(float3(.99,.959,.856),float3(1.,.808,.42),travel);
-    float3 pigment=mix(float3(.078,.166,.178),glint,body);
-    return float4(pigment,saturate(.15*under+.43*body+travel*.45*silk(d,.004)));
+    // Integrate a subpixel wire over the footprint. It should not disappear
+    // halfway between rows as the score drifts.
+    float halfWidth=.46*px+.00022+.00038*travel;
+    float body=filament(d,halfWidth,1.25*px);
+    // Applying coverage to both color and alpha used to turn a diagonal
+    // hairline into alternating dark and light dots on the daytime sky.
+    float3 metal=mix(float3(.232,.224,.154),float3(.983,.842,.571),paper.x);
+    float3 glint=mix(float3(1.,.873,.504),float3(1.,.568,.162),paper.y);
+    float3 pigment=mix(metal,glint,max(travel,paper.y));
+    return float4(pigment,saturate((.57+.24*travel)*body+travel*.42*silk(d,.004)));
 }
 
 static inline float4 glyph(LoomInk s) {
@@ -27,7 +32,7 @@ static inline float4 glyph(LoomInk s) {
     float d=length(q*float2(.84,1.19));
     float inset=filament(d,size,px);
     float lip=filament(d,size+1.07*px,px);
-    float rim=filament(d-size*.88,.63*px,px);
+    float rim=filament(d-size*.88,.67*px,1.25*px);
     float core=filament(d,.37*size,px);
     float halo=hit*silk(r,.026);
     float contour=filament(r-(.017+.052*(1.-hit)),.41*px,px)*hit;
@@ -43,7 +48,7 @@ static inline float4 glyph(LoomInk s) {
 }
 
 fragment float4 windScoreFragment(LoomInk in [[stage_in]], constant LoomFrame &f [[buffer(0)]]) {
-    float4 ink=in.state.x<.5 ? windScore::phrase(in) : windScore::glyph(in);
+    float4 ink=in.state.x<.5 ? windScore::phrase(in,f.paper) : windScore::glyph(in);
     ink.a*=smoothstep(.083,.11,in.position.y/f.resolution.y);
     return ink;
 }

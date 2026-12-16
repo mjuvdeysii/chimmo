@@ -85,7 +85,8 @@ static inline float3 distanceView(float2 uv,float2 metric,float t,float px,score
         float glint=gradNoise2D(float2(x*19.+.46*sin(y*72.+t*.53),y*351.+t*.21));
         float3 water=mix(float3(.399,.682,.671),float3(.014,.154,.203),smoothstep(.561,.722,y));
         water+=ivory*(.214+.66*smoothstep(.47,.78,glint))*silk(x+.043,.17)*silk(y-.57,.1);
-        float streak=silk(glint-.766,.076);
+        float spread=.076+.095*px*351./metric.y;
+        float streak=silk(glint-.766,spread)*(.076/spread);
         water+=float3(.128,.216,.183)*streak*silk(y-.59,.118);
         float litEdge=(.62+.38*streak)*silk(y-.569,.0017);
         col=mix(col,water,smoothstep(.567,.572,y));
@@ -184,7 +185,8 @@ static inline float3 thicket(float3 col,float2 uv,float2 metric,float t,float px
     float edgeX=abs(uv.x-.5);
     float y=uv.y;
     float height=.748-.275*powr(2.*edgeX,3.);
-    if (y<height-.32) return col;
+    // Reject the whole bank above its highest possible leaf.
+    if ((y-height)*metric.y<-(.17+.27*edgeX)) return col;
     float x=(uv.x-.5)*metric.x;
     for(int i=0;i<3;i++) {
         float lane=float(i);
@@ -193,8 +195,8 @@ static inline float3 thicket(float3 col,float2 uv,float2 metric,float t,float px
         float id=floor(loc);
         float2 seed=hash22(float2(id,37.66-lane));
         float v=((y-height)*metric.y-.125*lane+(.17+.27*edgeX)*seed.y)/(.44+.15*seed.x);
-        float u=(fract(loc)-.5+.12*sin(v*7.+seed.x));
         if (v<.0||v>3.65) continue;
+        float u=(fract(loc)-.5+.12*sin(v*7.+seed.x));
         float mid=saturate(v);
         float leaf=.081+.28*seed.x;
         float shape=leaf*(sin(mid*3.14)*.71+mid*.31);
@@ -202,7 +204,7 @@ static inline float3 thicket(float3 col,float2 uv,float2 metric,float t,float px
         float3 deep=float3(.009,.077,.132);
         float3 tip=mix(float3(.061,.423,.437),float3(.496,.704,.457),seed.y);
         float3 c=mix(tip,deep,saturate(v*.84+lane*.241));
-        c*=.76+.24*step(0.,u);
+        c*=.76+.24*smoothstep(-px*count,px*count,u);
         c+=ivory*(.114*filament(u/count,.0009,px)+.24*silk(m,.002))*(1.-mid);
         float opacity=edge(m,px*2.)*.76;
         col=mix(col,c,opacity);
@@ -261,10 +263,11 @@ static inline float3 leaf(float3 col,float2 q,float w,float v,float px,float shi
     if (d>px) return col;
     float side=b/max(px,width);
     float vein=abs(fract((z-abs(b)/w*1.69)*8.+.13)-.5);
+    float lineWidth=.076+min(.129,5.*px/w);
     float3 jade=mix(float3(.008,.183,.221),float3(.071,.635,.499),shine*(.41+.49*z));
     float lit=1.-smoothstep(-.07,.03,side);
     float3 coat=jade*(.71+lit*.39)+.12*lit*float3(.467,.93,.67);
-    coat+=float3(.317,.55,.351)*(.17*silk(vein,.076)*belly+.33*silk(side+.42,.24));
+    coat+=float3(.317,.55,.351)*(.17*silk(vein,lineWidth)*(.076/lineWidth)*belly+.33*silk(side+.42,.24));
     coat=mix(coat,brass*.79,filament(b,.00064,px)*(.61-.4*z));
     coat+=ivory*shine*(.42*silk(d,.0015)+.34*silk(b+.002,.0009)*belly);
     // A drop of dew gathers on the highest fold.
@@ -341,6 +344,7 @@ static inline float3 petals(float3 col,float2 p,float rot,float px,Glaze glass,
                             float intensity,float layer,float breeze) {
     float n=glass.lobes;
     // The shorter ring wraps around the heart.
+    float detail=1.-smoothstep(.075,.212,px*7.);
     for(int i=0;i<int(n);i++) {
         float mid=float(i)*(2.*pi/n)+rot;
         float sn=sin(mid);
@@ -389,9 +393,10 @@ static inline float3 petals(float3 col,float2 p,float rot,float px,Glaze glass,
         float branches=(u-abs(v)*(.196-.064*u)+.036*v*v+.015*sn)*7.;
         float vessel=abs(fract(branches+.5)-.5);
         float flank=arch*smoothstep(.02,.18,abs(v))*(1.-smoothstep(.64,1.,abs(v)));
-        tint*=1.-flank*(.113*silk(vessel,.066)+.086*abs(v));
+        // The pale and dark sides of each vein converge on inner petals.
+        tint*=1.-flank*(detail*.113*silk(vessel,.066)+.086*abs(v));
         tint+=glass.lip*(.24*relief+.26*etching)*arch;
-        tint+=ivory*(.11*silk(vessel-.092,.081)*flank+.106*day*wing*arch);
+        tint+=ivory*(detail*.11*silk(vessel-.092,.081)*flank+.106*day*wing*arch);
         float3 gilt=mix(glass.lip*.63,ivory,day*.42+.19+intensity*.17);
         tint=mix(tint,gilt,.64*filament(d,.006,px));
         tint+=ivory*(.145*bevel*day+.089*intensity);

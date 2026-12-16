@@ -723,7 +723,12 @@ final class StarPerformance: ObservableObject {
         if surface?.isPaused == true { surface?.setNeedsDisplay() }
     }
 
-    var interactive: Bool { fieldFinger != nil || drawing || (!playing && CACurrentMediaTime() - lastStrike < 0.55) }
+    func animating(at now: Double) -> Bool {
+        // A suite in motion, the departing echo and the last crest of a
+        // finger stroke all need smooth motion after the finger lifts.
+        playing || fieldFinger != nil || drawing || now - lastStrike < 0.52 ||
+            (meadow && now - rippleAt < 1.1) || (curtain > 0 && curtain < 1)
+    }
 
     private func changed() {
         objectWillChange.send()
@@ -1586,7 +1591,7 @@ struct StarSurface: UIViewRepresentable {
         var active = false
         var motion = true
         var time = 0.0
-        var stamp = 0.0
+        private var cadence = StarCadence()
         private var nextCheck = 0.0
         private var budget = StarRenderBudget()
         private var scale = StarFrameScale()
@@ -1599,18 +1604,31 @@ struct StarSurface: UIViewRepresentable {
             performance = parent.performance
         }
 
+        func suspend() {
+            transition.reset()
+            cadence = StarCadence()
+            sample = nil
+            nextCheck = 0
+            nextSample = 0
+        }
+
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
             transition.reset()
             if view.isPaused { view.setNeedsDisplay() }
         }
 
         func draw(in view: MTKView) {
-            guard active, let drawable = view.currentDrawable else { return }
+            guard active else { return }
             let now = CACurrentMediaTime()
             if now >= nextCheck {
                 nextCheck = now + 3
                 let process = ProcessInfo.processInfo
-                budget = StarRenderBudget(thermal: process.thermalState, conserving: process.isLowPowerModeEnabled)
+                let updated = StarRenderBudget(thermal: process.thermalState, conserving: process.isLowPowerModeEnabled)
+                if budget != updated {
+                    budget = updated
+                    sample = nil
+                    scale.discardSamples()
+                }
             }
             if let completed = sample, completed.status == .completed || completed.status == .error {
                 if completed.status == .completed {
@@ -1619,20 +1637,24 @@ struct StarSurface: UIViewRepresentable {
                 sample = nil
             }
             let ceiling = min(budget.ceiling, scale.scale)
-            if let surface = view as? Surface, surface.ceiling != ceiling {
+            // Resizing invalidates both presentation textures. Hold changes
+            // across a turn unless a thermal or battery limit demands one.
+            if let surface = view as? Surface, surface.ceiling != ceiling,
+               !transition.isActive || surface.ceiling > budget.ceiling {
                 surface.ceiling = ceiling
                 surface.setNeedsLayout()
             }
-            let dt = stamp > 0 ? min(0.08, now - stamp) : 0
-            stamp = now
-            if motion { time += dt }
+            if motion { time += cadence.step(at: now, rate: view.preferredFramesPerSecond) }
             let frame = performance.plate(time: motion ? time : 0, still: !motion)
+            guard let drawable = view.currentDrawable else { return }
             if let commands = try? transition.draw(frame, with: engine, to: drawable.texture,
-                                                   origin: performance.transitionOrigin, now: now) {
-                let fps = transition.isActive || performance.interactive ? budget.active : budget.idle
-                if view.preferredFramesPerSecond != fps { view.preferredFramesPerSecond = fps }
+                                                   origin: performance.transitionOrigin, now: now,
+                                                   resolve: budget.active == 60 && ceiling >= 1.2) {
+                let moving = transition.isActive || performance.animating(at: now)
+                let fps = cadence.rate(at: now, moving: moving, budget: budget)
+                if motion && view.preferredFramesPerSecond != fps { view.preferredFramesPerSecond = fps }
                 // No wait, readback or completion callback on the live path.
-                if motion && now >= nextSample && sample == nil {
+                if motion && !transition.isActive && now >= nextSample && sample == nil {
                     nextSample = now + 0.16
                     sample = commands
                 }
@@ -1659,6 +1681,7 @@ struct StarSurface: UIViewRepresentable {
         view.backgroundColor = .black
         view.isOpaque = true
         view.autoResizeDrawable = false
+        view.preferredFramesPerSecond = StarRenderBudget().idle
         view.colorPixelFormat = .bgra8Unorm
         view.delegate = context.coordinator
         performance.surface = view
@@ -1669,16 +1692,18 @@ struct StarSurface: UIViewRepresentable {
         context.coordinator.active = active
         context.coordinator.motion = !reduceMotion
         let paused = !active || reduceMotion
-        if paused { context.coordinator.transition.reset() }
-        if paused != view.isPaused { context.coordinator.stamp = 0 }
-        view.isPaused = paused
-        view.enableSetNeedsDisplay = active && reduceMotion
+        let manual = active && reduceMotion
+        if paused != view.isPaused {
+            context.coordinator.suspend()
+            view.isPaused = paused
+        }
+        if view.enableSetNeedsDisplay != manual { view.enableSetNeedsDisplay = manual }
         if active && paused { view.setNeedsDisplay() }
     }
 
     static func dismantleUIView(_ view: MTKView, coordinator: Coordinator) {
         view.isPaused = true
-        coordinator.transition.reset()
+        coordinator.suspend()
         view.delegate = nil
     }
 }

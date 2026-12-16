@@ -101,6 +101,10 @@ struct StarReef: Codable, Equatable, Sendable {
 
     static func == (a: Self, b: Self) -> Bool { a.flowers == b.flowers }
 
+    // Visual equality ignores the undo stack and transient drags. Only a
+    // printed copy is fully described by equality when caching a suite.
+    var isPrintCopy: Bool { history.isEmpty && drag == nil && !removing }
+
     static var seed: StarReef {
         var reef = StarReef()
         reef.flowers = [

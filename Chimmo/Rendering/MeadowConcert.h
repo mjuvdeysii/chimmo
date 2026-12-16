@@ -102,7 +102,8 @@ static inline float3 sky(float2 uv,Air a) {
     float cover=smoothstep(.347,.794,stream);
     float glint=silk(stream-.599,.059)*smoothstep(.321,.891,a2);
     float clouds=smoothstep(.012,.231,y)*(1.-smoothstep(.313,.439,y));
-    float wisp=wash(q*float2(31.3,322.6)+1.445*a2+.8*a1);
+    float detail=1.-smoothstep(.25,.84,a.px*322.6);
+    float wisp=mix(.5,wash(q*float2(31.3,322.6)+1.445*a2+.8*a1),detail);
     glint+=.481*silk(stream+.053*wisp-.65,.037)*wisp;
     float3 cirrus=mix(float3(.987,.864,.761),a.light,.389+.367*halo);
     cirrus*=1.-.619*n;
@@ -115,7 +116,10 @@ static inline float3 sky(float2 uv,Air a) {
         float2 star=hash22(floor(f));
         if(star.x>.58) {
             float2 p=fract(f)-.121-.758*hash22(floor(f)+1.63);
-            float point=exp2(-dot(p,p)*mix(1784.,263.,star.y));
+            // Integrate the unresolved core over its projected pixel.
+            float focus=mix(1784.,263.,star.y);
+            float focusGain=1./(1.+.12*focus*meadowSquare(37.39*a.px));
+            float point=focusGain*exp2(-dot(p,p)*focus*focusGain);
             float pulse=.827+.173*cos(a.t*1.084+star.y*38.13);
             float grain=(.682*point+.123*exp2(-dot(p,p)*52.))*pulse*n*transmission;
             col+=float3(.973,.973,.895)*grain*(1.-cover*.856)*(1.-smoothstep(.185,.337,y));
@@ -148,50 +152,68 @@ static inline float3 lake(float2 uv,Air a,float4 touch) {
     float w=1.+.682*a.wind+.37*a.brook+.45*a.wet;
     float2 p=float2(x*5.941*q,35.241*log2(.114+plane));
     float forward=t*(.832+.687*a.swell);
+    // Perspective compresses the last rows of ripples near the bank.
+    // The derivative of log2(depth) gives their frequency in pixels. Fold
+    // unresolved octaves back towards the mean before bending the image.
+    float footprint=50.843*a.px/(.114+plane);
+    float broad=1.-smoothstep(.246,.964,1.247*footprint);
+    float lace=1.-smoothstep(.241,.989,2.67*footprint);
     float wave=wash(p*float2(.623,.511)+float2(-.37*t,.467*forward));
-    float chop=wash(p*float2(1.167,1.247)+float2(.011*t,-1.42*forward)+wave*.816);
-    float fine=wash(p*float2(1.77,2.67)+float2(.171*t,1.83*forward)+chop*.917);
+    float chop=mix(.32+.36*wave,wash(p*float2(1.167,1.247)+float2(.011*t,-1.13*forward)+wave*.732),broad);
+    float fine=mix(.42+.16*wave,wash(p*float2(1.77,2.67)+float2(.171*t,1.42*forward)+chop*.719),lace);
     float ripple=(wave-.5)*.466+(chop-.5)*.347+(fine-.5)*.187;
     float strike=.0;
     float crest=.0;
-    if (touch.w>.001 && touch.y>=.478) {
+    if (touch.w>.001 && touch.y>=.478 && abs(uv.y-touch.y)<.162 && abs(uv.x-touch.x)*a.aspect<.36) {
         float2 v=(uv-touch.xy)*float2(a.aspect,2.37);
         float r=length(v);
         float k=max(.0,touch.z);
-        float front=.016+sqrt(k)*.121;
-        float band=r-front+.0061*ripple;
+        // The contact patch has finite size, so the first crest has
+        // finite speed. Integrate the crest over both pixel and travel.
+        float distance=sqrt(k+.126);
+        float front=.016+(distance-.354965)*.142;
+        float band=r-front+.005*ripple;
         float fall=touch.w*(1.-smoothstep(.0,2.,k));
-        float circle=sin(273.*band)*silk(band,.046)*smoothstep(.0,.031,r);
-        ripple+=.231*circle*fall;
-        strike=fall*(silk(band,.0027)+.491*silk(band+.026,.0021)+.147*silk(band-.021,.004));
+        float blur=meadowSquare(a.px*.873)+meadowSquare(.00129/distance);
+        float spread=sqrt(.0031*.0031+blur);
+        float circle=sin(233.*band)*silk(band,.046)*smoothstep(.0,.031,r);
+        ripple+=.203*circle*fall;
+        float peaks=silk(band,spread)+.385*silk(band+.026,.89*spread)+.17*silk(band-.021,1.44*spread);
+        strike=fall*(.39+.61*smoothstep(0.,.087,k))*(.00287/spread)*peaks;
         crest=fall*(.479*silk(band,.024)+.426*silk(r,.017));
     }
-    float offset=ripple*min(.062,plane*.335)*w;
+    float amplitude=min(.062,plane*.335)*w;
+    float offset=ripple*amplitude;
     float2 sample=float2(uv.x+offset*.491/a.aspect,waterline-plane+offset);
     float3 under=mix(float3(.331,.583,.619),float3(.788,.467,.314),a.late);
     under=mix(under,float3(.087,.222,.314),a.night);
-    float3 mirror=landscape(under,sample,a,1.);
+    // A changing normal can cover several neighbouring trees at once.
+    // Resolve the reflected contour at the width of that moving footprint.
+    Air reflected=a;
+    reflected.px+=min(.00235,.097*amplitude*footprint);
+    float3 mirror=landscape(under,sample,reflected,1.);
     float3 body=mix(float3(.058,.292,.332),float3(.052,.158,.211),a.night);
     body=mix(body,float3(.147,.218,.201),a.late*.72);
     float depth=smoothstep(.0,.216,plane);
     float3 water=mix(mirror,body,.249+.702*depth);
     float gap=silk(d,.103+.271*plane);
     float slope=.221*a.swell*sin(plane*57.-.67*t+2.4*x);
-    float sparkle=.537*chop+.347*fine+.116*wave;
-    float facet=smoothstep(.517,.794,sparkle);
+    float sparkle=.599*chop+.228*fine+.173*wave;
+    float facet=smoothstep(.465,.812,sparkle);
     float rim=silk(d+ripple*.041,.018+plane*.148);
     float calm=(1.-.639*a.wet)*(1.-.361*a.mist);
     float light=calm*(.176+.161*facet)*gap;
     water=mix(water,a.veil,light);
     water+=a.light*(.024+.085*facet)*gap*(1.-.44*a.night);
-    float path=rim*(.34+.66*calm)*(.814+.286*a.energy);
-    float flakes=smoothstep(.546,.741,sparkle+.069*slope);
+    float path=rim*(.34+.66*calm)*(.849+.193*a.energy);
+    float flakes=smoothstep(.518,.793,sparkle+.069*slope);
     float3 spec=mix(float3(1.21,1.036,.716),float3(.698,.868,.941),a.night);
-    water+=spec*(.026+.437*flakes+.154*silk(sparkle-.701,.054))*path;
+    water+=spec*(.026+.417*flakes+.106*silk(sparkle-.709,.087))*path;
     water+=float3(.113,.184,.211)*ripple*(.712+.371*depth);
     water+=a.light*(.56*strike+.28*crest);
     water+=a.veil*.096*silk(plane,.0021)*calm;
-    return water;
+    // Resolve the contact between upright and reflected dark masses.
+    return mix(mirror,water,smoothstep(.0,2.31*a.px,plane));
 }
 
 // A narrow skiff at rest. The reflection is drawn with the same hull
@@ -205,12 +227,14 @@ static inline float3 skiff(float3 col,float2 uv,Air a) {
     p.y-=.017*sin(a.t*1.79);
     if(p.y>.0) {
         float w=length(p*float2(.874,5.93))+.188*p.x;
-        float sheet=silk(w-.817,.073)+.467*silk(w-1.121,.033);
+        float spread=sqrt(.073*.073+3.36*px*px);
+        float sheet=(silk(w-.817,spread)+.33*silk(w-1.121,spread))*(.073/spread);
         col=mix(col,a.light,.276*sheet);
     }
     float y=p.y;
     if(y>0.) {
-        float shift=wash(p*float2(2.3,26.91)+a.t);
+        float shift=mix(.5,wash(p*float2(2.3,18.17)+a.t),1.-smoothstep(.33,1.35,px*18.17));
+        px*=1.47;
         p.x+=.268*(shift-.5);
         p.y=-1.34*y+.12*(shift-.5);
     }
@@ -269,17 +293,19 @@ static inline float3 grass(float3 col,float2 uv,Air a) {
         float j=fract(cell)-.32-.26*seed.y;
         j+=.092*z*sin(3.77*z+seed.y*41.84);
         float d=abs(j);
-        float edge=a.px*freq*1.574;
+        float edge=a.px*freq*1.756;
         float blade=stroke(d-(.061+.101*seed.y)*(1.-smoothstep(.0,.886,z)),edge);
         float stem=stroke(d-.059,edge)*smoothstep(.141,.461,z)*(1.-smoothstep(.843,1.114,z));
         float cover=max(blade,stem)*(1.-smoothstep(.182,1.86,-z));
+        cover*=smoothstep(-.087,-.046,along);
         float density=smoothstep(.109,.359,abs(uv.x-.5)+.116*(seed.x-.5));
         float3 tone=mix(green*.382,reflected,saturate(seed.x*.43+.21*z-.11*k));
         float rim=silk(j-.066,.018+.317*edge);
         tone+=light*.193*rim*seed.x*saturate(z+.131);
         col=mix(col,tone,cover*.901*density);
         if(seed.y>.493 && z>.536) {
-            float fiber=.39+.61*abs(sin(z*34.-d*7.91));
+            float fine=1.-smoothstep(.093,.265,edge);
+            float fiber=.736+fine*(.532*abs(sin(z*23.-d*5.26))-.338);
             float rachis=(.079+.148*seed.y)*silk(z-.864,.149)*fiber;
             float plume=stroke(d-rachis,edge)*smoothstep(.562,.721,z)*(1.-smoothstep(.891,1.021,z));
             float tint=seed.y*(.492+.369*dazzle)*(.702+.298*fiber);
@@ -293,13 +319,17 @@ static inline float3 grass(float3 col,float2 uv,Air a) {
 // that weather is present. Pulse amplitude follows the local sound bed.
 static inline float3 shower(float3 col,float2 uv,Air a) {
     if(a.rain<.001 || uv.y>.766) return col;
-    float2 p=float2(uv.x*a.aspect+.167*uv.y,uv.y-a.t*.786);
-    float2 grid=p*float2(98.,16.47);
+    // The shutter sees a streak over part of the frame. Leave a dark
+    // margin at both ends of a cell so adjacent drops never swap in view.
+    float2 p=float2(uv.x*a.aspect+.167*uv.y,uv.y-a.t*.443);
+    float2 grid=p*float2(88.,13.24);
     float column=hash12(float2(floor(grid.x),7.235));
-    grid.y+=column*(3.691-a.t*6.131);
+    grid.y+=column*(3.691-a.t*2.781);
     float2 seed=hash22(floor(grid));
-    float2 q=fract(grid)-.24-.52*seed;
-    float drop=silk(q.x,.049)*silk(q.y,.118)*(.57+.43*column);
+    float2 q=fract(grid)-float2(.24,.422)-float2(.52,.156)*seed;
+    float width=sqrt(.056*.056+.148*meadowSquare(88.*a.px));
+    float drop=silk(q.x,width)*silk(q.y,.194)*(.55+.45*column)*(.0301/width);
+    drop*=1.-smoothstep(.296,.418,abs(q.y));
     col+=float3(.127,.181,.193)*drop*a.rain*seed.y*(1.-smoothstep(.687,.761,uv.y));
     if(uv.y>waterline) {
         float2 cells=uv*float2(a.aspect*27.,69.);
@@ -307,7 +337,8 @@ static inline float3 shower(float3 col,float2 uv,Air a) {
         float2 center=hash22(floor(cells));
         float age=fract(a.t*(1.427+.773*center.x)+center.y*16.28);
         float radius=length(fract(cells)-.278-.444*center);
-        float splash=silk(radius-.266*age,.018)*(1.-age)*center.x;
+        float blur=sqrt(.018*.018+.16*meadowSquare(62.*a.px));
+        float splash=silk(radius-.266*age,blur)*(.018/blur)*smoothstep(0.,.104,age)*(1.-age)*center.x;
         col+=a.veil*.254*splash*a.rain*(1.-smoothstep(.622,.717,uv.y));
     }
     return col;
@@ -352,7 +383,7 @@ static inline float3 render(float2 uv,Air a,float4 touch,float amber,float2 pixe
             float struck=silk(edge-.082*sqrt(max(.0,touch.z)),.0029);
             col+=a.light*touch.w*(.136*diffuse+.047*struck);
         }
-    } else if(uv.y<.788) {
+    } else if(uv.y<.763) {
         col=lake(uv,a,touch);
         if(uv.y<.632) col=skiff(col,uv,a);
     } else col=blueInk;

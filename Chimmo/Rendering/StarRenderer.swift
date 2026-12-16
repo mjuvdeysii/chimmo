@@ -194,7 +194,7 @@ private struct LoomFrame {
     let energy: Float
     let light: SIMD4<Float>
     var edition: SIMD4<Float>
-    let blink: SIMD2<Float>
+    let paper: SIMD2<Float>
     let drift: SIMD2<Float>
     let climate: SIMD4<Float>
 
@@ -211,7 +211,7 @@ private struct LoomFrame {
         light = SIMD4(point.x, point.y, pulse, reveal)
         let train = (time * 0.032 + 0.652).truncatingRemainder(dividingBy: 1.55) - 0.60
         edition = SIMD4(plate.movement, train)
-        blink = .zero // Retain the uniform layout for saved render configurations.
+        paper = SIMD2(plate.atmosphere.style == .dayPaper ? 0 : 1, plate.atmosphere.style == .oledAmber ? 1 : 0)
         drift = (point - SIMD2(repeating: 0.5)) * (0.006 * pulse)
     }
 }
@@ -236,6 +236,7 @@ final class StarRenderer: @unchecked Sendable {
     private let flightInk: MTLRenderPipelineState
     private let reef: MTLRenderPipelineState
     let transition: MTLRenderPipelineState?
+    let edgeResolve: MTLRenderPipelineState?
 
     init() throws {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else {
@@ -258,8 +259,13 @@ final class StarRenderer: @unchecked Sendable {
         func pipeline(_ vertex: String, _ fragment: String, blend: Bool) throws -> MTLRenderPipelineState {
             let desc = MTLRenderPipelineDescriptor()
             desc.label = fragment
-            desc.vertexFunction = library.makeFunction(name: vertex)
-            desc.fragmentFunction = library.makeFunction(name: fragment)
+            // Metal accepts a pipeline without a fragment function. That
+            // would leave our color attachment undefined. Make missing
+            // optional passes fall back to direct rendering instead.
+            guard let vertices = library.makeFunction(name: vertex),
+                  let pixels = library.makeFunction(name: fragment) else { throw Failure.unavailable }
+            desc.vertexFunction = vertices
+            desc.fragmentFunction = pixels
             let color = desc.colorAttachments[0]!
             color.pixelFormat = .bgra8Unorm
             if blend {
@@ -285,6 +291,7 @@ final class StarRenderer: @unchecked Sendable {
         ribbonInk = try pipeline("fieldThreadVertex", "fieldThreadFragment", blend: true)
         flightInk = try pipeline("scoreFlightVertex", "scoreFlightFragment", blend: true)
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
+        edgeResolve = try? pipeline("meadowSkylightVertex", "starEdgeFragment", blend: false)
         transition = try? pipeline("meadowSkylightVertex", "starTransitionFragment", blend: false)
     }
 
