@@ -2,6 +2,13 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Stillwater · Six landscapes at play (Build 365)
+
+- Tide now separates the stationary basalt reflections and transmission from the moving water. Two cropped, private half-float surfaces follow the existing samples. Dragging repaints one in place. Resizing, switching scenes and power limits release the cache.
+- A small per-frame table finds the bells, currents and duet strings that can reach a pixel. It preserves their original order, all seven tentacles, full weather response and movement.
+- Across the other scenes, skip hidden mountains, sky, bridge and architectural work where the foreground fully covers them. Retain translucent edges, the same render scales, adaptive timing and full-size offline output.
+- Added a Metal comparison against a full redraw in both orientations, with eight bells, six weather settings and transitions into and out of a drag.
+
 ### Stillwater · Light and materials (Build 364)
 
 - Repainted the cloud canopy, folded ridges, pine branches and reed heads. The celestial dial has a glazed face and continuous engraving. Warm light catches the inner edges of viaduct arches and the brass of the switches.

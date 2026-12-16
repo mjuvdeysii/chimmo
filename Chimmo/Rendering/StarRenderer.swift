@@ -233,6 +233,7 @@ final class StarRenderer: @unchecked Sendable {
         let target: MTLTexture
         let previous: MTLTexture?
         let offset: Float
+        let basalt: MTLTexture?
     }
 
     private let base: Paint
@@ -242,6 +243,9 @@ final class StarRenderer: @unchecked Sendable {
     private let ink, kites, atlasInk, relicInk, ribbonInk, flightInk: MTLRenderPipelineState
     let transition: MTLRenderPipelineState?
     let edgeResolve: MTLRenderPipelineState?
+    let reefBasalt: MTLRenderPipelineState?
+    private let reefLive: MTLRenderPipelineState?
+    var canCacheBasalt: Bool { reefBasalt != nil && reefLive != nil }
 
     init() throws {
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else {
@@ -295,6 +299,8 @@ final class StarRenderer: @unchecked Sendable {
         }
         base = try paint(.bgra8Unorm)
         deep = try? paint(.rgb10a2Unorm)
+        reefBasalt = try? pipeline("fieldSampleVertex", "reefBasaltFragment", blend: false, format: .rgba16Float)
+        reefLive = try? pipeline("fieldSampleVertex", "reefLiveFragment", blend: false, format: .rgb10a2Unorm)
         reconstruction = try? pipeline("meadowSkylightVertex", "fieldResolveFragment", blend: false)
         kites = try pipeline("loomInkVertex", "windScoreFragment", blend: true)
         atlasInk = try pipeline("loomInkVertex", "atlasInkFragment", blend: true)
@@ -304,6 +310,40 @@ final class StarRenderer: @unchecked Sendable {
         ink = try pipeline("loomInkVertex", "loomInkFragment", blend: true)
         edgeResolve = try? pipeline("meadowSkylightVertex", "starEdgeFragment", blend: false)
         transition = try? pipeline("meadowSkylightVertex", "starTransitionFragment", blend: false)
+    }
+
+    // Two 32-entry lists describe 1024 tiles without allocating a screen-sized
+    // buffer. The low byte covers bells, then currents, then duet strings.
+    // Include the full pulse envelope, the wind bend and both subpixel phases.
+    private func binReef(_ board: [SIMD4<Float>], frame: LoomFrame, encoder: MTLRenderCommandEncoder) {
+        let scale = min(frame.resolution.x, frame.resolution.y) / frame.resolution
+        let kind = Int(frame.climate.x + 0.5)
+        let current: Float = (kind == 2 ? 0.36 : kind == 4 ? 0.122 : 0) * sqrt(min(1, max(0, frame.climate.y)))
+        withUnsafeTemporaryAllocation(of: UInt32.self, capacity: 64) { bins in
+            bins.initialize(repeating: 0)
+            func mark(_ a: SIMD2<Float>, _ b: SIMD2<Float>, _ bit: Int) {
+                let lo = simd_clamp(a * 32 - 0.001, .zero, SIMD2(repeating: 31))
+                let hi = simd_clamp(b * 32 + 0.001, .zero, SIMD2(repeating: 31))
+                let mask = UInt32(1) << bit
+                for x in Int(lo.x)...Int(hi.x) { bins[x] |= mask }
+                for y in Int(lo.y)...Int(hi.y) { bins[32 + y] |= mask }
+            }
+            for i in 0..<(board.count / 3) {
+                let bud = board[3*i+1], link = board[3*i+3]
+                let center = SIMD2(bud.x, bud.y)
+                // Match the two outer tests in reefStage, widened for drift.
+                let width = bud.z * (1.884 + 4.53 * (0.24 + current))
+                mark(center - SIMD2(width, bud.z * 1.91) * scale,
+                     center + SIMD2(width, bud.z * 4.53) * scale, i)
+                let duet = link.w >= 2
+                if duet || (link.w == 1 && (0...1).contains(link.z)) {
+                    let end = SIMD2(link.x, link.y)
+                    let margin = scale * (duet ? 0.219 : 0.349)
+                    mark(simd_min(center, end) - margin, simd_max(center, end) + margin, i + (duet ? 16 : 8))
+                }
+            }
+            encoder.setFragmentBytes(bins.baseAddress!, length: bins.count * MemoryLayout<UInt32>.stride, index: 2)
+        }
     }
 
     func makeCommands() throws -> MTLCommandBuffer {
@@ -392,8 +432,14 @@ final class StarRenderer: @unchecked Sendable {
             encoder.setRenderPipelineState(material.rail)
             board = train.uniforms(time: plate.time, playhead: plate.playhead, aspect: aspect)
         case let .reef(garden):
-            encoder.setRenderPipelineState(material.reef)
             board = garden.uniforms(time: plate.time, playhead: plate.playhead, aspect: aspect)
+            if let basalt = exposure?.basalt, let reefLive {
+                binReef(board, frame: frame, encoder: encoder)
+                encoder.setRenderPipelineState(reefLive)
+                encoder.setFragmentTexture(basalt, index: 0)
+            } else {
+                encoder.setRenderPipelineState(material.reef)
+            }
         case let .sketch(score, _):
             encoder.setRenderPipelineState(material.landscape)
             marks = plate.marks(score, pulse: frame.light.z)

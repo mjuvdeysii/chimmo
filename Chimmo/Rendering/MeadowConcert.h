@@ -144,9 +144,11 @@ static inline float3 sky(float2 uv,Air a) {
         float radial=saturate(r/radius);
         float3 sun=mix(paper,a.light,.197*smoothstep(-radius,radius,d.y));
         sun*=1.-.038*radial*radial*radial;
-        float shelf=wash(float2(d.x+d.y,d.y-d.x)*63.);
-        float maria=.067*smoothstep(.43,.78,shelf+.136*wash(d*169.))+.023*wash(d*259.);
-        sun-=maria*n;
+        if(n>0.) {
+            float shelf=wash(float2(d.x+d.y,d.y-d.x)*63.);
+            float maria=.067*smoothstep(.43,.78,shelf+.136*wash(d*169.))+.023*wash(d*259.);
+            sun-=maria*n;
+        }
         float filter=1.-a.wet*.41-a.mist*.113-cover*(.105+.178*smoothstep(.457,.931,a1));
         col=mix(col,sun,edge*filter);
         col+=a.light*.034*silk(r-radius,.005)*transmission;
@@ -312,14 +314,15 @@ static inline float3 grass(float3 col,float2 uv,Air a,Bank ground) {
         float along=shore+.018*k-y;
         float freq=121.-36.*k;
         float height=(.059+.094*border)*(.53+.229*k);
-        if(along<-.072 || along>height+.017) continue;
+        // No blade coverage below the root or above the final seed.
+        if(along<=-.057 || along>height+.017) continue;
         float gust=.552+.36*sin(11.73*x+a.t*.611+3.551*k);
         float bend=breeze*gust+.071-.13*cluster;
         float axis=x-along*(bend+along*1.73);
         float cell=axis*freq+16.739*k;
         float2 seed=hash22(float2(floor(cell),14.71*k));
         float z=along/(height*(.384+.511*seed.x+.13*cluster));
-        if(z>1.104) continue;
+        if(z>=1.052) continue;
         float j=fract(cell)-.321-.254*seed.y;
         j+=.129*z*sin(3.47*z+seed.y*41.84);
         float d=abs(j);
@@ -336,7 +339,7 @@ static inline float3 grass(float3 col,float2 uv,Air a,Bank ground) {
         float ridge=silk(j-.046,.021+edge*.313);
         tone+=light*(.079+.187*seed.y)*ridge*saturate(z+.18);
         col=mix(col,tone,cover*.931*density);
-        if(bloom>.001 && z>.52) {
+        if(bloom>.001 && z>.584) {
             float plume=saturate(1.-meadowSquare((z-.82)/.226));
             float strand=sin(z*36.2-d*7.34+seed.x*4.7);
             float fine=1.-smoothstep(.092,.249,edge);
@@ -354,7 +357,7 @@ static inline float3 grass(float3 col,float2 uv,Air a,Bank ground) {
 // Rain and the corresponding capillary rings are evaluated only when
 // that weather is present. Pulse amplitude follows the local sound bed.
 static inline float3 shower(float3 col,float2 uv,Air a) {
-    if(a.rain<.001 || uv.y>.766) return col;
+    if(a.rain<.001 || uv.y>=.761) return col;
     // The shutter sees a streak over part of the frame. Leave a dark
     // margin at both ends of a cell so adjacent drops never swap in view.
     float2 p=float2(uv.x*a.aspect+.167*uv.y,uv.y-a.t*.443);
@@ -367,7 +370,7 @@ static inline float3 shower(float3 col,float2 uv,Air a) {
     float drop=silk(q.x,width)*silk(q.y,.194)*(.55+.45*column)*(.0301/width);
     drop*=1.-smoothstep(.296,.418,abs(q.y));
     col+=float3(.127,.181,.193)*drop*a.rain*seed.y*(1.-smoothstep(.687,.761,uv.y));
-    if(uv.y>waterline) {
+    if(uv.y>waterline && uv.y<.717) {
         float2 cells=uv*float2(a.aspect*27.,69.);
         cells.y+=3.281*hash12(float2(floor(cells.x),7.124));
         float2 center=hash22(floor(cells));
@@ -410,10 +413,7 @@ static inline float3 render(float2 uv,Air a,float4 touch,float amber,float2 pixe
     if (amber>.5 && uv.y<=.082) return 0.;
     float3 col;
     if (uv.y<waterline) {
-        // The highest possible screen y of the opaque rear range is
-        // below .40 in the image coordinate system.
-        float3 firmament=uv.y<.401 ? sky(uv,a) : a.veil;
-        col=landscape(firmament,uv,a,.0);
+        col=landscape(a.veil,uv,a,.0);
         col=passage(col,uv,a);
         if(touch.y<.478 && touch.w>.001) {
             float2 q=(uv-touch.xy)*float2(a.aspect,1.);

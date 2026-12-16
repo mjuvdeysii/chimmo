@@ -115,6 +115,73 @@ struct StarProof {
         }
     }
 
+    // Compare both orientations with full water movement. The reference
+    // redraws the rock and evaluates every animal at the same subpixel offsets.
+    @MainActor
+    static func reefParity(_ renderer: StarRenderer) throws {
+        guard renderer.canCacheBasalt else { throw StarRenderer.Failure.render }
+        let stage = StarTransition()
+        var peak = 0
+        for (w,h) in [(319, 509), (509, 319)] {
+            let aspect = Double(w) / Double(h)
+            let paint = SIMD2(w,h)
+            let width = w*3/2, height = h*3/2
+            let region = MTLRegionMake2D(0,0,width,height)
+            func target(_ format: MTLPixelFormat, _ x: Int, _ y: Int) throws -> MTLTexture {
+                let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: x, height: y,
+                                                                mipmapped: false)
+                d.usage = [.renderTarget, .shaderRead]
+                d.storageMode = .shared
+                guard let t = renderer.device.makeTexture(descriptor: d) else { throw StarRenderer.Failure.buffer }
+                return t
+            }
+            let test = try target(.bgra8Unorm, width, height)
+            let control = try target(.bgra8Unorm, width, height)
+            let sources = try [target(.rgb10a2Unorm, w, h), target(.rgb10a2Unorm, w, h)]
+            var ref = [UInt8](repeating: 0, count: width*height*4), live = ref
+            var garden = StarReef.prelude
+            let first = garden.centers[0], last = garden.centers[7]
+            let hit = garden.begin(x: first.x, y: first.y, aspect: aspect)
+            garden.move(x: last.x, y: last.y, aspect: aspect)
+            garden.end()
+            for (i, weather) in TidestoneWashDescriptor.allCases.enumerated() {
+                try autoreleasepool {
+                    // Evaluate a full pair, two single-sample drag frames, then
+                    // a fresh pair. Check both reuse and in-place phase changes.
+                    for j in 0..<6 {
+                        let t = 2.7 + Double(i)*1.19 + Double(j)/60
+                        var plate = StarPlate(piece: .reef(garden), time: t, playhead: t,
+                                              touch: hit, age: 0.15, energy: 0.61)
+                        plate.atmosphere.weather = weather
+                        plate.atmosphere.intensity = 1
+                        plate.movingGeometry = (2...3).contains(j)
+                        let command = try stage.draw(plate, with: renderer, to: test, origin: nil,
+                                                     now: t, sourceSize: paint)
+                        let second = j == 1 || j == 5
+                        let shift: Float = plate.movingGeometry ? 0 : second ? -0.25 : 0.25
+                        let pass = StarRenderer.Exposure(target: control, previous: second ? sources[0] : nil,
+                                                         offset: shift, basalt: nil)
+                        let raw = try renderer.makeCommands()
+                        try renderer.encode(plate, to: sources[j%2], using: raw, exposure: pass)
+                        command.commit()
+                        raw.commit()
+                        raw.waitUntilCompleted()
+                        guard command.status == .completed, raw.status == .completed,
+                              stage.supportsPair else { throw StarRenderer.Failure.render }
+                        if j == 0 || j == 4 { continue }
+                        ref.withUnsafeMutableBytes { control.getBytes($0.baseAddress!, bytesPerRow: width*4, from: region, mipmapLevel: 0) }
+                        live.withUnsafeMutableBytes { test.getBytes($0.baseAddress!, bytesPerRow: width*4, from: region, mipmapLevel: 0) }
+                        for k in ref.indices where ref[k] != live[k] {
+                            peak = max(peak, abs(Int(ref[k]) - Int(live[k])))
+                        }
+                    }
+                }
+            }
+        }
+        print("Tide peak channel error", peak, "of 255")
+        guard peak <= 2 else { throw StarRenderer.Failure.render }
+    }
+
     /// Compare identical portions of the water in successive frames. A
     /// three-frame second difference suppresses steady motion and highlights
     /// sudden changes. This measures image stability, not iPhone display FPS.
@@ -161,6 +228,7 @@ struct StarProof {
                 }
             }
             print("Verified both phases on", plates.count, "scenes")
+            try reefParity(renderer)
         }
         for scene in ["day", "rain", "touch"] {
             let transition = StarTransition()

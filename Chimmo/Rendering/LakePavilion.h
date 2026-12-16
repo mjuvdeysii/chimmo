@@ -25,7 +25,7 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
     col += float3(.171,.121,.083)*silk(y-.485,.05);
     col = mix(col,col*float3(.72,.63,.79),storm);
 
-    if (y<.547) {
+    if (y<.466) {
         float2 grid=float2(x,y*h)*10.;
         float2 seed=hash22(floor(grid));
         float2 d=(fract(grid)-.179-.642*seed)*.1;
@@ -37,6 +37,8 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
             float gleam=.657+.151*sin(seed.x*47.+t*(.52+seed.y));
             col+=mix(milk,float3(.51,.81,1.),seed.y)*(lit*gleam*seed.x*(1.-smoothstep(.27,.466,y)));
         }
+    }
+    if (y<.546) {
         // Thin caustic aureole around a moon still lit by the earth.
         float2 m = float2(x,(y-.253)*h);
         float r = length(m);
@@ -61,7 +63,7 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
         }
     }
 
-    if(y>.255 && y<.60) {
+    if(y>.256 && y<.598) {
         // Ribbon clouds. Wind pulls the top of each sheet ahead of its base.
         float2 q = float2(x*3.-(.034+air.wind*.025)*t,y*18.+.45*sin(x*4.8));
         float veil = fbm2(q*float2(1.,1.46));
@@ -82,6 +84,7 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
                 float2 p = wing - float2(.043*(j-2.),.033*sin(j*2.28));
                 float w = .013+.0024*sin(j*5.21);
                 float u = abs(p.x)/w;
+                if(u>=1.) continue;
                 float k = (.24+.59*cos(t*2.16-j*4.6))*u-.68*u*u;
                 col = mix(col,onyx,filament(p.y-w*k,.00115,px)*(1.-smoothstep(.62,1.,u))*.82);
             }
@@ -90,24 +93,37 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
     return col;
 }
 
-static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) {
-    if(y<.217) return col;
+static inline float3 fjord(float x,float y,float h,float px,float t,scorelight::Air air) {
     float x0=abs(x);
     float peak=.212*x0/(.38+x0);
     float3 mist=float3(.826,.657,.511);
     float3 ranges=0.;
     float trans=1.;
-    // Work toward the far ridge. Once timber fills the view, the other
-    // slopes need no shading. Integrate small treetops into a continuous crown.
-    for(int i=2;i>=0;--i) {
+    // A unit-gradient lattice has noise <= .5 + sqrt(.5)/2: the
+    // weighted squared distance to a cell corner is at most .25 per
+    // axis with the quintic weights. The three octaves sum to .98.
+    // Bound the entire ridge before looking up any gradients. Include
+    // the full tree line, its footprint and the last crag in this bound.
+    float treeline=(.0164+1.74*px)/h;
+    float reach=y-.465+peak*.49+.072+treeline;
+    int first=y<.217 ? -1 : min(2,int(floor((reach+.0361)/.074)));
+    for(int i=first;i>=0;--i) {
         float j=float(i);
-        float u=x*3.17+j*7.54;
         float level=y-.465-.074*j+peak*.49;
         if(level<-.158) continue;
+        float swell=.036*sin(9.*x+3.*j);
+        if(level+swell<-.072-treeline) continue;
+        float u=x*3.17+j*7.54;
         float n=fbm3(float2(u,1.7+j));
-        float v=level+.184*(n-.5)+.036*sin(9.*x+3.*j);
-        if(v<-.042) continue;
-        float crag=gradNoise2D(float2(u*8.5,j))-.5;
+        float v=level+.184*(n-.5)+swell;
+        if(v<-.042 || v<-.0096-treeline) continue;
+        // The crag follows an integer lattice row. The other two
+        // corners of the noise cell have exactly zero weight.
+        float cellX=u*8.5;
+        float f=fract(cellX);
+        float blend=f*f*f*(f*(f*6.-15.)+10.);
+        float2 cell=float2(floor(cellX),j);
+        float crag=mix(grad2(cell).x*f,grad2(cell+float2(1.,0.)).x*(f-1.),blend)*.5;
         v+=.027*crag;
         float margin=px*(1.74-.133*j);
         float canopy=0.;
@@ -150,8 +166,10 @@ static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) 
         trans*=1.-cover;
         if(trans<=0.) break;
     }
-    col=ranges+col*trans;
-    return col;
+    // The folded view can encounter the same opaque shore twice.
+    // Clouds, moon and stars contribute only through an open skyline.
+    if(trans>0.) ranges+=vault(x,y,h,px,t,air)*trans;
+    return ranges;
 }
 
 // Keep the glass, its reflected patch of light and its bank of
@@ -165,7 +183,8 @@ static inline float3 lampTint(int i) {
 
 // The shell springs from a series of lit lancets. Distances here are
 // measured in units of the hall's half span, positive up from the water.
-static inline float3 hall(float3 col,float2 p,float px,float vertical,constant float4* board) {
+static inline float3 hall(float3 col,float2 p,float px,float vertical,float eave,float roof,
+                          bool roofSolid,bool roseSolid,constant float4* board) {
     float phase=board[0].x, volume=board[0].w;
     float x = abs(p.x), y = p.y;
     if(y>1.13) return col;
@@ -173,7 +192,9 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
     float3 lapis = float3(.036,.151,.175);
     float3 flint = float3(.174,.348,.335);
     float signLight = .66+.39*smoothstep(-.79,.27,p.x);
-    if(y<.184) {
+    bool deck=y<.093 && x<1.024;
+    bool lancets=x<=.973 && y>.081 && y<eave;
+    if(y<.184 && !deck && !lancets) {
         float u=fract(x*6.7)-.5;
         float arch = length(float2(u*1.08,y*6.28))-.354;
         float3 viaduct=mix(onyx,lapis,.01+.47*y/.13);
@@ -185,22 +206,17 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         col += gilt*(.85*silk(bulb,.006)+.19*silk(bulb,.028));
     }
     if(x>1.074) return col;
-    if(y<.093 && x<1.024) {
+    if(deck && !lancets) {
         col = mix(onyx,lapis,fract(y*43.));
         col += gilt*.6*filament(fract(y*43.)-.16,.063,px*43.);
     }
 
-    // The outer eaves curve up at the tips like the lid of a piano.
-    float eave = .38+.131*x*x-.208*sin(3.53*x);
-    float roof = .86-.563*sin(2.64*x)+.149*x;
-    float crown = .113*silk(x,.155);
-    roof += crown;
-    if(x<=.973 && y>.081 && y<eave) {
+    if(lancets && !roofSolid && !roseSolid) {
         float w=13.;
         float c=fract(x*w+.5)-.5;
         float center = (x-c/w);
         float head = .38+.131*center*center-.208*sin(3.53*center)-.027;
-        float d=max(abs(c)-.395,length(float2(c,max(0.,y-head+.041)*w))-.395);
+        float d=length(float2(c,max(0.,y-head+.041)*w))-.395;
         float amount=saturate((y-.081)/max(.022,head-.081));
         int pane=p.x<0. ? int(x<.633) : 2+int(x>=.633);
         float4 part=board[pane+1];
@@ -216,7 +232,7 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         walls+=float3(.239,.086,.041)*silk(y-.136,.052);
         col=walls;
     }
-    if(x<.979 && y>=eave-.012 && y<roof+.021) {
+    if(!roseSolid && x<.979 && y>=eave-.012 && y<roof+.021) {
         float v = saturate((y-eave)/max(.01,roof-eave));
         float rib = x*(7.+v*2.)+v*.437;
         float u = fract(rib);
@@ -245,30 +261,32 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
     float radius = length(lens);
     float dist = length(float2(x+.115,max(0.,v.y)))-.442;
     if(dist<.045 && y>.093) {
-        float3 wall = lapis;
-        float angle = atan2(lens.x,lens.y);
-        float rose=abs(cos(angle*8.));
+        float3 wall;
         float wheel = radius-.205;
-        float crownRim=.107+.079*rose;
-        float heart=.062+.021*abs(sin(angle*8.));
-        float key = fract(x*33.+.5)-.5;
-        float shaft = smoothstep(.239,.486,abs(key));
-        float3 pipes = mix(float3(.708,.369,.169),milk,smoothstep(.28,.496,y)*.79);
-        float3 gold = mix(pipes,bronze,shaft*.62+.24)*(.767+.21*signLight);
-        float streak=.083+px*16.;
-        gold+=milk*.268*silk(key-.146,streak)*(.125/streak);
-        gold+=gilt*.094*silk(p.x-.157,.137);
-        float fan=.707-.213*x-.116*cos(19.*x);
-        wall=mix(wall,gold,edge(y-fan,px));
-        wall*=.794+.102*cos(22.*y-.424);
-        wall*=.907+.074*cos(39.*x);
-        wall=mix(wall,bronze*.49,filament(abs(key)-.24,.045,px*33.)*silk(y-.157,.045));
-        wall+=gilt*.86*filament(y-.109,.006,px);
-        wall+=gilt*.84*filament(y-.142,.0032,px);
-        float beam=smoothstep(-.004,.061,y-.093)*silk(y-.23,.271);
-        wall+=float3(.146,.106,.081)*beam*silk(x-.125,.136);
-        wall = mix(wall,onyx,edge(wheel-.032,px));
-        if(radius<.23) {
+        if(radius>=.23) {
+            wall=lapis;
+            float key = fract(x*33.+.5)-.5;
+            float shaft = smoothstep(.239,.486,abs(key));
+            float3 pipes = mix(float3(.708,.369,.169),milk,smoothstep(.28,.496,y)*.79);
+            float3 gold = mix(pipes,bronze,shaft*.62+.24)*(.767+.21*signLight);
+            float streak=.083+px*16.;
+            gold+=milk*.268*silk(key-.146,streak)*(.125/streak);
+            gold+=gilt*.094*silk(p.x-.157,.137);
+            float fan=.707-.213*x-.116*cos(19.*x);
+            wall=mix(wall,gold,edge(y-fan,px));
+            wall*=.794+.102*cos(22.*y-.424);
+            wall*=.907+.074*cos(39.*x);
+            wall=mix(wall,bronze*.49,filament(abs(key)-.24,.045,px*33.)*silk(y-.157,.045));
+            wall+=gilt*.86*filament(y-.109,.006,px);
+            wall+=gilt*.84*filament(y-.142,.0032,px);
+            float beam=smoothstep(-.004,.061,y-.093)*silk(y-.23,.271);
+            wall+=float3(.146,.106,.081)*beam*silk(x-.125,.136);
+            wall = mix(wall,onyx,edge(wheel-.032,px));
+        } else {
+            float angle = atan2(lens.x,lens.y);
+            float rose=abs(cos(angle*8.));
+            float crownRim=.107+.079*rose;
+            float heart=.062+.021*abs(sin(angle*8.));
             // The lead runs around two petal profiles. Convert each radial
             // distance into a perpendicular distance before antialiasing it.
             float innerEdge=(radius-heart)*rsqrt(1.+5.36*rose*rose);
@@ -366,7 +384,8 @@ static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float
     float gleam=.16*lit+.59*volume+.25*pulse;
     float3 color=lampTint(i);
     float3 light = mix(color,milk,.08+.35*gleam);
-    if (p.y<-.041) {
+    // Beyond six radii the moving glint contributes less than 2^-36.
+    if (p.y<-.041 && abs(p.x)<=max(.036,.00057+.68*px)) {
         // The silk is taut above the crown. A pin of light runs up
         // the thread after an attack, with no drift of the hit centre.
         float u=abs(p.x);
@@ -399,7 +418,7 @@ static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float
         col=mix(col,gold,filament(ring-.122,.023,px));
         col+=milk*.55*silk(length(q+float2(.07,1.311)),.029);
     }
-    if(y>.91) {
+    if(y>.91 && y<2.18+px) {
         float swing=.187*sin(t*1.53+1.671*float(i))+.092*sin(t*.71)+.071*pulse;
         float u=q.x-max(y-1.,0.)*swing;
         float strand=filament(u,.017,px)*edge(y-1.834,px);
@@ -556,7 +575,8 @@ static inline float3 surface(float3 col,float2 point,float waves,float px,float 
         float u=(lamp.x-.5)*metric.x;
         float dx=x-u+waves*(.019+.094*z)+longWave*z;
         float heightFactor=.066+(.657-lamp.y)*height*.214;
-        float reflection=silk(z-heightFactor,.119)*silk(dx,.063+.072*z);
+        float2 ray=float2(z-heightFactor,dx)/float2(.119,.063+.072*z);
+        float reflection=exp2(-dot(ray,ray));
         col+=lampTint(i)*reflection*(.107+.416*shimmer)*(.15+.86*lamp.z+.47*lamp.w);
     }
     col+=milk*silk(z,.002+px)*.25;
@@ -604,15 +624,24 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
     float2 p=float2(x,(horizon-y)*h)/scale;
     float vertical=max(.89,scale/(h*.309));
     p.y*=vertical;
-    // The solid footing and lancets completely replace the far shore.
-    float2 gate=float2(abs(p.x)+.115,max(0.,p.y-.453));
-    bool solid=p.y>.096 && dot(gate,gate)<.426*.426;
-    if(!solid && (abs(p.x)>.969 || p.y>.158)) {
-        col=vault(x,y,h,px,t,air);
-        col=fjord(col,x,y,h,px,t);
+    // Cull the background only under opaque geometry. Keep the
+    // anti-aliased lip of the roof open, even in its wider reflection.
+    float hallPixel=px*(1.+1.33*smoothstep(.0,.098,z))/scale;
+    float span=abs(p.x);
+    float eave=0., roof=0.;
+    bool roofSolid=false, roseSolid=false, solid=false;
+    if(p.y<=1.13 && span<=1.074) {
+        // The outer eaves curve up at the tips like the lid of a piano.
+        eave=.38+.131*span*span-.208*sin(3.53*span);
+        roof=.86-.563*sin(2.64*span)+.149*span+.113*silk(span,.155);
+        float2 gate=float2(span+.115,max(0.,p.y-.453));
+        float lip=.453-.76*hallPixel;
+        roseSolid=p.y>.093 && lip>0. && dot(gate,gate)<lip*lip;
+        roofSolid=span<.979 && p.y>=eave-.012 && p.y<roof-1.06*hallPixel;
+        solid=(span<1.024 && p.y<.093) || (span<=.973 && p.y<eave) || roseSolid || roofSolid;
     }
-    float hallPixel=px*(1.+1.33*smoothstep(.0,.098,z));
-    col=hall(col,p,hallPixel/scale,vertical,board);
+    if(!solid) col=fjord(x,y,h,px,t,air);
+    col=hall(col,p,hallPixel,vertical,eave,roof,roofSolid,roseSolid,board);
     if(z>0.) {
         col=surface(col,float2(x,z),waves,px,t,h,metric,board);
         if(air.brook>0.) {
@@ -636,7 +665,8 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
     for(int i=0;i<4;i++) {
         float4 part=board[i+1];
         float2 delta=(uv-part.xy)*metric;
-        if(abs(delta.x)<.229 && delta.y<.246) {
+        float reach=delta.y<-.245 ? max(.036,.00057+.68*px) : .229;
+        if(abs(delta.x)<=reach && delta.y<.246) {
             col=lantern(col,delta,i,part,t,px,int(board[0].z)==i);
         }
     }

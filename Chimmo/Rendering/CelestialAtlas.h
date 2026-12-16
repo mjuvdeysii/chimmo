@@ -134,38 +134,49 @@ static inline float3 atlasBrass(float angle,float radial,float t) {
     return mix(metal,float3(1.,.953,.779),flash*.626);
 }
 
-static inline float3 atlasMountains(float2 st, float px, float t, float aspect, float3 sky, float3 gold, float finish, scorelight::Air air) {
+static inline float3 atlasSky(float2 uv,float2 p,float r,float px,float aspect,float solved,
+                              scorelight::Air air,constant LoomFrame &f,constant float4 *settings);
+
+static inline float3 atlasMountains(float2 st, float px, float t, float aspect, float3 gold, float finish,
+                                     scorelight::Air air,float2 p,float r,float dialPx,
+                                     constant LoomFrame &f,constant float4 *settings) {
     float x = st.x, y = st.y;
     float horizon = .713;
-    if (y<.443) return sky;
     float glow = silk(x-.41,.24);
     float tide = max(y-horizon,0.);
     // Narrow highlights become a wider glint on the distant horizon.
     float footprint = smoothstep(.15,.75,472.*px);
     float wave = tide>0. ? gradNoise2D(float2(x*38.+t*.24,y*472.-t*.42))-.5 : 0.;
     float py = horizon-abs(y-horizon) + wave*tide*(.58-.277*footprint);
-    float swell = sin(16.*x-1.19*t)+.32*sin(29.*x-.56*t);
-    if(air.sea>0.) py += air.sea*.038*swell*smoothstep(0.,.081,tide);
+    if(air.sea>0. && tide>0.) {
+        float swell = sin(16.*x-1.19*t)+.32*sin(29.*x-.56*t);
+        py += air.sea*.038*swell*smoothstep(0.,.081,tide);
+    }
     float3 ink = float3(.021,.056,.151);
     float3 vermilion = float3(.964,.292,.148);
     float haze=silk(py-horizon,.112);
-    float3 pigment = mix(sky,float3(.678,.759,.719),.594*haze);
-    pigment = mix(pigment,float3(1.03,.914,.714),(.656*glow+.193)*silk(py-horizon,.074));
     // Work towards the horizon. Once a ridge fills a pixel there is
     // no need to sample grain or veins on the faces hidden behind it.
     float3 stone = 0.;
     float uncovered = 1.;
-    for (int layer=3;layer>=0;--layer) {
+    float aa = max(px,.84*px/aspect);
+    // A quintic fade favours the nearer corner on either axis. Its
+    // weighted squared distance is at most .25 per axis, so a unit
+    // gradient's contribution to gradNoise2D is >= .5-.5*sqrt(.5).
+    // The four octave weights sum to .975, giving a maximum upward
+    // displacement below .035. Keep a margin plus the whole edge.
+    float crestBound=.036+min(.008,aa);
+    for (int layer=y>.445 ? 3 : -1;layer>=0;--layer) {
         float l = float(layer);
         float u = x + .56*l + t*.00054*(1.+l);
         float side = abs(x-.46);
         float valley = .674 + l*.032 - side*(.265 + l*.04);
         float mountain = .033*sin(u*13.+1.)+.022*cos(u*29.+.47*l);
-        if (py < valley+mountain-.06) continue;
+        if (py < valley+mountain-crestBound) continue;
         float fold = fbm4(float2(u*13.2,l*17.+3.));
         float h = valley + mountain + .096*(fold-.5);
         float z = py-h;
-        if (z<-.008) continue;
+        if (z<-.008 || z<=-aa) continue;
         // Group small ridges into connected rock planes under the rim.
         float ravine=.53*sin(9.*u+5.*l)+.47*sin(23.*u);
         float face=fbm2(float2(u*32.+z*(11.*ravine-3.),py*15.+.834));
@@ -197,12 +208,20 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
         color = mix(color,float3(.26,.23,.41)+color*.35,air.storm*.49);
         color = mix(color,float3(.218,.441,.538)+color*.32,air.rain*.36);
         color = mix(color,float3(.101,.296,.694)+color*.36,air.sea*.38);
-        float aa = max(px,.84*px/aspect);
         float cover = smoothstep(-aa,aa,z);
         stone += color*(uncovered*cover);
         uncovered *= 1.-cover;
         if (uncovered<=0.) break;
     }
+    // Resolve the mineral wash only where it shows through the rock.
+    // The foothills still fade into the full sky on the approach to shore.
+    float3 sky = 0.;
+    if (y<.527 || uncovered>0.) {
+        sky = atlasSky(st,p,r,dialPx,aspect,finish,air,f,settings);
+    }
+    if (y<=.445) return sky;
+    float3 pigment = mix(sky,float3(.678,.759,.719),.594*haze);
+    pigment = mix(pigment,float3(1.03,.914,.714),(.656*glow+.193)*silk(py-horizon,.074));
     pigment = stone+pigment*uncovered;
     if (tide>0.) {
         pigment=mix(pigment,ink,.437+smoothstep(0.,.121,tide)*.51);
@@ -263,35 +282,20 @@ static inline float3 atlasMountains(float2 st, float px, float t, float aspect, 
     return mix(sky,pigment,smoothstep(.445,.527,y));
 }
 
-fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
-                              constant LoomFrame &f [[buffer(0)]],
-                              constant float4 *settings [[buffer(1)]]) {
-    float aspect = f.resolution.x/f.resolution.y;
-    float2 uv = in.uv;
-    float3 night = float3(.014,.033,.106);
-    // Below the water, only the inky wash behind the controls remains.
-    if (uv.y>.905) return float4(night+triangularIGN(in.position.xy),1.);
-    float radius = min(.436*aspect,.26);
-    float2 p = (uv-float2(.5,.424))*float2(aspect,1.)/radius;
-    float px = 1./(radius*f.resolution.y);
-    float r = length(p);
+static inline float3 atlasSky(float2 uv,float2 p,float r,float px,float aspect,float solved,
+                              scorelight::Air air,constant LoomFrame &f,constant float4 *settings) {
     float t = f.time;
-    scorelight::Air air = scorelight::read(f.climate);
-    float angle = atan2(p.y,p.x)/6.283185307 + .25;
     float sheet = settings[0].x;
     float4 voices = settings[1];
     float finale = settings[0].w;
-    float solved = settings[0].y*smoothstep(.0,1.48,finale);
-    float progress = settings[0].z;
+    float3 night = float3(.014,.033,.106);
     float3 leaf = float3(1.,.752,.355);
     float3 paper = float3(1.,.945,.726);
     float3 teal = float3(.158,.538,.589);
     float3 sky = mix(night,float3(.068,.201,.358),silk(uv.y-.51,.36));
     // Mineral wash. Two speeds and a variable brush width keep the current coherent.
     // The lake erases the star field under its blue glaze.
-    // Opaque enamel and its bezel cover the entire centre of the dial.
-    bool rim = r<1.025;
-    if (!rim && uv.y<.787) {
+    if (uv.y<.787) {
         float2 q = p*float2(.58,.87) + float2(.21*sheet,-.02*t);
         float vapor = fbm2(q+float2(.12*t*.13,5.7));
         float2 warp = float2(.5-vapor, .5-gradNoise2D(q*1.75+3.04));
@@ -357,7 +361,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
                 sky = mix(sky,float3(.744,.811,.893),air.fog*.74*haze*tint);
             }
         }
-        if (p.y < .15 && r>.68) {
+        if (p.y < .137) {
             sky += .74*atlasCurtain(p,t,sheet,voices.xy,px)*smoothstep(.68,1.19,r)*smoothstep(.137,-.37,p.y);
         }
         sky *= smoothstep(0.,.16,uv.y)*.76+.24;
@@ -382,7 +386,37 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
         sky = scorelight::cantabile(sky,uv,aspect,pixel,t,leaf,paper,f.light,.92,f.edition.x);
         sky = mix(sky,night,smoothstep(.715,.787,uv.y));
     }
-    if (!rim) sky = atlasMountains(uv,1./f.resolution.y,t,aspect,sky,leaf,solved,air);
+    return sky;
+}
+
+fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
+                              constant LoomFrame &f [[buffer(0)]],
+                              constant float4 *settings [[buffer(1)]]) {
+    float aspect = f.resolution.x/f.resolution.y;
+    float2 uv = in.uv;
+    float3 night = float3(.014,.033,.106);
+    // Below the water, only the inky wash behind the controls remains.
+    if (uv.y>.905) return float4(night+triangularIGN(in.position.xy),1.);
+    float radius = min(.436*aspect,.26);
+    float2 p = (uv-float2(.5,.424))*float2(aspect,1.)/radius;
+    float px = 1./(radius*f.resolution.y);
+    float r = length(p);
+    float t = f.time;
+    scorelight::Air air = scorelight::read(f.climate);
+    float angle = atan2(p.y,p.x)/6.283185307 + .25;
+    float sheet = settings[0].x;
+    float4 voices = settings[1];
+    float finale = settings[0].w;
+    float solved = settings[0].y*smoothstep(.0,1.48,finale);
+    float progress = settings[0].z;
+    float3 leaf = float3(1.,.752,.355);
+    float3 paper = float3(1.,.945,.726);
+    float3 teal = float3(.158,.538,.589);
+    float3 sky = 0.;
+    // Opaque enamel and its bezel cover the entire centre of the dial.
+    if (r>=1.025) {
+        sky = atlasMountains(uv,1./f.resolution.y,t,aspect,leaf,solved,air,p,r,px,f,settings);
+    }
     // The observer's projected parallels follow the axis of this chart.
     // They continue behind the brass dial, with a clear sky above the pole.
     float3 brass=mix(float3(.47,.326,.192),paper,saturate(.41+.23*cos(angle*18.84956+.42)+.18*sin(6.283185*angle+t*.25)));
@@ -414,7 +448,8 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
     }
     if (r<1.074) {
         float winding = fract(angle+1.);
-        float3 alloy = atlasBrass(angle,r,t);
+        float3 alloy = 0.;
+        if (r>=.866 || 1.047-r<1.09*px) alloy = atlasBrass(angle,r,t);
         float3 high = float3(.995,.494,.209);
         float3 low = float3(.457,.403,.934);
         float3 patina = mix(float3(.019,.137,.192),float3(.204,.065,.081),voices.x);
@@ -536,8 +571,8 @@ fragment float4 atlasInkFragment(LoomInk in [[stage_in]], constant LoomFrame &f 
     float size = .020+.003*visited+.003*act;
     float2 q = p/size;
     float d = length(q);
-    float theta = atan2(q.y,q.x)/6.283185307;
-    float side = .5+.5*cos(6.2831853*(theta+.128));
+    float theta = 0.;
+    if (locator>.5 || d<1.44) theta = atan2(q.y,q.x)/6.283185307;
     float3 light = mix(float3(.128,.883,1.),gold,visited);
     if (trill) light = float3(1.,.468,.185);
     if (echo) light = float3(.638,.544,1.);
@@ -582,6 +617,7 @@ fragment float4 atlasInkFragment(LoomInk in [[stage_in]], constant LoomFrame &f 
     }
     if (d<1.44) {
         float scale = px/size;
+        float side = .5+.5*cos(6.2831853*(theta+.128));
         float facet = cos(theta*6.2831853+.6284);
         float rim = saturate(.4+.43*facet+.22*cos(theta*18.85));
         float3 brass = mix(float3(.418,.174,.034),ivory,rim);

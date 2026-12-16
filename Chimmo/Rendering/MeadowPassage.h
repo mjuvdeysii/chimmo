@@ -28,7 +28,33 @@ static inline float firs(float x,float h,float density,float seed,float px) {
     return mix(.22*h,h*spike,visibility);
 }
 
-static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,float nearHaze,
+// A foreground foot can stop the traversal. Compute the profile of
+// each plane only when the ray reaches it. The layer is uniform across
+// the lanes still in the loop, with no per-pixel array of six heights.
+static inline float ridgeLine(int layer,float x,float farSide) {
+    switch(layer) {
+        case 5: return .523-.071*summit(x,-.48,2.1,2.967)
+                       -.021*summit(x,-.288,8.38,9.158)-.047*summit(x,.687,4.37,2.52)
+                       -.037*farSide;
+        case 4: return .499-.077*summit(x,.43,2.87,1.34)
+                       -.021*summit(x,.171,8.37,4.33)-.039*summit(x,-.361,2.32,3.145)
+                       -.041*farSide;
+        case 3: return .471-.103*summit(x,-.477,2.41,2.91)
+                       -.037*summit(x,-.177,8.22,5.73)-.048*summit(x,.237,7.93,5.117)
+                       -.092*summit(x,.689,3.77,2.776)-.083*farSide;
+        case 2: return .449-.096*summit(x,.448,3.31,3.117)
+                       -.048*summit(x,.226,4.87,12.17)-.023*summit(x,-.327,4.4,4.47)
+                       -.135*summit(x,-.78,2.71,2.46)-.087*farSide;
+        case 1: return .413-.081*summit(x,-.47,3.43,3.93)
+                       -.062*summit(x,-.25,6.8,8.17)-.074*summit(x,.349,6.67,2.83)
+                       -.031*summit(x,.151,14.3,17.)-.086*farSide;
+        default: return .404-.108*summit(x,-.336,3.91,3.73)
+                       -.018*summit(x,-.186,21.31,10.62)-.048*summit(x,.089,10.4,6.1)
+                       -.084*summit(x,.289,6.53,3.07)-.061*farSide;
+    }
+}
+
+static inline float4 range(float2 uv,float x,Air a,float farHaze,float nearHaze,
                            float gap,float reflection) {
     float y=uv.y;
     float n=a.night;
@@ -46,25 +72,6 @@ static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,floa
     float shaft=gap*beam*beam*(1.-.581*a.wet);
     float farSide=smoothstep(.291,.847,abs(x));
     float apron=min(.837,a.width*.577);
-    float f0=.404-.108*summit(x,-.336,3.91,3.73)
-                 -.018*summit(x,-.186,21.31,10.62)-.048*summit(x,.089,10.4,6.1)
-                 -.084*summit(x,.289,6.53,3.07)-.061*farSide;
-    float f1=.413-.081*summit(x,-.47,3.43,3.93)
-                 -.062*summit(x,-.25,6.8,8.17)-.074*summit(x,.349,6.67,2.83)
-                 -.031*summit(x,.151,14.3,17.)-.086*farSide;
-    float f2=.449-.096*summit(x,.448,3.31,3.117)
-                 -.048*summit(x,.226,4.87,12.17)-.023*summit(x,-.327,4.4,4.47)
-                 -.135*summit(x,-.78,2.71,2.46)-.087*farSide;
-    float f3=.471-.103*summit(x,-.477,2.41,2.91)
-                 -.037*summit(x,-.177,8.22,5.73)-.048*summit(x,.237,7.93,5.117)
-                 -.092*summit(x,.689,3.77,2.776)-.083*farSide;
-    float f4=.499-.077*summit(x,.43,2.87,1.34)
-                 -.021*summit(x,.171,8.37,4.33)-.039*summit(x,-.361,2.32,3.145)
-                 -.041*farSide;
-    float f5=.523-.071*summit(x,-.48,2.1,2.967)
-                 -.021*summit(x,-.288,8.38,9.158)-.047*summit(x,.687,4.37,2.52)
-                 -.037*farSide;
-    float line[6]={f0,f1,f2,f3,f4,f5};
     // Bedded stone, with the nearest faces catchlit along the crest.
     // A second, finer fold travels at a different angle so a gully
     // cannot cross the whole painted valley as one line.
@@ -81,17 +88,27 @@ static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,floa
     // subsequent layer, particularly along the bank and in its reflection.
     float3 pigment=0.;
     float uncovered=1.;
+    // The nearest two baselines stay above .437 and .401 numerically.
+    // Leave room for all four octaves, the tallest fir and the AA skirt.
+    float reach=y+1.19*px;
+    // Keep the layer argument constant so the compiler folds each
+    // ridgeLine switch and its projection coefficients into one case.
+    #pragma unroll
     for(int i=5;i>=0;i--) {
+        if((i==5 && reach<.416) || (i==4 && reach<.379)) continue;
         float layer=float(i);
         float depth=layer*.2;
-        float part=line[i];
-        if(y<part-.052) continue;
+        float part=ridgeLine(i,x,farSide);
+        float width=px*1.65+.00087*(1.-depth);
+        // |shoulder| <= .864 and the tallest pine is .0086 * .477.
+        float reliefScale=.031-.017*depth;
+        float extent=.865*reliefScale+.00411*depth*depth+.719*width;
+        if(y<part-min(.052,extent)) continue;
         float u=x*(1.01+.138*depth);
         float profile=shoulder(u,7.134*layer+7.94,detail);
-        float ridge=part+(.031-.017*depth)*profile;
+        float ridge=part+reliefScale*profile;
         float h=y-ridge;
-        if (h<-.037) continue;
-        float width=px*1.65+.00087*(1.-depth);
+        if(h<-.037) continue;
         float outline=h;
         if (i>1 && h<width && h>-.009-width) {
             float trees=firs(u,.006*depth*depth,228.-116.*depth,21.03+layer,canopy);
@@ -121,7 +138,7 @@ static inline float3 range(float3 col,float2 uv,float x,Air a,float farHaze,floa
         uncovered*=1.-mask;
         if(uncovered<.0005) break;
     }
-    return pigment+uncovered*col;
+    return float4(pigment,uncovered);
 }
 
 // The closest peninsula carries isolated stone pines above the low wood.
@@ -219,16 +236,26 @@ static inline float3 peninsula(float3 col,float2 uv,float x,Air a,float gap,floa
     return col;
 }
 
-static inline float3 landscape(float3 sky,float2 uv,Air a,float reflection) {
+static inline float3 landscape(float3 background,float2 uv,Air a,float reflection) {
     float x=(uv.x-.5)*a.width;
     float y=uv.y;
-    if(y<.221 || (a.width<1.07 && y<.253)) return sky;
-    float2 p=float2(x-a.t*(.004+.003*a.wind),y+.0037*cos(x*9.4));
-    float advect=wash(p*float2(3.011,22.71));
-    float farHaze=wash(p*float2(6.617,57.)+advect*.887);
-    float nearHaze=wash(p*float2(16.23,113.)+float2(advect*.677,advect*1.51+farHaze));
-    float gap=exp2(-abs((uv.x-a.sun.x)*a.aspect)*6.3);
-    float3 col=range(sky,uv,x,a,farHaze,nearHaze,gap,reflection);
+    bool hills=y>=.221 && (a.width>=1.07 || y>=.253);
+    float advect=0.,farHaze=0.,nearHaze=0.,gap=0.;
+    float4 stone=float4(0.,0.,0.,1.);
+    if(hills) {
+        float2 p=float2(x-a.t*(.004+.003*a.wind),y+.0037*cos(x*9.4));
+        advect=wash(p*float2(3.011,22.71));
+        farHaze=wash(p*float2(6.617,57.)+advect*.887);
+        nearHaze=wash(p*float2(16.23,113.)+float2(advect*.677,advect*1.51+farHaze));
+        gap=exp2(-abs((uv.x-a.sun.x)*a.aspect)*6.3);
+        stone=range(uv,x,a,farHaze,nearHaze,gap,reflection);
+    }
+    // Defer all four layers of clouds until the ray clears the stone.
+    // Keep even fractional transmission at a silhouette. The water ray
+    // has its own background and never needs the high-altitude sky.
+    if(reflection==0. && y<.401 && stone.a>0.) background=sky(uv,a);
+    if(!hills) return background;
+    float3 col=stone.rgb+stone.a*background;
     float vapor=silk(y-.423+.019*(advect-.5),.047)*(.119+.831*a.mist+.193*a.wet);
     col=mix(col,a.veil,saturate(vapor*(.371+.439*farHaze+.193*nearHaze)));
     float cloud=silk(y-.414+.031*x-.019*(advect-.5),.025)*smoothstep(.273,.841,.641*farHaze+.359*nearHaze);

@@ -55,6 +55,9 @@ final class StarTransition {
     private var phase: Float = 0
     private var lastExposure: Double?
     private var blocked = false
+    private var basalt = (negative: MTLTexture?.none, other: MTLTexture?.none)
+    private var centeredRock = false
+    private var basaltUnavailable = false
     var isActive: Bool { ripple != nil }
     var supportsPair: Bool { !blocked }
 
@@ -70,6 +73,7 @@ final class StarTransition {
         back = nil
         phase = 0
         lastExposure = nil
+        basalt = (nil, nil)
     }
 
     private func canvas(_ engine: StarRenderer, format: MTLPixelFormat = .bgra8Unorm) throws -> MTLTexture {
@@ -112,7 +116,52 @@ final class StarTransition {
         }
     }
 
-    // Keep a maximum of two 32-bit textures. Both are private to this view
+    // The score is entirely above 0.081 + 0.151 + 0.092 = 0.324. Crop
+    // the top third: only stationary rock and its transmission are cached.
+    // At 585 x 1266 the two phases together occupy 7.53 MiB before alignment.
+    private func rockLayer(_ plate: StarPlate, offset: Float, engine: StarRenderer,
+                           commands: MTLCommandBuffer) -> MTLTexture? {
+        switch plate.piece {
+        case .reef, .suite(_, .reef): break
+        default:
+            basalt = (nil, nil)
+            return nil
+        }
+        guard !plate.still, size.y >= 128, !basaltUnavailable,
+              engine.canCacheBasalt, let pipeline = engine.reefBasalt else { return nil }
+        // A drag uses centred samples without history. Repaint one attachment
+        // in place on drag start/end instead of keeping a third copy or
+        // recalculating the terrain on every touch update.
+        let existing = offset < 0 ? basalt.negative : basalt.other
+        if let existing, offset < 0 || centeredRock == (offset == 0) { return existing }
+        let top = size.y / 3
+        let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: size.x,
+                                                            height: size.y - top, mipmapped: false)
+        desc.storageMode = .private
+        desc.usage = [.renderTarget, .shaderRead]
+        guard let rock = existing ?? engine.device.makeTexture(descriptor: desc) else {
+            basalt = (nil, nil)
+            basaltUnavailable = true
+            return nil
+        }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = rock
+        pass.colorAttachments[0].loadAction = .dontCare
+        pass.colorAttachments[0].storeAction = .store
+        guard let encoder = commands.makeRenderCommandEncoder(descriptor: pass) else { return nil }
+        var extent = SIMD2(Float(size.x), Float(size.y))
+        var shift = SIMD2(repeating: offset) / extent
+        encoder.setViewport(MTLViewport(originX: 0, originY: -Double(top), width: Double(size.x),
+                                        height: Double(size.y), znear: 0, zfar: 1))
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setVertexBytes(&shift, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
+        encoder.setFragmentBytes(&extent, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
+        encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        encoder.endEncoding()
+        return rock
+    }
+
+    // Keep a maximum of two 32-bit exposure textures. Both are private to this view
     // and read/written on the same serial command queue. A new scene never
     // borrows the old scene's exposure, even after an interrupted turn.
     private func reconstruct(_ plate: StarPlate, engine: StarRenderer, target: MTLTexture,
@@ -129,9 +178,16 @@ final class StarTransition {
         let continuous = stationary && interval > 0 && interval < 0.075 && stable
         let offset: Float = stationary ? (continuous && phase > 0 ? -0.25 : 0.25) : 0
         let history = continuous && phase == -offset ? front : nil
-        let exposure = StarRenderer.Exposure(target: target, previous: history, offset: offset)
         let buffer = try engine.makeCommands()
+        let rock = rockLayer(plate, offset: offset, engine: engine, commands: buffer)
+        let exposure = StarRenderer.Exposure(target: target, previous: history, offset: offset, basalt: rock)
         try engine.encode(plate, to: texture, using: buffer, exposure: exposure)
+        if offset < 0 {
+            basalt.negative = rock
+        } else {
+            basalt.other = rock
+            centeredRock = offset == 0
+        }
         back = front
         front = texture
         phase = offset

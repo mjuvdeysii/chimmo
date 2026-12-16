@@ -109,7 +109,11 @@ static inline float3 reefWater(float2 uv, float2 metric, float t, float px, scor
 }
 
 // Slabs of basalt in four planes, with grazing blue light and copper coralline rims.
-static inline float3 reefCliffs(float2 uv,float2 metric,float px,float t,scorelight::Air air, float4 note, float phrase) {
+// Below the staff, these layers are affine in the moving water colour.
+// Cache only the reflected rock light (rgb) and water transmission (a).
+// The direct path still evaluates every layer for prints, cuts and low power.
+template<bool bake>
+static inline float4 reefCliffs(float2 uv,float2 metric,float px,float t,scorelight::Air air, float4 note, float phrase) {
     float y = uv.y;
     float x = (uv.x-.5)*metric.x;
     float shore = abs(uv.x-.497)*2.;
@@ -131,16 +135,17 @@ static inline float3 reefCliffs(float2 uv,float2 metric,float px,float t,scoreli
         mask = smoothstep(cut-.009,cut+.009,y);
         if (y>.50) shelf = .793-.183*shore*shore+.034*cos(x*17.+1.8)+.091*(gradNoise2D(float2(x*24.,1.32))-.5);
     }
-    float3 col = 0.;
+    float4 col = 0.;
     if (mask<1. && y<shelf+px) {
-        float3 sea = reefWater(uv,metric,t,px,air);
-        col = scorelight::cantabile(sea,uv-float2(0.,.081),metric.x/metric.y,px,t,foam,float3(1.,.827,.485),note,.73,phrase);
+        float3 sea = bake ? float3(0.) : reefWater(uv,metric,t,px,air);
+        col = bake ? float4(0.,0.,0.,1.) :
+            float4(scorelight::cantabile(sea,uv-float2(0.,.081),metric.x/metric.y,px,t,foam,float3(1.,.827,.485),note,.73,phrase),0.);
         if(y>.247 && y>.359-.19*shore*shore) {
             float ridge = .624-.255*shore*shore+.047*sin(x*11.+1.31)+.058*sin(x*19.9)
                         +.19*(fbm2(q*float2(7.15,1.65)+2.4)-.5);
             float high = smoothstep(ridge-.026,ridge+.026,y);
             float rim = silk(y-ridge,.037);
-            col = mix(col,sea*.66+blue*.28+foam*.048*rim,high*.82);
+            col = mix(col,float4(sea*.66+blue*.28+foam*.048*rim,.66),high*.82);
         }
     }
     if (mask<=0. && y<shelf-px) return col;
@@ -150,14 +155,21 @@ static inline float3 reefCliffs(float2 uv,float2 metric,float px,float t,scoreli
         float3 mid = mix(shadow,blue,saturate(.35+lit*.61+(n-.5)*.82));
         mid += foam*lit*max(0.,face-.358)*.38;
         mid += foam*.116*silk(y-cut,.011)*(1.-shore*.31);
-        col = mix(col,mid,mask);
+        col = mix(col,float4(mid,0.),mask);
     }
     if (y>shelf-px) {
         float3 stone = mix(deep,blue,.28*silk(y-shelf,.085)+.117*face);
         stone += float3(.147,.267,.297)*silk(y-shelf,.019)*face;
-        col = mix(col,stone,smoothstep(shelf-px,shelf+px,y));
+        col = mix(col,float4(stone,0.),smoothstep(shelf-px,shelf+px,y));
     }
     return col;
+}
+
+// The viewport starts above the attachment so the sample positions, including
+// the quarter-pixel offset, match the live stage exactly. No resampling here.
+fragment half4 reefBasaltFragment(MeadowVertexOut in [[stage_in]], constant float2 &size [[buffer(0)]]) {
+    float side = min(size.x,size.y);
+    return half4(reefCliffs<true>(in.uv,size/side,1./side,0.,scorelight::Air{},float4(0.),0.));
 }
 
 // Delicate sea fans at the two edges of the ravine. Reflecting the local frame
@@ -558,15 +570,14 @@ static inline float3 reefDuet(float3 col,float2 local,float2 chord,float4 link,f
     return col;
 }
 
-fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant LoomFrame &f [[buffer(0)]],
-                                  constant float4 *board [[buffer(1)]]) {
+static inline float4 reefStage(MeadowVertexOut in, constant LoomFrame &f,
+                               constant float4 *board, float3 col, uint coverage) {
     float2 uv = in.uv;
     float side = min(f.resolution.x,f.resolution.y);
     float2 metric = f.resolution/side;
     float px = 1./side;
     float t = f.time;
     scorelight::Air air = scorelight::read(f.climate);
-    float3 col = reefCliffs(uv,metric,px,t,air,f.light,f.edition.x);
     float current = air.wind*(.24+.12*sin(5.*uv.y-t*1.14))
                   + air.sea*.122*sin(t*1.22-uv.y*6.7);
     // Loops of refracted light gather in the deep ravine. Distortions run
@@ -591,21 +602,26 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
         col = mix(col,ghost,.53+.06*sin(.619*t));
     }
     // Thread behind the bells, so a strand can never obscure a third player.
-    for(int i=0;i<n;i++) {
+    uint valid = (1u<<uint(n))-1u;
+    // Walk the visible instruments in their original paint order. This
+    // preserves overlaps and the spark immediately behind its own bell.
+    for(uint set=(coverage>>16)&valid;set!=0;set&=set-1) {
+        int i=int(ctz(set));
         float4 link=board[3+i*3];
         if(link.w<2.) continue;
         float2 from=board[1+i*3].xy;
         col=reefDuet(col,(uv-from)*metric,(link.xy-from)*metric,link,px,t);
     }
-    for(int i=0;i<n;i++) {
+    for(uint set=(coverage|(coverage>>8))&valid;set!=0;set&=set-1) {
+        int i=int(ctz(set));
         float4 bud=board[1+i*3];
         float4 status=board[2+i*3];
         float2 local=(uv-bud.xy)*metric;
         float4 link=board[3+i*3];
-        if(link.w==1.) col = reefCurrent(col,local,(link.xy-bud.xy)*metric,link.z,px);
+        if((coverage&(256u<<i))!=0 && link.w==1.) col = reefCurrent(col,local,(link.xy-bud.xy)*metric,link.z,px);
         // Reject the whole moving bell before computing pulse, hue or
         // tentacle refraction. This bound includes the maximum tilt.
-        if(local.y < -1.91*bud.z || local.y > 4.53*bud.z) continue;
+        if((coverage&(1u<<i))==0 || local.y < -1.91*bud.z || local.y > 4.53*bud.z) continue;
         float active = i==int(board[0].y) ? (board[0].z>0.?-1.:1.) : 0.;
         float distance = length((bud.xy-f.light.xy)*metric);
         float contact = f.light.z*silk(distance,.068);
@@ -628,4 +644,31 @@ fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant Loom
     col *= .46+.54*smoothstep(.048,.161,uv.y);
     col = col/(1.+max(0.,col-.87)*.92);
     return float4(saturate(col+triangularIGN(in.position.xy)),1.);
+}
+
+fragment float4 glassReefFragment(MeadowVertexOut in [[stage_in]], constant LoomFrame &f [[buffer(0)]],
+                                  constant float4 *board [[buffer(1)]]) {
+    float side = min(f.resolution.x,f.resolution.y);
+    float3 base = reefCliffs<false>(in.uv,f.resolution/side,1./side,f.time,scorelight::read(f.climate),f.light,f.edition.x).rgb;
+    return reefStage(in,f,board,base,0xffffffu);
+}
+
+fragment float4 reefLiveFragment(MeadowVertexOut in [[stage_in]], constant LoomFrame &f [[buffer(0)]],
+                                 constant float4 *board [[buffer(1)]], constant uint *bins [[buffer(2)]],
+                                 texture2d<half> basalt [[texture(0)]]) {
+    float side = min(f.resolution.x,f.resolution.y);
+    float2 metric = f.resolution/side;
+    scorelight::Air air = scorelight::read(f.climate);
+    uint2 p = uint2(in.position.xy);
+    uint top = uint(f.resolution.y)-basalt.get_height();
+    float3 base;
+    if (p.y<top) {
+        base = reefCliffs<false>(in.uv,metric,1./side,f.time,air,f.light,f.edition.x).rgb;
+    } else {
+        float4 rock = float4(basalt.read(uint2(p.x,p.y-top)));
+        base = rock.rgb;
+        if (rock.a>0.) base += rock.a*reefWater(in.uv,metric,f.time,1./side,air);
+    }
+    uint2 tile = min(uint2(in.uv*32.),uint2(31));
+    return reefStage(in,f,board,base,bins[tile.x]&bins[tile.y+32]);
 }

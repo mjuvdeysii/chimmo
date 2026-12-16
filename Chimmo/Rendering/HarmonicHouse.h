@@ -7,6 +7,7 @@ constant float pi = 3.14159265;
 constant float3 brass = float3(.93,.61,.256);
 constant float3 ivory = float3(1.,.931,.699);
 constant float3 ink = float3(.018,.094,.117);
+constant float3 mist = float3(.598,.884,.805);
 
 static inline float edge(float d,float px) {
     return 1.-smoothstep(-.7*px,.7*px,d);
@@ -26,6 +27,14 @@ static inline float3 rib(float3 col,float d,float w,float px,float gleam) {
     return mix(col,metal,edge(abs(d)-w,px));
 }
 
+// A horizontal lattice line uses only the lower pair of gradients.
+static inline float ridgeNoise(float x,float y) {
+    float2 p=float2(floor(x),y);
+    float f=fract(x);
+    float u=f*f*f*(f*(f*6.-15.)+10.);
+    return mix(grad2(p).x*f,grad2(p+float2(1.,0.)).x*(f-1.),u)*.5+.5;
+}
+
 // Through the leaded glass, a pale city of cupolas on a lake.
 static inline float3 distanceView(float2 uv,float2 metric,float t,float px,scorelight::Air air) {
     float x=(uv.x-.5)*metric.x;
@@ -38,26 +47,42 @@ static inline float3 distanceView(float2 uv,float2 metric,float t,float px,score
     float wet=air.rain+.87*air.storm+.61*air.sea;
     zenith+=float3(.073,-.124,-.07)*wet;
     haze-=float3(.155,.046,.007)*wet;
-    float3 col=mix(zenith,haze,smoothstep(.18,.51,y));
-    if (y<.6) {
-        float wisps = gradNoise2D(float2(x*3.-t*.023,y*36.+.74*sin(x*6.7)));
-        col+=float3(.099,.061,.041)*(wisps-.47);
-        col=mix(col,heat,.48*silk(radius,.279));
-        col+=ivory*(.304*silk(radius,.113)+.062*silk(radius,.292));
-        col=mix(col,float3(1.25,1.093,.842),edge(radius-.062,px*1.45));
-        float ring=filament(radius-.082,.00048,px)+filament(radius-.09,.00057,px);
-        col+=ivory*.074*ring;
+    // Work from the nearer ridge towards the sun, retaining the
+    // fractional coverage at both soft mountain silhouettes.
+    float3 col=0.;
+    if(y<.572) {
+        float far=0.,near=0.;
+        if(y>.414) {
+            float ridge=.527-.093*abs(sin(3.09*x+.32))+.013*sin(43.*x)+.023*ridgeNoise(x*41.,67.);
+            near=smoothstep(ridge-.006,ridge+.006,y);
+        }
+        if(near<1.) {
+            if(y>.375) {
+                float ridge=.514-.104*abs(sin(2.83*x))+.03*sin(17.*x)+.038*ridgeNoise(x*17.,81.);
+                far=smoothstep(ridge-.004,ridge+.004,y);
+            }
+            if(far<1.) {
+                col=mix(zenith,haze,smoothstep(.18,.51,y));
+                float wisps = gradNoise2D(float2(x*3.-t*.023,y*36.+.74*sin(x*6.7)));
+                col+=float3(.099,.061,.041)*(wisps-.47);
+                col=mix(col,heat,.48*silk(radius,.279));
+                col+=ivory*(.304*silk(radius,.113)+.062*silk(radius,.292));
+                col=mix(col,float3(1.25,1.093,.842),edge(radius-.062,px*1.45));
+                float ring=filament(radius-.082,.00048,px)+filament(radius-.09,.00057,px);
+                col+=ivory*.074*ring;
+            }
+            if(far>0.) {
+                float fog=sin(36.*y+5.*x);
+                float3 summit=mix(float3(.294,.558,.68),haze,.37+.19*fog+.11*air.fog);
+                col=mix(col,summit,far);
+            }
+        }
+        col=mix(col,mix(float3(.189,.473,.494),haze,.446),near);
     }
-    if (y>.316 && y<.572) {
-        float ridge=.514-.104*abs(sin(2.83*x))+.03*sin(17.*x)+.038*gradNoise2D(float2(x*17.,81.));
-        float fog=sin(36.*y+5.*x);
-        float3 summit=mix(float3(.294,.558,.68),haze,.37+.19*fog+.11*air.fog);
-        col=mix(col,summit,smoothstep(ridge-.004,ridge+.004,y));
-        float bank=.537-.037*abs(sin(4.32*x+.22))+.022*gradNoise2D(float2(x*24.,71.));
-        float ridge2=.527-.093*abs(sin(3.09*x+.32))+.013*sin(43.*x)+.023*gradNoise2D(float2(x*41.,67.));
-        col=mix(col,mix(float3(.189,.473,.494),haze,.446),smoothstep(ridge2-.006,ridge2+.006,y));
-        float3 forest=mix(float3(.178,.41,.437),haze,.28+.27*silk(x,.25));
-        if (y>.405&&y<.596) {
+    if(y>.316 && y<.572) {
+        if (y>.405) {
+            float bank=.537-.037*abs(sin(4.32*x+.22))+.022*ridgeNoise(x*24.,71.);
+            float3 forest=mix(float3(.178,.41,.437),haze,.28+.27*silk(x,.25));
             float b=x*36.7;
             float rnd=hash12(float2(floor(b),.452));
             float u=abs(fract(b)-.5);
@@ -73,11 +98,11 @@ static inline float3 distanceView(float2 uv,float2 metric,float t,float px,score
             float light=silk(u-.165,.034+px*14.)*silk(y-h-.006,.0028);
             col+=ivory*.29*light*(.27+.73*rnd);
             col+=heat*.163*step(.76,rnd)*silk(y-h+.001,.0024);
+            float cypress=abs(fract(x*67.)-.5);
+            float lit=hash12(float2(floor(x*67.),71.));
+            float crest=bank+.012-.029*lit*silk(cypress,.287);
+            col=mix(col,forest*.96,smoothstep(crest-.0017,crest+.0017,y));
         }
-        float cypress=abs(fract(x*67.)-.5);
-        float lit=hash12(float2(floor(x*67.),71.));
-        float crest=bank+.012-.029*lit*silk(cypress,.287);
-        col=mix(col,forest*.96,smoothstep(crest-.0017,crest+.0017,y));
         // The low sun catches a layer of mist below the cupolas.
         col=mix(col,haze,(.114+.22*silk(x,.226))*silk(y-.542,.051));
         if (y>.527&&y<.572) {
@@ -108,26 +133,33 @@ static inline float3 distanceView(float2 uv,float2 metric,float t,float px,score
 
 // The outside of the central arch is a fan vault. Radial ribs and a
 // leaf motif are set into a continuous pane with a secondary gilt lip.
-static inline float3 panes(float3 col,float2 uv,float2 metric,float t,float px,scorelight::Air air) {
+static inline float3 panes(float3 col,float2 uv,float2 metric,float t,float px) {
     float sx=uv.x-.5;
     float x=abs(sx);
     float y=(uv.y-.484)*1.63;
     float2 p=float2(x,min(0.,y));
     float r=length(p);
+    float fan=r-.445;
+    // The open centre has no glass. Evaluate the curved terrace first:
+    // only its narrow edge and the fan above it need a polar angle.
+    float brace=1.;
+    if (y<.2) {
+        float arch=length(float2(abs(x-.35),min(0.,y+.033)))-.274;
+        brace=min(abs(arch),abs(x-.193));
+    }
+    if (fan<=-.101 && brace>.0041+px) return col;
     float a=atan2(p.x,max(.001,-p.y));
     float breadth=smoothstep(.89,1.61,metric.x/metric.y);
-    float steps=floor(6.+3.*breadth+.5);
-    // Redistribute the panes by projected arc, preserving a fine tracery
-    // at both ends of a wide, shallow arch.
-    float arc=a+.285*breadth*sin(2.*a);
-    float aperture=1.570796/steps;
-    float da=abs(fract(arc/aperture)-.5)*aperture;
-    float beam=.35+.62*silk(a-.91,.29);
-    float fan=r-.445;
     float sun=.73+.27*sin(11.*a+.67);
     float aa=px*mix(.94,1.17,breadth);
-    float3 mist=float3(.598,.884,.805);
     if (fan>-.101) {
+        float steps=floor(6.+3.*breadth+.5);
+        // Redistribute the panes by projected arc, preserving a fine tracery
+        // at both ends of a wide, shallow arch.
+        float arc=a+.285*breadth*sin(2.*a);
+        float aperture=1.570796/steps;
+        float da=abs(fract(arc/aperture)-.5)*aperture;
+        float beam=.35+.62*silk(a-.91,.29);
         float stem=(.5*aperture-da)*r;
         float stripe=abs(fract((r-.44)*8.14+.5)-.5)*.12285;
         float3 leafGlass=mix(float3(.022,.169,.204),float3(.044,.316,.319),sun);
@@ -180,16 +212,11 @@ static inline float3 panes(float3 col,float2 uv,float2 metric,float t,float px,s
             col=mix(col,mist,edge(cabochon-.008,aa));
         }
     }
-    if (y<.2) {
-        // Fine terrace lines recur in the reflection.
-        float arch=length(float2(abs(x-.35),min(0.,y+.033)))-.274;
-        float pillar=abs(x-.193);
-        float brace=min(abs(arch),pillar);
+    if (y<.2 && brace<=.0041+px) {
         float edgeLight=.071+.061*silk(x,.33);
         col=mix(col,float3(.132,.273,.253),(.65+.35*sun)*edgeLight*filament(brace,.0014,aa));
         col+=ivory*.061*filament(brace-.003,.0011,aa);
     }
-    if (air.rain>0.) col+=mist*.24*air.rain*scorelight::rain(uv*metric,t,px);
     return col;
 }
 
@@ -308,8 +335,14 @@ static inline float3 stem(float3 col,float2 q,float px,float i,float wind,float 
     if (q.y<0. || abs(q.x)>.57) return col;
     float signX=fract(i*.5)>.2 ? -1. : 1.;
     float h=q.y;
-    float curve=(.086+.011*sin(i))*sin(h*5.97+wind*h)+.065*h;
-    float x=q.x*signX-curve;
+    float root=q.x*signX;
+    // Relative to the linear drift, the stalk moves at most .097,
+    // an axil another .19*.065 and the blade extends at most .228.
+    float drift=root-.065*h;
+    if (abs(drift)>max(.338,.106+px)) return col;
+    float wave=.086+.011*sin(i);
+    float curve=wave*sin(h*5.97+wind*h)+.065*h;
+    float x=root-curve;
     float w=.005+.004*saturate(h);
     float d=abs(x)-w;
     if (d<px) {
@@ -327,12 +360,15 @@ static inline float3 stem(float3 col,float2 q,float px,float i,float wind,float 
         float lane=row+float(k);
         if (lane<1. || (i==1. && lane==2.)) continue;
         float side=fract(lane*.50)>.3 ? -1. : 1.;
+        // The far side cannot host a blade of this handedness.
+        if (drift*side < -.110) continue;
         float along=lane*.183+.031*sin(i*9.73+lane*.88);
         float dist=along-h;
         if (dist>.19 || dist<-.011) continue;
+        float axis=wave*sin(along*5.97+wind*along)+.065*along;
+        float2 uv=float2((root-axis)*side,-dist);
+        if (uv.x<=0. || uv.x>=.2281) continue;
         float width=.176+.052*sin(i*2.87+lane*5.67);
-        float axis=(.086+.011*sin(i))*sin(along*5.97+wind*along)+.065*along;
-        float2 uv=float2((q.x*signX-axis)*side,-dist);
         float freq=sin(lane*7.314+i*4.877);
         float v=.029+.013*freq;
         col=leaf(col,uv,width,v,px,.51+.43*cos(lane*3.+i));
@@ -531,7 +567,8 @@ fragment float4 harmonicHouseFragment(MeadowVertexOut in [[stage_in]], constant 
     float scale=mix(.68,1.,smoothstep(0.,.82,max(metric.x,metric.y)-1.));
     scorelight::Air air=scorelight::read(f.climate);
     float3 col=hothouse::distanceView(uv,metric,t,px,air);
-    col=hothouse::panes(col,uv,metric,t,px,air);
+    col=hothouse::panes(col,uv,metric,t,px);
+    if (air.rain>0.) col+=hothouse::mist*.24*air.rain*scorelight::rain(uv*metric,t,px);
     col=hothouse::thicket(col,uv,metric,t,px);
     col=hothouse::fern(col,uv,metric,t,px);
     // Refracted daybreak descends from the left side of the vault.

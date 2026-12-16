@@ -69,49 +69,57 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
             }
         }
     }
-    // Crags, shaded gullies, and aeolian mist share a single backlight.
-    // The first foreground ridge covers both the bridge and the distant crags below this point.
-    if(y>.184 && y<.622) {
-        float key=u+.16;
-        float ridge=.196+unit*(.116*abs(sin(key*4.6))+.113*abs(key));
-        float n=fbm3(float2(u*7.1,stage*.247));
-        ridge+=unit*(.194*(n-.5)+.032*(gradNoise2D(float2(u*86.,1.5))-.5));
-        // The distant crags taper into mist before they reach the pixel grid.
-        float crest=gradNoise2D(float2(234.*u,1.71))-.5;
-        ridge+=unit*.012*crest*(1.-smoothstep(.093,.49,234.*pixel));
-        ridge=max(.186,ridge);
-        float rock=y-ridge;
-        float valleyDepth=y-.196-unit*(.106*abs(sin(key*4.6))+.09*abs(key));
+    // Treetops can displace the first bank down by at most .052, even
+    // allowing a unit gradient to span a complete cell diagonal. Leave
+    // the full filtering footprint outside that conservative bound.
+    float near=.508+.043*sin(8.3*u)+.026*cos(14.*u);
+    bool behindBank=y>=near+.052+px*1.19+pixel*.782;
+    // Test the viaduct and the ridges front to back. At a fractional
+    // edge we still paint every layer behind the stone, including the mist.
+    bool span = y>.311 && y<.622 && !behindBank;
+    float py = (y-(.37+.033*u))/unit;
+    float tx = (u+.044)/.22;
+    float local = (fract(tx)-.5)*.22;
+    float archY=min(0.,py-.132);
+    float arch=length(float2(local,archY))-.089;
+    float inner=length(float2(local-.009,archY-.005))-.089;
+    float coverage=min(max(arch,inner),py);
+    if(y>.184 && y<.622 && !behindBank && !(span && coverage>=pixel)) {
         float tint=fbm2(float2(10.*u-13.*y,4.4*y));
-        float3 stone=mix(dusk,amber,.204+.239*smoothstep(-.14,.19,key)+.37*(tint-.5));
-        stone=mix(stone,mist,.81*smoothstep(-.014,.167,valleyDepth+.041*(tint-.5)));
-        float rim=silk(rock,.0062)+.37*silk(rock,.032);
-        float backlight=silk(u-.041,.283);
-        stone+=float3(.184,.127,.073)*rim*backlight;
-        col=mix(col,stone,smoothstep(-1.6*px,1.6*px,rock));
-        float middle=y-.294+.035*cos(8.1*u+.9)+.017*sin(17.5*u+1.2)+.039*(tint-.5);
-        float3 bluff=mix(dusk,amber,.268+.398*smoothstep(0.,.088,middle));
-        bluff+=mist*backlight*.081*silk(middle-.024,.029);
-        col=mix(col,bluff,smoothstep(-px,px,middle+.029*(n-.5)));
         float v=y-.342+.026*cos(9.1*u)+.018*sin(u*18.+.5)+.047*(tint-.5);
         v+=unit*.035*(gradNoise2D(float2(51.*u+2.4*y,2.))-.5);
+        if (v<1.22*px) {
+            float n=fbm3(float2(u*7.1,stage*.247));
+            float middle=y-.294+.035*cos(8.1*u+.9)+.017*sin(17.5*u+1.2)+.039*(tint-.5);
+            float bluffEdge=middle+.029*(n-.5);
+            float backlight=silk(u-.041,.283);
+            if (bluffEdge<px) {
+                float key=u+.16;
+                float ridge=.196+unit*(.116*abs(sin(key*4.6))+.113*abs(key));
+                ridge+=unit*(.194*(n-.5)+.032*(gradNoise2D(float2(u*86.,1.5))-.5));
+                // The distant crags taper into mist before they reach the pixel grid.
+                float crest=gradNoise2D(float2(234.*u,1.71))-.5;
+                ridge+=unit*.012*crest*(1.-smoothstep(.093,.49,234.*pixel));
+                float rock=y-max(.186,ridge);
+                float valleyDepth=y-.196-unit*(.106*abs(sin(key*4.6))+.09*abs(key));
+                float3 stone=mix(dusk,amber,.204+.239*smoothstep(-.14,.19,key)+.37*(tint-.5));
+                stone=mix(stone,mist,.81*smoothstep(-.014,.167,valleyDepth+.041*(tint-.5)));
+                float rim=silk(rock,.0062)+.37*silk(rock,.032);
+                stone+=float3(.184,.127,.073)*rim*backlight;
+                col=mix(col,stone,smoothstep(-1.6*px,1.6*px,rock));
+            }
+            float3 bluff=mix(dusk,amber,.268+.398*smoothstep(0.,.088,middle));
+            bluff+=mist*backlight*.081*silk(middle-.024,.029);
+            col=mix(col,bluff,smoothstep(-px,px,bluffEdge));
+        }
         float3 ridgeInk=mix(water,amber,.292+.353*smoothstep(.01,.123,v));
         ridgeInk+=float3(.119,.079,.056)*silk(u-sunX+.059,.25)*silk(v,.054);
         col=mix(col,ridgeInk,smoothstep(-1.22*px,1.22*px,v));
         float haze=fbm2(float2(2.96*u+t*.029,y*52.+sin(u*5.4)));
         col=mix(col,mist,silk(y-.304,.084)*haze*(.583+.274*air.fog));
     }
-    // Stone viaduct. The light comes through from the right.
-    if (y>.311 && y<.622) {
-        float deck = .37+.033*u;
-        float py = (y-deck)/unit;
-        float tx = (u+.044)/.22;
-        float local = (fract(tx)-.5)*.22;
-        // The soffit is a second arch, seen obliquely. Its offset gives
-        // the bridge real thickness without extruding the deck silhouette.
-        float archY=min(0.,py-.132);
-        float arch=length(float2(local,archY))-.089;
-        float inner=length(float2(local-.009,archY-.005))-.089;
+    // Stone viaduct. The second arch is the oblique face of the soffit.
+    if (span) {
         float bevel=filament(arch-.0063,.0041,pixel);
         float trestle=smoothstep(-.001,.033,py);
         float sunward=.5+.5*sin(local*28.55993);
@@ -128,14 +136,14 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float3 soffit=mix(ink*.796,umber,.16+.274*sunward);
         bridge=mix(bridge,soffit,1.-smoothstep(-pixel,pixel,inner));
         bridge=mix(bridge,mist,.267*foot+.129*silk(u-sunX,.297)*trestle);
-        col=mix(col,bridge,smoothstep(-pixel,pixel,min(max(arch,inner),py)));
+        col=mix(col,bridge,smoothstep(-pixel,pixel,coverage));
         col=mix(col,umber,filament(py,.0042,pixel)*.77);
         col=mix(col,cream,filament(py-.009,.0015,pixel)*.56);
         float poles = max(abs(local)-.002,abs(py+.015)-.018);
         col = mix(col,umber,cut(poles,pixel)*.83);
         col = mix(col,umber,filament(py+.029+.003*cos(tx*6.283),.00082,pixel)*.74);
         float localTrain = fract(.29+t*.025)*3.-1.5-u;
-        if(localTrain>-.003 && localTrain<.283) {
+        if(localTrain>-.003 && localTrain<.283 && abs(py+.014)<.011+sqrt(pixel*pixel+.000007)) {
             float car = fract(localTrain/.07)-.5;
             float railcar = box(float2(car*.07,py+.014),float2(.034,.011),.003);
             // Account for the travel of the distant carriages during a
@@ -149,7 +157,6 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         }
     }
     if(y>.338) {
-        float near=.508+.043*sin(8.3*u)+.026*cos(14.*u);
         float wood=.634+.057*sin(7.6*u+.4)+.021*cos(19.*u);
         float detail=fbm2(float2(14.3*u,2.));
         float forest=hash12(float2(floor(196.*u),3.91));
@@ -161,13 +168,15 @@ static inline float3 landscape(float2 uv,float aspect,float px,float t,float sta
         float treetops=tree+.056*(detail-.5);
         float bankAA=px*1.19+pixel*mix(.463,.782,forest)*(1.-crowd);
         float valleyDrift=gradNoise2D(float2(49.*u,17.));
-        float3 first=mix(water,mist,.146*smoothstep(.421,.682,y));
-        col=mix(col,first,smoothstep(-bankAA,bankAA,y-near+treetops+.016*(valleyDrift-.5)));
-        float skyLight=silk(y-.588,.119)*(.26+.63*air.fog)*smoothstep(.347,.454,y);
-        float valley=gradNoise2D(float2(2.1*u+.022*t,y*28.));
-        col=mix(col,mist,valley*skyLight);
-        col+=float3(.131,.078,.032)*silk(u-.055+.52*(y-.42),.306)*silk(y-.497,.107)*smoothstep(.342,.417,y);
         float front=y-wood+treetops+.023*(valleyDrift-.5);
+        if (front<bankAA) {
+            float3 first=mix(water,mist,.146*smoothstep(.421,.682,y));
+            col=mix(col,first,smoothstep(-bankAA,bankAA,y-near+treetops+.016*(valleyDrift-.5)));
+            float skyLight=silk(y-.588,.119)*(.26+.63*air.fog)*smoothstep(.347,.454,y);
+            float valley=gradNoise2D(float2(2.1*u+.022*t,y*28.));
+            col=mix(col,mist,valley*skyLight);
+            col+=float3(.131,.078,.032)*silk(u-.055+.52*(y-.42),.306)*silk(y-.497,.107)*smoothstep(.342,.417,y);
+        }
         col=mix(col,mix(water,ink*.44,smoothstep(.644,.833,y)),smoothstep(-bankAA,bankAA,front));
         if(front<.047 && front>-.054) {
             float2 id=float2(u*68.,(y+.014*detail)*139.);
@@ -539,19 +548,17 @@ static inline float3 festival(float3 col,float2 uv,float aspect,float px,float s
     return col;
 }
 
-static inline float3 railway(float3 col,float2 uv,float aspect,float px,constant LoomFrame &f,
+static inline float3 railway(float3 col,float2 grid,bool covered,float aspect,float px,constant LoomFrame &f,
                              constant float4 *board) {
     float4 axes = board[0];
     float scale = board[1].z;
     float2 metric = float2(aspect,1.);
     float2 midpoint = float2(1.5,2.);
-    float2 grid = restore((uv-board[1].xy)*metric/scale,axes)+midpoint;
     float2 impact = restore((f.light.xy-board[1].xy)*metric/scale,axes)+midpoint;
     if (any(grid<float2(-1.85)) || any(grid>float2(4.85,5.85))) return col;
-    if (uv.y>.794) return col;
     px = px/scale;
     scorelight::Air air = scorelight::read(f.climate);
-    col = base(col,grid,px,axes,board);
+    if (!covered) col = base(col,grid,px,axes,board);
     col = table(col,grid,px,axes,board,impact,f.light.z,f.time);
     if(air.music>0. && tileAt(round(grid),board).x>0.) {
         float2 p = grid-round(grid);
@@ -588,38 +595,47 @@ fragment float4 paperRailFragment(MeadowVertexOut in [[stage_in]], constant Loom
     float px = 1./f.resolution.y;
     scorelight::Air air = scorelight::read(f.climate);
     if(in.uv.y<.081 || in.uv.y>.926) return float4(0.,0.,0.,1.);
-    float4 bells = board[30+int(board[24].x)];
-    float3 col = paper::landscape(in.uv,aspect,px,f.time,board[1].w,f.light,f.edition.x,air,bells);
-    if(air.rain>0.) {
-        float scale = min(aspect,1.);
-        float2 p = in.uv*float2(aspect,1.)/scale;
-        float fade = smoothstep(.068,.186,in.uv.y)*(1.-smoothstep(.642,.782,in.uv.y));
-        float rain = scorelight::rain(p,f.time,px/scale);
-        col = mix(col,float3(.871,.967,1.),rain*air.rain*fade*.75);
+    // The bronze lip is opaque up to the inside of its antialiasing
+    // interval. Only the gaps between discs can show the estuary or base.
+    float boardScale = board[1].z;
+    float2 grid = paper::restore((in.uv-board[1].xy)*float2(aspect,1.)/boardScale,board[0])+float2(1.5,2.);
+    float2 cell = round(grid);
+    bool covered = in.uv.y<=.794 && length(grid-cell)<.448-px/boardScale && paper::tileAt(cell,board).x>0.;
+    float3 col = 0.;
+    if (!covered) {
+        float4 bells = board[30+int(board[24].x)];
+        col = paper::landscape(in.uv,aspect,px,f.time,board[1].w,f.light,f.edition.x,air,bells);
+        if(air.rain>0. && in.uv.y<.782) {
+            float scale = min(aspect,1.);
+            float2 p = in.uv*float2(aspect,1.)/scale;
+            float fade = smoothstep(.068,.186,in.uv.y)*(1.-smoothstep(.642,.782,in.uv.y));
+            float rain = scorelight::rain(p,f.time,px/scale);
+            col = mix(col,float3(.871,.967,1.),rain*air.rain*fade*.75);
+        }
+        // Leave the air still in calm weather. A few copper leaves lift
+        // briefly in a crosswind, then settle into the lower mist.
+        if (air.wind>.016 && in.uv.y>.328 && in.uv.y<.793) {
+            float2 q = in.uv*float2(aspect,1.)/min(aspect,1.);
+            q.x += .047*sin(5.*q.y+f.time*.87)-f.time*.046;
+            q.x += air.wind*.172*sin(f.time*.82+q.y*2.3);
+            q.y -= f.time*.058;
+            float2 windCell = q*3.8;
+            float2 rnd = hash22(floor(windCell));
+            float2 p = fract(windCell)-.15-rnd*.70;
+            float flip = sin(22.*rnd.x+f.time*(.71+rnd.y));
+            float angle = 6.283*rnd.y + .78*flip;
+            float2 dir = float2(cos(angle),sin(angle));
+            p = float2(dot(p,dir),dot(p,float2(-dir.y,dir.x)));
+            p.y += 2.94*p.x*p.x;
+            float fleck = length(p*float2(.71+.17*flip,1.81+.85*flip));
+            float fade = smoothstep(.328,.449,in.uv.y)*(1.-smoothstep(.698,.787,in.uv.y));
+            float alpha = paper::cut(fleck-.013,px*4.3/min(aspect,1.))*fade;
+            float3 leaf = mix(paper::lacquer,paper::brass,rnd.x);
+            col = mix(col,leaf,alpha*.41*air.wind);
+        }
+        if (board[3].z>.5) col = paper::festival(col,in.uv,aspect,px,board[3].w-board[24].y);
     }
-    // Leave the air still in calm weather. A few copper leaves lift
-    // briefly in a crosswind, then settle into the lower mist.
-    if (air.wind>.016 && in.uv.y>.328 && in.uv.y<.793) {
-        float2 q = in.uv*float2(aspect,1.)/min(aspect,1.);
-        q.x += .047*sin(5.*q.y+f.time*.87)-f.time*.046;
-        q.x += air.wind*.172*sin(f.time*.82+q.y*2.3);
-        q.y -= f.time*.058;
-        float2 grid = q*3.8;
-        float2 rnd = hash22(floor(grid));
-        float2 p = fract(grid)-.15-rnd*.70;
-        float flip = sin(22.*rnd.x+f.time*(.71+rnd.y));
-        float angle = 6.283*rnd.y + .78*flip;
-        float2 dir = float2(cos(angle),sin(angle));
-        p = float2(dot(p,dir),dot(p,float2(-dir.y,dir.x)));
-        p.y += 2.94*p.x*p.x;
-        float fleck = length(p*float2(.71+.17*flip,1.81+.85*flip));
-        float fade = smoothstep(.328,.449,in.uv.y)*(1.-smoothstep(.698,.787,in.uv.y));
-        float alpha = paper::cut(fleck-.013,px*4.3/min(aspect,1.))*fade;
-        float3 leaf = mix(paper::lacquer,paper::brass,rnd.x);
-        col = mix(col,leaf,alpha*.41*air.wind);
-    }
-    if (board[3].z>.5) col = paper::festival(col,in.uv,aspect,px,board[3].w-board[24].y);
-    col = paper::railway(col,in.uv,aspect,px,f,board);
+    if (in.uv.y<=.794) col = paper::railway(col,grid,covered,aspect,px,f,board);
     // Keep the mountain paper warm beneath the carriage's moving highlights.
     col = col/(1.+.765*max(0.,col-.946));
     col*=smoothstep(.081,.155,in.uv.y)*(1.-smoothstep(.749,.926,in.uv.y));

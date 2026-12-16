@@ -396,9 +396,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "野序 · 远汀。云雾、山脊、松枝和芦苇重新入画，沿着空中的乐句走进星轨，看看釉面上细细的刻纹。\n"
-        "在行旅中转动黄铜轨盘，在潮汐中拖动透光的水母。花房的叶脉、湖上的丝灯与倒影也有了新的光泽。\n"
-        "这一版会根据设备负载和电量调整画面细节。欢迎反馈长时间演奏时的流畅度、温度和画面质感。"
+        "野序 · 远汀。这一版重点改善六景连续演奏时的流畅度，保留原有的画面精度。\n"
+        "在潮汐里多放几只水母，让它们相互应答。试着在山风和海浪中拖动一只，松手后横过手机，留意伞缘、细须与水下光束。\n"
+        "欢迎反馈长时间演奏后的流畅度和机身温度。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -408,9 +408,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Stillwater. Watch the mist drift between the pines and follow a phrase into Orbit to see fine engraving on the dial.\n"
-        "Turn the brass switches in Passage, move the translucent bells in Tide and look for light filtering through petals and silk lanterns.\n"
-        "Picture detail adapts to power and device load. Feedback on image quality, motion and device warmth during longer performances is welcome."
+        "Stillwater. This build improves motion across all six landscapes while keeping the same rendering detail.\n"
+        "In Tide, add a few jellyfish and link a pair. Drag one in the wind or waves, then rotate the phone. Look closely at the bell rims, tentacles and shafts of light.\n"
+        "Feedback on smoothness and device warmth after a longer session is welcome."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
