@@ -16,9 +16,9 @@ static inline float3 atlasCurtain(float2 p, float t, float sheet, float2 chord, 
     float s = sin(x*1.39-.28+phase);
     float crease = .35*sin(x*5.67+phase*1.42)+.21*sin(x*12.43-phase);
     float base = -.994+.231*s+.114*sin(3.21*x+.62*phase)+.044*crease;
-    float3 mint = float3(.082,.808,.756);
-    float3 lilac = float3(.51,.243,.864);
-    float3 copper = float3(1.,.381,.169);
+    float3 mint = float3(.193,.627,.593);
+    float3 lilac = float3(.365,.392,.598);
+    float3 copper = float3(.94,.518,.284);
     float3 silkLight = mix(mint,lilac,.49+.47*sin(1.7*x+phase));
     silkLight = mix(silkLight,copper,chord.x*.72);
     silkLight = mix(silkLight,float3(.31,.57,1.),chord.y*.73);
@@ -262,7 +262,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
     float progress = settings[0].z;
     float3 leaf = float3(1.,.752,.355);
     float3 paper = float3(1.,.945,.726);
-    float3 teal = float3(.066,.637,.692);
+    float3 teal = float3(.158,.538,.589);
     float3 sky = mix(night,float3(.068,.201,.358),silk(uv.y-.51,.36));
     // Mineral wash. Two speeds and a variable brush width keep the current coherent.
     // The lake erases the star field under its blue glaze.
@@ -275,9 +275,9 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
         float lat = p.y+.81*p.x-.42+.92*(vapor-.5);
         float band = silk(lat,.65)+.54*silk(lat-.26,.156);
         float edge = silk(plume-.54,.086)*band;
-        sky += mix(float3(.103,.074,.244),teal,plume)*band*(.21+1.09*plume);
+        sky += mix(float3(.139,.137,.204),teal,plume)*band*(.21+1.09*plume);
         sky += float3(.12,.503,.385)*edge*plume;
-        sky += float3(.175,.103,.315)*silk(p.x-.75*p.y+.42,.9)*vapor;
+        sky += float3(.134,.175,.246)*silk(p.x-.75*p.y+.42,.9)*vapor;
         for (int i=0;i<2;++i) {
             float scale = i==0 ? 5. : 13.;
             float2 g = p*scale + float(i)*21.03;
@@ -351,25 +351,18 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
         sky = mix(sky,night,smoothstep(.715,.787,uv.y));
     }
     sky = atlasMountains(uv,1./f.resolution.y,t,aspect,sky,leaf,solved,air);
-    // Silver latitude arcs and suspension chains behind the dial.
-    float meridian = length(p-float2(.0,-1.58));
-    float3 brass = mix(float3(.63,.362,.159),paper,saturate(.58+.29*cos(angle*18.+.42)+.21*sin(3.*angle+t*.25)));
-    sky += brass*.31*(atlasRule(meridian-1.86,px)+atlasRule(meridian-1.92,px));
-    if (uv.y<.61 && r>1.036) {
-        float u = abs(p.x);
-        for (int i=0;i<3;++i) {
-            float anchor = .741+float(i)*.17;
-            float fall = -.91 + .292*float(i)+.142*sign(p.x);
-            float x = u - anchor;
-            float y = p.y-fall;
-            x += air.wind*sin(t*.82+4.13*anchor)*.088*smoothstep(-1.3,.0,y)*sign(p.x);
-            float pearl = length(float2(x,y));
-            float diamond = abs(x)+.55*abs(y);
-            float fade = smoothstep(-1.05,-.14,y);
-            sky += brass*.61*atlasRule(x,px)*step(y,0.)*fade;
-            sky += brass*.88*(atlasRule(diamond-.038,px)+silk(pearl,.014));
-            sky += leaf*.168*silk(pearl,.061);
-        }
+    // The observer's projected parallels follow the axis of this chart.
+    // They continue behind the brass dial, with a clear sky above the pole.
+    float3 brass = mix(float3(.47,.326,.192),paper,saturate(.41+.23*cos(angle*18.+.42)+.18*sin(3.*angle+t*.25)));
+    if (r>1.036 && uv.y<.62) {
+        float pole = .33*sin(.72*sheet);
+        float2 q = p - float2(pole,-1.62);
+        float k = length(q);
+        float latitude = abs(fract(k*3.2+.5)-.5)/3.2;
+        float veil = smoothstep(.12,.29,uv.y)*(1.-smoothstep(.44,.62,uv.y));
+        float meridians = atlasRule(latitude,px)*.146 + atlasRule(k-1.56,px)*.183;
+        float engraving = atlasRule(abs(q.x)*.863-abs(q.y)*.505,px) + atlasRule(q.x,px);
+        sky += brass * (meridians + engraving*.116)*veil;
     }
     // An inclined armillary orbit runs behind the clock. Its satellites
     // counter-rotate with the two optional voices in the moving score.
@@ -462,7 +455,7 @@ fragment float4 atlasFragment(MeadowVertexOut in [[stage_in]],
     float2 touch = (uv-f.light.xy)*float2(aspect,1.)/radius;
     sky += leaf*.118*f.light.z*silk(length(touch),.31);
     sky = mix(sky,night,smoothstep(.733,.905,uv.y));
-    sky /= 1.+.86*max(sky-.91,0.);
+    sky /= 1.+.84*max(sky-.888,0.);
     return float4(saturate(sky+triangularIGN(in.position.xy)),1.);
 }
 

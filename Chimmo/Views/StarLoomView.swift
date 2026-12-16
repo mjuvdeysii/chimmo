@@ -15,9 +15,9 @@ extension StarMovement {
 extension StarMovement {
     var worldName: String {
         switch self {
-        case .jade: return String(localized: "stage_atlas", defaultValue: "天穹星盘")
-        case .apricot: return String(localized: "stage_rail", defaultValue: "云上铁道")
-        case .iris: return String(localized: "stage_reef", defaultValue: "玻璃潮汐")
+        case .jade: return String(localized: "stage_atlas", defaultValue: "星轨")
+        case .apricot: return String(localized: "stage_rail", defaultValue: "行旅")
+        case .iris: return String(localized: "stage_reef", defaultValue: "潮汐")
         }
     }
 
@@ -91,14 +91,20 @@ struct StarLoomView: View {
         phase == .active && export == nil && sharing == nil && !help && !obscured
     }
 
-    private var overture: String { String(localized: "wind_title", defaultValue: "风的乐谱") }
-    private var lift: String { String(localized: "wind_keep", defaultValue: "摘下这句") }
+    private var overture: String { String(localized: "wind_title", defaultValue: "远汀") }
+    private var lift: String { String(localized: "wind_keep", defaultValue: "截取乐句") }
     private var pearl: Color { Color(red: 1, green: 0.958, blue: 0.833) }
 
     var body: some View {
         ZStack {
             canvas.ignoresSafeArea()
                 .opacity(desk ? exposure ?? vm.fullScreenLuminance : 1)
+            if session.meadow && !activeFeature && !desk && !hidden && export == nil {
+                shoreDestinations
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             if desk {
                 deskGlass.ignoresSafeArea()
             } else if activeFeature {
@@ -196,7 +202,6 @@ struct StarLoomView: View {
         }
         .onChange(of: session.room) { _, _ in failed = false }
         .onChange(of: session.conducting) { _, _ in failed = false }
-        .onChange(of: session.callChoir) { _, _ in open(.choir) }
         .onChange(of: vm.sleepRemainingSeconds) { previous, next in
             if previous > 0 && next == 0 && !vm.isAnyAudioPlaying { session.stop() }
         }
@@ -360,8 +365,8 @@ struct StarLoomView: View {
                         ForEach(StarMovement.allCases, id: \.rawValue) { world in
                             Button(world.worldName) { session.visit(world) }
                         }
-                        Button(String(localized: "pass_mie", defaultValue: "左琴，找回手绘")) { session.recall() }
-                        Button(String(localized: "pass_mou", defaultValue: "右琴，倒放旋律")) { session.turnAround() }
+                        Button(String(localized: "pass_mie", defaultValue: "重听手绘")) { session.recall() }
+                        Button(String(localized: "pass_mou", defaultValue: "反向演奏")) { session.turnAround() }
                         Button(lift, action: collect)
                         Button(String(localized: "pass_frame", defaultValue: "隐藏或显示控件")) { session.toggleFrame() }
                     }
@@ -389,7 +394,7 @@ struct StarLoomView: View {
     }
     private var sketchName: String { String(localized: "stage_sketch", defaultValue: "自由手绘") }
     private var plant: String { String(localized: "stage_plant", defaultValue: "种进海里") }
-    private var info: String { String(localized: "stage_info", defaultValue: "怎么玩") }
+    private var info: String { String(localized: "stage_info", defaultValue: "演奏指引") }
     private var accent: Color {
         if session.conducting { return session.scene.tint }
         if session.meadow { return Color(red: 0.66, green: 0.928, blue: 0.854) }
@@ -420,9 +425,9 @@ struct StarLoomView: View {
                         Text(String(localized: "suite_tutorial", defaultValue: "点花房的轮转，让和弦从下一朵花开始。到湖上点「记起伏」，拖灯画出强弱，再点「收笔」。普通拖动会把这一声部改回固定音量。每首曲子和即兴各留一份草稿，点书签可以另存一个版本。"))
                     } else if session.meadow {
                         Text(String(localized: "suite_intro", defaultValue: "点右上角「合奏」，把天空中的旋律交给四个声部。下次听到同一首曲子，还能接着编。"))
-                        Text(String(localized: "pass_guide", defaultValue: "一只风筝就是一个音。沿线滑过几只，或从空白的天空起笔。拖到星盘、火车或水母上松手，旋律就跟你走。也可以直接点它们，继续上次的旅程。"))
-                        Text(String(localized: "pass_duo", defaultValue: "点左琴重听手绘，点右琴倒放旋律。再点右琴还原。点风车选择声景。轻点湖面藏起或唤回控件，横划湖面推移天光。"))
-                        Text(String(localized: "pass_cut", defaultValue: "从一座琴划向另一座，展开七弦。轻点或扫过琴弦，点箭头把乐句送上天空。点曲名换曲，点剪刀截取一句。点时钟调整时长。留影能记住这一幕的旋律。"))
+                        Text(String(localized: "pass_guide", defaultValue: "在天空中写一段旋律，越高音越高。沿光迹滑动跟奏，拖向星轨、行旅或潮汐，用它改写这一声部。"))
+                        Text(String(localized: "pass_duo", defaultValue: "横划远岸移动天光。在近处水面划奏，向右音高上升，靠下进入低音。松手听对岸回应。点「对岸」把回应接入乐句，再点还原。轻点水面静观，再点回来。"))
+                        Text(String(localized: "pass_cut", defaultValue: "点右上角的波纹调自然声。点曲名换曲，点剪刀截取一句。野序菜单中可以反向演奏、重听手绘或打开七弦。留影会记住此刻的旋律。"))
                     } else {
                         Text(session.sketching
                             ? String(localized: "stage_sketch_guide", defaultValue: "在天空中画一段旋律，越高音越高。松手时，最后几颗星会倒着回应。在空白的天空点播放，可以听这一幕的序曲。三片天空各自保存你的手绘。")
@@ -449,6 +454,12 @@ struct StarLoomView: View {
         Menu {
             Button { session.stop(); help = true } label: { Label(info, systemImage: "questionmark.circle") }
             if !session.conducting {
+                if session.meadow {
+                    Button(action: vm.toggleCurrentTrackFavorite) {
+                        Label(String(localized: "wind_favorite", defaultValue: "收藏或取消收藏当前乐曲"),
+                              systemImage: vm.isCurrentTrackFavorite ? "heart.fill" : "heart")
+                    }
+                }
                 Button { session.conduct() } label: { Label(SuiteScene.lake.name, systemImage: SuiteScene.lake.symbol) }
                 if session.journal.hasDraft(for: nil), session.journal.lastSuite?.0.source.track != nil {
                     Button {
@@ -472,7 +483,7 @@ struct StarLoomView: View {
                     Label(String(localized: "player_timer_sheet_title", defaultValue: "定时与专注天光"), systemImage: "clock")
                 }
                 Button { session.toggleWeather() } label: {
-                    Label(String(localized: "sky_weather", defaultValue: "天气与调音"), systemImage: "cloud.sun")
+                    Label(String(localized: "sky_weather", defaultValue: "自然声与调音"), systemImage: "cloud.sun")
                 }
                 Button(action: shareSound) {
                     Label(String(localized: "suite_audio", defaultValue: "导出合奏音频 · WAV"), systemImage: "waveform")
@@ -548,8 +559,14 @@ struct StarLoomView: View {
                 Button(action: session.carryHome) { Label(homeMelody, systemImage: "sunrise") }
             }
             if session.meadow {
+                Button(action: session.recall) {
+                    Label(String(localized: "pass_mie", defaultValue: "重听手绘"), systemImage: "scribble.variable")
+                }
+                Button(action: session.turnAround) {
+                    Label(String(localized: "pass_mou", defaultValue: "反向演奏"), systemImage: "arrow.left.arrow.right")
+                }
                 Button { open(.choir) } label: {
-                    Label(String(localized: "lib_friends_title", defaultValue: "七弦风琴"), systemImage: "pianokeys")
+                    Label(String(localized: "lib_friends_title", defaultValue: "七弦"), systemImage: "pianokeys")
                 }
             }
             Button { vm.isCardSharePresented = true } label: { Label(photoTitle, systemImage: "camera") }
@@ -566,7 +583,20 @@ struct StarLoomView: View {
             }
         } label: {
             HStack(spacing: 8) {
-                TidestoneBrandCrestView(isNight: true, size: 24)
+                if session.meadow {
+                    Canvas { context, size in
+                        let tint = Color(red: 1, green: 0.846, blue: 0.607)
+                        context.fill(Path(ellipseIn: CGRect(x: 7, y: 2, width: 10, height: 10)), with: .color(tint))
+                        for i in 0...2 {
+                            var wave = Path()
+                            let y = 14.0 + 3 * Double(i)
+                            wave.move(to: CGPoint(x: Double(i) * 3, y: y))
+                            wave.addQuadCurve(to: CGPoint(x: size.width - Double(i) * 3, y: y - 1),
+                                              control: CGPoint(x: 12, y: y + 1.6))
+                            context.stroke(wave, with: .color(tint.opacity(1 - Double(i) * 0.23)), lineWidth: 1.1)
+                        }
+                    }.frame(width: 24, height: 24)
+                } else { TidestoneBrandCrestView(isNight: true, size: 24) }
                 if !session.conducting {
                     Text(String(localized: "ts_brand_short", defaultValue: "野序"))
                         .font(.system(size: 21, weight: .medium, design: .serif))
@@ -582,7 +612,7 @@ struct StarLoomView: View {
         .disabled(!live)
     }
 
-    private var homeMelody: String { String(localized: "sky_home", defaultValue: "把旋律带回草甸") }
+    private var homeMelody: String { String(localized: "sky_home", defaultValue: "带回远汀") }
     private var photoTitle: String { String(localized: "sky_photo", defaultValue: "留下这一幕") }
     private var closeTitle: String { String(localized: "stage_close", defaultValue: "关闭") }
 
@@ -633,6 +663,31 @@ struct StarLoomView: View {
         return vm.isWeatherWashActivelyPlaying(vm.washKind) ? vm.washKind.iconName : "cloud.sun"
     }
 
+    private var shoreDestinations: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let height = max(1, geo.size.height)
+            let wide = width > height
+            ForEach(StarMovement.allCases, id: \.rawValue) { part in
+                let site = StarLanding.point(for: part, aspect: width / height)
+                let selected = part == session.hovered
+                let ink = selected ? Color(red: 1, green: 0.81, blue: 0.51) : pearl
+                VStack(spacing: 5) {
+                    Text(part.worldName)
+                        .font(.system(size: wide ? 14 : 15, weight: .medium, design: .serif))
+                        .tracking(wide ? 1.2 : 2)
+                        .lineLimit(1).minimumScaleFactor(0.68)
+                    Capsule().fill(ink).frame(width: selected ? 36 : 10, height: 1)
+                        .opacity(selected ? 1 : 0.56)
+                }
+                .foregroundStyle(ink.opacity(selected ? 1 : 0.89))
+                .shadow(color: .black.opacity(0.86), radius: 4, y: 1)
+                .frame(width: min(124, width * (wide ? 0.19 : 0.27)), height: 44)
+                .position(x: site.x * width, y: (site.y - (wide ? 0.024 : 0.017)) * height)
+            }
+        }
+    }
+
     private var header: some View {
         HStack(spacing: 0) {
             if activeFeature {
@@ -672,10 +727,7 @@ struct StarLoomView: View {
                     SkyButton(vm.isAnyAudioPlaying ? "pause.fill" : "play.fill",
                               vm.isAnyAudioPlaying ? String(localized: "loom_pause_music", defaultValue: "暂停背景播放")
                               : String(localized: "action_play_sound", defaultValue: "开始播放"), action: vm.togglePrimaryPlayback)
-                } else if session.meadow && session.pinned == nil {
-                    SkyButton(vm.isCurrentTrackFavorite ? "heart.fill" : "heart",
-                              String(localized: "wind_favorite", defaultValue: "收藏或取消收藏当前乐曲"),
-                              action: vm.toggleCurrentTrackFavorite)
+
                 }
                 if !activeFeature && (!session.meadow || session.pinned != nil) {
                     SkyButton("music.note.list", String(localized: "tab_library", defaultValue: "曲库")) { open(.music) }
@@ -691,7 +743,7 @@ struct StarLoomView: View {
                 }
                 if !session.weatherVisible {
                     SkyButton(weatherSymbol,
-                              String(localized: "sky_weather", defaultValue: "天气与调音")) {
+                              String(localized: "sky_weather", defaultValue: "自然声与调音")) {
                         closeFeature()
                         session.toggleWeather()
                     }
@@ -725,20 +777,22 @@ struct StarLoomView: View {
 
     private var invitation: String {
         if failed || session.blocked { return status }
-        if let breeze = session.turningWind { return breeze.title }
         if let world = session.hovered {
             return String(format: String(localized: "pass_drop", defaultValue: "松手送往%@"), world.worldName)
         }
         if session.pinned != nil {
-            return String(localized: "pass_choose", defaultValue: "横滑选音，轻点草里的星盘、火车或水母")
+            if session.answering {
+                return String(localized: "lake_added", defaultValue: "已接上回应，再点对岸还原")
+            }
+            return String(localized: "pass_choose", defaultValue: "划选乐句，带到星轨、行旅或潮汐中")
         }
-        return String(localized: "suite_invite", defaultValue: "点风车叠加自然声，或点合奏把旋律谱成一曲")
+        return String(localized: "suite_invite", defaultValue: "横划水面演奏，松手听对岸回应")
     }
 
     @ViewBuilder private func meadowDeck(wide: Bool, compact: Bool) -> some View {
         VStack(spacing: compact ? 0 : 5) {
             if let source = session.original, let clip = session.pinned {
-                WindEdit(session: session, source: source, clip: clip, wide: wide) {
+                WindEdit(session: session, source: session.answering ? clip : source, clip: clip, wide: wide) {
                     session.stop()
                     render(.meadow(clip.kiteScore), phrase: nil)
                 }
@@ -748,11 +802,11 @@ struct StarLoomView: View {
             if !wide {
                 Text(invitation)
                     .font(.system(size: compact ? 11 : 12, weight: .regular))
-                    .tracking(0.5)
-                    .foregroundStyle(session.hovered == nil ? pearl.opacity(0.82) : accent)
+                    .tracking(0.6)
+                    .foregroundStyle(session.hovered == nil ? pearl.opacity(0.78) : accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
-                    .opacity(inviting || session.hovered != nil || session.turningWind != nil || failed || session.blocked ? 1 : 0)
+                    .opacity(inviting || session.hovered != nil || failed || session.blocked ? 1 : 0)
                     .animation(still ? nil : .easeOut(duration: 0.65), value: inviting)
                     .allowsHitTesting(false)
                     .task(id: session.pinned != nil) {

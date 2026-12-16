@@ -2,91 +2,209 @@ import Foundation
 
 enum StarTone: Sendable { case porcelain, chime, wood, glass }
 
-/// The live instrument and exported score share the same voice model.
+/// One strike drives eight modes of a string, bar or bowl. The direct sound
+/// and its quadrature share a phase clock, so summing to mono keeps the pitch.
 struct StarResonator: Sendable {
-    private struct Voice {
-        let timbre: StarTone
-        let angularFrequency: Double
-        let decay: Double
-        let brightness: Double
+    private struct Exciter: Sendable {
+        var bits: UInt64
+
+        @inline(__always)
+        mutating func next() -> Double {
+            bits ^= bits << 13
+            bits ^= bits >> 7
+            bits ^= bits << 17
+            return Double(bits >> 11) * 0x1p-52 - 1
+        }
+    }
+
+    private struct Voice: Sendable {
+        // Fundamental, sympathetic string, lower body, octave, rim, bridge,
+        // upper bending mode, and the short resonance of the wooden support.
+        let frequencies: SIMD8<Double>
+        let losses: SIMD8<Double>
         let stereo: SIMD2<Double>
-        var age = 0.0
+        let contact: Double
+        let width: Double
+        let tension: Double
+        let rise: Double
+        var position = SIMD8<Double>.zero
+        var velocity: SIMD8<Double>
+        var cosine = SIMD8<Double>.zero
+        var sine = SIMD8<Double>.zero
+        var grain: Exciter
+        var fibre = 0.0, felt = 0.0
+        var age = 0.0, period = 0.0
         var release = 1.0
         var damping = false
+        var last = SIMD2<Double>.zero
 
-        init(midi: Int, pan: Double, strength: Double, tone: StarTone = .porcelain) {
-            timbre = tone
+        init(midi: Int, pan: Double, strength: Double, tone: StarTone, seed: UInt64) {
             let key = Double(min(96, max(36, midi)))
-            let velocity = strength.isFinite ? min(1, max(0, strength)) : 0
-            let position = pan.isFinite ? min(1, max(-1, pan)) * 0.68 : 0
+            let force = strength.isFinite ? min(1, max(0, strength)) : 0
+            let bearing = pan.isFinite ? min(1, max(-1, pan)) * 0.68 : 0
             let register = (key - 36) / 60
-            angularFrequency = 2 * Double.pi * 440 * exp2((key - 69) / 12)
+            let hz = 440 * exp2((key - 69) / 12)
+            var hand = Exciter(bits: seed)
+            let angle = hand.next()
+            let place = hand.next()
+            let pressure = hand.next()
+            // A changed contact point excites a different set of overtones,
+            // keeping the principal string at concert pitch.
+            let brilliance = (0.34 + 0.72 * force) * (1.22 - 0.48 * register)
+            let edge = brilliance * (0.92 + 0.15 * place)
+            tension = tone == .glass ? 0 : min(0.21, hz * 0.00039) * force * (1 + place * 0.17)
+            let touch = (1.18 - 0.36 * force) * (1 + 0.105 * pressure)
+            let split = 1 + 0.19 * angle
+            let body = 164 + 102 * register + 14 * place
+            let low = min(1, hz / 141) * (0.92 + 0.13 * angle)
+            let sustain: Double
+            let modes: SIMD8<Double>
+            let colour: SIMD8<Double>
+            let fall: SIMD8<Double>
             switch tone {
-            case .porcelain: decay = 3.9 + 1.6 * register
-            case .chime: decay = 3.15 + 1.2 * register
-            case .wood: decay = 7.3 + 3.2 * register
-            case .glass: decay = 2.8 + 0.56 * register
+            case .porcelain:
+                // Felt, two coupled strings and a glazed rim above the bridge.
+                sustain = 3.64 + 1.81 * register
+                modes = SIMD8(1, 1 + 0.0021 * split, 0.5, 2.0018, 2.754, 3.007, 4.029, body / hz)
+                colour = SIMD8(0.503, 0.193 + 0.022 * angle, 0.164 * low, 0.264 * brilliance,
+                               0.132 * edge, 0.145 * edge, 0.089 * brilliance * edge, 0.135)
+                fall = SIMD8(1, 1.19, 1.27, 1.57, 3.43, 2.56, 4.19, 10.7)
+                contact = 0.107 * brilliance
+                rise = 1 / (0.0046 * touch)
+            case .chime:
+                // Two bending axes separate slowly. The upper wall modes
+                // radiate only briefly, leaving the warmer octave to ring.
+                sustain = 3.05 + 1.54 * register
+                modes = SIMD8(1, 1 - 0.0028 * split, 0.5, 2.013, 2.738, 3.986, 5.357, body * 1.16 / hz)
+                colour = SIMD8(0.49, 0.215 + 0.031 * angle, 0.17 * low, 0.252 * brilliance,
+                               0.151 * edge, 0.144 * edge, 0.078 * edge * brilliance, 0.089)
+                fall = SIMD8(1, 1.22, 1.19, 1.69, 2.55, 3.23, 5.49, 13.2)
+                contact = 0.068 * brilliance
+                rise = 1 / (0.0054 * touch)
+            case .wood:
+                // A soft mallet on a tuned bar. The low cavity speaks past
+                // the short fourth and sixth partials of the bar itself.
+                sustain = 6.48 + 3.63 * register
+                modes = SIMD8(1, 1 + 0.0042 * split, 0.5, 2.006, 4.016, 6.184, 8.971, body * 1.32 / hz)
+                colour = SIMD8(0.737, 0.126 + 0.028 * angle, 0.207 * low, 0.179 * brilliance,
+                               0.334 * edge, 0.148 * edge, 0.066 * edge * brilliance, 0.258)
+                fall = SIMD8(1, 1.82, 1.15, 1.72, 2.58, 4.04, 5.8, 6.75)
+                contact = 0.207 * brilliance
+                rise = 1 / (0.0031 * touch)
+            case .glass:
+                // A gentler bowing pressure brings out the lower half of the
+                // bowl before the split rim begins to beat across the image.
+                sustain = 2.76 + 0.84 * register
+                modes = SIMD8(1, 1 + 0.0033 * split, 0.5, 2.002, 2.674, 3.011, 4.72, 1.494)
+                colour = SIMD8(0.467, 0.252 + 0.019 * angle, 0.257 * low, 0.172 * brilliance,
+                               0.076 * edge, 0.079 * edge, 0.044 * brilliance * edge, 0.041)
+                fall = SIMD8(1, 1.08, 1.04, 1.69, 2.41, 2.13, 3.16, 2.86)
+                contact = 0
+                rise = 1 / (0.078 * touch)
             }
-            brightness = (0.42 + 0.66 * velocity) * (1.16 - 0.42 * register)
-            // Taper the quietest attacks to silence without lifting a fading part.
-            let level = (0.055 + 0.27 * velocity) * min(1, velocity / 0.16) * (1.15 - 0.25 * register)
-            stereo = SIMD2(sqrt((1 - position) * 0.5), sqrt((1 + position) * 0.5)) * level
+
+            frequencies = modes * hz
+            losses = fall * sustain
+            var weighted = colour
+            // Small strings carry proportionately less energy above the
+            // bridge's passband. Keep the highest notes soft under a slide.
+            for i in 3..<8 {
+                let ratio = frequencies[i] / 3900
+                weighted[i] /= 1 + ratio * ratio
+            }
+            velocity = weighted
+            position = weighted * SIMD8(0, 0.26 * place, -0.13, 0.14 * pressure, -0.22 * angle,
+                                        0.32 * place, -0.41 * pressure, 0.26 * angle)
+            grain = hand
+            width = (1 - abs(bearing) * 0.62) * (0.93 + 0.14 * angle)
+            let treble = max(0, (key - 77) / 19)
+            let gain = (0.055 + 0.27 * force) * min(1, force / 0.16) * (1.15 - 0.25 * register)
+                * (1 - 0.22 * treble) * (1 + 0.025 * pressure)
+            stereo = SIMD2(sqrt((1 - bearing) * 0.5), sqrt((1 + bearing) * 0.5)) * gain
+        }
+
+        // Only on entry or a route change. Each subsequent frame advances
+        // every damped mode by one vector rotation with no trig or heap work.
+        private mutating func tune(_ dt: Double) {
+            period = dt
+            for i in 0..<8 {
+                let cycles = frequencies[i] * dt
+                let angle = 2 * Double.pi * cycles
+                let radius = exp(-losses[i] * dt)
+                cosine[i] = cos(angle) * radius
+                sine[i] = sin(angle) * radius
+                let pass = min(1, max(0, (0.47 - cycles) * 11))
+                position[i] *= pass
+                velocity[i] *= pass
+            }
         }
 
         @inline(__always)
         mutating func sample(dt: Double) -> SIMD2<Double> {
-            let phase = age * angularFrequency
-            let t = min(1, age * (timbre == .glass ? 12 : 240))
+            if period != dt { tune(dt) }
+            let x = position
+            let y = velocity
+            position = cosine * x + sine * y
+            velocity = cosine * y - sine * x
+
+            let t = min(1, age * rise)
             let attack = t * t * (3 - 2 * t)
-            let body = exp(-decay * age)
-            let edge = body * body
-            let tone: Double
-            switch timbre {
-            case .porcelain:
-                let strings = 0.54 * sin(phase) + 0.18 * sin(phase * 1.0019)
-                let bridge = 0.11 * sin(phase * 0.5) + 0.17 * sin(phase * 2.002)
-                let rim = 0.11 * sin(phase * 2.754) + 0.065 * sin(phase * 4.032) * edge
-                tone = strings + body * bridge + brightness * edge * rim
-            case .chime:
-                let core = 0.52 * sin(phase) + 0.20 * sin(phase * 0.9982)
-                let brass = 0.21 * sin(phase * 2.013) + 0.11 * sin(phase * 3.987) * edge
-                tone = core + brightness * body * brass + 0.09 * sin(phase * 0.5)
-            case .wood:
-                // A short elastic mallet and a resonant bar tuned close to the fourth partial.
-                let tap = sin(phase * 4.018) + 0.26 * sin(phase * 6.21)
-                let bar = sin(phase + 0.18 * edge * sin(phase * 2.011))
-                tone = 0.92 * bar + 0.28 * brightness * edge * tap + 0.17 * sin(phase * 0.5)
-            case .glass:
-                let drift = phase + 0.11 * sin(age * 24.0)
-                let bowl = 0.48 * sin(drift) + 0.27 * sin(phase * 1.0031)
-                tone = bowl + 0.11 * sin(drift * 2.0) * body + 0.22 * sin(phase * 0.5)
+            let body = (x[0] + x[1]) + (x[2] + x[3])
+            let partials = (x[4] + x[5]) + (x[6] + x[7])
+            var centre = body + partials
+            if age < 0.071 && tension > 0 {
+                // Immediately after a harder stroke the string relaxes
+                // towards its stable pitch. Shape a small phase displacement
+                // rather than changing a resonator's tuning mid-rotation.
+                let settling = 1 - age / 0.071
+                centre -= (y[0] + y[1] + 1.87 * y[3]) * (tension * settling * settling)
             }
+            if contact > 0 && age < 0.023 {
+                // A small band of friction during contact only. No noise
+                // floor survives once the hammer has left the bridge.
+                fibre += (grain.next() - fibre) * min(0.65, 12_000 * dt)
+                felt += (fibre - felt) * min(0.32, 2500 * dt)
+                let lift = 1 - age / 0.023
+                centre += (fibre - felt) * (contact * lift * lift)
+            }
+            let side = width * (0.63 * y[1] - 0.36 * y[3] + 0.42 * x[5] - 0.29 * x[7])
             age += dt
             if damping || age > 2.065 { release = max(0, release - 32 * dt) }
-            return stereo * (tone * body * attack * release)
+            last = stereo * SIMD2(centre - side, centre + side) * (attack * release)
+            return last
         }
     }
 
-    // Keep touch voices separate from the 44 music voices, even at maximum polyphony.
+    // Keep touch voices separate from the 44 music voices. Replaying the
+    // same page uses the same sequence of contact points, even when exported.
     private var voices: [Voice]
+    private var sequence: UInt64 = 0
+    private var residual = SIMD2<Double>.zero
 
     init() { self.init(capacity: 16) }
 
     fileprivate init(capacity: Int) {
-        voices = Array(repeating: Voice(midi: 69, pan: 0, strength: 0), count: max(1, capacity))
+        voices = Array(repeating: Voice(midi: 69, pan: 0, strength: 0, tone: .porcelain, seed: 1),
+                       count: max(1, capacity))
     }
 
     private var count = 0
     var isActive: Bool { count > 0 }
 
     mutating func strike(midi: Int, pan: Double, strength: Double, tone: StarTone = .porcelain) {
-        let note = Voice(midi: midi, pan: pan, strength: strength, tone: tone)
+        guard strength.isFinite, strength > 0 else { return }
+        // Give each stroke its own deterministic grain stream, independent
+        // of how many samples have elapsed since the previous attack.
+        sequence &+= 0x9e37_79b9_7f4a_7c15
+        let seed = (sequence ^ (sequence >> 30)) &* 0xbf58_476d_1ce4_e5b9
+        let note = Voice(midi: midi, pan: pan, strength: strength, tone: tone, seed: seed)
         if count < voices.count {
             voices[count] = note
             count += 1
         } else {
             var oldest = 0
             for i in 1..<count where voices[i].age > voices[oldest].age { oldest = i }
+            residual += voices[oldest].last
             voices[oldest] = note
         }
     }
@@ -95,11 +213,18 @@ struct StarResonator: Sendable {
         for i in 0..<count { voices[i].damping = true }
     }
 
-    mutating func clear() { count = 0 }
+    mutating func clear() {
+        count = 0
+        residual = .zero
+        sequence = 0
+    }
 
     @inline(__always)
     mutating func sample(dt: Double) -> SIMD2<Double> {
-        var pair = SIMD2<Double>.zero
+        guard count > 0, dt.isFinite, dt > 0, dt <= 1.0 / 8000 else { return .zero }
+        // Bridge the last value of a stolen voice over a few milliseconds.
+        var pair = residual
+        residual *= 1 - min(1, 1250 * dt)
         var i = 0
         while i < count {
             pair += voices[i].sample(dt: dt)
@@ -110,30 +235,39 @@ struct StarResonator: Sendable {
                 i += 1
             }
         }
-        return pair
+        if count == 0 { residual = .zero }
+        let peak = max(abs(pair.x), abs(pair.y))
+        guard peak > 0.54 else { return pair }
+        let over = peak - 0.54
+        return pair * ((0.54 + over / (1 + 2.6 * over)) / peak)
     }
 }
 
-/// Small, deterministic chamber for the offline master. Four different return times
-/// diffuse the strike, avoiding a second audible pluck when the melody is sparse.
+/// The offline stage has eight fixed paths. Early reflections preserve
+/// direction. Quieter returns cross the room, with treble absorbed on every
+/// pass. All paths are linear so the preceding page can ring into the next.
 private struct StarRoom {
-    private var delay = [SIMD4<Double>](repeating: .zero, count: 4096)
+    private var delay = [SIMD8<Float>](repeating: .zero, count: 4096)
     private var index = 0
-    private var air = SIMD4<Double>.zero
+    private var air = SIMD8<Float>.zero
 
     mutating func mix(_ dry: SIMD2<Double>) -> SIMD2<Double> {
-        let reflections = SIMD4(
-            delay[(index - 859) & 4095].x, delay[(index - 1153) & 4095].y,
-            delay[(index - 1489) & 4095].z, delay[(index - 2081) & 4095].w
+        let returns = SIMD8<Float>(
+            delay[(index - 541) & 4095][0], delay[(index - 719) & 4095][1],
+            delay[(index - 1013) & 4095][2], delay[(index - 1259) & 4095][3],
+            delay[(index - 1597) & 4095][4], delay[(index - 1873) & 4095][5],
+            delay[(index - 2143) & 4095][6], delay[(index - 2549) & 4095][7]
         )
-        air += (reflections - air) * 0.44
-        let a = air.x + air.y, b = air.x - air.y
-        let c = air.z + air.w, d = air.z - air.w
-        // Orthogonal scattering with 72% feedback per return.
-        let feedback = SIMD4(a + c, b + d, a - c, b - d) * 0.36
-        delay[index] = SIMD4(dry.x, dry.y, dry.y, dry.x) + feedback
+        air += (returns - air) * 0.39
+        // A Householder reflection conserves energy before each path's loss.
+        let scatter = air - SIMD8(repeating: air.sum() * 0.25)
+        let losses = SIMD8<Float>(0.82, 0.79, 0.74, 0.71, 0.66, 0.61, 0.57, 0.51)
+        let l = Float(dry.x), r = Float(dry.y)
+        delay[index] = SIMD8(l, r, -r, -l, r, l, -l, -r) + scatter * losses
         index = (index + 1) & 4095
-        return dry * 0.84 + SIMD2(air.x + air.z, air.y + air.w) * 0.091
+        let near = SIMD2(air[0], air[1]) * 0.081 - SIMD2(air[2], air[3]) * 0.065
+        let far = SIMD2(air[4] + air[6], air[5] + air[7]) * 0.053
+        return dry * 0.85 + SIMD2<Double>(near + far)
     }
 }
 

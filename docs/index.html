@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>野序 · Fieldscore｜磨石工坊的离线声景艺术应用</title>
-  <meta name="description" content="野序 · Fieldscore 是磨石工坊的离线声景艺术应用。为声音画路，搭配 6 种背景、12 种近景，聆听或改编 40 首室内乐。" />
+  <title>野序 · Fieldscore｜磨石工坊的离线声音艺术工作室</title>
+  <meta name="description" content="野序 · Fieldscore 是磨石工坊的离线声音艺术工作室。在「远汀」的湖面演奏，搭配 6 种背景、12 种近景，聆听或改编 40 首室内乐。" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="磨石工坊 · Mosto Works">
-  <meta property="og:title" content="野序 · Fieldscore｜磨石工坊的离线声景艺术应用">
-  <meta property="og:description" content="给风画一行谱。用 6 种背景与 12 种近景编排自己的离线声景。">
+  <meta property="og:title" content="野序 · Fieldscore｜磨石工坊的离线声音艺术工作室">
+  <meta property="og:description" content="沿远岸移动天光，在近水奏出旋律，听对岸回应。用 6 种背景与 12 种近景编排自己的离线声景。">
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://miemou.mostoworks.com/">
   <link rel="icon" type="image/png" href="assets/miemou-day.png" media="(prefers-color-scheme: light)">
@@ -147,7 +147,7 @@
     }
     .pill-btn.rust-outline { border-color: color-mix(in srgb, var(--rust) 52%, var(--btn-border)); color: var(--rust); }
 
-    /* Hero + Live Meadow Skylight Storybook Studio */
+    /* Stillwater studio */
     .hero {
       padding: 36px 0 28px;
       display: grid; grid-template-columns: minmax(0,0.85fr) minmax(0,1.15fr); gap: 36px; align-items: center;
@@ -196,7 +196,7 @@
     .meta-tag::before { content: "·"; color: var(--accent); font-weight: 800; }
     .hero-cta-row { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
 
-    /* Open-Vellum Porcelain Kiln-Glaze Meadow Stage Card */
+    /* Stillwater frame */
     .studio-card {
       position: relative;
       background: linear-gradient(168deg, var(--mount) 0%, color-mix(in srgb, var(--mount) 92%, var(--surface)) 100%);
@@ -582,23 +582,56 @@
     .footer-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-weight: 600; }
     .footer-links a:hover { color: var(--ink); }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    /* Stillwater uses the shoreline itself as the picture frame. */
+    :root, html[data-theme="night"], html[data-theme="dark"] {
+      --radius-inner: 6px; --radius-stage: 8px; --radius-card: 8px;
+      --keycap-bg: transparent; --keycap-shadow: none; --keycap-active-shadow: none;
+      --keycap-hover-shadow: none;
+    }
+    .hero { gap: clamp(20px, 3vw, 52px); align-items: start; }
+    .hero > * { min-width: 0; }
+    .studio-card { background: transparent; padding: 0; box-shadow: none; border: 0; }
+    .plate-topbar { flex-wrap: wrap; }
+    .canvas-shell, .canvas-shell:hover { border: 0; border-radius: 6px; box-shadow: none; }
+    .canvas-shell::after { display: none; }
+    h1 { font-weight: 500; letter-spacing: .01em; }
+    .lead { line-height: 1.95; }
+    .card { background: transparent; border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; padding-inline: 0; }
+    .ambient-stage { position: absolute; inset: 0; padding: 0; z-index: 0; }
+    .ambient-mount { width: 100%; height: 100%; box-shadow: none; border: none; border-radius: 0; }
+    .ambient-top, .ambient-bar, .ambient-zen-footer { z-index: 2; }
+    .ambient-top { padding: 6px 12px; background: color-mix(in srgb, var(--mount) 90%, transparent); border-radius: 12px; }
+    .ambient-bar { border-radius: 12px; }
+    .oled-amber .ambient-top { background: #000; }
+    .ambient-zen-footer { color: #fff; }
+    @media (min-width: 901px) {
+      .hero { grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); }
+      .hero > :first-child { padding-top: clamp(36px,6vw,80px); }
+    }
+    @media (max-width: 650px) {
+      .ambient-top, .ambient-overlay { padding: 8px; }
+      .ambient-top { flex-wrap: wrap; gap: 6px; }
+      .ambient-bar { gap: 6px; padding: 10px; }
+      .canvas-shell { aspect-ratio: 1.2; }
+      .chop-tag { display: none; }
+    }
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#tidestone">跳至山坡天光视窗</a>
+  <a class="skip-link" href="#tidestone">跳至远汀视窗</a>
   <header>
     <div class="wrap nav-bar">
       <a class="brand" href="#tidestone" aria-label="野序 · Fieldscore">
         <img class="fieldscore-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="野序图标" width="30" height="30">
         <span class="serif" data-i18n="brandTitle">野序 · Fieldscore</span>
-        <span class="chop-tag">SKYLIGHT</span>
+        <span class="chop-tag">STILLWATER</span>
       </a>
 
       <nav class="nav-actions" aria-label="主导航">
         <a class="nav-link" href="https://mostoworks.com/" style="font-weight:700;color:var(--ink);" data-i18n="navStudio">← 磨石工坊</a>
-        <a class="nav-link active" href="#tidestone" data-i18n="navTide">山坡天光</a>
+        <a class="nav-link active" href="#tidestone" data-i18n="navTide">远汀</a>
         <a class="nav-link" href="#surfaces" data-i18n="navSurfaces">组件与满屏</a>
-        <a class="nav-link" href="#calm" data-i18n="navCalm">画路</a>
+        <a class="nav-link" href="#calm" data-i18n="navCalm">创作</a>
         <a class="nav-link" href="#safety" data-i18n="navSafety">非医疗声明</a>
         <button id="langToggle" class="pill-btn" type="button" aria-label="Switch to English">EN</button>
         <button id="themeToggle" class="pill-btn" type="button" aria-pressed="false" aria-label="切换夜色主题">
@@ -615,30 +648,30 @@
       <div>
         <div class="hero-icon-row">
           <img class="hero-app-icon fieldscore-icon-sync" src="assets/miemou-day.png" data-day="assets/miemou-day.png" data-dark="assets/miemou-dark.png" alt="野序应用图标" width="54" height="54">
-          <div class="eyebrow"><span data-i18n="eyebrow">野序 · Fieldscore     /     离线声景艺术</span></div>
+          <div class="eyebrow"><span data-i18n="eyebrow">野序 · 离线声音艺术工作室</span></div>
         </div>
-        <h1 class="serif" data-i18n="heroTitle">给风画一行谱。</h1>
-        <p class="lead" data-i18n="heroLead">让一声鸟鸣绕过湖面，在远处和风铃相遇。在野序里，你可以为声音画出行走的路线，也可以从 40 首室内乐中取一句，写成自己的四声部合奏。</p>
+        <h1 class="serif" data-i18n="heroTitle">听，对岸的回音。</h1>
+        <p class="lead" data-i18n="heroLead">在野序的「远汀」里，手指划过近处的水面，便是一句旋律。松开手，听它从对岸回来。你可以接住那句回应，和自己的声音一起，写成一首曲子。</p>
 
         <div class="three-stones-strip" aria-label="三段天光阶段">
           <button type="button" class="stone-stage-chip" data-jump-ebb="0.08">
             <strong data-i18n="st1Title">01 初晴 · 晨光</strong>
-            <small data-i18n="st1Desc">晨光越过山脊，照亮第一根弦</small>
+            <small data-i18n="st1Desc">薄雾沿水面展开</small>
           </button>
           <button type="button" class="stone-stage-chip" data-jump-ebb="0.54">
             <strong data-i18n="st2Title">02 云漫 · 流云</strong>
-            <small data-i18n="st2Desc">云影缓缓掠过山谷</small>
+            <small data-i18n="st2Desc">云影落在远山</small>
           </button>
           <button type="button" class="stone-stage-chip active" data-jump-ebb="0.96">
             <strong data-i18n="st3Title">03 暮合 · 初星</strong>
-            <small data-i18n="st3Desc">暮色里，金色的弦还亮着</small>
+            <small data-i18n="st3Desc">孤舟穿过余晖</small>
           </button>
         </div>
 
         <div class="hero-meta">
-          <span class="meta-tag" data-i18n="metaWidget">桌面 / 待机 / 灵动岛 Widget</span>
-          <span class="meta-tag" data-i18n="metaFull">横竖屏满屏床头调光</span>
-          <span class="meta-tag" data-i18n="metaOffline">100% 离线零追踪</span>
+          <span class="meta-tag" data-i18n="metaWidget">40 首室内乐</span>
+          <span class="meta-tag" data-i18n="metaFull">18 种自然声</span>
+          <span class="meta-tag" data-i18n="metaOffline">本机离线 · 零追踪</span>
         </div>
         <div class="hero-cta-row">
           <a class="pill-btn primary" href="https://testflight.apple.com/join/n47przmf" target="_blank" rel="noopener noreferrer" data-i18n="tfBtn">加入 iOS TestFlight 公测</a>
@@ -646,12 +679,12 @@
         </div>
       </div>
 
-      <!-- Live Interactive Meadow Skylight Vector Picture Book + Web Audio Soundscape -->
+      <!-- Stillwater landscape + Web Audio Soundscape -->
       <div class="studio-card" aria-labelledby="studioHeading">
-        <h2 id="studioHeading" class="sr-only">野序风弦 · 网页简化试听</h2>
+        <h2 id="studioHeading" class="sr-only">野序 · 远汀 · 网页简化试听</h2>
         <div class="plate-topbar">
           <div class="plate-title-group">
-            <span class="serif" data-i18n="plateTitle">风弦 · 网页试听</span>
+            <span class="serif" data-i18n="plateTitle">远汀 · 网页试听</span>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <button id="revealTimeBtn" class="chip-sm" type="button" aria-pressed="false" data-i18n="revealBtn">看余时</button>
@@ -671,7 +704,7 @@
           <div class="plate-caption-bar">
             <div class="plate-stage-readout">
               <span class="plate-stage-name serif" id="stageName">暮合</span>
-              <span class="plate-stage-desc serif" id="stageCaption">太阳沉进谷底，金色的弦还亮着。</span>
+              <span class="plate-stage-desc serif" id="stageCaption">一叶小舟，穿过水面最后一道光。</span>
             </div>
             <span class="rem-badge" id="remainingBadge" style="display:none;">余 25 分</span>
           </div>
@@ -681,7 +714,7 @@
         <div class="ruler-wrap" id="tideRuler" role="slider" aria-label="拖动天光轨试览晨昏光影" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" tabindex="0">
           <div class="ruler-labels">
             <span id="rulerLeftLabel" data-i18n="rulerLeft">初晴（晨光）</span>
-            <span id="rulerHintText" data-i18n="rulerMid">轻拂画布或天光轨预览晨昏光影</span>
+            <span id="rulerHintText" data-i18n="rulerMid">横滑画面，预览晨昏</span>
             <span id="rulerRightLabel" data-i18n="rulerRight">暮合（初星）</span>
           </div>
           <svg id="rulerSvg" viewBox="0 0 500 24" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -691,7 +724,7 @@
         <div class="mode-grid" role="tablist" aria-label="切换野序模式">
           <button type="button" class="mode-btn" role="tab" data-mode="focus" aria-selected="true">
             <span data-i18n="modeFocus">专注时光</span>
-            <small data-i18n="modeFocusSub">天光漫过山坡</small>
+            <small data-i18n="modeFocusSub">天光漫过湖面</small>
           </button>
           <button type="button" class="mode-btn" role="tab" data-mode="pomodoro" aria-selected="false">
             <span data-i18n="modePomo">番茄节律</span>
@@ -708,7 +741,7 @@
         <!-- Six simplified nature sound previews -->
         <div class="pebble-row" id="pebbleGroup" role="group" aria-label="6 种自然声简化试听（轻点开启，再次轻点关闭）"></div>
 
-        <p class="preview-note" data-i18n="naturePreview">网页提供 6 种背景声的简化合成试听。App 另有 12 种近景声，可同时叠加其中 6 种。</p>
+        <p class="preview-note" data-i18n="naturePreview">本页用简化合成试听 6 种背景声与室内乐片段。水面演奏、对岸回应与 12 种近景声请在 App 中体验。</p>
 
         <!-- Polyphonic Chamber Repertoire Selector (Symmetric On/Off Toggle) -->
         <div class="chamber-strip" id="chamberRow" role="group" aria-label="精选完整室内乐伴奏"></div>
@@ -716,11 +749,11 @@
         <div class="action-row">
           <button id="playToggle" class="pill-btn primary primary-flex" type="button" aria-pressed="false" data-i18n="playBtn">开始专注并试听</button>
           <button id="chordBtn" class="pill-btn" type="button" data-i18n="chordBtn">轻弹五度琴音</button>
-          <button id="imprintToggleBtn" class="pill-btn rust-outline" type="button" aria-expanded="false" data-i18n="imprintBtn">留影 · 草甸卡片</button>
+          <button id="imprintToggleBtn" class="pill-btn rust-outline" type="button" aria-expanded="false" data-i18n="imprintBtn">留影 · 远汀</button>
         </div>
 
         <div class="postcard-drawer" id="postcardDrawer">
-          <div style="font-size:0.84rem;font-weight:700;" data-i18n="postcardLabel">给此刻的天光留一句话（可选，最多 80 字，生成 1200×1540 离线草甸留影 PNG）：</div>
+          <div style="font-size:0.84rem;font-weight:700;" data-i18n="postcardLabel">给湖畔留一句话，可留空，最多 80 字。</div>
           <div class="postcard-input-row">
             <input id="postcardNote" class="postcard-input" type="text" maxlength="80" placeholder="也可以留白。" />
             <button id="downloadPostcardBtn" class="pill-btn primary" type="button" data-i18n="downloadPostcard">导出高清留影 PNG</button>
@@ -733,8 +766,8 @@
     <!-- Primary Interaction Surfaces -->
     <section id="surfaces">
       <div class="sec-head">
-        <h2 data-i18n="surfTitle">把天光留在桌边</h2>
-        <p data-i18n="surfLead">用小组件切换声音，或将手机横放，看光落在黄铜与深青的弦架上。</p>
+        <h2 data-i18n="surfTitle">把湖光留在桌边</h2>
+        <p data-i18n="surfLead">从小组件开启一场雨。让手机横过来，远山铺开，水面映着天色。</p>
       </div>
 
       <div class="preview-grid">
@@ -745,7 +778,7 @@
           </button>
           <button type="button" class="preview-tab-card" data-mock="fullscreen" aria-selected="false">
             <strong data-i18n="m2Title">02 静观天光</strong>
-            <span data-i18n="m2Desc">静置四秒，控件隐去。横放或竖放，都能看到两座风弦和身后的山谷。</span>
+            <span data-i18n="m2Desc">轻点湖面，收起控件，留一片山水。再点一下，回到演奏。</span>
           </button>
           <button type="button" class="preview-tab-card" data-mock="library" aria-selected="false">
             <strong data-i18n="m3Title">03 锁屏与曲库</strong>
@@ -790,16 +823,16 @@
 
               <div class="ios-screen-panel" data-mock-panel="fullscreen">
                 <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;opacity:.72">
-                  <span>满屏静观 · 山坡视窗</span><span>横竖屏</span>
+                  <span>满屏静观 · 远汀</span><span>横竖屏</span>
                 </div>
                 <div class="widget-mock-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
-                  <div style="font-size:11px;color:var(--muted);" class="serif">山谷里的风弦</div>
+                  <div style="font-size:11px;color:var(--muted);" class="serif">湖心的孤舟</div>
                   <div class="widget-mini-sea" style="height:126px;background:linear-gradient(180deg,#677A96 0%,#F3BD86 52%,#4A6361 53%,#2C4845 100%);">
                     <canvas class="wind-study" width="572" height="192" aria-hidden="true"></canvas>
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;">
                     <span>暮合 · 暮星微亮</span>
-                    <span style="color:var(--rust);">草甸留影</span>
+                    <span style="color:var(--rust);">远汀留影</span>
                   </div>
                 </div>
               </div>
@@ -829,7 +862,7 @@
                 <div style="border-radius:16px;padding:18px 12px;text-align:center;background:#090909;border:1px solid rgba(242,201,125,0.28);color:#F2C97D;margin:auto 0;">
                   <img src="assets/miemou-dark.png" alt="野序夜灯图标" width="52" height="52" style="border-radius:13px;display:block;margin:0 auto 8px;">
                   <strong style="display:block;font-size:14.5px" class="serif">夜雨伴眠 · 渐弱定时</strong>
-                  <small style="opacity:.82;font-size:11px">上下盲滑调节 · 1200×1540 草甸留影</small>
+                  <small style="opacity:.82;font-size:11px">上下盲滑调节 · 1200×1540 远汀留影</small>
                 </div>
                 <div style="font-size:11px;text-align:center;opacity:.75">全程本机运行 · 零云端记录</div>
               </div>
@@ -849,16 +882,16 @@
     <!-- Calm Technology & 4 Design Languages -->
     <section id="calm">
       <div class="sec-head">
-        <h2 data-i18n="calmTitle">在 App 里，声音可以走动</h2>
-        <p data-i18n="calmLead">选「冰湖月引」，听近处冰层轻响，远处潜鸟拖长了尾音。然后，画一条自己的路。</p>
+        <h2 data-i18n="calmTitle">在 App 里演奏「远汀」</h2>
+        <p data-i18n="calmLead">先在水上写两三个音，给对岸留一点时间。也可以从曲库的 40 首室内乐里，挑一句熟悉的旋律开始。</p>
       </div>
       <div class="grid-4" id="calmGrid"></div>
     </section>
 
     <section id="details">
       <div class="sec-head">
-        <h2 data-i18n="craftTitle">山谷的声音从哪里来</h2>
-        <p data-i18n="craftLead">从户外录音到指尖的琴弦，聆听、改编和演奏全程离线。</p>
+        <h2 data-i18n="craftTitle">录音里的湖岸</h2>
+        <p data-i18n="craftLead">让潜鸟的长音从左岸传来，在近处添几声虫鸣。演奏、编排与回放都在设备上完成。</p>
       </div>
       <div class="grid-3" id="craftGrid"></div>
     </section>
@@ -875,7 +908,7 @@
   <div class="ambient-overlay" id="ambientOverlay" role="dialog" aria-modal="true" aria-label="野序满屏静观">
     <div class="ambient-top" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
       <div style="display:inline-flex;align-items:center;gap:8px;">
-        <span class="chop-tag">SKYLIGHT</span>
+        <span class="chop-tag">STILLWATER</span>
         <strong class="serif" id="ambientStageTitle">初晴 · 晨光初起</strong>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
@@ -933,8 +966,8 @@
       }
 
       const SOUNDS = [
-        { id: "rain", zh: "细雨", en: "Rain", moodZh: "雨幕润坡", moodEn: "Misty Rain", dayHex: "#2A6B78", nightHex: "#7EC7D6", cutoff: 520, q: 0.7, gain: 0.22, waveRate: 0 },
-        { id: "stream", zh: "溪流", en: "Stream", moodZh: "清涧绕坡", moodEn: "Clear Brook", dayHex: "#1E786A", nightHex: "#70DEC8", cutoff: 1180, q: 1.3, gain: 0.17, waveRate: 0.35 },
+        { id: "rain", zh: "细雨", en: "Rain", moodZh: "细雨入湖", moodEn: "Misty Rain", dayHex: "#2A6B78", nightHex: "#7EC7D6", cutoff: 520, q: 0.7, gain: 0.22, waveRate: 0 },
+        { id: "stream", zh: "溪流", en: "Stream", moodZh: "溪流入湖", moodEn: "Clear Brook", dayHex: "#1E786A", nightHex: "#70DEC8", cutoff: 1180, q: 1.3, gain: 0.17, waveRate: 0.35 },
         { id: "wind", zh: "山风", en: "Wind", moodZh: "长风拂苇", moodEn: "Highland Wind", dayHex: "#24725E", nightHex: "#82D8BE", cutoff: 680, q: 2.1, gain: 0.18, waveRate: 0.16 },
         { id: "thunder", zh: "远雷", en: "Thunder", moodZh: "云低雷远", moodEn: "Distant Storm", dayHex: "#55587A", nightHex: "#B5A8E5", cutoff: 210, q: 0.9, gain: 0.28, waveRate: 0.09 },
         { id: "ocean", zh: "海浪", en: "Waves", moodZh: "潮声漫湾", moodEn: "Coastal Surf", dayHex: "#1F6D73", nightHex: "#78D1D8", cutoff: 760, q: 1.0, gain: 0.22, waveRate: 0.11 },
@@ -1046,28 +1079,28 @@
 
       const CALM_PILLARS = [
         {
-          enKicker: "01 / Place",
-          zhTitle: "先听远近", enTitle: "Place a sound",
-          zhBody: "轻点风车，选一只晨鸟。向远山推去，再轻轻拉近，听方位和回声一起变化。",
-          enBody: "Tap the windmill and choose a bird. Push it toward the ridge, then bring it back. Listen for shifts in direction and echo."
+          enKicker: "01 / Light",
+          zhTitle: "挪一挪天光", enTitle: "Move the light",
+          zhBody: "沿远岸横划，停在喜欢的时刻。让雾留在群山之间，或等湖上只剩一带金光。",
+          enBody: "Swipe along the far shore to choose the hour. Linger in the mist or wait for a ribbon of gold on the water."
         },
         {
-          enKicker: "02 / Trace",
-          zhTitle: "让它沿线飞行", enTitle: "Trace its flight",
-          zhBody: "点「画路」，从鸟身上画出弧线。松手，它沿原路飞回，再折返。画回起点，就能绕圈。",
-          enBody: "Draw an arc from the bird. Lift your finger and it retraces the arc, flying back and forth. Close the path to make a loop."
+          enKicker: "02 / Answer",
+          zhTitle: "接住一句回应", enTitle: "Keep a reply",
+          zhBody: "划过近水，向右音高上升，靠下进入低音。松手后，等对岸答一句。点「对岸」把回应接入乐句，再点还原。",
+          enBody: "Play the near water. Move right to climb in pitch or down for a lower register. Lift your finger and listen. Tap Answer to add the reply to your phrase. Tap again to undo."
         },
         {
-          enKicker: "03 / Pulse",
-          zhTitle: "让风铃应答", enTitle: "Set a reply",
-          zhBody: "给风铃画第二条路。每条路上有七颗珠子，点亮一颗，声音经过时便应一声。",
-          enBody: "Give the chime a second path. Light any of the seven beads along it. Each time the chime passes a lit bead, it rings."
+          enKicker: "03 / Voices",
+          zhTitle: "让乐句换个声部", enTitle: "Change the voice",
+          zhBody: "在天空写一段旋律，越高音越高。沿光迹跟奏，或将乐句拖向星轨、行旅、潮汐，改写其中一个声部。",
+          enBody: "Draw a melody in the sky. Higher strokes play higher notes. Follow the light to play along or drag the phrase to Orbit, Passage or Tide to rewrite that part."
         },
         {
-          enKicker: "04 / Keep",
-          zhTitle: "收进留影册", enTitle: "Keep the moment",
-          zhBody: "把声音和路线一起存入本机留影册。再打开这幅画，就能听到熟悉的鸟鸣和铃声。",
-          enBody: "Save your mix and paths in the on-device journal. Open the picture again to hear the bird and the chime."
+          enKicker: "04 / Space",
+          zhTitle: "为声音画路", enTitle: "Draw a path",
+          zhBody: "点右上角的声景图标，选一声鸟鸣。左右拖动声纹改变方位，向上推远，再拉回身旁。为它画条路，听它往返。",
+          enBody: "Open Soundscapes at the top right and pick a birdcall. Drag its waveform sideways to pan, up to send it away or down to bring it close. Draw a path to hear it travel."
         }
       ];
 
@@ -1092,43 +1125,43 @@
       const COPY = {
         zh: {
           brandTitle: "野序 · Fieldscore",
-          navStudio: "← 磨石工坊", navTide: "山坡天光", navSurfaces: "组件与满屏", navCalm: "画路", navSafety: "非医疗声明",
+          navStudio: "← 磨石工坊", navTide: "远汀", navSurfaces: "组件与满屏", navCalm: "创作", navSafety: "非医疗声明",
           themeBtn: "入夜", themeDayBtn: "白昼",
-          eyebrow: "野序 · Fieldscore     /     离线声景艺术",
-          heroTitle: "给风画一行谱。",
-          heroLead: "让一声鸟鸣绕过湖面，在远处和风铃相遇。在野序里，你可以为声音画出行走的路线，也可以从 40 首室内乐中取一句，写成自己的四声部合奏。",
-          st1Title: "01 初晴 · 晨光", st1Desc: "晨光越过山脊，照亮第一根弦",
-          st2Title: "02 云漫 · 流云", st2Desc: "云影缓缓掠过山谷",
-          st3Title: "03 暮合 · 初星", st3Desc: "暮色里，金色的弦还亮着",
-          metaWidget: "桌面 / 待机 / 灵动岛 Widget", metaFull: "横竖屏满屏床头调光", metaOffline: "100% 离线零追踪",
+          eyebrow: "野序 · 离线声音艺术工作室",
+          heroTitle: "听，对岸的回音。",
+          heroLead: "在野序的「远汀」里，手指划过近处的水面，便是一句旋律。松开手，听它从对岸回来。你可以接住那句回应，和自己的声音一起，写成一首曲子。",
+          st1Title: "01 初晴 · 晨光", st1Desc: "薄雾沿水面展开",
+          st2Title: "02 云漫 · 流云", st2Desc: "云影落在远山",
+          st3Title: "03 暮合 · 初星", st3Desc: "孤舟穿过余晖",
+          metaWidget: "40 首室内乐", metaFull: "18 种自然声", metaOffline: "本机离线 · 零追踪",
           tfBtn: "加入 iOS TestFlight 公测", fullHeroBtn: "开启网页满屏静观",
-          plateTitle: "风弦 · 网页试听",
+          plateTitle: "远汀 · 网页试听",
           revealBtn: "看余时", demoBtn: "24秒试映", fullShortBtn: "满屏静观", exitFullBtn: "退出满屏",
-          rulerLeft: "初晴（晨光）", rulerMid: "轻拂画布或天光轨预览晨昏光影", rulerRight: "暮合（初星）",
+          rulerLeft: "初晴（晨光）", rulerMid: "横滑画面，预览晨昏", rulerRight: "暮合（初星）",
           rulerWnLeft: "晨光色温", rulerWnMid: "自然声 · 拨动天光色温", rulerWnRight: "暮色色温",
-          naturePreview: "网页提供 6 种背景声的简化合成试听。App 另有 12 种近景声，可同时叠加其中 6 种。",
+          naturePreview: "本页用简化合成试听 6 种背景声与室内乐片段。水面演奏、对岸回应与 12 种近景声请在 App 中体验。",
           natureGroup: "6 种自然声简化试听（轻点开启，再次轻点关闭）", mockNature: "不解锁即可启停自然声",
-          modeFocus: "专注时光", modeFocusSub: "天光漫过山坡",
+          modeFocus: "专注时光", modeFocusSub: "天光漫过湖面",
           modePomo: "番茄节律", modePomoSub: "天光专注 · 晴风小憩",
           modeWn: "自然声", modeWnSub: "不设倒计时静听",
           playBtnFocus: "开始专注并试听", playBtnPomo: "开启番茄并试听", playBtnWn: "试听自然声", pauseBtn: "暂停天光与声音",
-          chordBtn: "轻弹五度琴音", imprintBtn: "留影 · 草甸卡片",
-          postcardLabel: "给此刻的天光留一句话（可选，最多 80 字，生成 1200×1540 离线草甸留影 PNG）：",
+          chordBtn: "轻弹五度琴音", imprintBtn: "留影 · 远汀",
+          postcardLabel: "给湖畔留一句话，可留空，最多 80 字。",
           downloadPostcard: "导出高清留影 PNG",
-          stage_flood: "初晴", stage_flood_cap: "晨光越过山脊，照亮第一根弦。",
-          stage_half: "云漫", stage_half_cap: "两道风弦之间，浮云慢慢掠过。",
-          stage_strand: "暮合", stage_strand_cap: "太阳沉进谷底，金色的弦还亮着。",
+          stage_flood: "初晴", stage_flood_cap: "水雾很轻，山色一层一层显出来。",
+          stage_half: "云漫", stage_half_cap: "一片云的影子，正从山上移到湖心。",
+          stage_strand: "暮合", stage_strand_cap: "一叶小舟，穿过水面最后一道光。",
           stage_rest: "晴风小憩", stage_rest_cap: "天光正轻缓回舒，放松视线与肩膀，等下一段专注。",
-          surfTitle: "把天光留在桌边",
-          surfLead: "用小组件切换声音，或将手机横放，看光落在黄铜与深青的弦架上。",
+          surfTitle: "把湖光留在桌边",
+          surfLead: "从小组件开启一场雨。让手机横过来，远山铺开，水面映着天色。",
           m1Title: "01 主屏幕与待机显示", m1Desc: "在小组件中切换自然声、专注或番茄节律。",
-          m2Title: "02 静观天光", m2Desc: "静置四秒，控件隐去。横放或竖放，都能看到两座风弦和身后的山谷。",
+          m2Title: "02 静观天光", m2Desc: "轻点湖面，收起控件，留一片山水。再点一下，回到演奏。",
           m3Title: "03 锁屏与曲库", m3Desc: "锁屏显示正在听的曲目和天光封面。拖动进度，回到刚才那一小节。",
           m4Title: "04 夜灯与留影", m4Desc: "夜晚可切换琥珀暗屏。把声音和路线收入留影册，日后再听。导出的是静态图片。",
-          calmTitle: "在 App 里，声音可以走动",
-          calmLead: "选「冰湖月引」，听近处冰层轻响，远处潜鸟拖长了尾音。然后，画一条自己的路。",
-          craftTitle: "山谷的声音从哪里来",
-          craftLead: "从户外录音到指尖的琴弦，聆听、改编和演奏全程离线。",
+          calmTitle: "在 App 里演奏「远汀」",
+          calmLead: "先在水上写两三个音，给对岸留一点时间。也可以从曲库的 40 首室内乐里，挑一句熟悉的旋律开始。",
+          craftTitle: "录音里的湖岸",
+          craftLead: "让潜鸟的长音从左岸传来，在近处添几声虫鸣。演奏、编排与回放都在设备上完成。",
           safetyStrong: "非医疗艺术边界与收听留意（App Store 1.4.1）：",
           safetyText: "野序（Fieldscore）为基于平静技术的纯离线时间感知、自然声与室内乐陪伴工具，非医疗器械，不用于诊断、治疗、治愈或预防任何生理或心理疾病。若您存在光敏/声敏反应、癫痫病史、耳鸣发作或佩戴植入式助听装置，请选用无脉冲纯自然声模式或遵医嘱收听 40 Hz 频段；驾驶与高警觉作业时切勿开启睡前伴眠或琥珀夜灯模式。",
           footerCopy: "© 2026 磨石工坊 · Mosto Works · 野序 Fieldscore v3.1",
@@ -1136,43 +1169,43 @@
         },
         en: {
           brandTitle: "Fieldscore",
-          navStudio: "← Mosto Works", navTide: "Meadow Skylight", navSurfaces: "Widgets & Full Screen", navCalm: "Sound paths", navSafety: "Safety",
+          navStudio: "← Mosto Works", navTide: "Stillwater", navSurfaces: "Widgets & Full Screen", navCalm: "Compose", navSafety: "Safety",
           themeBtn: "Night", themeDayBtn: "Day",
-          eyebrow: "Fieldscore     /     Soundscape studio",
-          heroTitle: "Draw a score for the wind.",
-          heroLead: "Send a birdcall across the lake to meet a wind chime. In Fieldscore, draw a path for each sound or borrow a phrase from one of 40 chamber works to write your own four-part score.",
-          st1Title: "01 Morning · First Light", st1Desc: "Morning light catches the first string",
-          st2Title: "02 Cloud Drift · Mid-Sky", st2Desc: "Cloud shadows cross the valley",
-          st3Title: "03 Amber Dusk · First Star", st3Desc: "The strings hold the last light",
-          metaWidget: "Home / StandBy / Dynamic Island", metaFull: "Bedside Dimmer & Full Screen", metaOffline: "100% On-Device & Private",
+          eyebrow: "Fieldscore · An offline sound studio",
+          heroTitle: "The lake answers.",
+          heroLead: "In Fieldscore’s Stillwater, a stroke across the water becomes a phrase. Lift your finger and listen. A reply travels back from the far shore. Keep it and build a piece around the two voices.",
+          st1Title: "01 Morning · First Light", st1Desc: "Mist spreads over the lake",
+          st2Title: "02 Cloud Drift · Mid-Sky", st2Desc: "Shadows cross the ridges",
+          st3Title: "03 Amber Dusk · First Star", st3Desc: "A boat crosses the afterglow",
+          metaWidget: "40 chamber pieces", metaFull: "18 nature sounds", metaOffline: "Offline · No tracking",
           tfBtn: "Join iOS TestFlight Beta", fullHeroBtn: "Open Full-Screen Quiet View",
-          plateTitle: "Wind harps · Preview",
+          plateTitle: "Stillwater · Web preview",
           revealBtn: "Remaining", demoBtn: "24s Preview", fullShortBtn: "Full Screen", exitFullBtn: "Exit Full Screen",
-          rulerLeft: "Morning", rulerMid: "Drag meadow canvas or track to preview morning-to-dusk light", rulerRight: "Amber Dusk",
+          rulerLeft: "Morning", rulerMid: "Drag across the lake to shift the light", rulerRight: "Amber Dusk",
           rulerWnLeft: "Dawn Tint", rulerWnMid: "Nature Sounds · Scrub Skylight Tint", rulerWnRight: "Dusk Tint",
-          naturePreview: "This web player offers simplified synth previews of six backgrounds. The app adds 12 foreground sounds. Layer up to six at once.",
+          naturePreview: "This page previews six backgrounds and chamber excerpts with simplified synthesis. Play the lake, hear the reply and mix 12 foreground sounds in the app.",
           natureGroup: "Six simplified nature sound previews. Tap once to play and again to stop.", mockNature: "Start or stop nature sounds without unlocking",
-          modeFocus: "Focus Span", modeFocusSub: "Morning to Amber Dusk",
+          modeFocus: "Focus Span", modeFocusSub: "Daylight on the lake",
           modePomo: "Pomodoro", modePomoSub: "Skylight Focus · Breeze Rest",
           modeWn: "Nature Sounds", modeWnSub: "Listen without a timer",
           playBtnFocus: "Begin Focus & Listen", playBtnPomo: "Start Pomodoro", playBtnWn: "Preview Nature Sounds", pauseBtn: "Pause Skylight & Sound",
-          chordBtn: "Play Fifth Chord", imprintBtn: "Meadow Keepsake",
-          postcardLabel: "Leave an optional line for this skylight moment (exports a 1200×1540 Meadow Keepsake PNG):",
+          chordBtn: "Play Fifth Chord", imprintBtn: "Stillwater print",
+          postcardLabel: "Add an optional note to your print, up to 80 characters.",
           downloadPostcard: "Download 1200×1540 PNG",
-          stage_flood: "Morning", stage_flood_cap: "Light crests the ridge and catches the first string.",
-          stage_half: "Cloud Drift", stage_half_cap: "Clouds pass between the two harps.",
-          stage_strand: "Amber Dusk", stage_strand_cap: "The sun sinks into the valley. Gold lingers on the strings.",
+          stage_flood: "Morning", stage_flood_cap: "Mist lifts, revealing one ridge after another.",
+          stage_half: "Cloud Drift", stage_half_cap: "A cloud’s shadow slips from the hills to the lake.",
+          stage_strand: "Amber Dusk", stage_strand_cap: "A small boat crosses the last streak of light.",
           stage_rest: "Breeze Rest", stage_rest_cap: "Skylight softens gently for a breather. Rest your eyes until the next focus span.",
-          surfTitle: "A valley at your desk",
-          surfLead: "Switch sounds from a widget, or turn your phone sideways and watch the light fall on brass and deep teal.",
+          surfTitle: "The lake at your desk",
+          surfLead: "Start the rain from a widget. Turn your phone sideways to see the full sweep of the mountains and their reflection.",
           m1Title: "01 Home Screen and StandBy", m1Desc: "Choose nature sounds, focus or Pomodoro from the widget.",
-          m2Title: "02 Full screen", m2Desc: "Controls fade after four seconds. The harps and valley stay in view in either orientation.",
+          m2Title: "02 Full screen", m2Desc: "Tap the lake to hide the controls. Tap again to return to playing.",
           m3Title: "03 Lock Screen and library", m3Desc: "The Lock Screen shows artwork and the current piece. Drag the playhead to revisit a passage.",
           m4Title: "04 Night lamp and keepsakes", m4Desc: "Use the amber display at night. Keep paths and sounds in the app’s journal to replay them. Exported images are stills.",
-          calmTitle: "Inside the app, sounds travel",
-          calmLead: "Try the ice lake scene. Ice resonates nearby while a loon calls in the distance. Then draw a route of your own.",
-          craftTitle: "Inside the soundscape",
-          craftLead: "Field recordings and instruments are built in. Listen, arrange and play offline.",
+          calmTitle: "Playing Stillwater in the app",
+          calmLead: "Try two or three notes, then leave space for a reply. Or start with a familiar phrase from the library of 40 chamber pieces.",
+          craftTitle: "Along the shore, in sound",
+          craftLead: "Set a loon calling from the left bank and bring the insects close. Play, arrange and listen entirely on your device.",
           safetyStrong: "Non-Medical Art Notice (App Store 1.4.1):",
           safetyText: "Fieldscore is an offline Calm Technology focus timer, soundscape, and chamber music companion—not a medical device. Consult a clinician before 40 Hz listening or choose pure nature sounds if you have epilepsy, active tinnitus, or a hearing implant; never use sleep or Night Lamp modes while driving.",
           footerCopy: "© 2026 Mosto Works · Fieldscore v3.1",
@@ -1236,302 +1269,6 @@
       const $ = (id) => document.getElementById(id);
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-      const STARS = [
-        [0.11, 0.11, 1.6, 0.2], [0.23, 0.08, 1.3, 1.4], [0.34, 0.15, 1.8, 2.3],
-        [0.46, 0.09, 1.2, 0.8], [0.58, 0.13, 1.7, 3.1], [0.69, 0.07, 1.4, 1.9],
-        [0.82, 0.11, 1.9, 2.7], [0.90, 0.17, 1.3, 0.5], [0.16, 0.22, 1.2, 2.9],
-        [0.41, 0.21, 1.4, 1.1], [0.64, 0.20, 1.2, 3.6], [0.87, 0.25, 1.5, 2.1]
-      ];
-      const FIREFLIES = [
-        [0.12, 0.055, 0.4, 0.85], [0.21, 0.090, 1.7, 0.72], [0.31, 0.048, 2.9, 0.95],
-        [0.43, 0.082, 0.9, 0.68], [0.52, 0.062, 3.8, 0.80], [0.61, 0.110, 2.1, 0.75],
-        [0.84, 0.095, 4.4, 0.88], [0.90, 0.058, 1.2, 0.70], [0.37, 0.120, 5.1, 0.62]
-      ];
-      const RAIN_RIPPLES = [
-        [0.14, 0.83, 1.0, 0.1], [0.24, 0.89, 0.82, 1.4], [0.33, 0.81, 0.92, 2.2],
-        [0.45, 0.87, 1.08, 0.8], [0.54, 0.92, 0.86, 3.1], [0.61, 0.84, 0.78, 1.9],
-        [0.83, 0.86, 0.96, 2.7], [0.90, 0.91, 0.84, 0.5], [0.39, 0.94, 0.90, 3.8],
-        [0.71, 0.93, 1.04, 1.2]
-      ];
-
-      function fireflyIntensity(p, isNight, isAmber) {
-        if (isAmber) return 0.48;
-        if (isNight) return 0.72 + 0.20 * p;
-        if (p <= 0.62) return 0.0;
-        const t = Math.max(0, Math.min(1, (p - 0.62) / 0.38));
-        return t * t * (3 - 2 * t) * 0.82;
-      }
-
-      function lerpRgb(a, b, t) {
-        const k = Math.max(0, Math.min(1, t));
-        return [
-          Math.round(a[0] + (b[0] - a[0]) * k),
-          Math.round(a[1] + (b[1] - a[1]) * k),
-          Math.round(a[2] + (b[2] - a[2]) * k)
-        ];
-      }
-      function rgbCss(c, a = 1) {
-        return a >= 0.999 ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
-      }
-
-      function farMountainV(u) {
-        return 0.505 - 0.068 * Math.sin(u * Math.PI * 1.18 + 0.18) - 0.026 * Math.cos(u * Math.PI * 2.6 - 0.5);
-      }
-      function foothillV(u) {
-        return 0.48 * farMountainV(u) + 0.52 * midHillV(u) + 0.012 * Math.sin(u * Math.PI * 2.6 + 0.7);
-      }
-      function midHillV(u) {
-        return 0.648 - 0.070 * Math.sin(u * Math.PI * 0.92 - 0.25) + 0.022 * Math.sin(u * Math.PI * 2.1 + 0.4);
-      }
-      function foreMeadowV(u) {
-        return 0.775 + 0.052 * Math.cos(u * Math.PI * 1.08 + 0.35) - 0.036 * Math.exp(-Math.pow((u - 0.71) / 0.22, 2));
-      }
-
-      function createPrng(seed) {
-        let s = seed >>> 0;
-        return () => {
-          s = (s + 0x6D2B79F5) >>> 0;
-          let t = Math.imul(s ^ (s >>> 15), 1 | s);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        };
-      }
-
-      const PRAIRIE_BLADES = (() => {
-        const rnd = createPrng(778899);
-        const arr = [];
-        for (let idx = 0; idx < 84; idx++) {
-          const u = 0.016 + (idx / 83) * 0.968 + (rnd() - 0.5) * 0.010;
-          const isFore = (idx % 3 !== 0);
-          const inHarpWindow = (u > 0.585 && u < 0.825);
-          const depthV = isFore
-            ? (inHarpWindow ? 0.048 + rnd() * 0.058 : 0.014 + rnd() * 0.085)
-            : (-0.010 + rnd() * 0.018);
-          const hNorm = (inHarpWindow && isFore ? 0.068 : 0.082) + rnd() * (inHarpWindow ? 0.036 : 0.056);
-          const lean = 0.16 + rnd() * 0.28;
-          const plume = (idx % 4 === 1);
-          arr.push({ u, isFore, depthV, hNorm, lean, plume, phase: rnd() * Math.PI * 2 });
-        }
-        return arr;
-      })();
-
-      const DRIFT_SEEDS = [
-        [0.14, 0.56, 1.8, 0.042, 0.3], [0.26, 0.63, 1.5, 0.035, 1.4], [0.35, 0.52, 2.0, 0.048, 2.6],
-        [0.47, 0.67, 1.6, 0.038, 0.9], [0.55, 0.58, 1.9, 0.045, 3.5], [0.63, 0.49, 1.5, 0.032, 2.1],
-        [0.72, 0.61, 2.1, 0.050, 4.2], [0.81, 0.54, 1.7, 0.040, 1.8], [0.89, 0.66, 1.5, 0.036, 5.0],
-        [0.20, 0.72, 1.6, 0.044, 3.1], [0.42, 0.74, 1.8, 0.039, 4.7], [0.77, 0.71, 1.7, 0.046, 0.7]
-      ];
-
-      const SKY_BIRDS = [
-        [0.28, 0.205, 0.014, 0.011, 0.4],
-        [0.325, 0.182, 0.011, 0.010, 1.6],
-        [0.358, 0.214, 0.009, 0.009, 2.8]
-      ];
-
-      const FORE_FRAMING_REEDS = [
-        [0.032, 0.21, 0.22, 0.5],
-        [0.068, 0.16, 0.28, 1.4],
-        [0.112, 0.13, 0.20, 2.3],
-        [0.895, 0.14, 0.18, 0.9],
-        [0.938, 0.19, 0.24, 1.9],
-        [0.972, 0.15, 0.16, 3.1]
-      ];
-
-      function windDepression(u, timeSec, liveActive, sound) {
-        if (!liveActive) return (sound === "wind" ? 0.52 : 0.34) + 0.14 * Math.sin(u * 3.8 + 0.6);
-        const gustSpeed = (sound === "wind") ? 1.65 : (sound === "thunder" ? 1.25 : 0.95);
-        const ampBoost = (sound === "wind") ? 1.0 : (sound === "thunder" ? 0.88 : 0.76);
-        const primary = 0.5 + 0.5 * Math.sin(u * 4.4 - timeSec * gustSpeed);
-        const secondary = 0.5 + 0.5 * Math.sin(u * 7.6 - timeSec * gustSpeed * 1.32 + 1.1);
-        const raw = (primary * 0.68 + secondary * 0.32) * ampBoost + (1 - ampBoost) * 0.32;
-        return Math.max(0.08, Math.min(1.0, raw));
-      }
-
-      function drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, sound, foreOnly) {
-        const rootRgb = foreOnly ? atm.grass : atm.fore;
-        const tipRgb = lerpRgb(atm.midRim, atm.celCore, foreOnly ? 0.42 : 0.24);
-        const plumeCss = rgbCss(lerpRgb(atm.midRim, atm.celCore, 0.62), foreOnly ? 0.72 : 0.44);
-        const halfBase = Math.max(foreOnly ? 1.2 : 0.9, w * (foreOnly ? 0.0021 : 0.0014));
-
-        PRAIRIE_BLADES.forEach((b) => {
-          if (b.isFore !== foreOnly) return;
-          const dep = windDepression(b.u, timeSec, liveActive, sound);
-          const flutter = liveActive ? Math.sin(timeSec * 2.4 + b.phase) * 0.05 : 0;
-          const bx = b.u * w;
-          const by = (foreMeadowV(b.u) + b.depthV) * h;
-          const len = b.hNorm * h;
-          const bend = b.lean + dep * 0.72 + flutter;
-          const tipX = bx + len * bend;
-          const tipY = by - len * Math.max(0.32, 1.0 - dep * 0.42);
-          const ctrlX = bx + len * bend * 0.36;
-          const ctrlY = by - len * 0.58;
-
-          const nx = -(tipY - by), ny = (tipX - bx);
-          const nLen = Math.max(1e-4, Math.hypot(nx, ny));
-          const px = (nx / nLen) * halfBase, py = (ny / nLen) * halfBase;
-          const bg = ctx.createLinearGradient(bx, by, tipX, tipY);
-          bg.addColorStop(0, rgbCss(rootRgb, foreOnly ? 0.92 : 0.62));
-          bg.addColorStop(0.65, rgbCss(lerpRgb(rootRgb, tipRgb, 0.48), foreOnly ? 0.88 : 0.56));
-          bg.addColorStop(1, rgbCss(tipRgb, foreOnly ? 0.84 : 0.46));
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.moveTo(bx - px, by - py);
-          ctx.quadraticCurveTo(ctrlX - px * 0.42, ctrlY - py * 0.42, tipX, tipY);
-          ctx.quadraticCurveTo(ctrlX + px * 0.42, ctrlY + py * 0.42, bx + px, by + py);
-          ctx.closePath();
-          ctx.fill();
-
-          if (b.plume) {
-            ctx.fillStyle = plumeCss;
-            const ang = Math.atan2(tipY - ctrlY, tipX - ctrlX);
-            ctx.save();
-            ctx.translate(tipX, tipY);
-            ctx.rotate(ang);
-            [[0, 0, 0.16, 0.042, 0], [-0.03, -0.016, 0.12, 0.032, -0.22], [-0.03, 0.016, 0.12, 0.032, 0.20]].forEach(([ox, oy, rx, ry, rot]) => {
-              ctx.save();
-              ctx.translate(len * ox, len * oy);
-              ctx.rotate(rot);
-              ctx.beginPath();
-              ctx.ellipse(0, 0, Math.max(2.6, len * rx), Math.max(1.1, len * ry), 0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.restore();
-            });
-            ctx.restore();
-          }
-        });
-      }
-
-      function drawAtmosphericSheen2D(ctx, w, h, atm, isNight) {
-        if (atm.amber) return;
-        const sheen = ctx.createRadialGradient(w * 0.5, h * 0.24, w * 0.06, w * 0.5, h * 0.42, Math.max(w, h) * 0.78);
-        sheen.addColorStop(0, rgbCss(atm.celCore, isNight ? 0.035 : 0.065));
-        sheen.addColorStop(0.55, rgbCss(atm.mist, isNight ? 0.015 : 0.03));
-        sheen.addColorStop(1, rgbCss(atm.skyTop, 0));
-        ctx.fillStyle = sheen;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      function blendAtmObj(base, target, weight) {
-        return {
-          skyTop: lerpRgb(base.skyTop, target.skyTop, weight),
-          skyMid: lerpRgb(base.skyMid, target.skyMid, weight),
-          skyBot: lerpRgb(base.skyBot, target.skyBot, weight),
-          celCore: lerpRgb(base.celCore, target.celCore, weight),
-          celHalo: lerpRgb(base.celHalo, target.celHalo, weight),
-          cloud: lerpRgb(base.cloud, target.cloud, weight),
-          cloudRim: lerpRgb(base.cloudRim, target.cloudRim, weight),
-          far: lerpRgb(base.far, target.far, weight),
-          mist: lerpRgb(base.mist, target.mist, weight),
-          bay: lerpRgb(base.bay, target.bay, weight),
-          mid: lerpRgb(base.mid, target.mid, weight),
-          midRim: lerpRgb(base.midRim, target.midRim, weight),
-          fore: lerpRgb(base.fore, target.fore, weight),
-          grass: lerpRgb(base.grass, target.grass, weight),
-          stars: base.stars,
-          crescent: base.crescent,
-          amber: base.amber
-        };
-      }
-
-      function resolveMeadowAtmosphere(progress, isNight, paletteStyle, soundId) {
-        const p = Math.max(0, Math.min(1, progress));
-        const s = p * p * (3 - 2 * p);
-        if (paletteStyle === "oledAmber") {
-          return {
-            skyTop: [0, 0, 0], skyMid: [6, 4, 2], skyBot: [22, 14, 5],
-            celCore: [245, 206, 132], celHalo: [200, 138, 59],
-            cloud: [26, 18, 8], cloudRim: [122, 83, 35], far: [19, 13, 6], mist: [38, 26, 12], bay: [31, 21, 9],
-            mid: [29, 20, 10], midRim: [168, 118, 56], fore: [16, 11, 5], grass: [112, 78, 36],
-            stars: 0.68, crescent: true, amber: true
-          };
-        }
-        let base;
-        if (isNight) {
-          base = {
-            skyTop: lerpRgb([9, 21, 24], [7, 15, 19], s),
-            skyMid: lerpRgb([17, 38, 43], [19, 34, 44], s),
-            skyBot: lerpRgb([29, 62, 65], [38, 55, 68], s),
-            celCore: lerpRgb([245, 250, 246], [247, 224, 176], s),
-            celHalo: lerpRgb([122, 212, 194], [218, 178, 116], s),
-            cloud: lerpRgb([22, 45, 50], [25, 39, 49], s),
-            cloudRim: lerpRgb([112, 182, 172], [136, 150, 166], s),
-            far: lerpRgb([21, 46, 51], [22, 37, 48], s),
-            mist: lerpRgb([36, 72, 75], [40, 58, 70], s),
-            bay: lerpRgb([27, 60, 64], [28, 48, 60], s),
-            mid: lerpRgb([17, 39, 43], [17, 31, 39], s),
-            midRim: lerpRgb([118, 196, 182], [146, 162, 178], s),
-            fore: lerpRgb([12, 29, 32], [11, 22, 29], s),
-            grass: lerpRgb([35, 76, 75], [37, 62, 69], s),
-            stars: 0.56 + 0.32 * s, crescent: true, amber: false
-          };
-        } else {
-          const m = {
-            skyTop: [164, 216, 206], skyMid: [208, 236, 228], skyBot: [244, 244, 231],
-            celCore: [255, 254, 248], celHalo: [247, 222, 162],
-            cloud: [248, 252, 249], cloudRim: [255, 255, 255], far: [128, 178, 169], mist: [234, 246, 241], bay: [112, 166, 159],
-            mid: [88, 149, 134], midRim: [211, 239, 228], fore: [53, 110, 96], grass: [33, 82, 70]
-          };
-          const n = {
-            skyTop: [154, 208, 202], skyMid: [204, 231, 223], skyBot: [246, 233, 206],
-            celCore: [255, 252, 235], celHalo: [246, 204, 132],
-            cloud: [250, 250, 243], cloudRim: [255, 254, 248], far: [118, 164, 161], mist: [241, 237, 221], bay: [104, 156, 153],
-            mid: [80, 138, 125], midRim: [232, 226, 197], fore: [48, 102, 89], grass: [30, 74, 64]
-          };
-          const d = {
-            skyTop: [54, 83, 108], skyMid: [198, 113, 116], skyBot: [248, 157, 83],
-            celCore: [255, 236, 198], celHalo: [239, 158, 105],
-            cloud: [236, 201, 178], cloudRim: [252, 226, 194], far: [90, 110, 128], mist: [231, 191, 157], bay: [102, 124, 140],
-            mid: [68, 99, 95], midRim: [234, 183, 133], fore: [39, 71, 66], grass: [25, 51, 47]
-          };
-          const a = s <= 0.5 ? m : n;
-          const b = s <= 0.5 ? n : d;
-          const t = s <= 0.5 ? s * 2 : (s - 0.5) * 2;
-          base = {
-            skyTop: lerpRgb(a.skyTop, b.skyTop, t),
-            skyMid: lerpRgb(a.skyMid, b.skyMid, t),
-            skyBot: lerpRgb(a.skyBot, b.skyBot, t),
-            celCore: lerpRgb(a.celCore, b.celCore, t),
-            celHalo: lerpRgb(a.celHalo, b.celHalo, t),
-            cloud: lerpRgb(a.cloud, b.cloud, t),
-            cloudRim: lerpRgb(a.cloudRim, b.cloudRim, t),
-            far: lerpRgb(a.far, b.far, t),
-            mist: lerpRgb(a.mist, b.mist, t),
-            bay: lerpRgb(a.bay, b.bay, t),
-            mid: lerpRgb(a.mid, b.mid, t),
-            midRim: lerpRgb(a.midRim, b.midRim, t),
-            fore: lerpRgb(a.fore, b.fore, t),
-            grass: lerpRgb(a.grass, b.grass, t),
-            stars: p > 0.70 ? ((p - 0.70) / 0.30) * 0.58 : 0,
-            crescent: false,
-            amber: false
-          };
-        }
-
-        const WEATHER_TARGETS = {
-          rain: isNight
-            ? { w: 0.62, skyTop: [18,38,52], skyMid: [28,56,73], skyBot: [43,78,94], celCore: [228,240,244], celHalo: [123,169,186], cloud: [26,49,61], cloudRim: [138,178,194], far: [24,48,59], mist: [45,80,92], bay: [30,61,72], mid: [18,46,50], midRim: [127,182,186], fore: [10,33,35], grass: [29,72,73] }
-            : { w: 0.58, skyTop: [114,155,162], skyMid: [174,202,205], skyBot: [216,231,228], celCore: [247,251,250], celHalo: [184,212,216], cloud: [201,221,221], cloudRim: [243,249,248], far: [91,133,139], mist: [213,230,228], bay: [84,127,134], mid: [54,114,106], midRim: [196,227,221], fore: [30,86,78], grass: [17,59,53] },
-          stream: isNight
-            ? { w: 0.62, skyTop: [4,42,33], skyMid: [12,66,56], skyBot: [26,92,81], celCore: [238,252,249], celHalo: [103,216,202], cloud: [20,56,59], cloudRim: [120,210,198], far: [20,58,60], mist: [38,92,94], bay: [28,77,82], mid: [17,53,52], midRim: [128,223,206], fore: [10,37,36], grass: [31,91,84] }
-            : { w: 0.56, skyTop: [128,210,200], skyMid: [194,239,231], skyBot: [236,250,242], celCore: [255,254,247], celHalo: [188,236,226], cloud: [231,249,245], cloudRim: [255,255,255], far: [99,172,159], mist: [226,247,241], bay: [82,168,164], mid: [61,143,123], midRim: [214,248,236], fore: [34,110,91], grass: [19,75,61] },
-          wind: isNight
-            ? { w: 0.62, skyTop: [7,28,60], skyMid: [17,50,86], skyBot: [31,77,108], celCore: [246,251,249], celHalo: [135,213,222], cloud: [23,51,66], cloudRim: [140,203,214], far: [24,55,69], mist: [41,82,96], bay: [29,67,80], mid: [20,50,54], midRim: [146,218,203], fore: [13,36,38], grass: [40,91,86] }
-            : { w: 0.54, skyTop: [123,195,209], skyMid: [194,234,239], skyBot: [247,245,226], celCore: [255,253,245], celHalo: [247,223,156], cloud: [238,249,250], cloudRim: [255,255,255], far: [107,166,176], mist: [234,246,242], bay: [98,160,170], mid: [78,148,125], midRim: [232,247,220], fore: [47,116,95], grass: [28,80,64] },
-          thunder: isNight
-            ? { w: 0.68, skyTop: [32,17,45], skyMid: [45,31,64], skyBot: [70,53,84], celCore: [245,217,166], celHalo: [200,146,88], cloud: [27,34,56], cloudRim: [154,143,168], far: [23,30,48], mist: [53,51,74], bay: [33,39,60], mid: [20,33,44], midRim: [156,143,150], fore: [12,22,31], grass: [36,56,68] }
-            : { w: 0.64, skyTop: [82,98,126], skyMid: [133,144,166], skyBot: [223,190,150], celCore: [255,240,210], celHalo: [229,168,107], cloud: [150,159,178], cloudRim: [243,222,196], far: [77,94,116], mist: [210,195,184], bay: [82,100,122], mid: [53,88,92], midRim: [223,199,167], fore: [31,66,68], grass: [19,44,46] },
-          ocean: isNight
-            ? { w: 0.56, skyTop: [4,18,24], skyMid: [12,41,53], skyBot: [26,68,80], celCore: [247,250,244], celHalo: [120,207,200], cloud: [21,49,60], cloudRim: [126,197,196], far: [22,53,62], mist: [38,81,90], bay: [24,72,84], mid: [17,45,49], midRim: [128,206,190], fore: [11,32,35], grass: [34,81,78] }
-            : { w: 0.50, skyTop: [130,194,202], skyMid: [196,232,231], skyBot: [248,236,218], celCore: [255,253,246], celHalo: [245,209,142], cloud: [236,247,246], cloudRim: [255,255,255], far: [106,164,171], mist: [230,244,241], bay: [78,150,160], mid: [70,136,123], midRim: [230,244,231], fore: [41,105,94], grass: [23,70,62] },
-          white: isNight
-            ? { w: 0.56, skyTop: [34,54,56], skyMid: [48,75,77], skyBot: [66,98,100], celCore: [243,248,246], celHalo: [155,199,191], cloud: [34,59,62], cloudRim: [156,194,188], far: [33,58,60], mist: [57,91,93], bay: [40,71,73], mid: [25,49,51], midRim: [154,198,190], fore: [17,36,38], grass: [43,79,77] }
-            : { w: 0.42, skyTop: [191,220,214], skyMid: [225,240,236], skyBot: [247,250,247], celCore: [255,255,255], celHalo: [230,239,234], cloud: [237,245,242], cloudRim: [255,255,255], far: [148,184,177], mist: [242,248,245], bay: [137,177,172], mid: [105,155,144], midRim: [239,248,244], fore: [65,119,108], grass: [42,89,80] }
-        };
-
-        const wt = WEATHER_TARGETS[soundId || "wind"];
-        return wt ? blendAtmObj(base, wt, wt.w*(isNight ? 1 : 1-0.76*s*s)) : base;
-      }
-
       const MEADOW_VERT_SRC = `
         attribute vec2 aPos;
         void main() {
@@ -1541,1196 +1278,609 @@
 
       const MEADOW_FRAG_SRC = `
         precision highp float;
-
         uniform vec2 uRes;
-        uniform float uTime;
-        uniform float uEbb;
-        uniform float uNight;
-        uniform float uAmber;
-        uniform float uStars;
-        uniform float uPlaying;
+        uniform float uTime, uEbb, uNight, uAmber, uPlaying;
         uniform vec4 uWeatherA;
         uniform vec2 uWeatherB;
-        uniform float uLightning;
+        float saturate(float x) { return clamp(x,0.0,1.0); }
+        float meadowSquare(float x) { return x*x; }
 
-        uniform vec3 uSkyTop;
-        uniform vec3 uSkyMid;
-        uniform vec3 uSkyBot;
-        uniform vec3 uCelCore;
-        uniform vec3 uCelHalo;
-        uniform vec3 uCloud;
-        uniform vec3 uCloudRim;
-        uniform vec3 uFar;
-        uniform vec3 uMist;
-        uniform vec3 uBay;
-        uniform vec3 uMid;
-        uniform vec3 uMidRim;
-        uniform vec3 uFore;
-        uniform vec3 uGrass;
-
-        const float PI = 3.14159265;
-
-        vec3 srgbLin(vec3 c) {
-          return pow(max(c, vec3(1e-5)), vec3(2.2));
+        float triangularIGN(vec2 fragCoord) {
+            float n1 = fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715))));
+            float n2 = fract(52.9829189 * fract(dot(fragCoord + vec2(13.0, 29.0), vec2(0.06711056, 0.00583715))));
+            return (n1 - n2) * (0.45 / 255.0);
         }
 
+        // MARK: - Smooth C2 Quintic Gradient Noise & fBM (Zero Grid Artifacts)
+
         float hash12(vec2 p) {
-          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-          p3 += dot(p3, p3.yzx + 33.33);
-          return fract((p3.x + p3.y) * p3.z);
+            vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+            p3 += dot(p3, p3.yzx + 33.33);
+            return fract((p3.x + p3.y) * p3.z);
         }
 
         vec2 hash22(vec2 p) {
-          vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
-          p3 += dot(p3, p3.yzx + 33.33);
-          return fract((p3.xx + p3.yz) * p3.zy);
+            vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+            p3 += dot(p3, p3.yzx + 33.33);
+            return fract((p3.xx + p3.yz) * p3.zy);
         }
 
-        float vnoise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-          float a = hash12(i);
-          float b = hash12(i + vec2(1.0, 0.0));
-          float c = hash12(i + vec2(0.0, 1.0));
-          float d = hash12(i + vec2(1.0, 1.0));
-          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+
+        const float waterline=.483;
+        const vec3 blueInk=vec3(.033,.116,.151);
+
+        struct Air {
+            vec2 sun;
+            vec3 light, veil;
+            float px, aspect, width, t;
+            float night, late, wet, wind, rain, swell, brook, mist, lightning, energy;
+        };
+
+        // The landscape is composed in display pigment space. Use a cubic
+        // interpolant between adjacent washes rather than a screen-space grain.
+        float wash(vec2 p) {
+            vec2 i=floor(p);
+            vec2 f=fract(p);
+            f=f*f*(3.-2.*f);
+            vec4 h=fract((i.x+i.y*157.+vec4(0.,1.,157.,158.))*.1031);
+            h*=h+33.33;
+            h=fract(2.*h*h);
+            vec2 row=mix(h.xz,h.yw,f.x);
+            return mix(row.x,row.y,f.y);
+        }
+        float drift(float x) {
+            vec2 h=fract((floor(x)+vec2(0.,1.))*.1031);
+            h*=h+33.33;
+            h=fract(2.*h*h);
+            float f=fract(x);
+            return mix(h.x,h.y,f*f*(3.-2.*f));
+        }
+        float silk(float d,float width) {
+            return exp2(-meadowSquare(d/width));
+        }
+        float stroke(float d,float px) {
+            return 1.-smoothstep(-.713*px,.718*px,d);
+        }
+        Air air(vec2 resolution,float t,float progress,float night,
+                              float energy,vec4 weather,vec2 airMass) {
+            Air a;
+            a.px=1./max(1.,resolution.y);
+            a.aspect=resolution.x*a.px;
+            a.width=max(.936,1.189*a.aspect);
+            a.t=t;
+            a.night=saturate(night);
+            float p=saturate(progress);
+            a.late=smoothstep(.483,.956,p)*(1.-a.night);
+            a.sun=vec2(.308+.347*p,.273+.033*a.late-.011*sin(3.14159*p)-.023*a.night);
+            a.wind=saturate(weather.z+weather.w*.861+airMass.x*.4);
+            a.rain=saturate(weather.x+.593*weather.w);
+            a.wet=saturate(a.rain+weather.w*.368);
+            a.brook=saturate(weather.y);
+            a.swell=saturate(airMass.x);
+            a.mist=saturate(airMass.y);
+            a.energy=saturate(energy);
+            float storm=max(0.,sin(.711*t)+.071*cos(2.134*t));
+            a.lightning=weather.w*.207*smoothstep(.907,1.013,storm);
+            a.light=mix(vec3(1.05,.806,.532),vec3(1.157,.589,.227),a.late);
+            a.light=mix(a.light,vec3(.723,.883,.961),a.night);
+            a.light=mix(a.light,vec3(.539,.626,.651),a.wet*.62);
+            a.veil=mix(vec3(.914,.848,.724),vec3(1.025,.702,.429),a.late);
+            a.veil=mix(a.veil,vec3(.254,.424,.517),a.night);
+            a.veil=mix(a.veil,vec3(.523,.643,.664)*(1.-.439*a.night),.653*a.wet);
+            return a;
         }
 
-        float fbm2(vec2 p) {
-          mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
-          float val = 0.625 * vnoise(p);
-          p = m * p * 2.02 + vec2(13.7, 7.3);
-          val += 0.3125 * vnoise(p);
-          return val;
-        }
+        // High-altitude layers. Slow advection is independent of the much faster
+        // wind over the water. Fine cloud strands pass in front of the solar disc.
+        vec3 sky(vec2 uv,Air a) {
+            vec2 d=(uv-a.sun)*vec2(a.aspect,1.);
+            float x=(uv.x-.5)*a.aspect;
+            float y=uv.y;
+            float r=length(d);
+            float radius=min(.069*a.aspect,.044);
+            float n=a.night;
+            vec3 high=mix(vec3(.061,.211,.276),vec3(.122,.155,.232),a.late);
+            vec3 middle=mix(vec3(.403,.637,.685),vec3(.692,.514,.468),a.late);
+            vec3 low=mix(vec3(.987,.842,.672),vec3(1.078,.636,.321),a.late);
+            high=mix(high,vec3(.011,.036,.079),n);
+            middle=mix(middle,vec3(.069,.153,.245),n);
+            low=mix(low,vec3(.273,.418,.498),n);
+            float h=y-.027*x+.008*sin(14.*x);
+            vec3 col=mix(high,middle,smoothstep(.026,.274,h));
+            col=mix(col,low,smoothstep(.144,.377,h));
+            vec3 overcast=mix(vec3(.114,.188,.232),vec3(.621,.716,.723),smoothstep(.064,.433,y));
+            col=mix(col,overcast*(1.-.631*n),a.wet*.749);
+            float transmission=1.-.633*a.wet-.206*a.mist;
+            float halo=exp2(-r*9.47)*transmission*smoothstep(.011,.227,y);
+            col=mix(col,a.light,halo*(.452-.088*n));
+            col+=a.light*halo*(.169+.023*n);
+            float corona=silk(r-radius,.035);
+            col+=vec3(1.,.936,.767)*corona*(.042+.017*n)*transmission;
 
-        float fbm3(vec2 p) {
-          float val = 0.0;
-          float amp = 0.54;
-          mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
-          for (int i = 0; i < 3; i++) {
-            val += amp * vnoise(p);
-            p = m * p * 2.02 + vec2(13.7, 7.3);
-            amp *= 0.5;
-          }
-          return val;
-        }
-
-        float fbm4(vec2 p) {
-          float val = 0.0;
-          float amp = 0.5;
-          mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
-          for (int i = 0; i < 4; i++) {
-            val += amp * vnoise(p);
-            p = m * p * 2.02 + vec2(13.7, 7.3);
-            amp *= 0.5;
-          }
-          return val;
-        }
-
-        float farV(float u) {
-          float ridge = fbm4(vec2(u*19.0,6.73));
-          return 0.435 + 0.070*sin(5.2*u-1.3) + 0.038*cos(13.4*u-2.0)
-               + 0.022*sin(20.0*u+1.4) - 0.102*abs(ridge-0.42);
-        }
-
-        float midV(float u) {
-          return 0.648 - 0.070 * sin(u * 2.89027 - 0.25) + 0.022 * sin(u * 6.59734 + 0.4);
-        }
-
-        float footV(float u) {
-          return 0.507+0.027*sin(12.2*u-0.62)+0.012*cos(34.3*u)+0.012*vnoise(vec2(u*33.0, 1.5));
-        }
-
-        float footTreeCanopy(float u) {
-          float pine1 = 0.5 + 0.5 * sin(u * 1133.0 + 0.4);
-          float pine2 = 0.5 + 0.5 * sin(u * 756.0 + 1.9);
-          float spire = pow(pine1 * 0.62 + pine2 * 0.38, 1.35);
-          float grove = smoothstep(0.18, 0.85, vnoise(vec2(u * 22.0 + 1.7, 3.9)));
-          return spire * (0.2+0.8*grove) * 0.0175;
-        }
-
-        float foreV(float u) {
-          float du = (u - 0.71) / 0.22;
-          return 0.774 + 0.050 * cos(u * 3.39292 + 0.35) - 0.036 * exp(-du * du);
-        }
-
-        /* Volumetric Sculpted Miyazaki / Shinkai Cumulus & Diagonal Cirrus Field: returns vec3(density, thickness, crown) */
-        vec3 sampleCloudVol(vec2 pos, float aspect, float t, vec2 celPos, float storm, float rain, float mist, bool includeCirrus) {
-          float v = 1.0 - pos.y;
-          float oledGate = (uAmber > 0.5) ? smoothstep(0.14, 0.30, v) : 1.0;
-          if (oledGate <= 0.001) return vec3(0.0);
-
-          float baseLine = 0.46 + storm * 0.04 + rain * 0.02;
-          if (v >= baseLine) return vec3(0.0);
-
-          float drift = t * (0.008 + uWeatherA.z * 0.012 + storm * 0.008) + uEbb * 0.14;
-          float overcast = clamp(rain * 0.68 + storm * 0.90 + mist * 0.22, 0.0, 1.0);
-          float span = max(aspect + 2.2, 3.6);
-          float halfSpan = span * 0.5;
-          vec2 pIso = vec2(pos.x, v);
-
-          /* 2-octave wind-curl domain warp applied BEFORE massif envelopes -> organic billowing Ghibli cumulus, ZERO clay pillows! */
-          vec2 envWarp = vec2(
-            fbm2(pIso * 2.15 - vec2(drift * 1.15, 0.0)) - 0.5,
-            fbm2(pIso * 2.35 + vec2(4.7, 2.3)) - 0.5
-          );
-          vec2 pWarped = pIso + envWarp * vec2(0.24, 0.13);
-          float yW = pWarped.y;
-
-          /* 3 organic Miyazaki cumulus massifs evaluated at domain-warped pWarped */
-          float x1 = mod(pWarped.x - (0.14 * aspect + drift * 0.85) + span * 4.0 + halfSpan, span) - halfSpan;
-          float b1Base = exp(-dot(vec2(x1 / 0.37, (yW - 0.365) / 0.090), vec2(x1 / 0.37, (yW - 0.365) / 0.090)));
-          float b1Peak = exp(-dot(vec2((x1 + 0.07) / 0.22, (yW - 0.268) / 0.102), vec2((x1 + 0.07) / 0.22, (yW - 0.268) / 0.102)));
-          float b1Wing = exp(-dot(vec2((x1 - 0.20) / 0.21, (yW - 0.342) / 0.070), vec2((x1 - 0.20) / 0.21, (yW - 0.342) / 0.070)));
-          float b1 = max(max(b1Base * 0.86, b1Peak * 0.94), b1Wing * 0.72);
-
-          float x2 = mod(pWarped.x - (0.83 * aspect + drift * 0.62) + span * 4.0 + halfSpan, span) - halfSpan;
-          float b2Base = exp(-dot(vec2(x2 / 0.43, (yW - 0.365) / 0.092), vec2(x2 / 0.43, (yW - 0.365) / 0.092)));
-          float b2Peak = exp(-dot(vec2((x2 - 0.04) / 0.24, (yW - 0.252) / 0.110), vec2((x2 - 0.04) / 0.24, (yW - 0.252) / 0.110)));
-          float b2Spire = exp(-dot(vec2((x2 + 0.19) / 0.20, (yW - 0.298) / 0.092), vec2((x2 + 0.19) / 0.20, (yW - 0.298) / 0.092)));
-          float b2 = max(max(b2Base * 0.88, b2Peak * 0.96), b2Spire * 0.84);
-
-          float x3 = mod(pWarped.x - (0.55 * aspect + drift * 0.44) + span * 4.0 + halfSpan, span) - halfSpan;
-          float b3 = exp(-dot(vec2(x3 / 0.24, (yW - 0.300) / 0.068), vec2(x3 / 0.24, (yW - 0.300) / 0.068))) * 0.66;
-
-          float topZenithBreath = mix(smoothstep(0.015, 0.10, yW) * smoothstep(0.005, 0.050, v), 1.0, overcast);
-          float bankBias = max(max(b1, b2), b3) * topZenithBreath;
-          float stormCover = smoothstep(baseLine, baseLine - 0.14, v) * overcast * 0.84;
-          bankBias = max(bankBias, stormCover);
-
-          float celDist = length(pos - celPos);
-          float celDistW = celDist + envWarp.x * 0.064;
-          float sunClear = mix(smoothstep(0.085, 0.29, celDistW), 1.0, clamp(overcast * 1.2 + mist * 0.5, 0.0, 1.0));
-          bankBias *= (0.28 + 0.72 * sunClear);
-
-          float highMask = smoothstep(0.36, 0.10, v) * smoothstep(0.025, 0.11, v);
-          float cirrusAmt = (0.34 + uWeatherA.z * 0.28) * (1.0 - storm * 0.78) * (1.0 - rain * 0.45) * (1.0 - uAmber * 0.88);
-          /* Strictly continuous early-out: bankEnv == 0.0 at bankBias <= 0.03 -> ZERO boundary seams! */
-          if (bankBias <= 0.03 && (!includeCirrus || highMask <= 0.001 || cirrusAmt <= 0.01)) {
-            return vec3(0.0);
-          }
-
-          float cumulus = 0.0;
-          float thickness = 0.0;
-          float crown = 0.0;
-
-          if (bankBias > 0.03) {
-            vec2 q = vec2(pIso.x * 3.45 - drift * 1.30, v * 3.65);
-            vec2 qW = q + envWarp * vec2(1.05, 0.88);
-            float billowRaw = fbm3(qW);
-            float billow = clamp((billowRaw - 0.18) / 0.64, 0.0, 1.0);
-            float plump = pow(max(billow, 1e-4), 0.84);
-
-            float altFrac = clamp((baseLine - v) / max(baseLine - 0.07, 0.12), 0.0, 1.0);
-            float p1 = clamp((vnoise(vec2(pIso.x * 7.4 - drift * 1.50, v * 7.8 + 1.2) + envWarp * 0.85) - 0.14) / 0.72, 0.0, 1.0);
-            float p2 = clamp((vnoise(vec2(pIso.x * 14.5 - drift * 1.85, v * 15.2 + 4.3) + envWarp * 0.58) - 0.14) / 0.72, 0.0, 1.0);
-            float pFine = includeCirrus
-              ? clamp((vnoise(vec2(pIso.x * 26.0 - drift * 2.15, v * 27.5 + 7.9)) - 0.14) / 0.72, 0.0, 1.0)
-              : 0.5;
-
-            float cauliflower = ((p1 - 0.48) * 0.32 + (p2 - 0.48) * 0.18 + (pFine - 0.50) * 0.08) * smoothstep(0.05, 0.48, altFrac);
-
-            float baseTrim = (1.0 - smoothstep(0.0, 0.20, altFrac)) * 0.26;
-            float bankEnv = smoothstep(0.03, 0.22, bankBias);
-            float perimeterErosion = 1.0 - smoothstep(0.36, 0.72, bankBias);
-            float carveWeight = mix(0.22, 0.96, perimeterErosion);
-            float rawField = bankBias * 0.88 + ((plump - 0.48) * 0.46 + cauliflower * 0.92) * carveWeight - baseTrim;
-            float cloudField = max(0.0, rawField) * bankEnv;
-
-            float threshold = 0.37 - rain * 0.11 - storm * 0.16 - mist * 0.06 + uAmber * 0.09;
-            float edgeSoft = mix(0.062, 0.155, clamp(mist + rain * 0.45 + uAmber * 0.58 + (1.0 - altFrac) * 0.34, 0.0, 1.0));
-            cumulus = smoothstep(threshold, threshold + edgeSoft, cloudField);
-            float internalRelief = ((plump - 0.48) * 0.24 + (p1 - 0.48) * 0.18 + (p2 - 0.48) * 0.08) * bankEnv;
-            thickness = smoothstep(threshold - 0.12, threshold + 0.60, cloudField + internalRelief);
-            crown = clamp(altFrac * 0.40 + plump * 0.34 + p1 * 0.18 + p2 * 0.08, 0.0, 1.0);
-          }
-
-          float cirrus = 0.0;
-          if (includeCirrus && highMask > 0.001 && cirrusAmt > 0.01 && cumulus < 0.85) {
-            vec2 qc = vec2(
-              pIso.x * 1.40 + v * 2.65 - drift * 1.55,
-              v * 10.8 - pIso.x * 2.35
-            );
-            float nCirrus = fbm2(qc + vec2(envWarp.x * 1.35, envWarp.y * 0.55));
-            float fineStroke = vnoise(qc * vec2(1.3, 2.7) + vec2(envWarp.x * 1.5, 1.9));
-            float streak = smoothstep(0.48, 0.78, nCirrus) * (0.50 + 0.50 * smoothstep(0.32, 0.80, fineStroke));
-            float celCirrusClear = smoothstep(0.06, 0.20, celDist);
-            cirrus = streak * highMask * cirrusAmt * (1.0 - cumulus * 0.88) * celCirrusClear;
-          }
-
-          float dens = clamp((cumulus * (0.98 + storm * 0.06) + cirrus) * oledGate, 0.0, 1.0);
-          float thick = clamp((thickness + cirrus * 0.26) * oledGate, 0.0, 1.0);
-          float finalCrown = clamp(max(crown, smoothstep(0.02, 0.22, cirrus) * 0.94), 0.0, 1.0);
-          return vec3(dens, thick, finalCrown);
-        }
-
-        float evalStars(vec2 pos, float t, float px) {
-          float v = 1.0 - pos.y;
-          if (v > 0.50 || uStars < 0.01) return 0.0;
-          float hFade = smoothstep(0.50, 0.14, v);
-          float acc = 0.0;
-
-          vec2 g1 = pos * 15.0;
-          vec2 id1 = floor(g1);
-          vec2 gv1 = fract(g1) - 0.5;
-          vec2 rnd1 = hash22(id1);
-          if (rnd1.x > 0.72) {
-            vec2 off = (rnd1 - 0.5) * 0.58;
-            float d = length(gv1 - off);
-            float sz = mix(0.022, 0.048, hash12(id1 + 9.2));
-            float tw = 0.68 + 0.32 * sin(t * (1.1 + rnd1.y * 1.9) + rnd1.x * 40.0);
-            float core = exp(-(d * d) / max(sz * sz, px * px * 25.0));
-            float glint = exp(-abs(gv1.x - off.x) * 44.0) * exp(-abs(gv1.y - off.y) * 9.5)
-                        + exp(-abs(gv1.y - off.y) * 44.0) * exp(-abs(gv1.x - off.x) * 9.5);
-            acc += (core + glint * 0.24 * smoothstep(0.88, 0.98, rnd1.x)) * tw;
-          }
-
-          vec2 g2 = pos * 29.0 + vec2(7.3, 4.1);
-          vec2 id2 = floor(g2);
-          vec2 gv2 = fract(g2) - 0.5;
-          vec2 rnd2 = hash22(id2);
-          if (rnd2.y > 0.76) {
-            vec2 off = (rnd2 - 0.5) * 0.62;
-            float d = length(gv2 - off);
-            float tw = 0.72 + 0.28 * sin(t * (1.6 + rnd2.x * 2.4) + rnd2.y * 31.0);
-            acc += exp(-(d * d) / 0.0012) * tw * 0.62;
-          }
-
-          return acc * hFade * uStars;
-        }
-
-        float evalBirds(vec2 pos, float aspect, float t, float px) {
-          float v = 1.0 - pos.y;
-          if (v < 0.10 || v > 0.34 || uAmber > 0.5 || uWeatherA.w > 0.65) return 0.0;
-          float sum = 0.0;
-          for (int i = 0; i < 3; i++) {
-            float fi = float(i);
-            float bu = 0.27 + fi * 0.046;
-            float bv = 0.205 - (i == 1 ? 0.022 : (i == 2 ? -0.010 : 0.0));
-            float spd = 0.011 - fi * 0.001;
-            float ph = 0.4 + fi * 1.2;
-            float uB = mod(bu + t * spd + 0.07, 1.14) - 0.07;
-            float yB = 1.0 - (bv + sin(t * 0.62 + ph) * 0.007);
-            vec2 d = pos - vec2(uB * aspect, yB);
-            float span = (0.0145 - fi * 0.0022) * aspect;
-            if (abs(d.x) < span * 1.25 && abs(d.y) < span * 0.85) {
-              float ax = abs(d.x) / max(span, 1e-4);
-              float flap = sin(t * 3.1 + ph) * 0.24 + 0.14;
-              float wingY = span * (0.30 * sin(ax * PI * 0.85) - 0.14 * ax * (1.0 - flap));
-              float dist = abs(d.y - wingY);
-              float wThick = mix(px * 1.35, px * 0.55, ax);
-              sum = max(sum, smoothstep(wThick + px * 1.1, wThick * 0.3, dist) * smoothstep(1.04, 0.92, ax));
+            float travelled=a.t*(.0023+.0047*a.wind);
+            vec2 q=vec2(x-travelled,y+.058*x-.036*cos(x*2.73+.329));
+            float a0=wash(q*vec2(3.99,16.97));
+            float a1=wash(q*vec2(9.13,51.6)+vec2(3.14,a0*1.94));
+            float a2=wash(q*vec2(18.,136.)+vec2(0.,1.64*a1+4.13*a0));
+            float stream=.489*a0+.327*a1+.184*a2;
+            float cover=smoothstep(.347,.794,stream);
+            float glint=silk(stream-.599,.059)*smoothstep(.321,.891,a2);
+            float clouds=smoothstep(.012,.231,y)*(1.-smoothstep(.313,.439,y));
+            float wisp=wash(q*vec2(31.3,322.6)+1.445*a2+.8*a1);
+            glint+=.481*silk(stream+.053*wisp-.65,.037)*wisp;
+            vec3 cirrus=mix(vec3(.987,.864,.761),a.light,.389+.367*halo);
+            cirrus*=1.-.619*n;
+            float thickness=(.218+.254*a.wet+.117*a.mist)*clouds;
+            col=mix(col,cirrus,thickness*cover);
+            col+=cirrus*glint*.124*clouds;
+            col+=a.lightning*(.42+.64*a0);
+            if(n>.01 && y<.359 && r>radius+.002) {
+                vec2 f=vec2(x,y)*37.39;
+                vec2 star=hash22(floor(f));
+                if(star.x>.58) {
+                    vec2 p=fract(f)-.121-.758*hash22(floor(f)+1.63);
+                    float point=exp2(-dot(p,p)*mix(1784.,263.,star.y));
+                    float pulse=.827+.173*cos(a.t*1.084+star.y*38.13);
+                    float grain=(.682*point+.123*exp2(-dot(p,p)*52.))*pulse*n*transmission;
+                    col+=vec3(.973,.973,.895)*grain*(1.-cover*.856)*(1.-smoothstep(.185,.337,y));
+                }
             }
-          }
-          return sum * (1.0 - uAmber) * (1.0 - uWeatherA.w * 0.8);
-        }
-
-        // A folded strip of brass catches a narrow line of sky on its rolled edge.
-        float foilCoverage(float d, float width, float aa) {
-          return 1.0 - smoothstep(max(0.0, width - aa), width + aa, abs(d));
-        }
-        float crownY(float t) {
-          return 0.984 - 0.565*t - 0.105*sin(2.0*PI*t) + 0.038*sin(PI*t);
-        }
-        float keelY(float t) {
-          return 0.034 + 0.385*t*t - 0.031*sin(PI*t);
-        }
-        vec3 windHarp(vec3 field, vec2 q, float size, float side, float px) {
-          vec2 p = q / size;
-          p.x *= side;
-          if (p.x < -0.27 || p.x > 0.98 || p.y < -0.13 || p.y > 1.12) return field;
-          float aa = px / size;
-          float patina = step(side, 0.0);
-          float sun = 1.0 - 0.57*uNight - 0.20*uAmber;
-          vec3 shadow = mix(vec3(0.057,0.019,0.009),vec3(0.002,0.012,0.017),patina);
-          vec3 metal = mix(vec3(0.67,0.259,0.054),vec3(0.009,0.115,0.117),patina);
-          vec3 edge = mix(vec3(1.50,0.91,0.34),vec3(0.24,0.70,0.60),patina);
-          vec3 gold = mix(vec3(1.6,0.91,0.27),vec3(1.1,0.44,0.067),uAmber);
-          vec2 contact = vec2((p.x-0.12)/0.31,(p.y+0.001)/0.030);
-          field *= 1.0 - 0.83*exp(-dot(contact,contact));
-          vec2 castFall = vec2((p.x-0.19)/0.48,(p.y+0.024)/0.055);
-          field *= 1.0 - 0.38*exp(-dot(castFall,castFall));
-
-          float t = clamp(p.x/0.74,0.0,1.0);
-          float lower = keelY(t), upper = crownY(t);
-          float y = clamp(p.y/0.984,0.0,1.0);
-          float arm = 0.044*sin(PI*2.0*y)-0.092*sin(PI*y);
-          float r = p.x - arm;
-          float rWidth = 0.024 + 0.016*y*y + 0.056*pow(1.0-y,4.0);
-          float staff = max(length(vec2(r, p.y-0.984*y))-rWidth, -0.004-p.y);
-          float neck = length(vec2(p.x-t*0.74, (p.y-upper)/
-            length(vec2(1.0,(-0.565-0.66*cos(2.0*PI*t)+0.119*cos(PI*t))/0.74)))) - 0.029;
-          float keel = max(-0.002-p.y,length(vec2(p.x-t*0.74, (p.y-lower)*0.88)) - mix(0.052,0.030,t));
-          float pedestal = max(abs(p.x-0.094)-0.203,abs(p.y-0.014)-0.020);
-          float distanceToFrame = min(min(staff,neck),min(keel,pedestal));
-          float course = clamp(floor(p.x/0.054+0.5),1.0,13.0);
-          float anchorX = course*0.054;
-          float high = crownY(anchorX/0.74), low = keelY(anchorX/0.74);
-          float along = clamp((p.y-low)/(high-low),0.0,1.0);
-          float resonance = sin(uTime*2.8-course*0.64+side)*0.5+0.5;
-          float shimmer = pow(resonance,6.0)*uPlaying;
-          float bend = 0.005*sin(PI*along)*sin(course+uTime*6.0)*shimmer;
-          float wire = p.x-anchorX-bend;
-          float glint = exp(-abs(along-0.56-0.32*sin(uTime*0.79-course*0.51))*29.0);
-          if (p.y > low && p.y < high) {
-            vec3 filament = gold*(0.72+glint+shimmer*0.58)*sun;
-            field *= 1.0-0.32*foilCoverage(wire-0.004,0.004,aa);
-            field = mix(field,filament,foilCoverage(wire,0.0026+shimmer*0.0015,aa));
-            field += gold*glint*exp(-abs(wire)*110.0)*0.34;
-          }
-
-          float turn = sin(19.0*t+3.0*side+0.21*sin(uTime*0.6));
-          float polish = (keel < neck ? 0.32:0.55)+0.26*turn;
-          if (staff < min(keel,neck)) {
-            float bevel = clamp(r/rWidth,-1.0,1.0);
-            polish = 0.34+0.28*sin(y*9.2)+0.27*bevel;
-            polish += 0.65*exp(-abs(bevel-0.42)*8.0);
-          }
-          vec3 strip = mix(shadow,metal,clamp(polish*1.55,0.0,1.0));
-          strip = mix(strip,edge,smoothstep(0.58,1.02,polish)*0.85);
-          float thread = foilCoverage(distanceToFrame+0.011,0.0032,aa);
-          strip = mix(strip,edge,thread*0.86);
-          float trim = smoothstep(-0.008,-0.001,distanceToFrame);
-          strip = mix(strip,shadow,trim*0.79);
-          vec2 pin = vec2(wire, p.y-high);
-          float fastener = length(pin);
-          strip = mix(strip,shadow,foilCoverage(fastener,0.013,aa));
-          strip = mix(strip,gold,foilCoverage(length(pin-vec2(-0.002,0.003)),0.007,aa));
-          if (pedestal < 0.0) strip = mix(shadow,metal,smoothstep(0.0,0.037,p.y));
-          strip = mix(strip,vec3(0.72,0.29,0.041)*dot(strip,vec3(1.3)),uAmber);
-          field = mix(field,strip*sun,1.0-smoothstep(-aa,aa,distanceToFrame));
-          float rim = foilCoverage(distanceToFrame,0.0025,aa);
-          field += gold*rim*(0.18+0.56*smoothstep(0.18,0.94,p.y))*sun;
-          return field;
-        }
-
-        float windDep(float u, float t, float windAmt, float stormAmt) {
-          float speed = 1.05 + windAmt * 0.95 + stormAmt * 0.55 + uPlaying * 0.25;
-          float boost = 0.65 + windAmt * 0.35 + stormAmt * 0.22;
-          float p1 = 0.5 + 0.5 * sin(u * 4.6 - t * speed);
-          float p2 = 0.5 + 0.5 * sin(u * 7.8 - t * speed * 1.34 + 1.1);
-          return clamp((p1 * 0.68 + p2 * 0.32) * boost + (1.0 - boost) * 0.26, 0.08, 1.0);
-        }
-
-        vec4 evalGrassLayer(vec2 pos, float aspect, float px, float t, float windAmt, float stormAmt, float streamW, vec2 celPos, bool foreLayer) {
-          float u = pos.x / max(aspect, 1e-4);
-          float v = 1.0 - pos.y;
-          if (v < 0.54) return vec4(0.0);
-
-          vec3 accumCol = vec3(0.0);
-          float accumAlpha = 0.0;
-          float vStartStream = midV(0.345);
-
-          int strataCount = foreLayer ? 2 : 1;
-          for (int s = 0; s < 2; s++) {
-            if (s >= strataCount) break;
-            float fs = float(s);
-            float cols = foreLayer ? (115.0 - fs * 5.0) : 134.0;
-            float depthOff = foreLayer ? (0.036 + fs * 0.104) : 0.002;
-            float depthSpan = foreLayer ? (0.062 + fs * 0.044) : 0.048;
-            float baseId = floor(u * cols);
-
-            for (int dx = -3; dx <= 1; dx++) {
-              float cid = baseId + float(dx);
-              vec2 h = hash22(vec2(cid, fs * 17.3 + (foreLayer ? 51.0 : 11.0)));
-              float rootU = (cid + 0.08 + h.x * 0.84) / cols;
-              if (rootU < 0.002 || rootU > 0.998) continue;
-
-              float clumpField = vnoise(vec2(rootU * 11.5 + fs * 2.7, fs * 5.3 + (foreLayer ? 7.1 : 1.3)));
-              if (clumpField < 0.14 && h.y < 0.30) continue;
-
-              float inHarpWin = smoothstep(0.36, 0.47, rootU) * (1.0-smoothstep(0.82, 0.92, rootU));
-              float localDepth = depthOff + (foreLayer && s == 0 ? inHarpWin * 0.018 : 0.0) + (h.y - 0.5) * depthSpan;
-              float rootV = foreV(rootU) + localDepth;
-
-              /* Part blades naturally out of the center of the alpine brook while letting bank grass overhang */
-              if (streamW > 0.2 && rootV > vStartStream) {
-                float tB = clamp((rootV - vStartStream) / max(0.02, 1.0 - vStartStream), 0.0, 1.0);
-                float bCenter = 0.345 + 0.072 * sin(tB * 4.55 - 0.52) + 0.018 * sin(tB * 8.6 + 0.3);
-                float bHalfW = 0.010 + pow(tB, 1.36) * 0.088;
-                if (abs(rootU - bCenter) < bHalfW * 0.84 * streamW) continue;
-              }
-
-              float rootY = 1.0 - rootV;
-              float dep = windDep(rootU, t, windAmt, stormAmt);
-              float sunBacklit = exp(-abs(rootU - celPos.x / max(aspect, 1e-4)) * 1.75);
-              float harpFoot = 1.0 - (foreV(rootU) - 0.004);
-
-              /* Two-blade organic grass tuft per cell for lush Ghibli meadow density */
-              for (int k = 0; k < 2; k++) {
-                float fk = float(k);
-                float hRand = hash12(vec2(cid + fk * 13.7, fs * 31.1 + 4.7 + fk * 9.3));
-                float bladeH = min(1.0,0.37+0.47*aspect)*mix(0.044, 0.103, hRand) * (k == 0 ? 1.0 : 0.80);
-                if (foreLayer && s == 0 && inHarpWin > 0.06) {
-                  /* Keep the grass at the foot of the soundboard */
-                  float maxRise = max(0.010, harpFoot - rootY);
-                  bladeH = min(bladeH * mix(1.0, 0.58, inHarpWin), maxRise * 1.06);
-                }
-
-                float flutter = sin(t * (2.25 + fk * 0.45) + h.x * 19.0 + fs * 2.1 + fk * 2.7) * (0.035 + windAmt * 0.038);
-                float effH = bladeH * max(0.42, 1.0 - dep * 0.30);
-
-                float localT = (pos.y - (rootY - fk * 0.006)) / max(effH, 1e-4);
-                if (localT < -0.02 || localT > 1.16) continue;
-
-                float lean = (0.085 + h.y * 0.14 + dep * 0.34 + flutter) * (k == 0 ? 1.0 : 0.82);
-                float rootX = (rootU + (fk - 0.5) * 0.0052) * aspect;
-                float bendX = lean * bladeH * localT * localT;
-                float cx = rootX + bendX;
-                float slope = 2.0 * lean * bladeH * localT / max(effH, 1e-4);
-                float perpDist = abs(pos.x - cx) / sqrt(1.0 + slope * slope);
-
-                float baseW = (foreLayer ? (0.0024 + fs * 0.0004) : 0.0020) * (k == 0 ? 1.0 : 0.86);
-                float halfW = baseW * pow(max(0.0, 1.0 - localT * 0.91), 0.82) * smoothstep(1.02, 0.88, localT);
-                /* Seamless turf-matched root emergence */
-                float rootBlend = smoothstep(0.0, 0.42, localT);
-                float bladeCov = smoothstep(halfW + px * 1.20, halfW - px * 0.45, perpDist)
-                               * rootBlend
-                               * smoothstep(1.02, 0.90, localT);
-
-                /* Rich velvety botanical emerald-celadon body + warm golden-jade sunlit glow strictly on upper 30% tips! */
-                vec3 hillMatch = mix(uGrass, uFore, 0.55);
-                vec3 midLeaf = mix(uFore, uMid, 0.72 - fk * 0.14);
-                vec3 tipLeaf = mix(uMid, uMidRim, 0.36);
-                vec3 bCol = mix(hillMatch, midLeaf, smoothstep(0.0, 0.56, localT));
-                bCol = mix(bCol, tipLeaf, smoothstep(0.56, 1.0, localT));
-                float daySun = (1.0 - uNight) * (1.0 - uAmber) * (1.0 - uWeatherB.y * 0.55);
-                bCol = mix(bCol, srgbLin(vec3(0.18, 0.48, 0.28)), 0.24 * daySun * smoothstep(0.10, 0.75, localT));
-                bCol += srgbLin(vec3(0.08, 0.20, 0.02)) * smoothstep(0.20, 0.90, localT) * daySun * (0.22 + 0.22 * h.x);
-                float tipBacklit = pow(clamp(localT, 0.0, 1.0), 2.15) * smoothstep(0.66, 1.0, localT);
-                vec3 sssTip = mix(tipLeaf, mix(uCelHalo, srgbLin(vec3(0.95, 0.90, 0.42)), 0.46 * daySun), 0.50);
-                bCol += sssTip * tipBacklit * (0.24 + 0.38 * sunBacklit) * (1.0 - uWeatherB.y * 0.38);
-                bCol *= (0.58 + h.x * 0.28 + dep * 0.14);
-
-                if (bladeCov > 0.001) {
-                  float a = bladeCov * (foreLayer ? (0.86 - fk * 0.12) : 0.60);
-                  accumCol = bCol * a + accumCol * (1.0 - a);
-                  accumAlpha = a + accumAlpha * (1.0 - a);
-                }
-
-                /* Delicate painterly daytime meadow wildflowers (tiny warm ivory daisies & buttercup-gold specks, outside the harps) */
-                if (foreLayer && k == 0 && uNight < 0.30 && uAmber < 0.5 && inHarpWin < 0.22 && hRand > 0.84 && clumpField > 0.40) {
-                  float flS = 0.52 + h.x * 0.30;
-                  float flX = rootX + lean * bladeH * flS * flS;
-                  float flY = (rootY - fk * 0.006) + effH * flS;
-                  vec2 flDp = pos - vec2(flX, flY);
-                  float flDist = length(flDp);
-                  float flRad = 0.0036 + h.y * 0.0020;
-                  if (flDist < flRad * 2.5) {
-                    float flAng = atan(flDp.y, flDp.x) + h.x * 6.283;
-                    float petalMod = 0.82 + 0.18 * cos(flAng * 5.0);
-                    float rNorm = flDist / max(flRad * petalMod, 1e-4);
-                    float petalMask = 1.0 - smoothstep(0.54, 1.10, rNorm);
-                    float softHalo = exp(-rNorm * rNorm * 0.75) * 0.22;
-                    float coreMask = 1.0 - smoothstep(0.18, 0.46, flDist / max(flRad, 1e-4));
-
-                    float isButtercup = step(0.54, h.y);
-                    vec3 daisyCol = mix(srgbLin(vec3(1.0, 0.98, 0.90)), srgbLin(vec3(0.99, 0.78, 0.22)), coreMask * 0.86);
-                    vec3 butterCol = mix(srgbLin(vec3(1.0, 0.86, 0.34)), srgbLin(vec3(0.94, 0.64, 0.16)), coreMask * 0.52);
-                    vec3 petalCol = mix(daisyCol, butterCol, isButtercup);
-                    float dayFade = (1.0 - smoothstep(0.05, 0.30, uNight)) * (1.0 - uWeatherB.y * 0.48) * (1.0 - stormAmt * 0.35);
-                    float flA = clamp((petalMask * 0.90 + softHalo) * dayFade * (0.80 + 0.20 * sunBacklit), 0.0, 0.92);
-                    if (flA > 0.01) {
-                      accumCol = petalCol * flA + accumCol * (1.0 - flA);
-                      accumAlpha = flA + accumAlpha * (1.0 - flA);
-                    }
-                  }
-                }
-
-                if (k == 0 && s < 2) {
-                  float hasPlume = step(0.81, hash12(vec2(cid, fs * 9.7 + 73.1)));
-                  if (hasPlume > 0.5 && localT > 0.72 && localT < 1.16) {
-                    vec2 tipPos = vec2(rootX + lean * bladeH, rootY + effH);
-                    vec2 tang = normalize(vec2(2.0 * lean * bladeH, effH));
-                    vec2 norm = vec2(-tang.y, tang.x);
-                    vec2 dp = pos - tipPos;
-                    vec2 lp = vec2(dot(dp, tang), dot(dp, norm));
-                    float p1 = exp(-dot(lp / vec2(bladeH * 0.17, bladeH * 0.044), lp / vec2(bladeH * 0.17, bladeH * 0.044)));
-                    float p2 = exp(-dot((lp - vec2(-bladeH * 0.04, bladeH * 0.022)) / vec2(bladeH * 0.12, bladeH * 0.030),
-                                        (lp - vec2(-bladeH * 0.04, bladeH * 0.022)) / vec2(bladeH * 0.12, bladeH * 0.030)));
-                    float p3 = exp(-dot((lp - vec2(-bladeH * 0.04, -bladeH * 0.022)) / vec2(bladeH * 0.12, bladeH * 0.030),
-                                        (lp - vec2(-bladeH * 0.04, -bladeH * 0.022)) / vec2(bladeH * 0.12, bladeH * 0.030)));
-                    float plumeA = clamp(max(p1, max(p2, p3) * 0.82), 0.0, 1.0) * (foreLayer ? 0.72 : 0.44);
-                    if (plumeA > 0.01) {
-                      vec3 plumeCol = mix(uMidRim, uCelCore, 0.48 + sunBacklit * 0.30);
-                      accumCol = plumeCol * plumeA + accumCol * (1.0 - plumeA);
-                      accumAlpha = plumeA + accumAlpha * (1.0 - plumeA);
-                    }
-                  }
-                }
-              }
+            if(r<radius+.023) {
+                float edge=stroke(r-radius,a.px);
+                vec3 paper=mix(vec3(1.,.997,.958),vec3(.956,.976,.947),n);
+                vec3 sun=mix(paper,a.light,.146*smoothstep(-radius,radius,d.y));
+                float maria=.028*wash(d*118.)+.019*wash(d*241.);
+                sun-=maria*n;
+                float discFilter=1.-a.wet*.41-a.mist*.113-cover*.16;
+                col=mix(col,sun,edge*discFilter);
+                col+=a.light*.034*silk(r-radius,.005)*transmission;
             }
-          }
-
-          return vec4(accumCol, accumAlpha);
+            return col;
         }
 
-        vec4 evalBokehCornerReeds(vec2 pos, float aspect, float px, float t, float windAmt, float stormAmt) {
-          float u = pos.x / max(aspect, 1e-4);
-          if (u > 0.22 && u < 0.78) return vec4(0.0);
-          if (pos.y > 0.34) return vec4(0.0);
+        // Six planes of ink falling away from the lake. Each slope has a
+        // separate horizon, direction and atmospheric distance. Horizontal
+        // strata of vapour break the contours where the valleys meet.
+        float summit(float x,float center,float left,float right) {
+            float k=(x-center)*(x<center ? left : right);
+            return exp2(-abs(k)*(.674+.678*abs(k)));
+        }
+        float shoulder(float x,float seed,float footprint) {
+            float n=drift(x*14.671+seed);
+            n+=.476*drift(x*33.71+seed*7.614);
+            n+=.213*drift(x*81.37+seed*4.76);
+            n+=.109*drift(x*171.37+seed*16.83);
+            n+=.046*drift(x*417.73+seed*3.96)*footprint;
+            return n-.922;
+        }
 
-          vec3 col = vec3(0.0);
-          float alpha = 0.0;
+        // The outline of each stand is stitched from two rows of trees. Needles
+        // disappear into the wash at the point the canopy becomes subpixel.
+        float firs(float x,float h,float density,float seed,float px) {
+            float q=x*density+seed;
+            vec2 pin=hash22(vec2(floor(q),seed));
+            float f=fract(q)-.323-.35*pin.x;
+            float height=h*(.241+.507*pin.y);
+            float spine=1.-smoothstep(.033,.479,abs(f));
+            float boughs=.76+.232*cos(64.*abs(f)+12.*pin.y);
+            float visibility=1.-smoothstep(.27,.94,px*density);
+            return height*spine*mix(.748,boughs,visibility);
+        }
 
-          for (int i = 0; i < 6; i++) {
-            float fu = (i == 0) ? 0.028 : (i == 1) ? 0.068 : (i == 2) ? 0.112 : (i == 3) ? 0.892 : (i == 4) ? 0.938 : 0.974;
-            float fh = (i == 0) ? 0.24 : (i == 1) ? 0.18 : (i == 2) ? 0.14 : (i == 3) ? 0.15 : (i == 4) ? 0.22 : 0.17;
-            float fl = (i == 0) ? 0.24 : (i == 1) ? 0.30 : (i == 2) ? 0.22 : (i == 3) ? 0.19 : (i == 4) ? 0.25 : 0.18;
-            float ph = 0.5 + float(i) * 0.9;
+        vec3 range(vec3 col,vec2 uv,float x,Air a,float farHaze,float nearHaze,
+                                   float gap,float reflection) {
+            float y=uv.y;
+            float n=a.night;
+            float px=a.px*(1.+reflection*.51);
+            float scale=saturate(.993/a.width);
+            float detail=1.-smoothstep(.76,2.,px*414./max(.39,a.aspect));
+            vec3 deep=mix(vec3(.029,.134,.153),vec3(.094,.124,.151),a.late);
+            deep=mix(deep,vec3(.018,.064,.101),n);
+            vec3 blue=mix(vec3(.209,.493,.537),vec3(.509,.381,.349),a.late);
+            blue=mix(blue,vec3(.093,.216,.296),n);
+            vec3 mist=mix(a.veil,vec3(.671,.797,.778)*(1.-n*.51),.269+.239*a.mist);
+            float angle=(uv.x-a.sun.x)*a.aspect/(.282+y-a.sun.y);
+            float beam=.5+.31*sin(13.4*angle+.084*a.t)+.19*sin(31.1*angle-.113*a.t);
+            float shaft=gap*beam*beam*(1.-.543*a.wet);
+            float farSide=smoothstep(.291,.847,abs(x));
+            float apron=min(.837,a.width*.577);
+            float f0=.404-.108*summit(x,-.336,3.91,3.73)
+                         -.018*summit(x,-.186,21.31,10.62)-.048*summit(x,.089,10.4,6.1)
+                         -.084*summit(x,.289,6.53,3.07)-.061*farSide;
+            float f1=.413-.081*summit(x,-.47,3.43,3.93)
+                         -.062*summit(x,-.25,6.8,8.17)-.074*summit(x,.349,6.67,2.83)
+                         -.031*summit(x,.151,14.3,17.)-.086*farSide;
+            float f2=.449-.096*summit(x,.448,3.31,3.117)
+                         -.048*summit(x,.226,4.87,12.17)-.023*summit(x,-.327,4.4,4.47)
+                         -.135*summit(x,-.78,2.71,2.46)-.087*farSide;
+            float f3=.471-.103*summit(x,-.477,2.41,2.91)
+                         -.037*summit(x,-.177,8.22,5.73)-.048*summit(x,.237,7.93,5.117)
+                         -.092*summit(x,.689,3.77,2.776)-.083*farSide;
+            float f4=.499-.077*summit(x,.43,2.87,1.34)
+                         -.021*summit(x,.171,8.37,4.33)-.039*summit(x,-.361,2.32,3.145)
+                         -.041*farSide;
+            float f5=.523-.071*summit(x,-.48,2.1,2.967)
+                         -.021*summit(x,-.288,8.38,9.158)-.047*summit(x,.687,4.37,2.52)
+                         -.037*farSide;
 
-            float dep = windDep(fu, t, windAmt, stormAmt);
-            float sway = sin(t * 1.85 + ph) * 0.045;
-            float dir = (i < 3) ? 1.0 : -0.68;
-            float bend = dir * (fl + dep * 0.45 + sway);
-            float s = pos.y / max(fh, 1e-4);
-            if (s < 0.0 || s > 1.05) continue;
-
-            float cx = fu * aspect + bend * fh * s * s;
-            float halfW = mix(0.0085, 0.0012, s);
-            float d = abs(pos.x - cx);
-            float soft = px * 5.2;
-            float cov = smoothstep(halfW + soft, max(0.0, halfW - soft * 0.35), d) * smoothstep(1.04, 0.86, s);
-            if (cov > 0.005) {
-              vec3 rCol = mix(uGrass * 0.36, mix(uMidRim, uCelCore, 0.25) * 0.72, s * 0.55);
-              float a = cov * 0.62;
-              col = rCol * a + col * (1.0 - a);
-              alpha = a + alpha * (1.0 - a);
+            float grain=wash(vec2(x*22.6+y*7.33,y*51.1));
+            float fracture=wash(vec2(x*49.73+y*18.34,y*17.31)+grain*1.69);
+            float relief=grain*.546+fracture*.454;
+            float humid=.41*a.mist+.22*a.wet;
+            for(int i=0;i<6;i++) {
+                float layer=float(i);
+                float depth=layer*.2;
+                float part = i == 0 ? f0 : (i == 1 ? f1 : (i == 2 ? f2 : (i == 3 ? f3 : (i == 4 ? f4 : f5))));
+                if(y<part-.052) continue;
+                float u=x*(1.01+.138*depth);
+                float profile=shoulder(u,7.134*layer+7.94,detail);
+                float ridge=part+(.031-.017*depth)*profile;
+                float h=y-ridge;
+                if (h<-.037) continue;
+                if (i>1 && h<.002) {
+                    float trees=firs(u,.007*depth*depth,374.-167.*depth,21.03+layer,px);
+                    if(i>3) trees=max(trees,firs(u,.011*depth*depth,184.7,11.3+layer,px));
+                    h+=trees;
+                }
+                float mask=stroke(-h,px*1.28+.00093*(1.-depth));
+                if(mask<=.001) continue;
+                float phase=farHaze*(1.-depth)+nearHaze*depth;
+                float cloud=smoothstep(.096,.876,phase);
+                float low=1.-exp2(-max(0.,h)*(10.+depth*12.));
+                float plume=silk((ridge+.033-.021*phase)-y,.027+.008*cloud)*cloud;
+                float feet=(low*.817+plume*.351)*(.793-.421*depth);
+                float fog=feet*(.972+.636*humid)+humid*.711;
+                float fade=.589*(1.-depth)*(1.-depth)+.066;
+                float field=saturate(.518+.326*(relief-.5)+.109*profile);
+                vec3 rock=mix(blue,deep,saturate(.042+depth*(1.123+.142*field)));
+                rock+=a.light*(.096+.064*depth)*smoothstep(.286,.846,relief)*silk(h,.038)*(1.-depth)*gap;
+                float hazeMix=saturate(fade+fog*(1.-fade)+.061*shaft);
+                rock=mix(rock,mist,hazeMix);
+                rock+=a.light*(.07+.084*apron)*shaft*(1.-.86*depth)*(1.-n*.67);
+                rock+=blue*(.067+.076*scale)*depth*(relief-.48);
+                col=mix(col,rock,mask);
             }
-          }
-          return vec4(col, alpha);
+            return col;
         }
 
-        vec3 filmicToneMap(vec3 x) {
-          vec3 a = max(vec3(0.0), x);
-          float knee = 0.62;
-          float m = 1.0 - knee;
-          vec3 over = max(vec3(0.0), a - vec3(knee));
-          vec3 mapped = min(a, vec3(knee)) + m * (over / (over + vec3(m)));
-          float luma = dot(mapped, vec3(0.2126, 0.7152, 0.0722));
-          float desat = smoothstep(0.76, 1.0, luma) * 0.34;
-          return mix(mapped, vec3(luma), desat);
+        // The closest peninsula carries isolated stone pines above the low wood.
+        vec3 pine(vec3 col,vec2 p,float size,float lean,float seed,vec3 bark,float px) {
+            p/=size;
+            if(p.y<-.12 || p.y>1.19 || abs(p.x)>.73) return col;
+            float aa=px/size;
+            float height=saturate(p.y);
+            float center=lean*height*height+.039*sin(10.74*height+seed);
+            float trunk=abs(p.x-center)-.027*(1.-height*.71);
+            float ink=stroke(max(trunk,max(-p.y,p.y-.984)),aa);
+            for(int k=0;k<5;k++) {
+                float i=float(k);
+                float at=.219+i*.143;
+                float dir=mod(float(k),2.)>.5 ? -1. : 1.;
+                vec2 scatter=hash22(vec2(seed,2.34+i));
+                float width=(.38+.144*scatter.x)*(1.-.64*at);
+                vec2 root=vec2(lean*at*at+.039*sin(10.74*at+seed),at);
+                vec2 q=p-root;
+                q.x*=dir;
+                float f=saturate(q.x/width);
+                float limb=abs(q.y-(.044+.136*scatter.y)*f-.021*sin(f*4.4))-.013+.009*f;
+                ink=max(ink,stroke(max(limb,max(-q.x,q.x-width)),aa));
+                vec2 tuft=(q-vec2(width*.797,.061+.133*scatter.y))/vec2(width,.134-.064*at);
+                float knots=length(tuft)-.807;
+                if(knots<.45) {
+                    float fringes=wash(q*vec2(25.,47.)+seed);
+                    float foliage=knots+.447*(fringes-.5)+.109*sin(q.x*62.);
+                    ink=max(ink,stroke(foliage,aa*9.78));
+                }
+            }
+            float tip=length((p-vec2(lean,.948))*vec2(.77,1.92))-.109;
+            ink=max(ink,stroke(tip+.039*sin(76.*p.x),aa));
+            return mix(col,bark,ink);
+        }
+
+        vec3 peninsula(vec3 col,vec2 uv,float x,Air a,float gap,float reflection) {
+            if(uv.y<.349 || abs(x)<.114) return col;
+            float px=a.px*(1.+reflection*.83);
+            float shore=waterline-uv.y;
+            float side=step(.0,x);
+            float d=abs(x);
+            float dark=smoothstep(.114,.301,d);
+            float relief=.31+.63*drift(7.981*d+7.143*side);
+            float h=.036*dark*relief*(1.-.344*side);
+            h+=.048*smoothstep(.439,.913,d);
+            vec3 bark=mix(vec3(.018,.097,.108),vec3(.021,.051,.081),a.night);
+            vec3 pineInk=mix(bark,a.veil,.031+.237*a.mist+.077*gap);
+            vec3 barkInk=mix(bark,pineInk,.28+.38*a.mist);
+            if (d>.155 && shore<h+.039) {
+                float seed=34.38+32.13*side;
+                float tree=firs(d,.014*dark,159.,seed,px);
+                tree=max(tree,firs(d,.011*dark,219.,seed+11.,px));
+                float bank=h+tree+.0031*drift(d*83.3);
+                float mask=stroke(shore-bank,px*1.287)*smoothstep(.15,.22,d);
+                vec3 land=mix(pineInk,bark,smoothstep(.001,.019,h-shore));
+                col=mix(col,land,mask);
+            }
+            vec2 p=vec2(x*a.aspect/a.width,shore);
+            float size=min(.119*a.aspect,.073);
+            float left=-.331*a.aspect/a.width;
+            float right=.369*a.aspect/a.width;
+            col=pine(col,p-vec2(left,.018),size,.167,15.11,barkInk,px);
+            col=pine(col,p-vec2(left-.386*size,.009),size*.61,-.177,4.575,barkInk,px);
+            col=pine(col,p-vec2(right,.008),size*.746,-.208,7.63,pineInk,px);
+            return col;
+        }
+
+        vec3 landscape(vec3 sky,vec2 uv,Air a,float reflection) {
+            float x=(uv.x-.5)*a.width;
+            float y=uv.y;
+            if(y<.221) return sky;
+            vec2 p=vec2(x-a.t*(.004+.003*a.wind),y);
+            float advect=wash(p*vec2(3.011,22.71));
+            float farHaze=wash(p*vec2(5.617,53.)+advect*.887);
+            float nearHaze=wash(p*vec2(11.23,97.)+vec2(.0,advect*2.17));
+            float gap=exp2(-abs((uv.x-a.sun.x)*a.aspect)*6.3);
+            vec3 col=range(sky,uv,x,a,farHaze,nearHaze,gap,reflection);
+            float vapor=silk(y-.426+.019*(advect-.5),.047)*(.144+.862*a.mist+.193*a.wet);
+            col=mix(col,a.veil,saturate(vapor*(.371+.439*farHaze+.193*nearHaze)));
+            float cloud=silk(y-.414+.031*x-.019*(advect-.5),.027)*smoothstep(.283,.8,.713*farHaze+.287*nearHaze);
+            vec3 fog=mix(a.veil,vec3(.781,.863,.837)*(1.-.541*a.night),.47);
+            col=mix(col,fog,cloud*.331);
+            col=peninsula(col,uv,x,a,gap,reflection);
+            float line=silk(y-waterline,.008+.028*a.mist);
+            col=mix(col,a.veil,line*(.094+.257*a.mist)*(.25+gap));
+            return col;
+        }
+
+
+        // Projecting the surface into receding bands keeps distant ripples fine
+        // and close ones broad. Light and the reflected shore share a wave field.
+        vec3 lake(vec2 uv,Air a,vec4 touch) {
+            float h=uv.y-waterline;
+            float x=(uv.x-.5)*a.aspect;
+            float t=a.t;
+            float d=(uv.x-a.sun.x)*a.aspect;
+            float plane=max(.0,h);
+            float q=1./(.091+plane);
+            float w=1.+.682*a.wind+.37*a.brook+.45*a.wet;
+            vec2 p=vec2(x*5.941*q,35.241*log2(.114+plane));
+            float forward=t*(.832+.687*a.swell);
+            float wave=wash(p*vec2(.623,.511)+vec2(-.37*t,.467*forward));
+            float chop=wash(p*vec2(1.167,1.247)+vec2(.011*t,-1.42*forward)+wave*.816);
+            float fine=wash(p*vec2(1.77,2.67)+vec2(.171*t,1.83*forward)+chop*.917);
+            float ripple=(wave-.5)*.466+(chop-.5)*.347+(fine-.5)*.187;
+            float strike=.0;
+            float crest=.0;
+            if (touch.w>.001 && touch.y>=.478) {
+                vec2 v=(uv-touch.xy)*vec2(a.aspect,2.37);
+                float r=length(v);
+                float k=max(.0,touch.z);
+                float front=.016+sqrt(k)*.121;
+                float band=r-front+.0061*ripple;
+                float fall=touch.w*(1.-smoothstep(.0,2.,k));
+                float circle=sin(273.*band)*silk(band,.046)*smoothstep(.0,.031,r);
+                ripple+=.231*circle*fall;
+                strike=fall*(silk(band,.0027)+.491*silk(band+.026,.0021)+.147*silk(band-.021,.004));
+                crest=fall*(.479*silk(band,.024)+.426*silk(r,.017));
+            }
+            float offset=ripple*min(.062,plane*.335)*w;
+            vec2 mirrorUV=vec2(uv.x+offset*.491/a.aspect,waterline-plane+offset);
+            vec3 under=mix(vec3(.331,.583,.619),vec3(.788,.467,.314),a.late);
+            under=mix(under,vec3(.087,.222,.314),a.night);
+            vec3 mirror=landscape(under,mirrorUV,a,1.);
+            vec3 body=mix(vec3(.058,.292,.332),vec3(.052,.158,.211),a.night);
+            body=mix(body,vec3(.147,.218,.201),a.late*.72);
+            float depth=smoothstep(.0,.216,plane);
+            vec3 water=mix(mirror,body,.249+.702*depth);
+            float gap=silk(d,.103+.271*plane);
+            float slope=.221*a.swell*sin(plane*57.-.67*t+2.4*x);
+            float sparkle=.537*chop+.347*fine+.116*wave;
+            float facet=smoothstep(.517,.794,sparkle);
+            float rim=silk(d+ripple*.041,.018+plane*.148);
+            float calm=(1.-.639*a.wet)*(1.-.361*a.mist);
+            float light=calm*(.176+.161*facet)*gap;
+            water=mix(water,a.veil,light);
+            water+=a.light*(.024+.085*facet)*gap*(1.-.44*a.night);
+            float path=rim*(.34+.66*calm)*(.814+.286*a.energy);
+            float flakes=smoothstep(.546,.741,sparkle+.069*slope);
+            vec3 spec=mix(vec3(1.21,1.036,.716),vec3(.698,.868,.941),a.night);
+            water+=spec*(.026+.437*flakes+.154*silk(sparkle-.701,.054))*path;
+            water+=vec3(.113,.184,.211)*ripple*(.712+.371*depth);
+            water+=a.light*(.56*strike+.28*crest);
+            water+=a.veil*.096*silk(plane,.0021)*calm;
+            return water;
+        }
+
+        // A narrow skiff at rest. The reflection is drawn with the same hull
+        // and oar, broken up along the vertical as each wave passes underneath.
+        vec3 skiff(vec3 col,vec2 uv,Air a) {
+            float x=.694+.031*sin(a.t*.041+.741);
+            float size=min(.056*a.aspect,.039);
+            vec2 p=(uv-vec2(x,.566))*vec2(a.aspect,1.)/size;
+            if(abs(p.x)>1.638 || abs(p.y)>1.) return col;
+            float px=a.px/size;
+            p.y-=.017*sin(a.t*1.79);
+            if(p.y>.0) {
+                float w=length(p*vec2(.874,5.93))+.188*p.x;
+                float sheet=silk(w-.817,.073)+.467*silk(w-1.121,.033);
+                col=mix(col,a.light,.276*sheet);
+            }
+            float y=p.y;
+            if(y>0.) {
+                float shift=wash(p*vec2(2.3,26.91)+a.t);
+                p.x+=.268*(shift-.5);
+                p.y=-1.34*y+.12*(shift-.5);
+            }
+            float profile=p.y+.059+.121*p.x*p.x;
+            float hull=max(abs(profile)-.074+.086*p.x*p.x,abs(p.x)-.882);
+            float lip=max(abs(profile+.058-.052*p.x*p.x)-.017,abs(p.x)-.879);
+            float oar=max(abs(p.y+.168-.337*(p.x+.274))-.018,abs(p.x+.417)-.428);
+            float seat=max(length((p-vec2(.079,-.138))*vec2(.693,.896))-.164,-p.y-.296);
+            float post=max(abs(p.x-.391)-.015,abs(p.y+.319)-.189);
+            vec3 dark=vec3(.068,.058,.052)*(1.-.414*a.night);
+            vec3 boat=mix(col,dark,stroke(min(min(hull,lip),min(oar,min(post,seat))),px));
+            float reed=stroke(abs(p.y+.311-.349*pow(abs(p.x-.079),1.67))-.014,px);
+            reed*=stroke(abs(p.x-.078)-.205,px);
+            float lath=stroke(abs(p.y+.213)-.067,px)*stroke(abs(p.x-.084)-.122,px);
+            float weave=.063+.047*sin(53.*p.x);
+            boat+=vec3(1.,.764,.349)*(.334*reed+lath*weave);
+            float glaze=stroke(lip,px);
+            boat=mix(boat,vec3(.826,.514,.193),glaze*.63);
+            vec2 lantern=p-vec2(.391,-.462);
+            float r=length(lantern*vec2(1.,.776));
+            boat=mix(boat,vec3(.958,.5,.147),stroke(r-.048,px)*(.64+.36*a.night));
+            boat+=vec3(1.21,.576,.131)*(.66*silk(r,.154)+.187*silk(r,.382))*a.night;
+            return mix(col,boat,y>.0 ? .389*silk(y,.461) : .936);
+        }
+
+        // Foreshortened silvergrass. Each blade bends from a fixed root into
+        // the wind. The upper rachis carries staggered, backlit sprays of seed.
+        vec3 grass(vec3 col,vec2 uv,Air a) {
+            float y=uv.y;
+            if(y<.549) return col;
+            float x=(uv.x-.5)*a.aspect;
+            float border=smoothstep(.159,.51,abs(uv.x-.503));
+            vec3 green=mix(vec3(.034,.112,.113),vec3(.021,.062,.088),a.night);
+            vec3 reflected=mix(vec3(.407,.477,.324),vec3(.109,.261,.247),a.night);
+            float fog=wash(vec2(x*4.9,y*28.3));
+            float shore=.721-.046*border+.014*fog-.027*clamp(x,-.43,.43);
+            float mud=smoothstep(shore-.079,shore+.015,y);
+            col=mix(col,green*(.67+.299*fog),mud);
+            if(y>.858 || abs(uv.x-.5)<.054) return col;
+            float breeze=.46+.31*a.wind+.19*sin(.754*a.t+x*7.);
+            float dazzle=silk((uv.x-a.sun.x)*a.aspect,.246);
+            vec3 light=mix(vec3(.898,.708,.424),a.light,.417);
+            for (int i=0;i<3;i++) {
+                float k=float(i);
+                float base=shore+.021*k;
+                float along=base-y;
+                float freq=146.-36.*k;
+                float height=(.046+.088*border)*(.531+.194*k);
+                if(along<-.087 || along>height+.039) continue;
+                float bend=breeze*(.374+.325*sin(12.*x+a.t*.611+3.551*k));
+                float axis=x-along*(bend+along*1.47);
+                float cell=axis*freq+16.739*k;
+                vec2 seed=hash22(vec2(floor(cell),14.71*k));
+                float z=along/(height*(.374+.637*seed.x));
+                if(z>1.23) continue;
+                float j=fract(cell)-.32-.26*seed.y;
+                j+=.092*z*sin(3.77*z+seed.y*41.84);
+                float d=abs(j);
+                float edge=a.px*freq*1.574;
+                float blade=stroke(d-(.061+.101*seed.y)*(1.-smoothstep(.0,.886,z)),edge);
+                float stem=stroke(d-.059,edge)*smoothstep(.141,.461,z)*(1.-smoothstep(.843,1.114,z));
+                float cover=max(blade,stem)*(1.-smoothstep(.182,1.86,-z));
+                float density=smoothstep(.109,.359,abs(uv.x-.5)+.116*(seed.x-.5));
+                vec3 tone=mix(green*.382,reflected,saturate(seed.x*.43+.21*z-.11*k));
+                float rim=silk(j-.066,.018+.317*edge);
+                tone+=light*.193*rim*seed.x*saturate(z+.131);
+                col=mix(col,tone,cover*.901*density);
+                if(seed.y>.493 && z>.536) {
+                    float fiber=.39+.61*abs(sin(z*34.-d*7.91));
+                    float rachis=(.079+.148*seed.y)*silk(z-.864,.149)*fiber;
+                    float plume=stroke(d-rachis,edge)*smoothstep(.562,.721,z)*(1.-smoothstep(.891,1.021,z));
+                    float tint=seed.y*(.492+.369*dazzle)*(.702+.298*fiber);
+                    col=mix(col,mix(reflected,light,tint),plume*.843*density);
+                }
+            }
+            return col;
+        }
+
+        // Rain and the corresponding capillary rings are evaluated only when
+        // that weather is present. Pulse amplitude follows the local sound bed.
+        vec3 shower(vec3 col,vec2 uv,Air a) {
+            if(a.rain<.001 || uv.y>.766) return col;
+            vec2 p=vec2(uv.x*a.aspect+.167*uv.y,uv.y-a.t*.786);
+            vec2 grid=p*vec2(98.,16.47);
+            float column=hash12(vec2(floor(grid.x),7.235));
+            grid.y+=column*(3.691-a.t*6.131);
+            vec2 seed=hash22(floor(grid));
+            vec2 q=fract(grid)-.24-.52*seed;
+            float drop=silk(q.x,.049)*silk(q.y,.118)*(.57+.43*column);
+            col+=vec3(.127,.181,.193)*drop*a.rain*seed.y*(1.-smoothstep(.687,.761,uv.y));
+            if(uv.y>waterline) {
+                vec2 cells=uv*vec2(a.aspect*27.,69.);
+                cells.y+=3.281*hash12(vec2(floor(cells.x),7.124));
+                vec2 center=hash22(floor(cells));
+                float age=fract(a.t*(1.427+.773*center.x)+center.y*16.28);
+                float radius=length(fract(cells)-.278-.444*center);
+                float splash=silk(radius-.266*age,.018)*(1.-age)*center.x;
+                col+=a.veil*.254*splash*a.rain*(1.-smoothstep(.622,.717,uv.y));
+            }
+            return col;
+        }
+
+        // A loose formation crosses the break between ridges, fading back
+        // into the valley as the mist thickens. Each bird has two tapered strokes.
+        vec3 passage(vec3 col,vec2 uv,Air a) {
+            if(a.night>.986 || uv.y<.171 || uv.y>.313) return col;
+            float phase=fract(.012*a.t+.194);
+            vec2 center=vec2(1.17-1.38*phase,.246-.017*sin(12.36*phase));
+            vec2 p=(uv-center)*vec2(a.aspect,1.);
+            float size=min(.019*a.aspect,.011);
+            if(abs(p.x-.021)>.113 || abs(p.y)>.043) return col;
+            float group=.0;
+            for(int i=0;i<5;i++) {
+                float k=float(i);
+                float x=k*(.017+.0017*sin(k*4.917));
+                float y=(i==0 ? .0 : (i==1 || i==3 ? 1. : -.661)*x*.447);
+                float beat=sin(3.191*a.t+4.11*k)+.371*sin(1.83*a.t+k*19.7);
+                float scalar=size*(.97-.083*k);
+                vec2 q=(p-vec2(x,y+.0017*beat))/scalar;
+                float d=abs(q.x);
+                float wing=q.y+(.214+.23*beat)*d+.107*sin(4.03*d)+.06*q.x;
+                float ink=max(abs(wing)-(.073-.069*d),d-1.);
+                group=max(group,stroke(ink,1.4*a.px/scalar)*(.81-.064*k));
+            }
+            float haze=(1.-.928*a.mist)*(1.-smoothstep(.006,.789,a.wet))*(1.-a.night);
+            return mix(col,blueInk,group*haze*(1.-smoothstep(.931,.989,phase)));
+        }
+
+        vec3 render(vec2 uv,Air a,vec4 touch,float amber,vec2 pixel) {
+            if (amber>.5 && uv.y<=.082) return vec3(0.);
+            vec3 col;
+            if (uv.y<waterline) {
+                col=landscape(sky(uv,a),uv,a,.0);
+                col=passage(col,uv,a);
+                if(touch.y<.478 && touch.w>.001) {
+                    vec2 q=(uv-touch.xy)*vec2(a.aspect,1.);
+                    float edge=length(q);
+                    float diffuse=silk(edge,.058+.044*touch.z);
+                    float struck=silk(edge-.082*sqrt(max(.0,touch.z)),.0029);
+                    col+=a.light*touch.w*(.136*diffuse+.047*struck);
+                }
+            } else if(uv.y<.788) {
+                col=lake(uv,a,touch);
+                if(uv.y<.632) col=skiff(col,uv,a);
+            } else col=blueInk;
+            col=grass(col,uv,a);
+            col=shower(col,uv,a);
+            vec2 lens=(uv-.5)*vec2(.833,.991);
+            col*=1.-.154*dot(lens,lens);
+            // Ink pools under the controls. The horizon keeps the highest contrast.
+            float shade=smoothstep(.588,.756,uv.y);
+            vec3 bottom=mix(vec3(.027,.087,.103),vec3(.011,.039,.062),a.night);
+            col=mix(col,bottom,.336*shade+.653*smoothstep(.726,.916,uv.y));
+            col*=1.-.273*smoothstep(.763,.99,uv.y);
+            col*=.762+.238*smoothstep(.031,.183,uv.y);
+            col=col/(1.+.86*max(vec3(0.),col-.964));
+            if(amber>.001) {
+                float tone=dot(col,vec3(.274,.615,.111));
+                vec3 copper=vec3(.927,.508,.218)*tone;
+                col=mix(col,copper,amber);
+            }
+            col+=triangularIGN(pixel);
+            if(amber>.5) col*=smoothstep(.082,.246,uv.y);
+            return clamp(col,0.,1.);
         }
 
         void main() {
-          vec2 uv = gl_FragCoord.xy / max(uRes, vec2(1.0));
-          float aspect = uRes.x / max(uRes.y, 1.0);
-          float u = uv.x;
-          float v = 1.0 - uv.y;
-          vec2 pos = vec2(u * aspect, uv.y);
-          float px = 1.0 / max(uRes.y, 1.0);
-
-          float rainW = uWeatherA.x;
-          float streamW = uWeatherA.y;
-          float windW = uWeatherA.z;
-          float stormW = uWeatherA.w;
-          float oceanW = uWeatherB.x;
-          float mistW = uWeatherB.y;
-          float rainAmt = clamp(rainW + stormW, 0.0, 1.0);
-
-          float celU = 0.17 + 0.47 * uEbb;
-          float celV = 0.345 - sin(uEbb * PI) * 0.160 + sin(uTime * 0.65) * 0.003;
-          vec2 celPos = vec2(celU * aspect, 1.0 - celV);
-          float dCel = length(pos - celPos);
-          float celR = 0.069;
-
-          /* Precompute prairie ridges once for lossless opaque topography early-out */
-          float vFar = farV(u);
-          float vMid = midV(u);
-          float vFoot = footV(u);
-          float vFore = foreV(u);
-          bool skyVisible = (v <= vFar + px * 3.5);
-          bool behindMid = (v <= vMid + px * 3.5);
-          bool behindFore = (v <= vFore + px * 3.5);
-
-          vec3 col = vec3(0.0);
-          float rayField = 0.0;
-          float oledZenithGate = (uAmber > 0.5) ? smoothstep(0.08, 0.24, v) : 1.0;
-          float dayClarity = (1.0 - uNight) * (1.0 - uAmber) * (1.0 - mistW * 0.80) * (1.0 - stormW * 0.82);
-          float duskGold = smoothstep(0.62, 0.96, uEbb) * (1.0 - uNight) * (1.0 - uAmber);
-
-          if (skyVisible) {
-            /* 1. Physical Atmospheric Sky: Luminous Summer Cerulean-Celadon Zenith -> Warm Ivory-Apricot Horizon! */
-            float s1 = smoothstep(0.0, 0.44, v);
-            float s2 = smoothstep(0.30, 0.70, v);
-            vec3 richSkyTop = mix(
-              uSkyTop * mix(0.60, 1.0, uNight),
-              srgbLin(vec3(0.16, 0.52, 0.76)),
-              0.48 * dayClarity * (1.0 - duskGold * 0.65)
-            );
-            vec3 richSkyMid = mix(
-              uSkyMid * mix(0.86, 1.0, uNight),
-              srgbLin(vec3(0.42, 0.75, 0.88)),
-              0.34 * dayClarity * (1.0 - duskGold * 0.70)
-            );
-            vec3 warmHorizBase = mix(
-              uSkyBot,
-              srgbLin(vec3(1.0, 0.94, 0.80)),
-              0.40 * dayClarity * (1.0 - duskGold * 0.50)
-            );
-            warmHorizBase = mix(warmHorizBase, srgbLin(vec3(0.98, 0.70, 0.50)), duskGold * 0.40);
-            col = mix(mix(richSkyTop, richSkyMid, s1), warmHorizBase, s2);
-
-            float horizBand = exp(-abs(v - 0.48) * 6.0) * (0.42 + 0.58 * exp(-abs(u - celU) * 1.75));
-            vec3 horizGlowCol = mix(uCelHalo, srgbLin(vec3(1.0, 0.87, 0.64)), 0.46 * dayClarity);
-            horizGlowCol = mix(horizGlowCol, srgbLin(vec3(1.0, 0.64, 0.44)), duskGold * 0.48);
-            col += horizGlowCol * horizBand * (0.26 * (1.0 - uNight * 0.48)) * (1.0 - uAmber * 0.88) * (1.0 - stormW * 0.58);
-
-            if (uAmber > 0.5) {
-              col *= oledZenithGate;
-            }
-
-            /* 2. Anti-Aliased Twinkling Stars */
-            float moonMask = smoothstep(celR + px * 1.6, celR - px * 1.4, dCel);
-            float starVeil = 1.0 - stormW * 0.52 - mistW * 0.42 - rainW * 0.38;
-            float stars = evalStars(pos, uTime, px) * starVeil * (1.0 - moonMask);
-            col += uCelCore * stars * (1.05 - uAmber * 0.25);
-
-            /* 3. Sun / Crescent Moon with Earthshine + Corona */
-            float celVeil = 1.0 - rainW * 0.24 - stormW * 0.42 - mistW * 0.16;
-            float amberZenithGuard = mix(1.0, smoothstep(0.02, 0.14, v), uAmber);
-            float innerHalo = exp(-dCel / (celR * 1.15)) * (0.40 - uNight * 0.12 - uAmber * 0.10);
-            float wideHalo = exp(-dCel / (celR * mix(4.5, 2.6, uAmber))) * (0.24 - uNight * 0.09 - uAmber * 0.13) * amberZenithGuard;
-            float wideLift = exp(-dCel * 1.75) * (0.10 * (1.0 - uNight * 0.65)) * (1.0 - uAmber);
-            col += uCelHalo * (innerHalo + wideHalo) * celVeil + uCelCore * wideLift * celVeil;
-
-            float moonFactor = clamp(max(uNight, uAmber), 0.0, 1.0);
-            float sunDisc = smoothstep(celR + px * 1.7, celR - px * 1.2, dCel);
-            vec3 sunCol = mix(uCelHalo, uCelCore * 1.24, smoothstep(celR, 0.0, dCel));
-
-            vec2 bitePos = celPos + vec2(celR * 0.44, celR * 0.23);
-            float bite = smoothstep(celR * 0.87 - px * 1.6, celR * 0.87 + px * 1.6, length(pos - bitePos));
-            float crescent = moonMask * bite;
-            float maria = 0.90 + 0.10 * fbm2((pos - celPos) * 28.0 + 3.1);
-            vec3 moonCol = uCelCore * (1.16 * maria);
-            vec3 earthshine = uCelHalo * 0.08 * (1.0 - uAmber * 0.62);
-
-            vec3 celDayCol = mix(col, sunCol, sunDisc * celVeil);
-            vec3 celNightCol = mix(col + earthshine * moonMask * (1.0 - bite) * celVeil, moonCol, crescent * celVeil);
-            col = mix(celDayCol, celNightCol, moonFactor);
-
-            /* 4. Sculptural Miyazaki/Shinkai Cumulus Clouds + 3-Zone Chiaroscuro + Golden Hour Alpenglow */
-            vec3 cVol = sampleCloudVol(pos, aspect, uTime, celPos, stormW, rainW, mistW, true);
-            float cDens = cVol.x;
-            if (cDens > 0.003) {
-              vec2 toSun = normalize(celPos - pos + vec2(0.0, 0.48 * (1.0 - stormW * 0.65)));
-              vec3 cLight = sampleCloudVol(pos + toSun * 0.024, aspect, uTime, celPos, stormW, rainW, mistW, false);
-              float opticalDepth = cLight.y * 1.30 + cVol.y * 0.42 + max(0.0, cLight.y - cVol.y) * 1.95;
-              float sunLit = exp(-opticalDepth * mix(1.38, 2.35, rainAmt));
-              float thinEdge = (1.0 - cVol.y * 0.72) * smoothstep(0.04, 0.55, cDens);
-              float fwd = exp(-dCel * 3.0) * smoothstep(0.07, 0.24, dCel) * mix(0.56, 0.34, uNight) * (1.0 - uAmber * 0.65);
-
-              float litRaw = clamp(sunLit * 0.62 + cVol.z * 0.44 + fwd * 0.22, 0.0, 1.0);
-              float litMix = smoothstep(mix(0.18, 0.26, rainAmt), mix(0.86, 0.93, rainAmt), litRaw);
-
-              vec3 fairDayShadow = mix(uSkyTop * 0.70, srgbLin(vec3(0.28, 0.46, 0.66)), 0.48 * (1.0 - duskGold * 0.45));
-              fairDayShadow = mix(fairDayShadow, srgbLin(vec3(0.36, 0.32, 0.50)), duskGold * 0.46);
-              vec3 rainDayShadow = mix(uSkyTop * 0.46, srgbLin(vec3(0.24, 0.36, 0.48)), 0.42);
-              vec3 coolShadow = mix(fairDayShadow, rainDayShadow, clamp(rainAmt * 1.15, 0.0, 1.0));
-              vec3 shadowCol = mix(coolShadow, uCloud * 0.72, uNight);
-              shadowCol = mix(shadowCol, srgbLin(vec3(0.07, 0.08, 0.16)), stormW * mix(0.48, 0.76, uNight));
-              if (uAmber > 0.5) {
-                shadowCol = uCloud * 0.72;
-              }
-
-              vec3 midBase = mix(uCloud, uCloudRim, 0.70) * 1.06;
-              midBase = mix(midBase, srgbLin(vec3(0.96, 0.78, 0.66)), duskGold * 0.40);
-              vec3 midCol = mix(shadowCol, midBase, 0.74);
-
-              vec3 warmCrownTint = mix(srgbLin(vec3(1.0, 0.95, 0.85)), srgbLin(vec3(1.0, 0.74, 0.52)), duskGold * 0.75);
-              vec3 sunlitCol = mix(uCloudRim * 1.16, warmCrownTint, 0.44 * (1.0 - uNight) * (1.0 - uAmber) + duskGold * 0.24);
-              if (uNight > 0.5 || uAmber > 0.5) {
-                sunlitCol = mix(uCloudRim * 1.12, mix(uCelCore, uCelHalo, 0.28) * 1.16, 0.44 + fwd * 0.20);
-              }
-              if (stormW > 0.5 && uNight > 0.5) {
-                sunlitCol = mix(uCloudRim * 0.78, uCelHalo * 0.88, 0.36);
-              }
-
-              vec3 cCol = mix(shadowCol, midCol, smoothstep(0.0, 0.50, litMix));
-              cCol = mix(cCol, sunlitCol, smoothstep(0.42, 0.95, litMix));
-
-              float baseAlpenglow = (1.0 - smoothstep(0.10, 0.65, cVol.z)) * duskGold * (1.0 - stormW * 0.60);
-              cCol += srgbLin(vec3(0.98, 0.56, 0.42)) * baseAlpenglow * 0.28;
-
-              vec3 silverTint = mix(mix(uCelCore, uCelHalo, 0.35), srgbLin(vec3(1.0, 0.92, 0.74)), 0.46 * dayClarity);
-              cCol += silverTint * (fwd * (0.40 + 0.60 * thinEdge) + thinEdge * litMix * 0.16 * dayClarity) * 0.50;
-
-              vec2 stormCore = vec2(aspect * 0.64, 0.70);
-              float boltGlow = uLightning * stormW * exp(-length(pos - stormCore) * 3.0) * smoothstep(0.10, 0.62, cDens);
-              cCol += vec3(1.85, 1.06, 0.46) * boltGlow;
-
-              float horizBlend = smoothstep(0.40, 0.56, v) * 0.32;
-              cCol = mix(cCol, uSkyBot, horizBlend);
-
-              float cAlpha = clamp(cDens * mix(0.96, 0.88, uNight) * (1.0 - uAmber * 0.42), 0.0, 0.97);
-              col = mix(col, cCol, cAlpha);
-            }
-
-            /* 5. Analytical Crepuscular God Rays (Zero Extra Cloud Raymarches) */
-            float rayPower = (0.18 - uNight * 0.07) * (1.0 - rainW * 0.74 - stormW * 0.84) * (1.0 - uAmber * 0.78) * (1.0 + windW * 0.28);
-            if (rayPower > 0.005 && pos.y < celPos.y + 0.18) {
-              vec2 dir = pos - celPos;
-              float ang = atan(dir.y, dir.x);
-              float shafts = 0.46 + 0.32 * sin(ang * 8.0 + uTime * 0.07) + 0.22 * sin(ang * 15.0 - uTime * 0.05 + 1.4);
-              float gapNoise = vnoise(vec2(ang * 3.2 + uTime * 0.04, dCel * 2.4 - uTime * 0.03));
-              float occ = (1.0 - cDens * 0.72) * (0.50 + 0.50 * gapNoise);
-              float cone = smoothstep(0.24, -0.45, normalize(dir + vec2(1e-4)).y);
-              rayField = shafts * occ * cone * smoothstep(0.02, 0.22, dCel) * exp(-dCel * 1.45) * rayPower;
-              col += mix(uCelHalo, uCelCore, 0.32) * rayField;
-            }
-
-            /* Distant Gliding Birds */
-            float birds = evalBirds(pos, aspect, uTime, px);
-            if (birds > 0.005) {
-              vec3 birdCol = mix(uFar, uCelCore, uNight * 0.48 + 0.12);
-              col = mix(col, birdCol, birds * (0.48 - uNight * 0.10));
-            }
-          }
-
-          /* 6. Five-Plane 3D-Lit Sculpted Mountain & Meadow Topography (Early-Out) */
-          vec3 L3 = normalize(vec3((celU - u) * 1.85, max(0.30, 0.64 - celV), 0.76));
-          float stormRidgeFlash = uLightning * stormW * 0.38 * exp(-abs(u - 0.64) * 2.4);
-          float mistDriftA = uTime * (0.018 + windW * 0.025);
-
-          if (behindMid) {
-            /* Plane 1: Far Alpine Ridge (Cool Aerial Cerulean-Indigo Shadows vs Subtle Warm Peach-Gold Sunlit Ridge Rims) */
-            float farMask = smoothstep(vFar - px * 1.4, vFar + px * 1.4, v);
-            if (farMask > 0.001) {
-              float shoulder = u+0.31*(v-0.42);
-              float dv = (farV(shoulder+0.033)-farV(shoulder-0.033))/0.066;
-              float depth = max(0.0, v - vFar);
-              float micro = (fbm2(vec2(u * 14.0 + depth * 5.0, depth * 18.0)) - 0.5) * 0.62;
-              vec3 nFar = normalize(vec3(dv * 0.8 + micro, 1.0, 0.68));
-              float ndl = clamp(dot(nFar, L3) * 0.72 + 0.42, 0.0, 1.0);
-              vec3 farBase = mix(uFar, srgbLin(vec3(0.28, 0.49, 0.65)), 0.40 * dayClarity * (1.0 - duskGold * 0.55));
-              vec3 mtnShadow = mix(farBase * 0.54, srgbLin(vec3(0.18, 0.35, 0.54)), 0.44 * dayClarity * (1.0 - duskGold * 0.40));
-              mtnShadow = mix(mtnShadow, srgbLin(vec3(0.26, 0.24, 0.40)), duskGold * 0.40);
-              if (uNight > 0.5 || uAmber > 0.5) {
-                mtnShadow = mix(uFar * 0.62, uSkyTop * 0.58, 0.22 * (1.0 - uAmber));
-              }
-              vec3 mtnSun = mix(farBase * 0.77, mix(uCloudRim, srgbLin(vec3(1.0, 0.88, 0.70)), 0.52 * dayClarity), 0.28 * (1.0 - uNight * 0.5));
-              mtnSun = mix(mtnSun, srgbLin(vec3(0.96, 0.66, 0.48)), duskGold * 0.38);
-              vec3 farCol = mix(mtnShadow, mtnSun, 0.72*smoothstep(0.45,1.12,ndl));
-              float crestGlow = exp(-depth * 52.0) * (0.28 + 0.72 * ndl);
-              float sunProx = exp(-abs(u - celU) * 1.85);
-              vec3 farRimCol = mix(mix(uCloudRim, uCelHalo, 0.46), srgbLin(vec3(1.0, 0.85, 0.62)), 0.56 * dayClarity);
-              farRimCol = mix(farRimCol, srgbLin(vec3(1.0, 0.66, 0.46)), duskGold * 0.56);
-              farCol += farRimCol * crestGlow * (0.025 + 0.064 * sunProx) * (1.0 - uAmber * 0.45);
-              farCol += vec3(1.1, 0.68, 0.32) * exp(-depth * 42.0) * stormRidgeFlash;
-              float valleyFog = smoothstep(0.0, 0.18, depth) * (0.40 - uNight * 0.12 + mistW * 0.32) * (1.0 - uAmber * 0.55);
-              vec3 farMist = mix(uMist, srgbLin(vec3(0.76, 0.87, 0.93)), 0.34 * dayClarity * (1.0 - duskGold * 0.60));
-              farMist = mix(farMist, srgbLin(vec3(0.95, 0.72, 0.56)), duskGold * 0.36);
-              farCol = mix(farCol, farMist, clamp(valleyFog, 0.0, 0.82));
-              farCol += mix(uCelHalo, uCelCore, 0.35) * rayField * 0.48;
-              col = mix(col, farCol, farMask);
-            }
-
-            /* Valley Mist Ribbon A (between Far Ridge and Foothill/Bay) */
-            float fogBandA = exp(-pow((v - 0.525) / (0.055 + mistW * 0.035), 2.0));
-            if (fogBandA > 0.005) {
-              float fogNoiseA = smoothstep(0.28, 0.78, fbm2(vec2(u * 4.2 - mistDriftA, v * 11.0 + 1.3)));
-              float fogAlphaA = fogBandA * fogNoiseA * (0.14 + mistW * 0.56 - oceanW * 0.10) * (1.0 - uAmber * 0.72);
-              vec3 mistTintA = mix(mix(uMist, uCelCore, 0.22), srgbLin(vec3(0.96, 0.74, 0.56)), duskGold * 0.34);
-              col = mix(col, mistTintA, clamp(fogAlphaA, 0.0, 0.78));
-            }
-
-            /* Plane 2: Foothill (Cool Cerulean-Teal Shadows + Warm Sunlit Crest Rim) OR Coastal Fresnel Sea Bay */
-            float vFootTree = vFoot - footTreeCanopy(u);
-            float footMask = smoothstep(vFootTree - px * 1.4, vFootTree + px * 1.4, v);
-            if (footMask > 0.001 && oceanW < 0.995) {
-              float dv = (footV(u+0.041)-footV(u-0.041))/0.082;
-              float depth = max(0.0, v - vFoot);
-              float footFacet = (vnoise(vec2(u * 14.0 - depth * 4.0, depth * 14.0 + 4.1)) - 0.5) * 0.48;
-              vec3 nFoot = normalize(vec3(dv * 2.2 + footFacet, 1.0, 0.78));
-              float ndl = clamp(dot(nFoot, L3) * 0.64 + 0.44, 0.0, 1.0);
-              vec3 baseFoot = mix(uFar, uMid, 0.46);
-              vec3 footCool = mix(baseFoot, srgbLin(vec3(0.26, 0.48, 0.56)), 0.24 * dayClarity * (1.0 - duskGold * 0.50));
-              vec3 footShadow = mix(footCool * 0.66, srgbLin(vec3(0.18, 0.36, 0.46)), 0.28 * dayClarity * (1.0 - duskGold * 0.40));
-              if (uNight > 0.5 || uAmber > 0.5) {
-                footShadow = baseFoot * 0.70;
-              }
-              vec3 footSun = mix(footCool * 1.16, mix(uMidRim, srgbLin(vec3(0.96, 0.88, 0.70)), 0.32 * dayClarity), 0.18 * (1.0 - uNight * 0.5));
-              footSun = mix(footSun, srgbLin(vec3(0.90, 0.66, 0.50)), duskGold * 0.30);
-              vec3 footCol = mix(footShadow, footSun, 0.56*smoothstep(0.36,1.12,ndl));
-              vec3 footRimCol = mix(mix(uMidRim, uCelHalo, 0.35), srgbLin(vec3(1.0, 0.88, 0.68)), 0.36 * dayClarity);
-              footRimCol = mix(footRimCol, srgbLin(vec3(1.0, 0.68, 0.48)), duskGold * 0.48);
-              footCol += footRimCol * exp(-depth * 48.0) * (0.06 - uAmber * 0.03);
-              float fFog = smoothstep(0.0, 0.15, depth) * (0.34 + mistW * 0.38) * (1.0 - uAmber * 0.55);
-              footCol = mix(footCol, uMist, clamp(fFog, 0.0, 0.84));
-              col = mix(col, footCol, footMask * (1.0 - oceanW));
-            }
-
-            if (oceanW > 0.005) {
-              float seaHorizon = 0.502;
-              float seaMask = smoothstep(seaHorizon - px * 1.5, seaHorizon + px * 1.5, v);
-              if (seaMask > 0.001) {
-                float dvSea = max(0.004, v - seaHorizon);
-                float z = 1.0 / (dvSea * 4.8 + 0.060);
-                float waveT = uTime * (1.10 + uPlaying * 0.28);
-                float chop = fbm2(vec2(u * 14.0 + waveT * 0.22, z * 0.75 - waveT * 0.45));
-                float w1 = sin(u * 20.0 + z * 1.75 - waveT * 1.25 + chop * 3.8);
-                float w2 = sin(u * 38.0 - z * 2.6 - waveT * 1.70 + chop * 2.4);
-                float horizAtten = smoothstep(0.0, 0.045, dvSea);
-                float wSlopeX = (w1 * 0.10 + w2 * 0.05 + (chop - 0.5) * 0.14) * horizAtten;
-                float wSlopeZ = (cos(z * 1.75 - waveT * 1.25 + chop * 3.2) * 0.12) * horizAtten;
-                vec3 nWave = normalize(vec3(wSlopeX, 1.0, wSlopeZ));
-                vec3 viewSea = normalize(vec3(0.0, 0.30 + dvSea * 1.65, 1.0));
-                float fres = 0.08 + 0.92 * pow(1.0 - max(0.0, dot(nWave, viewSea)), 3.4);
-
-                vec3 deepOcean = mix(uBay * 0.70, srgbLin(vec3(0.11, 0.42, 0.54)), mix(0.38, 0.16, uNight) * (1.0 - uAmber));
-                vec3 aquaShallow = mix(uBay * 1.12, srgbLin(vec3(0.24, 0.68, 0.68)), mix(0.40, 0.12, uNight) * (1.0 - uAmber));
-                vec3 deepWater = mix(deepOcean, aquaShallow, smoothstep(0.0, 0.16, dvSea));
-                vec3 skyRefl = mix(uSkyBot, mix(uSkyMid, srgbLin(vec3(0.32, 0.64, 0.78)), 0.24 * dayClarity), smoothstep(0.0, 0.14, dvSea));
-                vec3 seaCol = mix(deepWater, skyRefl, fres * (0.66 - uAmber * 0.34));
-
-                float dxSun = (u - celU) + wSlopeX * 0.16;
-                float glitterTight = exp(-(dxSun * dxSun) / (0.0014 + dvSea * 0.018)) * smoothstep(0.18, 0.94, w1 * 0.5 + 0.5);
-                float glitterBroad = exp(-(dxSun * dxSun) / (0.011 + dvSea * 0.060));
-                seaCol += uCelCore * (glitterTight * 0.95 + glitterBroad * 0.24) * (1.0 - uAmber * 0.45);
-
-                float foamPhase = sin(z * 1.25 - uTime * 1.10 + chop * 3.4);
-                float lacy = smoothstep(0.74, 0.96, foamPhase) * smoothstep(0.36, 0.72, fbm2(vec2(u * 26.0, z * 0.85 - uTime * 0.22)));
-                float shoreBand = smoothstep(0.025, 0.115, dvSea) * smoothstep(0.19, 0.08, dvSea);
-                seaCol = mix(seaCol, mix(uCelCore, uMist, 0.32), clamp(lacy * shoreBand * 0.72, 0.0, 0.82));
-
-                col = mix(col, seaCol, seaMask * oceanW);
-              }
-            }
-
-            /* Valley Mist Ribbon B (between Foothill/Bay and Mid-Hill) */
-            float fogBandB = exp(-pow((v - 0.605) / (0.060 + mistW * 0.040), 2.0));
-            if (fogBandB > 0.005) {
-              float fogNoiseB = smoothstep(0.24, 0.76, fbm2(vec2(u * 3.5 + mistDriftA * 0.85, v * 9.5 + 5.7)));
-              float fogAlphaB = fogBandB * fogNoiseB * (0.16 + mistW * 0.62 - oceanW * 0.12) * (1.0 - uAmber * 0.75);
-              col = mix(col, mix(uMist, uCelCore, 0.26), clamp(fogAlphaB, 0.0, 0.82));
-            }
-          }
-
-          /* Plane 3: Warm Sunlit Jade-Meadow Mid-Hill + Cool Drifting Cloud Shadow Pools & Wind Sheen */
-          if (behindFore) {
-            float midMask = smoothstep(vMid - px * 1.4, vMid + px * 1.4, v);
-            if (midMask > 0.001) {
-              float dv = (midV(u + 0.003) - midV(u - 0.003)) / 0.006;
-              float depth = max(0.0, v - vMid);
-              float undulate = (fbm2(vec2(u * 6.5, depth * 12.0)) - 0.5) * 0.36;
-              vec3 nMid = normalize(vec3(dv * 2.1 + undulate, 1.0, 0.88));
-              float ndl = clamp(dot(nMid, L3) * 0.56 + 0.44, 0.0, 1.0);
-
-              vec3 midWarm = mix(uMid, srgbLin(vec3(0.34, 0.62, 0.42)), 0.34 * dayClarity * (1.0 - duskGold * 0.50));
-              vec3 midBase = mix(midWarm, uFore, smoothstep(0.0, 0.24, depth) * 0.56);
-              vec3 midShadowCol = mix(midBase * 0.68, srgbLin(vec3(0.14, 0.36, 0.44)), 0.30 * dayClarity);
-              vec3 midSunCol = mix(midBase, uMidRim, 0.28) + srgbLin(vec3(0.10, 0.14, 0.02)) * dayClarity * 0.28;
-              vec3 midLit = mix(midShadowCol, midSunCol, ndl);
-
-              float cloudShad = smoothstep(0.32, 0.74, fbm2(vec2(u * 3.0 - uTime * (0.030 + windW * 0.035), depth * 6.5 + 2.3)));
-              vec3 poolCol = mix(midLit * 0.58, srgbLin(vec3(0.12, 0.32, 0.42)), 0.36 * dayClarity);
-              midLit = mix(midLit, poolCol, cloudShad * (0.44 + windW * 0.16 + stormW * 0.20) * (1.0 - uAmber * 0.72) * (1.0 - mistW * 0.55));
-
-              float gustMid = 0.5 + 0.5 * sin(u * 10.2 - uTime * (1.35 + windW * 1.25 + uPlaying * 0.30) + fbm2(vec2(u * 5.0, v * 12.0)) * 2.1);
-              midLit = mix(midLit, mix(midLit, uMidRim, 0.26), gustMid * (0.14 + windW * 0.22) * (1.0 - uAmber * 0.6));
-
-              float crestRim = exp(-depth * 44.0) * (0.30 + 0.70 * ndl);
-              vec3 midRimCol = mix(mix(uMidRim, uCelHalo, 0.36), srgbLin(vec3(1.0, 0.90, 0.68)), 0.32 * dayClarity);
-              midRimCol = mix(midRimCol, srgbLin(vec3(1.0, 0.70, 0.48)), duskGold * 0.46);
-              midLit += midRimCol * crestRim * (0.30 - uNight * 0.08 - uAmber * 0.06);
-              midLit += vec3(1.1, 0.70, 0.34) * exp(-depth * 36.0) * stormRidgeFlash;
-              midLit += uCelCore * rainAmt * 0.045 * exp(-depth * 18.0);
-
-              col = mix(col, midLit, midMask);
-            }
-          }
-
-          /* Plane 4: Foreground Painted Ghibli Velvet Botanical Emerald-Celadon Meadow Knoll */
-          float foreMask = smoothstep(vFore - px * 1.4, vFore + px * 1.4, v);
-          if (foreMask > 0.001) {
-            float dv = (foreV(u + 0.003) - vFore) / 0.003;
-            float depth = max(0.0, v - vFore);
-            float gustWave = windDep(u + depth * 0.35, uTime, windW, stormW);
-
-            /* Directional wind-combed gouache turf strokes + warm sunlit spring-jade meadow mottling */
-            float meadowPatch = vnoise(vec2(u * 7.4 - gustWave * 0.45, depth * 15.0 + 2.3));
-            float turfStroke = vnoise(vec2(u * 58.0 - depth * 24.0 - gustWave * 1.50, depth * 88.0));
-            float turfGrain = vnoise(vec2(u * 135.0 - depth * 32.0, depth * 145.0));
-
-            vec3 nFore = normalize(vec3(dv * 1.85 + (meadowPatch - 0.5) * 0.28 + (turfStroke - 0.5) * 0.24, 1.0, 0.85));
-            float ndl = clamp(dot(nFore, L3) * 0.55 + 0.45, 0.0, 1.0);
-            float depthK = smoothstep(0.0, 0.26, depth);
-            vec3 deepTurf = mix(uFore, uGrass, depthK);
-            float dayWarm = (1.0 - uNight) * (1.0 - uAmber) * (1.0 - mistW * 0.65);
-            deepTurf = mix(deepTurf, srgbLin(vec3(0.13, 0.38, 0.26)), 0.36 * dayWarm * (1.0 - duskGold * 0.45));
-            vec3 sunlitPatch = mix(uFore, uMid, 0.54);
-            sunlitPatch = mix(sunlitPatch, srgbLin(vec3(0.36, 0.62, 0.36)), 0.38 * dayWarm * (1.0 - duskGold * 0.40));
-            float patchMask = smoothstep(0.24, 0.78, meadowPatch) * (0.58 + 0.42 * turfStroke) * (1.0 - depthK * 0.26);
-            vec3 foreBase = mix(deepTurf, sunlitPatch, patchMask * 0.66);
-            vec3 foreCol = mix(foreBase * 0.74, mix(foreBase, uMidRim, 0.20), ndl) * (0.86 + 0.18 * turfStroke + 0.10 * turfGrain);
-
-            float sheenPatch = smoothstep(0.28, 0.84, gustWave) * (0.45 + 0.55 * turfStroke) * (0.75 + 0.25 * meadowPatch);
-            foreCol += mix(mix(uMid, uMidRim, 0.45), uCelHalo, 0.26) * sheenPatch * (0.09 + windW * 0.14) * (1.0 - depthK * 0.40) * (1.0 - uAmber * 0.55);
-
-            float crestRim = exp(-depth * 48.0) * (0.28 + 0.72 * ndl);
-            vec3 foreRimCol = mix(mix(uMidRim, uCelHalo, 0.34), srgbLin(vec3(1.0, 0.88, 0.66)), 0.28 * dayWarm);
-            foreRimCol = mix(foreRimCol, srgbLin(vec3(1.0, 0.68, 0.48)), duskGold * 0.44);
-            foreCol += foreRimCol * crestRim * (0.26 - uNight * 0.06 - uAmber * 0.06);
-
-            /* Foreground Soft Feathered Concentric Rain Water Ripples */
-            if (rainAmt > 0.01 && v > 0.80) {
-              float ripSum = 0.0;
-              for (int i = 0; i < 6; i++) {
-                float fi = float(i);
-                float ru = 0.14 + mod(fi * 0.147 + 0.06, 0.76);
-                float rv = 0.83 + mod(fi * 0.053 + 0.02, 0.13);
-                float cyc = fract(uTime * 0.42 + fi * 0.37);
-                float rad1 = (0.009 + cyc * 0.028) * aspect;
-                float rad2 = max(0.002, rad1 - 0.009 * aspect);
-                vec2 dp = vec2(pos.x - ru * aspect, (pos.y - (1.0 - rv)) * 3.2);
-                float dLen = length(dp);
-                float dr1 = dLen - rad1;
-                float dr2 = dLen - rad2;
-                float env = (1.0 - cyc) * (1.0 - cyc) * smoothstep(0.0, 0.18, cyc);
-                float ring = (exp(-(dr1 * dr1) / max(px * px * 11.0, 1e-6)) + 0.45 * exp(-(dr2 * dr2) / max(px * px * 12.0, 1e-6))) * env;
-                ripSum += ring;
-              }
-              foreCol += uCelCore * ripSum * rainAmt * (0.20 - uAmber * 0.10);
-            }
-
-            foreCol *= 1.0 - 0.68*smoothstep(0.01,0.27,depth);
-            col = mix(col, foreCol, foreMask);
-          }
-
-          /* S-Curved Winding Alpine Brook (stream) with Moist Banks & Flowing Fine Caustics */
-          if (streamW > 0.005) {
-            float vStart = midV(0.345);
-            if (v > vStart - 0.01) {
-              float tB = clamp((v - vStart) / max(0.02, 1.0 - vStart), 0.0, 1.0);
-              float bCenter = 0.345 + 0.072 * sin(tB * 4.55 - 0.52) + 0.018 * sin(tB * 8.6 + 0.3);
-              float bHalfW = 0.010 + pow(tB, 1.36) * 0.088;
-              float dB = abs(u - bCenter);
-
-              float bankMask = smoothstep(bHalfW * 1.72, bHalfW * 1.00, dB) * smoothstep(vStart - 0.005, vStart + 0.025, v);
-              col = mix(col, col * 0.62, bankMask * streamW * 0.58);
-
-              float waterMask = smoothstep(bHalfW + px * 2.8, bHalfW - px * 2.4, dB) * smoothstep(vStart - 0.002, vStart + 0.016, v);
-              if (waterMask > 0.001) {
-                float flowCoord = tB * 14.0 - uTime * (2.15 + uPlaying * 0.55);
-                float crossCoord = (u - bCenter) / max(bHalfW, 1e-4);
-                float wWarp = fbm4(vec2(crossCoord * 3.8, flowCoord * 0.55));
-                float c1 = sin(flowCoord * 2.8 + crossCoord * 4.2 + wWarp * 4.2);
-                float c2 = cos(flowCoord * 4.4 - crossCoord * 5.6 + wWarp * 3.4);
-                float caustic = pow(clamp(0.5 + 0.5 * (c1 * c2), 0.0, 1.0), 6.0);
-                float riffle = smoothstep(0.62, 0.94, abs(crossCoord)) * (0.40 + 0.60 * sin(flowCoord * 3.5 + wWarp * 4.0));
-
-                vec3 brookDeep = mix(uBay * 0.84, mix(uSkyMid, uCelCore, 0.28), 0.50 + 0.24 * (1.0 - tB));
-                vec3 brookCol = brookDeep + uCelCore * (caustic * 0.56 + riffle * 0.22) * (1.0 - uAmber * 0.45);
-                col = mix(col, brookCol, waterMask * streamW);
-              }
-            }
-          }
-
-          /* Valley Mist Ribbon C (weaving softly across Mid-Hill) */
-          if (mistW > 0.01) {
-            float fogBandC = exp(-pow((v - 0.72) / (0.055 + mistW * 0.042), 2.0));
-            if (fogBandC > 0.005) {
-              float fogNoiseC = smoothstep(0.28, 0.78, fbm2(vec2(u * 3.0 - mistDriftA * 1.15, v * 8.5 + 9.1)));
-              float harpClear = 1.0 - smoothstep(0.55, 0.64, u) * smoothstep(0.86, 0.77, u) * 0.65;
-              float fogAlphaC = fogBandC * fogNoiseC * harpClear * (mistW * 0.52) * (1.0 - uAmber * 0.75);
-              col = mix(col, mix(uMist, uCelCore, 0.24), clamp(fogAlphaC, 0.0, 0.72));
-            }
-          }
-
-          /* 7. Back Meadow Grass Layer (behind the harps) */
-          vec4 backGrass = evalGrassLayer(pos, aspect, px, uTime, windW, stormW, streamW, celPos, false);
-          col = col * (1.0 - backGrass.a) + backGrass.rgb;
-
-          // The bronze frame sits slightly behind the taller brass harp.
-          float span = min(0.334,aspect*0.42);
-          float centre = mix(0.620,0.66,smoothstep(0.52,1.28,aspect));
-          float leftU = centre - span*0.55/aspect;
-          float rightU = centre + span*0.56/aspect;
-          vec2 leftFoot = vec2(leftU*aspect,1.0-foreV(leftU)-0.019);
-          vec2 rightFoot = vec2(rightU*aspect,min(1.0-foreV(rightU)-0.016,leftFoot.y+span*0.115));
-          // Wind writes a short phrase in the air before it reaches the strings.
-          float staffU = clamp(u/leftU,0.0,1.0);
-          float sway = 0.048*sin(staffU*6.4+uTime*0.45);
-          float staffY = mix(0.505+sway,leftFoot.y+span*0.46,staffU)
-                       + 0.079*sin(staffU*PI)*sin(staffU*4.0-0.58+0.11*sin(uTime));
-          float staffSpace = 0.004 + 0.007*sin(PI*staffU);
-          float line = clamp(floor((pos.y-staffY)/staffSpace+0.5),-2.0,2.0);
-          float air = abs(pos.y-staffY-line*staffSpace);
-          float vanishing = smoothstep(0.0,0.23,staffU)*(1.0-smoothstep(0.84,1.0,staffU));
-          vec3 filament = vec3(1.0,0.69,0.29)*(1.0-0.62*uAmber);
-          col += filament * vanishing * (1.0-smoothstep(0.0,px*1.25,air))*(0.19-0.057*abs(line));
-          float place = staffU*8.0-uTime*0.36;
-          float knot = floor(place+0.5);
-          float staffNote = floor(hash12(vec2(knot,2.0))*5.0)-2.0;
-          vec2 glimmer = vec2((place-knot)*leftU*aspect/8.0,pos.y-staffY-staffNote*staffSpace);
-          float dust = length(glimmer);
-          col += filament*vanishing*(0.3+0.4*uPlaying)*(exp(-dust*127.0)+1.6*exp(-dust*dust*105000.0));
-          col = windHarp(col,pos-rightFoot,span*0.786,-1.0,px);
-          col = windHarp(col,pos-leftFoot,span,1.0,px);
-
-          /* 9. Foreground Wind-Swept Meadow Grass & Plumes + Defocused Corner Framing Reeds */
-          vec4 foreGrass = evalGrassLayer(pos, aspect, px, uTime, windW, stormW, streamW, celPos, true);
-          col = col * (1.0 - foreGrass.a) + foreGrass.rgb;
-
-          vec4 bokehReeds = evalBokehCornerReeds(pos, aspect, px, uTime, windW, stormW);
-          col = col * (1.0 - bokehReeds.a) + bokehReeds.rgb;
-
-          /* 10. Flowing Feathered Gaussian Wind-Stream Silk Wisps (wind — soft organic S-curves, zero stiff wires!) */
-          if (windW > 0.01) {
-            float ribSum = 0.0;
-            for (int b = 0; b < 3; b++) {
-              float fb = float(b);
-              float by = 0.56 - fb * 0.125;
-              float segStart = fract(uTime * (0.11 + fb * 0.022) + fb * 0.33 + 0.16) * 0.64 - 0.10;
-              float segLen = 0.40 + mod(fb, 2.0) * 0.08;
-              float segT = (u - segStart) / segLen;
-              if (segT > 0.0 && segT < 1.0) {
-                float wy = by + sin(u * 5.2 + uTime * 0.92 + fb * 1.9) * 0.034 + cos(u * 10.4 - uTime * 0.68 + fb) * 0.012;
-                float dy = pos.y - wy;
-                float env = pow(max(sin(segT * PI), 1e-4), 2.3);
-                float sigma = 0.0044 + 0.0056 * env;
-                ribSum += (exp(-(dy * dy) / (sigma * sigma)) + 0.22 * exp(-(dy * dy) / (sigma * sigma * 9.0))) * env;
-              }
-            }
-            float harpYield = 1.0 - 0.85 * exp(-pow((u - 0.705) * aspect / 0.21, 2.0) - pow((pos.y - (leftFoot.y + 0.04)) / 0.12, 2.0));
-            col += mix(uCelCore, uSkyBot, 0.34) * ribSum * harpYield * windW * (0.11 - uNight * 0.04) * (1.0 - uAmber * 0.68) * oledZenithGate;
-          }
-
-          /* 11. Sunlit Dandelion / Reed Fluff Bokeh Motes (airy unobtrusive pollen) */
-          float seedPower = (0.18 + windW * 0.24) * (1.0 - rainAmt * 0.65) * (1.0 - uAmber * 0.75);
-          if (seedPower > 0.01) {
-            float moteSum = 0.0;
-            float spdMul = 1.0 + windW * 1.15;
-            for (int i = 0; i < 10; i++) {
-              float fi = float(i);
-              float su = fract(0.11 + fi * 0.173 + uTime * (0.028 + mod(fi, 3.0) * 0.008) * spdMul);
-              float sv = 0.42 + mod(fi * 0.091, 0.34) + sin(uTime * 0.85 + fi * 1.9) * 0.022;
-              float dM = length(pos - vec2(su * aspect, 1.0 - sv));
-              float core = exp(-(dM * dM) / 0.000012);
-              float halo = exp(-(dM * dM) / 0.00010) * 0.26;
-              moteSum += core + halo;
-            }
-            col += mix(uCelCore, uCelHalo, 0.36) * moteSum * seedPower * (0.40 - uNight * 0.12);
-          }
-
-          /* 12. Warm Dusk & Night Fireflies */
-          float ffDusk = smoothstep(0.62, 0.98, uEbb) * 0.78;
-          float ffPower = max(max(ffDusk, uNight * (0.68 + 0.22 * uEbb)), uAmber * 0.48) * (1.0 - rainAmt * 0.55);
-          if (ffPower > 0.02 && v > 0.55) {
-            float ffGlow = 0.0;
-            float ffCore = 0.0;
-            for (int i = 0; i < 8; i++) {
-              float fi = float(i);
-              float fu = 0.10 + mod(fi * 0.117 + 0.04, 0.84);
-              float lift = 0.045 + mod(fi * 0.037, 0.085);
-              float fx = (fu + sin(uTime * (0.68 + mod(fi, 3.0) * 0.14) + fi * 2.1) * 0.022) * aspect;
-              float fy = 1.0 - (foreV(fu) - lift + cos(uTime * 0.58 + fi * 1.7) * 0.016);
-              float pulse = 0.42 + 0.58 * (0.5 + 0.5 * sin(uTime * 1.45 + fi * 2.3));
-              float dF = length(pos - vec2(fx, fy));
-              ffGlow += exp(-(dF * dF) / 0.00028) * pulse;
-              ffCore += exp(-(dF * dF) / 0.000016) * pulse;
-            }
-            col += uCelHalo * ffGlow * ffPower * 0.34 + uCelCore * ffCore * ffPower * 0.95;
-          }
-
-          /* 13. Multi-Depth Gossamer Silky Tapered Diagonal Rain Streaks (rain / thunder) */
-          if (rainAmt > 0.01) {
-            float slant = mix(-0.18, -0.32, stormW);
-            float rainAcc = 0.0;
-            for (int l = 0; l < 3; l++) {
-              float fl = float(l);
-              float cols = 19.0 + fl * 11.0;
-              float rows = 3.6 + fl * 2.0;
-              float speed = 1.45 + fl * 0.45 + stormW * 0.55;
-              vec2 rp = vec2(pos.x + pos.y * slant, pos.y + uTime * speed * 0.34);
-              vec2 g = vec2(rp.x * cols, rp.y * rows);
-              vec2 id = floor(g);
-              vec2 f = fract(g);
-              vec2 rnd = hash22(id + vec2(fl * 29.0, 17.0));
-              if (rnd.x > 0.44) {
-                float xOff = 0.22 + rnd.y * 0.56;
-                float dropLen = 0.48 + rnd.x * 0.34;
-                float yStart = 0.06 + fract(rnd.x * 7.3) * (0.88 - dropLen);
-                float tDrop = (f.y - yStart) / max(dropLen, 1e-4);
-                if (tDrop > 0.0 && tDrop < 1.0) {
-                  float tailFade = pow(max(0.0, 1.0 - tDrop), 2.3) * smoothstep(0.0, 0.08, tDrop);
-                  float wDrop = mix(0.015, 0.004, tDrop) * (1.0 - fl * 0.14);
-                  float dx = abs(f.x - xOff);
-                  float streak = smoothstep(wDrop + 0.013, wDrop * 0.15, dx) * tailFade;
-                  rainAcc += streak * mix(0.46, 0.20, fl * 0.5);
-                }
-              }
-            }
-            col += mix(uCelCore, uSkyBot, 0.25) * rainAcc * rainAmt * (0.58 - uNight * 0.16 - uAmber * 0.34);
-          }
-
-          /* 14. Strict OLED #000000 Zenith Guard + Calibrated Filmic Tone Mapping -> sRGB -> Sub-LSB Triangular Dithering */
-          if (uAmber > 0.5) {
-            col *= oledZenithGate;
-          }
-          col *= 1.0-0.20*smoothstep(0.67,1.0,v);
-          col = filmicToneMap(col);
-          col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-
-          float ign1 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-          float ign2 = fract(52.9829189 * fract(dot(gl_FragCoord.xy + vec2(17.0, 31.0), vec2(0.06711056, 0.00583715))));
-          float triDither = (ign1 - ign2) * (0.45 / 255.0);
-          float nonBlack = step(0.0005, dot(col, vec3(1.0)));
-          col = clamp(col + vec3(triDither * nonBlack), 0.0, 1.0);
-
-          gl_FragColor = vec4(col, 1.0);
+            vec2 uv = gl_FragCoord.xy / uRes;
+            uv.y = 1.0 - uv.y;
+            Air a = air(uRes,uTime,uEbb,uNight,uPlaying,uWeatherA,uWeatherB);
+            gl_FragColor = vec4(render(uv,a,vec4(0.0),uAmber,gl_FragCoord.xy),1.0);
         }
       `;
 
       const WEATHER_ORDER = ["rain", "stream", "wind", "thunder", "ocean", "white"];
-      const ATM_KEYS = [
-        "skyTop", "skyMid", "skyBot", "celCore", "celHalo",
-        "cloud", "cloudRim", "far", "mist", "bay", "mid", "midRim", "fore", "grass"
-      ];
-
-      function srgbChanToLinear(c) {
-        return Math.pow(Math.max(0, Math.min(1, c / 255)), 2.2);
-      }
-
-      function computeLinearAtm(ebb, nightMix, amberMix, weights) {
-        const out = {};
-        ATM_KEYS.forEach((k) => { out[k] = [0, 0, 0]; });
-        const daySum = {};
-        const nightSum = {};
-        ATM_KEYS.forEach((k) => { daySum[k] = [0, 0, 0]; nightSum[k] = [0, 0, 0]; });
-
-        let totalW = 0;
-        let starsDay = 0;
-        let starsNight = 0;
-        for (let i = 0; i < WEATHER_ORDER.length; i++) {
-          const w = weights[i];
-          if (w <= 0.0005) continue;
-          totalW += w;
-          const sId = WEATHER_ORDER[i];
-          const ad = resolveMeadowAtmosphere(ebb, false, undefined, sId);
-          const an = resolveMeadowAtmosphere(ebb, true, undefined, sId);
-          starsDay += ad.stars * w;
-          starsNight += an.stars * w;
-          ATM_KEYS.forEach((k) => {
-            daySum[k][0] += ad[k][0] * w; daySum[k][1] += ad[k][1] * w; daySum[k][2] += ad[k][2] * w;
-            nightSum[k][0] += an[k][0] * w; nightSum[k][1] += an[k][1] * w; nightSum[k][2] += an[k][2] * w;
-          });
-        }
-        const inv = totalW > 1e-4 ? 1 / totalW : 1;
-        const ambAtm = resolveMeadowAtmosphere(ebb, true, "oledAmber", "wind");
-        ATM_KEYS.forEach((k) => {
-          for (let c = 0; c < 3; c++) {
-            const dn = daySum[k][c] * inv * (1 - nightMix) + nightSum[k][c] * inv * nightMix;
-            const finalSrgb = dn * (1 - amberMix) + ambAtm[k][c] * amberMix;
-            out[k][c] = srgbChanToLinear(finalSrgb);
-          }
-        });
-        out.stars = (starsDay * inv * (1 - nightMix) + starsNight * inv * nightMix) * (1 - amberMix) + ambAtm.stars * amberMix;
-        return out;
-      }
-
       class MeadowGLRenderer {
         constructor(canvas) {
           this.canvas = canvas;
@@ -2759,7 +1909,7 @@
             antialias: false,
             depth: false,
             stencil: false,
-            powerPreference: "high-performance",
+            powerPreference: "low-power",
             preserveDrawingBuffer: true
           };
           const gl = this.canvas.getContext("webgl2", opts)
@@ -2796,12 +1946,7 @@
           gl.bindBuffer(gl.ARRAY_BUFFER, buf);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 
-          const uNames = [
-            "uRes", "uTime", "uEbb", "uNight", "uAmber", "uStars", "uPlaying",
-            "uWeatherA", "uWeatherB", "uLightning",
-            "uSkyTop", "uSkyMid", "uSkyBot", "uCelCore", "uCelHalo",
-            "uCloud", "uCloudRim", "uFar", "uMist", "uBay", "uMid", "uMidRim", "uFore", "uGrass"
-          ];
+          const uNames = ["uRes", "uTime", "uEbb", "uNight", "uAmber", "uPlaying", "uWeatherA", "uWeatherB"];
           const uniforms = {};
           uNames.forEach((n) => { uniforms[n] = gl.getUniformLocation(prog, n); });
 
@@ -2855,27 +2000,9 @@
           gl.uniform1f(u.uEbb, params.ebb);
           gl.uniform1f(u.uNight, params.night);
           gl.uniform1f(u.uAmber, params.amber);
-          gl.uniform1f(u.uStars, params.atm.stars);
           gl.uniform1f(u.uPlaying, params.playing);
           gl.uniform4f(u.uWeatherA, params.weights[0], params.weights[1], params.weights[2], params.weights[3]);
           gl.uniform2f(u.uWeatherB, params.weights[4], params.weights[5]);
-          gl.uniform1f(u.uLightning, params.lightning);
-
-          gl.uniform3fv(u.uSkyTop, params.atm.skyTop);
-          gl.uniform3fv(u.uSkyMid, params.atm.skyMid);
-          gl.uniform3fv(u.uSkyBot, params.atm.skyBot);
-          gl.uniform3fv(u.uCelCore, params.atm.celCore);
-          gl.uniform3fv(u.uCelHalo, params.atm.celHalo);
-          gl.uniform3fv(u.uCloud, params.atm.cloud);
-          gl.uniform3fv(u.uCloudRim, params.atm.cloudRim);
-          gl.uniform3fv(u.uFar, params.atm.far);
-          gl.uniform3fv(u.uMist, params.atm.mist);
-          gl.uniform3fv(u.uBay, params.atm.bay);
-          gl.uniform3fv(u.uMid, params.atm.mid);
-          gl.uniform3fv(u.uMidRim, params.atm.midRim);
-          gl.uniform3fv(u.uFore, params.atm.fore);
-          gl.uniform3fv(u.uGrass, params.atm.grass);
-
           gl.drawArrays(gl.TRIANGLES, 0, 3);
           if (params.syncFlush) gl.finish();
           return true;
@@ -2884,6 +2011,7 @@
 
       const glRendererMap = new WeakMap();
       const glFailedSet = new WeakSet();
+      const alternatePlates = new WeakMap();
       const renderSmooth = {
         initialized: false,
         lastMs: 0,
@@ -2924,317 +2052,139 @@
         }
       }
 
-      function computeStormLightning(timeSec, liveActive) {
-        if (!liveActive) return 0.28;
-        const slow = Math.pow(Math.max(0, Math.sin(timeSec * 0.54 + 0.4)), 6);
-        const flicker = Math.pow(Math.max(0, Math.sin(timeSec * 2.9)), 8) * Math.pow(Math.max(0, Math.sin(timeSec * 0.37)), 4);
-        return Math.min(1.0, 0.14 + slow * 0.56 + flicker * 0.45);
-      }
-
-      /* Graceful Painterly 2D Fallback (Zero Scratchy Lines, Zero Hard Outlines) */
-      function drawSilkyCloud(ctx, cx, cy, w, rimRgb, bodyRgb, alphaMul) {
-        const h = w * 0.30;
-        const a = alphaMul == null ? 1 : alphaMul;
-        const puffs = [
-          [-0.28, 0.06, 0.26, 0.16],
-          [0.27, 0.08, 0.24, 0.15],
-          [-0.08, -0.10, 0.30, 0.22],
-          [0.10, -0.05, 0.27, 0.19],
-          [0.0, 0.12, 0.42, 0.14]
-        ];
-        puffs.forEach(([ox, oy, rx, ry]) => {
-          const px = cx + ox * w;
-          const py = cy + oy * h;
-          const r = Math.max(rx * w, ry * h);
-          const g = ctx.createRadialGradient(px, py - ry * h * 0.55, r * 0.06, px, py + ry * h * 0.15, r);
-          g.addColorStop(0, rgbCss(rimRgb, 0.68 * a));
-          g.addColorStop(0.58, rgbCss(bodyRgb, 0.46 * a));
-          g.addColorStop(1, rgbCss(bodyRgb, 0));
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.ellipse(px, py, rx * w, ry * h * 1.45, 0, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-
-      function drawSmoothHill(ctx, w, h, vFn, fillStyle, rimRgb, rimAlpha) {
-        ctx.beginPath();
-        for (let i = 0; i <= 84; i++) {
-          const u = i / 84;
-          const x = u * w, y = vFn(u) * h;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h + 2);
-        ctx.lineTo(0, h + 2);
-        ctx.closePath();
-        ctx.fillStyle = fillStyle;
-        ctx.fill();
-
-        if (rimRgb && rimAlpha > 0.01) {
-          ctx.save();
-          ctx.clip();
-          const bloomH = h * 0.042;
-          const rg = ctx.createLinearGradient(0, vFn(0.5) * h - bloomH * 0.4, 0, vFn(0.5) * h + bloomH * 2.2);
-          rg.addColorStop(0, rgbCss(rimRgb, rimAlpha));
-          rg.addColorStop(1, rgbCss(rimRgb, 0));
-          ctx.fillStyle = rg;
-          ctx.fillRect(0, 0, w, h);
-          ctx.restore();
-        }
-      }
-
-      function drawFieldscoreHarps(ctx, w, h, night, amber, time) {
-        const size = Math.min(h*0.334, w*0.42);
-        const mix = Math.min(1, Math.max(0, (w/h-0.52)/0.76));
-        const centre = w*(0.620 + 0.040*mix*mix*(3-2*mix));
-        const x1 = centre - size*0.55, x2 = centre + size*0.56;
-        const y1 = h*(foreMeadowV(x1/w)+0.019);
-        const y2 = Math.max(h*(foreMeadowV(x2/w)+0.016), y1-size*0.115);
-        const gold = amber ? "#D08941" : night ? "#EDB965" : "#FFDF8E";
-        const upper = t => 0.984-0.565*t-0.105*Math.sin(2*Math.PI*t)+0.038*Math.sin(Math.PI*t);
-        const lower = t => 0.034+0.385*t*t-0.031*Math.sin(Math.PI*t);
-        function harp(x,y,span,side) {
-          ctx.save();
-          ctx.translate(x,y);
-          ctx.scale(side*span,-span);
-          ctx.beginPath();
-          ctx.ellipse(0.09,0,0.36,0.045,0,0,2*Math.PI);
-          ctx.fillStyle="rgba(3,19,20,0.45)";
-          ctx.fill();
-          ctx.strokeStyle=gold;
-          ctx.lineWidth=Math.max(0.005,0.75/span);
-          for (let i=1; i<=13; i++) {
-            const u = i*0.054, t=u/0.74;
-            ctx.beginPath();
-            ctx.moveTo(u,lower(t));
-            ctx.quadraticCurveTo(u+0.005*Math.sin(3*time+i),0.5*(upper(t)+lower(t)),u,upper(t));
-            ctx.stroke();
-          }
-          const foil=ctx.createLinearGradient(0,0,0.13,1);
-          const palette=side>0 || amber ? ["#593621","#D39346","#874721",gold] : ["#092C36","#408174","#163E47","#79A99D"];
-          palette.forEach((c,i)=>foil.addColorStop(i/3,c));
-          ctx.beginPath();
-          ctx.moveTo(0,0.034);
-          ctx.bezierCurveTo(0.02,0.29,-0.23,0.76,0,0.984);
-          for (let i=1; i<=60; i++) ctx.lineTo(0.74*i/60,upper(i/60));
-          for (let i=60; i>=0; i--) ctx.lineTo(0.74*i/60,lower(i/60));
-          ctx.closePath();
-          ctx.lineJoin="round";
-          for(const [width,ink] of [[0.069,gold],[0.060,"#412C20"],[0.048,foil]]) {
-            ctx.strokeStyle=ink;
-            ctx.lineWidth=width;
-            ctx.stroke();
-          }
-          ctx.fillStyle=foil;
-          ctx.fillRect(-0.093,-0.002,0.374,0.054);
-          ctx.fillStyle=gold;
-          for (let i=1; i<=13; i++) {
-            ctx.beginPath();
-            ctx.arc(0.054*i,upper(0.054*i/0.74),0.01,0,2*Math.PI);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-        ctx.save();
-        ctx.strokeStyle=gold;
-        for (let line=-2; line<=2; line++) {
-          ctx.globalAlpha=0.52-0.13*Math.abs(line);
-          ctx.beginPath();
-          ctx.moveTo(0,h*0.51+size*line*0.015);
-          ctx.bezierCurveTo(x1*0.5,0.34*h+size*0.045*line,x1*0.5,0.56*h+size*line*0.02,x1,y1-size*0.48);
-          ctx.stroke();
-        }
-        ctx.restore();
-        harp(x2,y2,size*0.786,-1);
-        harp(x1,y1,size,1);
-      }
-
-      function renderMeadowPlate2D(canvas, ebbVal, timeSec, opts) {
-        if (!canvas) return;
+      // A second rendering path for the two small studies and browsers
+      // without WebGL. The same waterline, solar arc and hull position
+      // keep the framing consistent when saving a print.
+      function renderMeadowPlate2D(canvas, ebb, time, opts = {}) {
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        const w = canvas.width, h = canvas.height;
-        const isNight = opts && typeof opts.night === "boolean" ? opts.night : state.night;
-        const p = Math.max(0, Math.min(1, ebbVal));
-        const soundId = (opts && opts.sound) || state.sound;
-        const atm = resolveMeadowAtmosphere(p, isNight, opts && opts.paletteStyle, soundId);
-        const liveActive = !reducedMotion.matches;
-
-        ctx.save();
-        ctx.clearRect(0, 0, w, h);
-
-        const skyUpper = lerpRgb(atm.skyTop, atm.skyMid, 0.45);
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-        skyGrad.addColorStop(0, rgbCss(atm.skyTop));
-        skyGrad.addColorStop(0.28, rgbCss(skyUpper));
-        skyGrad.addColorStop(0.56, rgbCss(atm.skyMid));
-        skyGrad.addColorStop(0.88, rgbCss(atm.skyBot));
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, w, h);
-
-        if (soundId === "thunder") {
-          const pulse = computeStormLightning(timeSec, liveActive) * 0.42;
-          const sg = ctx.createRadialGradient(w * 0.64, h * 0.34, 8, w * 0.64, h * 0.34, Math.max(w, h) * 0.48);
-          sg.addColorStop(0, rgbCss(atm.celHalo, pulse));
-          sg.addColorStop(1, rgbCss(atm.celHalo, 0));
-          ctx.fillStyle = sg;
-          ctx.fillRect(0, 0, w, h * 0.65);
-        }
-
-        if (atm.stars > 0.01) {
-          const veil = (soundId === "thunder" || soundId === "white") ? 0.56 : 1.0;
-          STARS.forEach(([su, sv, sr, ph]) => {
-            const tw = liveActive ? (0.72 + 0.28 * Math.sin(timeSec * 1.1 + ph)) : 0.88;
-            const r = sr * (w / 560);
-            const sg = ctx.createRadialGradient(su * w, sv * h, 0, su * w, sv * h, r * 2.2);
-            sg.addColorStop(0, rgbCss(atm.celCore, atm.stars * tw * veil));
-            sg.addColorStop(1, rgbCss(atm.celCore, 0));
-            ctx.fillStyle = sg;
-            ctx.beginPath();
-            ctx.arc(su * w, sv * h, r * 2.2, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        }
-
-        const breath = liveActive ? Math.sin(timeSec * 0.72) * 0.004 : 0;
-        const celU = 0.17 + 0.47 * p;
-        const celV = 0.345 - Math.sin(p * Math.PI) * 0.165 + breath;
-        const cx = celU * w, cy = celV * h;
-        const cr = Math.min(w, h) * 0.062;
-        const celVeil = (soundId === "rain" || soundId === "thunder") ? 0.78 : (soundId === "white" ? 0.86 : 1.0);
-
-        const haloR = cr * (soundId === "white" ? 5.2 : 4.6);
-        const bloom = ctx.createRadialGradient(cx, cy, cr * 0.3, cx, cy, haloR);
-        bloom.addColorStop(0, rgbCss(atm.celHalo, (isNight ? 0.28 : 0.36) * celVeil));
-        bloom.addColorStop(0.45, rgbCss(atm.celHalo, (isNight ? 0.10 : 0.14) * celVeil));
-        bloom.addColorStop(1, rgbCss(atm.celHalo, 0));
-        ctx.fillStyle = bloom;
-        ctx.beginPath();
-        ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (soundId !== "rain" && soundId !== "thunder" && !atm.amber) {
-          const rayGrad = ctx.createRadialGradient(cx, cy, cr * 0.5, cx, cy + h * 0.28, h * 0.66);
-          rayGrad.addColorStop(0, rgbCss(atm.celHalo, isNight ? 0.065 : 0.12));
-          rayGrad.addColorStop(0.52, rgbCss(atm.celCore, isNight ? 0.025 : 0.05));
-          rayGrad.addColorStop(1, rgbCss(atm.celCore, 0));
-          ctx.fillStyle = rayGrad;
-          ctx.fillRect(0, 0, w, h * 0.82);
-        }
-
-        ctx.fillStyle = rgbCss(atm.celCore, 0.97 * celVeil);
-        ctx.beginPath();
-        ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-        if (atm.crescent) {
-          ctx.arc(cx + cr * 0.44, cy - cr * 0.23, cr * 0.88, 0, Math.PI * 2, true);
-        }
-        ctx.fill();
-
-        const drift = liveActive ? (timeSec * (soundId === "wind" ? 0.016 : 0.008)) % 1 : 0;
-        const cScale = (soundId === "thunder" || soundId === "rain") ? 1.24 : 1.0;
-        const c1u = ((0.24 + p * 0.26 + drift) % 1.20) - 0.10;
-        const c2u = ((0.68 + p * 0.18 + drift * 0.7) % 1.24) - 0.12;
-        drawSilkyCloud(ctx, c1u * w, 0.235 * h, w * 0.28 * cScale, atm.cloudRim, atm.cloud, 0.95);
-        drawSilkyCloud(ctx, c2u * w, 0.315 * h, w * 0.23 * cScale, atm.cloudRim, atm.cloud, 0.82);
-
-        const farGrad = ctx.createLinearGradient(0, h * 0.42, 0, h * 0.68);
-        farGrad.addColorStop(0, rgbCss(atm.far));
-        farGrad.addColorStop(1, rgbCss(lerpRgb(atm.far, atm.mist, isNight ? 0.26 : 0.48)));
-        drawSmoothHill(ctx, w, h, farMountainV, farGrad, atm.cloudRim, isNight ? 0.08 : 0.14);
-
-        if (soundId === "ocean") {
-          const bayG = ctx.createLinearGradient(0, h * 0.505, 0, h * 0.69);
-          bayG.addColorStop(0, rgbCss(atm.bay, 0.94));
-          bayG.addColorStop(1, rgbCss(lerpRgb(atm.bay, atm.midRim, isNight ? 0.24 : 0.38), 0.96));
-          ctx.fillStyle = bayG;
-          ctx.fillRect(0, h * 0.505, w, h * 0.185);
-          const colG = ctx.createRadialGradient(cx, h * 0.55, 6, cx, h * 0.59, w * 0.18);
-          colG.addColorStop(0, rgbCss(atm.celCore, isNight ? 0.38 : 0.52));
-          colG.addColorStop(1, rgbCss(atm.celCore, 0));
-          ctx.fillStyle = colG;
-          ctx.fillRect(0, h * 0.505, w, h * 0.185);
-        } else {
-          const foothillGrad = ctx.createLinearGradient(0, h * 0.50, 0, h * 0.72);
-          foothillGrad.addColorStop(0, rgbCss(lerpRgb(atm.far, atm.mid, 0.45), 0.96));
-          foothillGrad.addColorStop(1, rgbCss(lerpRgb(atm.mid, atm.mist, isNight ? 0.24 : 0.40), 0.96));
-          drawSmoothHill(ctx, w, h, foothillV, foothillGrad, atm.midRim, isNight ? 0.08 : 0.14);
-
-          const mistGrad = ctx.createLinearGradient(0, h * 0.48, 0, h * 0.68);
-          const mAlpha = soundId === "white" ? (isNight ? 0.52 : 0.74) : (isNight ? 0.22 : 0.38);
-          mistGrad.addColorStop(0, rgbCss(atm.mist, 0));
-          mistGrad.addColorStop(0.50, rgbCss(atm.mist, mAlpha));
-          mistGrad.addColorStop(1, rgbCss(atm.mist, 0));
-          ctx.fillStyle = mistGrad;
-          ctx.fillRect(0, h * 0.48, w, h * 0.20);
-        }
-
-        const midGrad = ctx.createLinearGradient(0, h * 0.56, 0, h * 0.84);
-        midGrad.addColorStop(0, rgbCss(lerpRgb(atm.mid, atm.midRim, isNight ? 0.12 : 0.22)));
-        midGrad.addColorStop(0.5, rgbCss(atm.mid));
-        midGrad.addColorStop(1, rgbCss(lerpRgb(atm.mid, atm.fore, 0.58)));
-        drawSmoothHill(ctx, w, h, midHillV, midGrad, atm.midRim, isNight ? 0.14 : 0.22);
-
-        const foreGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
-        foreGrad.addColorStop(0, rgbCss(lerpRgb(atm.fore, atm.midRim, 0.10)));
-        foreGrad.addColorStop(0.45, rgbCss(atm.fore));
-        foreGrad.addColorStop(1, rgbCss(atm.grass));
-        drawSmoothHill(ctx, w, h, foreMeadowV, foreGrad, atm.midRim, isNight ? 0.10 : 0.16);
-
-        if (soundId === "stream") {
-          const sy0 = midHillV(0.34) * h + 1;
-          const spanY = (h + 4) - sy0;
-          const bg = ctx.createLinearGradient(w * 0.36, sy0, w * 0.40, h);
-          bg.addColorStop(0, rgbCss(lerpRgb(atm.skyTop, atm.celCore, isNight ? 0.25 : 0.38), isNight ? 0.78 : 0.88));
-          bg.addColorStop(1, rgbCss(lerpRgb(atm.skyMid, atm.celCore, isNight ? 0.38 : 0.56), isNight ? 0.66 : 0.80));
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.moveTo(w * 0.365, sy0);
-          ctx.bezierCurveTo(w * 0.245, sy0 + spanY * 0.36, w * 0.575, sy0 + spanY * 0.68, w * 0.515, h + 4);
-          ctx.lineTo(w * 0.285, h + 4);
-          ctx.bezierCurveTo(w * 0.435, sy0 + spanY * 0.68, w * 0.185, sy0 + spanY * 0.36, w * 0.325, sy0);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, soundId, false);
-
-        drawFieldscoreHarps(ctx, w, h, isNight, atm.amber, liveActive ? timeSec : 0);
-
-        drawPrairieBladesLayer(ctx, w, h, atm, timeSec, liveActive, soundId, true);
-
-        if (soundId === "rain" || soundId === "thunder") {
-          const isStorm = soundId === "thunder";
-          const slant = isStorm ? -0.32 : -0.18;
-          for (let i = 0; i < 40; i++) {
-            const fore = (i % 3 === 0);
-            const sd = i * 1.6180339;
-            const ux = ((sd * 0.73) % 0.94) + 0.03;
-            const sp = liveActive ? timeSec * (0.34 + (i % 5) * 0.06) : 0;
-            const vy = (sd * 1.9 + sp) % 0.88;
-            const rx = ux * w, ry = vy * h, rl = h * (fore ? 0.062 : 0.042);
-            const rg = ctx.createLinearGradient(rx, ry, rx + rl * slant, ry + rl);
-            rg.addColorStop(0, rgbCss(atm.celCore, 0));
-            rg.addColorStop(1, rgbCss(atm.celCore, fore ? (isNight ? 0.44 : 0.56) : (isNight ? 0.22 : 0.32)));
-            ctx.strokeStyle = rg;
-            ctx.lineWidth = Math.max(0.85, w * (fore ? 0.0016 : 0.0011));
-            ctx.beginPath();
-            ctx.moveTo(rx, ry); ctx.lineTo(rx + rl * slant, ry + rl);
-            ctx.stroke();
+        const still = reducedMotion.matches;
+        const t = still ? 0 : time;
+        if (!opts.immediate && canvas.getBoundingClientRect) {
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const scale = Math.min(window.devicePixelRatio || 1, 1.5, 2048 / Math.max(rect.width, rect.height));
+            const width = Math.round(rect.width*scale), height = Math.round(rect.height*scale);
+            if (canvas.width !== width || canvas.height !== height) {
+              canvas.width = width;
+              canvas.height = height;
+            }
           }
-        } else if (soundId === "white") {
-          [[0.52, 0.075, 0.42, 0.26, 0.2], [0.66, 0.085, 0.46, 0.30, 1.8]].forEach(([bv, th, aDay, aNight, ph0]) => {
-            const ph = ph0 + (liveActive ? timeSec * 0.28 : 0);
-            const al = isNight ? aNight : aDay;
-            const fg = ctx.createLinearGradient(0, (bv - th) * h, 0, (bv + th) * h);
-            fg.addColorStop(0, rgbCss(atm.mist, 0));
-            fg.addColorStop(0.5, rgbCss(atm.celCore, al));
-            fg.addColorStop(1, rgbCss(atm.mist, 0));
-            ctx.fillStyle = fg;
-            ctx.fillRect(0, (bv - th) * h + Math.sin(ph) * 4, w, th * 2 * h);
-          });
         }
-
-        drawAtmosphericSheen2D(ctx, w, h, atm, isNight);
+        const w = canvas.width, h = canvas.height, shore = h*0.483;
+        const night = opts.night ?? state.night;
+        const amber = opts.paletteStyle === "oledAmber";
+        const sound = opts.sound || state.sound;
+        const rain = sound === "thunder" || sound === "rain";
+        const twilight = Math.max(0, Math.min(1,(ebb-0.48)/0.48));
+        const dusk = twilight*twilight*(3-2*twilight);
+        const mix = (a,b,p) => a.map((v,i)=>Math.round(v*(1-p)+b[i]*p));
+        const tone = (day,late,dark) => {
+          const rgb = night ? dark : mix(day,late,dusk);
+          if (!amber) return rgb;
+          const luma = 0.27*rgb[0]+0.62*rgb[1]+0.11*rgb[2];
+          return [luma,luma*0.56,luma*0.19];
+        };
+        const ink = tone([4,27,31],[6,23,28],[3,12,21]);
+        const zenith = tone([9,37,49],[23,29,43],[2,8,18]);
+        const mist = tone([235,224,189],[248,161,94],[93,140,165]);
+        const teal = tone([83,131,131],[155,109,78],[33,64,85]);
+        const gold = tone([255,249,218],[255,220,166],[170,216,228]);
+        const css = (c,a=1) => 'rgba('+c.join(',')+','+a+')';
+        const random = n => {
+          const v = Math.sin(n*122.37)*415.895;
+          return v-Math.floor(v);
+        };
+        function gradient(start,end,stops) {
+          const g=ctx.createLinearGradient(0,start,0,end);
+          for (const [p,c] of stops) g.addColorStop(p,c);
+          ctx.fillStyle=g;
+          ctx.fillRect(0,start,w,end-start);
+        }
+        function halo(x,y,r,c,strength) {
+          const g=ctx.createRadialGradient(x,y,0,x,y,r);
+          g.addColorStop(0,css(c,strength));
+          g.addColorStop(1,css(c,0));
+          ctx.fillStyle=g;
+          ctx.fillRect(x-r,y-r,2*r,2*r);
+        }
+        ctx.save();
+        gradient(0,h,[[0,css(zenith)],[0.27,css(mix(mist,teal,0.32))],[0.37,css(mist)],[1,css(ink)]]);
+        const sunX=(0.308+0.347*ebb)*w;
+        const sunY=(0.273+0.033*dusk-0.011*Math.sin(Math.PI*ebb)-(night?0.023:0))*h;
+        const radius=Math.min(0.069*w,0.044*h);
+        halo(sunX,sunY,5*radius,gold,0.59);
+        ctx.fillStyle=css(gold,0.98);
+        ctx.beginPath(); ctx.arc(sunX,sunY,radius,0,2*Math.PI);ctx.fill();
+        if (night) for (let i=0;i<53;i++) {
+          halo(random(i)*w,(0.016+random(i+61)*0.24)*h,0.8+2.2*random(i+122),gold,0.63);
+        }
+        for (let i=0;i<6;i++) {
+          const layer=i/5;
+          ctx.beginPath();
+          ctx.moveTo(0,shore);
+          for (let j=0;j<=320;j++) {
+            const x=j/320;
+            const g=0.33+0.17*layer-0.102*Math.abs(2*x-1)
+              +0.017*Math.cos(15*x+i*2.1)+0.009*Math.sin(43*x+7*i)+0.004*random(j+19*i);
+            ctx.lineTo(x*w,Math.min(shore,h*g));
+          }
+          ctx.lineTo(w,shore);ctx.closePath();
+          ctx.fillStyle=css(mix(mist,ink,0.28+layer*0.72));
+          ctx.fill();
+          if (i<5) {
+            const y=(0.349+0.021*i)*h;
+            const fog=sound==="white"?0.55:0.24;
+            gradient(y-0.038*h,y+0.038*h,[[0,css(mist,0)],[0.5,css(mist,fog)],[1,css(mist,0)]]);
+          }
+        }
+        // Broken, tapering reflections from the opposite bank.
+        gradient(shore,h,[[0,css(ink)],[0.12,css(teal)],[0.57,css(ink)],[1,css(zenith)]]);
+        for (let j=0;j<42;j++) {
+          const y=shore+(j/42)*0.19*h;
+          const shift=Math.sin(1.6*j+t)*w*0.006;
+          ctx.globalAlpha=0.54*(1-j/42);
+          ctx.drawImage(canvas,0,shore-(j+1)*h*0.0045,w,h*0.0045,shift,y,w,h*0.0046);
+        }
+        ctx.globalAlpha=1;
+        for(let i=0;i<240;i++) {
+          const depth=random(41+i);
+          const x=sunX+(random(i+12)-0.5)*(0.08+depth*0.22)*h+2*Math.sin(i+t);
+          const y=shore+h*depth*0.23;
+          ctx.fillStyle=css(gold,Math.max(0,0.56+0.41*Math.sin(i+t*1.65))*(1-depth));
+          ctx.beginPath();ctx.ellipse(x,y,(0.004+0.013*random(3*i))*h,0.0013*h,0,0,2*Math.PI);ctx.fill();
+        }
+        if (rain) {
+          ctx.strokeStyle=css(mist,0.26);
+          ctx.lineWidth=0.7;
+          ctx.beginPath();
+          for (let i=0;i<160;i++) {
+            const x=random(i)*w,y=((random(i+8)+t*0.69)%1)*0.76*h;
+            ctx.moveTo(x,y);ctx.lineTo(x-0.002*h,y+0.013*h);
+          }
+          ctx.stroke();
+        }
+        ctx.save();
+        const scale=Math.min(0.056*w,0.039*h);
+        ctx.translate(w*(0.694+0.031*Math.sin(t*0.041+0.741)),h*0.566+0.42*Math.sin(t*1.79));
+        ctx.scale(scale,scale);
+        ctx.fillStyle=css(ink);
+        ctx.beginPath();ctx.moveTo(-0.94,-0.22);
+        ctx.quadraticCurveTo(0,0.015,0.94,-0.22);
+        ctx.quadraticCurveTo(0,0.24,-0.94,-0.22);ctx.fill();
+        ctx.fillRect(-0.15,-0.29,0.39,0.21);ctx.fillRect(0.36,-0.49,0.027,0.37);
+        halo(0.38,-0.47,0.33,[255,166,69],night?1:0.28);
+        ctx.fillStyle="#FFB968";ctx.fillRect(0.34,-0.51,0.08,0.08);
+        ctx.restore();
+        gradient(h*0.59,h,[[0,css(ink,0)],[0.6,css(ink,0.94)],[1,"#030c0e"]]);
+        for (let j=0;j<82;j++) {
+          const f=random(j+131),x=(j%2?1-f*0.28:f*0.28)*w;
+          const y=(0.57+0.11*f+0.12*random(j+209))*h;
+          ctx.beginPath();ctx.moveTo(x,0.87*h);
+          ctx.quadraticCurveTo(x,y+0.061*h,x+h*(0.033+0.009*Math.sin(t+2*f)),y);
+          ctx.lineWidth=0.0019*h;ctx.strokeStyle=css(j%7?ink:gold,j%7?0.72:0.25);ctx.stroke();
+        }
+        if (amber) gradient(0,h,[[0,"#000"],[0.082,"#000"],[0.24,"transparent"],[1,"#000"]]);
         ctx.restore();
       }
 
@@ -3265,7 +2215,6 @@
             const weights = immediate
               ? WEATHER_ORDER.map((id) => (id === soundId ? 1 : 0))
               : renderSmooth.weights;
-            const atm = computeLinearAtm(useEbb, useNight, useAmber, weights);
             const tAnim = liveActive ? timeSec : 0.0;
             const ok = renderer.render({
               timeSec: tAnim,
@@ -3274,17 +2223,40 @@
               amber: useAmber,
               playing: usePlaying,
               weights,
-              atm,
-              lightning: computeStormLightning(tAnim, liveActive),
               logicalW: opts && opts.logicalW,
               logicalH: opts && opts.logicalH,
               dprCap: (opts && opts.dprCap) || 1.5,
               syncFlush: Boolean(opts && opts.syncFlush)
             });
-            if (ok) return;
+            if (ok) {
+              const plate = alternatePlates.get(canvas);
+              if (plate) {
+                plate.remove();
+                alternatePlates.delete(canvas);
+              }
+              return canvas;
+            }
           }
         }
-        renderMeadowPlate2D(canvas, ebbVal, timeSec, opts);
+        // A canvas that acquired WebGL cannot be reused for 2D after a
+        // shader rejection. Keep its pointer listeners on the original.
+        let plate = canvas;
+        if (!canvas.getContext("2d")) {
+          plate = alternatePlates.get(canvas);
+          if (!plate) {
+            plate = document.createElement("canvas");
+            plate.width = canvas.width;
+            plate.height = canvas.height;
+            alternatePlates.set(canvas, plate);
+            if (canvas.parentElement) {
+              canvas.parentElement.style.position = "relative";
+              plate.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+              canvas.after(plate);
+            }
+          }
+        }
+        renderMeadowPlate2D(plate, ebbVal, timeSec, opts);
+        return plate;
       }
 
       const renderWoodcutPlate = renderMeadowPlate;
@@ -3918,7 +2890,7 @@
         if ($("rulerHintText")) $("rulerHintText").textContent = isWn ? dict.rulerWnMid : dict.rulerMid;
         if ($("rulerRightLabel")) $("rulerRightLabel").textContent = isWn ? dict.rulerWnRight : dict.rulerRight;
 
-        document.title = state.lang === "zh" ? "野序 · Fieldscore｜磨石工坊的离线声景艺术应用" : "Fieldscore · Offline soundscapes by Mosto Works";
+        document.title = state.lang === "zh" ? "野序 · Fieldscore｜磨石工坊的离线声音艺术工作室" : "Fieldscore · Stillwater · An offline sound studio by Mosto Works";
         $("langToggle").textContent = state.lang === "zh" ? "EN" : "中文";
         $("themeToggle").setAttribute("aria-pressed", String(state.night));
         $("themeToggle").querySelector("span").textContent = state.night ? dict.themeDayBtn : dict.themeBtn;
@@ -4020,9 +2992,15 @@
         renderCalmAndCraftSections();
       }
 
-      let rafId = null;
+      let rafId = null, lastDrawMs = -100;
       function tickFrame(nowMs) {
         rafId = null;
+        if (document.hidden) return;
+        if (nowMs - lastDrawMs < 32) {
+          kickLoop();
+          return;
+        }
+        lastDrawMs = nowMs;
         const tSec = nowMs * 0.001;
         if (state.demo24s) {
           const p = Math.min(1, (nowMs - state.phaseStartMs) / 24000);
@@ -4033,9 +3011,8 @@
           }
           updateUI();
         } else if (state.playing) {
-          if (state.mode === "whitenoise") {
-            state.ebb = 0.44 + 0.08 * Math.sin(tSec * 0.12);
-          } else {
+          // In untimed playback the light stays where the listener left it.
+          if (state.mode !== "whitenoise") {
             const dur = currentPhaseSeconds();
             const p = dur > 0 ? Math.min(1, (nowMs - state.phaseStartMs) / (dur * 1000)) : 1;
             if (state.mode === "pomodoro" && state.phase === "floodRest") {
@@ -4081,7 +3058,7 @@
         const ambIsAmber = state.ambientOpen && state.night && state.ambientLuminance <= 0.42;
         stepSmoothRenderState(nowMs, state.ebb, state.night, ambIsAmber, state.sound, state.playing);
 
-        renderMeadowPlate($("tideCanvas"), state.ebb, tSec);
+        if (!state.ambientOpen) renderMeadowPlate($("tideCanvas"), state.ebb, tSec);
         if (state.ambientOpen) {
           const ambPal = ambIsAmber ? "oledAmber" : undefined;
           renderMeadowPlate($("ambientCanvas"), state.ebb, tSec, { night: state.night, paletteStyle: ambPal });
@@ -4120,14 +3097,14 @@
 
         ctx.fillStyle = isNight ? "#8FAEA7" : "#45605A";
         ctx.font = '700 24px -apple-system, "PingFang SC", sans-serif';
-        ctx.fillText(state.lang === "zh" ? "野序 · 草甸留影" : "FIELDSCORE · MEADOW KEEPSAKE", 116, 134);
+        ctx.fillText(state.lang === "zh" ? "野序 · 远汀留影" : "FIELDSCORE · STILLWATER", 116, 134);
 
         if (!exportPlateCanvas) {
           exportPlateCanvas = document.createElement("canvas");
           exportPlateCanvas.width = 1452;
           exportPlateCanvas.height = 1020;
         }
-        renderMeadowPlate(exportPlateCanvas, state.ebb, performance.now() * 0.001, {
+        const renderedPlate = renderMeadowPlate(exportPlateCanvas, state.ebb, performance.now() * 0.001, {
           night: isNight,
           immediate: true,
           syncFlush: true,
@@ -4142,7 +3119,7 @@
         if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, pr);
         else ctx.rect(px, py, pw, ph);
         ctx.clip();
-        ctx.drawImage(exportPlateCanvas, 0, 0, exportPlateCanvas.width, exportPlateCanvas.height, px, py, pw, ph);
+        ctx.drawImage(renderedPlate, 0, 0, renderedPlate.width, renderedPlate.height, px, py, pw, ph);
         ctx.restore();
 
         ctx.strokeStyle = isNight ? "rgba(190,232,221,0.18)" : "rgba(20,40,36,0.12)";
@@ -4156,7 +3133,7 @@
         const stg = stageForEbb(state.ebb);
         ctx.fillStyle = isNight ? "#EAF3F0" : "#142824";
         ctx.font = '700 52px "Songti SC", "Noto Serif SC", Georgia, serif';
-        ctx.fillText(`${dict["stage_" + stg]} · ${state.lang === "zh" ? "山坡与天光" : "Meadow & Skylight"}`, 116, 944);
+        ctx.fillText(`${dict["stage_" + stg]} · ${state.lang === "zh" ? "远汀" : "Stillwater"}`, 116, 944);
 
         ctx.fillStyle = isNight ? "#8FAEA7" : "#45605A";
         ctx.font = '400 28px "Songti SC", "Noto Serif SC", Georgia, serif';
@@ -4183,7 +3160,7 @@
         ctx.fillText(state.lang === "zh" ? "野序 · Fieldscore     /     磨石工坊" : "Fieldscore     /     Mosto Works", 116, 1396);
 
         const link = document.createElement("a");
-        link.download = `fieldscore-meadow-${dateStr}.png`;
+        link.download = `fieldscore-stillwater-${dateStr}.png`;
         link.href = exp.toDataURL("image/png");
         link.click();
       }

@@ -96,7 +96,7 @@ private struct MeadowProof {
         }
         var source = try String(contentsOfFile: "Chimmo/Rendering/MeadowSkylightShaders.metal", encoding: .utf8)
         // makeLibrary(source:) has no include search path for local shader headers.
-        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h"] {
+        for name in ["MeadowConcert.h", "MeadowPassage.h", "StarLoom.h", "CelestialAtlas.h", "PaperRail.h", "GlassReef.h", "WindScore.h", "StarTransition.h", "HarmonicHouse.h", "LakePavilion.h", "ScoreFlight.h", "FieldRibbon.h", "FieldRelics.h"] {
             let token = "#include \"\(name)\""
             if source.contains(token) {
                 let header = try String(contentsOfFile: "Chimmo/Rendering/" + name, encoding: .utf8)

@@ -340,7 +340,7 @@ public struct NightLampTactileSheet: View {
                             )
                         }
 
-                        // 3. Horizon and amber wind harps
+                        // 3. Horizon and amber water
                         let hillY = ch * 0.885 + drift.height * 0.4
                         let crestControl = CGPoint(x: cw * 0.50, y: hillY - 18)
 
@@ -418,7 +418,7 @@ public struct NightLampTactileSheet: View {
                             )
                         )
 
-                        drawWindStrings(in: &ctx, origin: CGPoint(x: cw * 0.5 + drift.width * 0.5, y: hillY - 2),
+                        drawReflections(in: &ctx, origin: CGPoint(x: cw * 0.5 + drift.width * 0.5, y: hillY - 2),
                                         scale: min(1.3, cw / 350, ch / 240), time: t,
                                         brass: amberCore, reflected: amberGlow)
 
@@ -600,36 +600,21 @@ public struct NightLampTactileSheet: View {
         }
     }
 
-    /// Two tapered sweeps on the ridge. Each bridge is sampled from the
-    /// same quadratic as its strings so the silhouette holds at any scale.
-    private func drawWindStrings(in ctx: inout GraphicsContext, origin: CGPoint, scale: CGFloat,
+    private func drawReflections(in ctx: inout GraphicsContext, origin: CGPoint, scale: CGFloat,
                                  time: Double, brass: Color, reflected: Color) {
-        for index in 0...1 {
-            let left = index == 0
-            let height: CGFloat = (left ? 39 : 27) * scale
-            let width: CGFloat = (left ? 41 : -35) * scale
-            let foot = CGPoint(x: origin.x + (left ? -3 : 4) * scale, y: origin.y)
-            func bridge(_ u: CGFloat) -> CGPoint {
-                CGPoint(x: foot.x - width * (1 - u * u), y: foot.y - height * (2 * u - u * u))
-            }
-            let top = bridge(1)
-            var arc = Path()
-            arc.move(to: bridge(0))
-            arc.addQuadCurve(to: top, control: CGPoint(x: foot.x - width, y: top.y))
-            arc.addQuadCurve(to: bridge(0), control: CGPoint(x: foot.x - 0.73 * width, y: top.y + 1))
-            let edge = left ? brass : reflected
-            ctx.fill(arc, with: .linearGradient(Gradient(colors: [reflected.opacity(0.40), edge.opacity(0.84)]),
-                                               startPoint: bridge(0), endPoint: top))
-            for i in 1...7 {
-                let u = CGFloat(i) / 7
-                let peg = bridge(u.squareRoot())
-                var string = Path()
-                string.move(to: peg)
-                let wave = 0.5 + 0.5 * sin(time * 1.2 - Double(i) * 0.49)
-                string.addQuadCurve(to: CGPoint(x: peg.x, y: foot.y),
-                                    control: CGPoint(x: peg.x + wave * 1.1, y: (foot.y + peg.y) / 2))
-                ctx.stroke(string, with: .color(edge.opacity(0.20 + wave * 0.38)), lineWidth: i == 7 ? 1.2 : 0.65)
-            }
+        for row in 0...17 {
+            let i = Double(row)
+            let depth = i / 17
+            let drift = 0.33 * sin(2.81*i + 0.56*time)
+            let half = (1.2 + 23 * depth) * (0.74+drift) * scale
+            let y = origin.y - scale * 26 * (1 - depth)
+            let x = origin.x + 19 * drift * scale
+            var ray = Path()
+            ray.move(to: CGPoint(x: x-half,y: y))
+            ray.addQuadCurve(to: CGPoint(x: x+half,y: y-0.27),control: CGPoint(x: x,y:y+0.67))
+            let color = row.isMultiple(of: 3) ? brass : reflected
+            ctx.stroke(ray,with: .color(color.opacity(0.29 + 0.18 * cos(3.64*i + time))),
+                       style: StrokeStyle(lineWidth: 0.68+depth*0.41,lineCap: .round))
         }
     }
 

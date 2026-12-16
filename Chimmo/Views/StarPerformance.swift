@@ -28,14 +28,20 @@ final class StarPerformance: ObservableObject {
     private var touchMode = MeadowTouch.blank
     private var sunlight: Double?
     private var skyAtTouch = 0.0
-    private(set) var turningWind: AcousticWashKind?
+    private var lake = LakeStroke()
+    private var ripple = SIMD2<Float>.zero
+    private var rippleAt = -10.0
+    private var downAt = 0.0
+    private var ripplePower: Float = 0
+    private(set) var answering = false
+    private var replySource: StarCut?
+    var canAnswer: Bool { answering || pinned?.acrossWater != nil }
+    private var meadowDragged = false
     private var touchOrigin = SIMD2<Double>.zero
     private var thread: SIMD2<Float>?
     private var carried: StarCut?
     private var projected: StarScore?
     private var keyboard: StarScore?
-    private(set) var callChoir = 0
-    private var greeting = false
     private(set) var original: StarCut?
     private(set) var pinned: StarCut?
     private(set) var reflected = false
@@ -68,6 +74,7 @@ final class StarPerformance: ObservableObject {
 
     private var visibleNotes: StarScore {
         if touchMode == .draw { return pen.score }
+        if touchMode == .water && !lake.notes.isEmpty { return StarScore(notes: lake.notes) }
         return keyboard ?? projected ?? wind.score
     }
     var night = false
@@ -225,10 +232,26 @@ final class StarPerformance: ObservableObject {
         guard let original else { return }
         let passage = selection.map { original.excerpt($0) } ?? original
         let clip = reflected ? passage.reflection : passage
+        replySource = nil
+        answering = false
         pinned = clip
         projected = clip.kiteScore
         register = 0
         changed()
+    }
+
+    func answerAcrossWater() {
+        guard let current = pinned else { return }
+        let next = answering ? replySource : current.acrossWater
+        guard let next else { return }
+        stopListening()
+        replySource = answering ? nil : current
+        answering.toggle()
+        pinned = next
+        projected = next.kiteScore
+        register = 0
+        changed()
+        hear(next)
     }
 
     func trim(_ bounds: ClosedRange<Int>?) {
@@ -245,6 +268,8 @@ final class StarPerformance: ObservableObject {
     func returnToSong() {
         stopListening()
         original = nil
+        answering = false
+        replySource = nil
         selection = nil
         reflected = false
         pinned = nil
@@ -309,8 +334,10 @@ final class StarPerformance: ObservableObject {
         if first {
             updateWind(at: now)
             let visible = projected ?? wind.score
-            touchMode = MeadowTouch.start(p, aspect: aspect, score: visible)
+            touchMode = MeadowTouch.shoreline(p, aspect: aspect, score: visible, immersed: unframed)
+            meadowDragged = false
             touchOrigin = p
+            downAt = now
             skyAtTouch = atmosphere.sun
             hovered = nil
             if touchMode == .play {
@@ -320,6 +347,7 @@ final class StarPerformance: ObservableObject {
         }
         let moved = hypot((p.x - touchOrigin.x) * max(1, aspect),
                           (p.y - touchOrigin.y) * max(1, 1 / aspect))
+        if moved > 0.028 { meadowDragged = true }
         switch touchMode {
         case .draw:
             if let note = pen.trace(p, now: now, aspect: aspect, tuning: tuning) {
@@ -341,34 +369,28 @@ final class StarPerformance: ObservableObject {
             sunlight = min(1, max(0.011, skyAtTouch + (p.x - touchOrigin.x) / 0.65))
             if surface?.isPaused == true { surface?.setNeedsDisplay() }
             return
-        case .mill:
-            guard turningWind != nil || abs(p.x - touchOrigin.x) > 0.046 else { return }
-            let weathers = AcousticWashKind.allCases
-            let i = min(weathers.count - 1, max(0, Int(p.x * Double(weathers.count))))
-            if weathers[i] != turningWind {
-                turningWind = weathers[i]
-                if vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
-                changed()
+        case .water:
+            if first {
+                ripple = SIMD2<Float>(p)
+                rippleAt = now
+                ripplePower = 0.39
             }
-            return
-        case .mie, .mou:
-            // A sweep between the two harps opens the seven playable strings.
-            // Keep the original tap actions and cancel an incomplete crossing.
-            if moved > 0.118 || greeting {
-                let hit = MeadowTouch.start(p, aspect: aspect, score: visibleNotes)
-                let other = touchMode == .mie ? MeadowTouch.mou : .mie
-                if hit == other && !greeting && vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
-                greeting = hit == other
-                if !greeting && (p.y < 0.47 || p.y > 0.705) { touchMode = .blank }
-                tip = SIMD2<Float>(p)
-                thread = SIMD2<Float>(touchOrigin)
-                if surface?.isPaused == true { surface?.setNeedsDisplay() }
+            guard !lake.notes.isEmpty || moved > 0.028 else { return }
+            if lake.notes.isEmpty, let note = lake.trace(touchOrigin, now: max(downAt, now - 0.42), tuning: tuning) {
+                audition(note)
+                thread = note.point
             }
+            if let note = lake.trace(p, now: now, tuning: tuning) {
+                audition(note)
+                thread = note.point
+            }
+            tip = SIMD2<Float>(p)
+        case .mill, .mie, .mou:
             return
         case .blank:
             return
         }
-        let target = StarLanding.hit(p, aspect: aspect)
+        let target = unframed || (touchMode == .water && p.y <= 0.69) ? nil : StarLanding.hit(p, aspect: aspect)
         if hovered != target {
             hovered = target
             if target != nil, vm.hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
@@ -379,42 +401,35 @@ final class StarPerformance: ObservableObject {
 
     private func finishMeadow(accept: Bool) {
         let mode = touchMode
-        let joined = greeting
-        let travelled = thread != nil
-        greeting = false
+        let skimmed = !lake.notes.isEmpty
         let landing = hovered
-        let take = mode == .draw ? pen.finish() : strand.release()
+        let take: StarCut?
+        switch mode {
+        case .draw: take = pen.finish()
+        case .water: take = lake.finish()
+        default: take = strand.release()
+        }
         let gift = carried
         let light = sunlight
-        let breeze = turningWind
         sunlight = nil
-        turningWind = nil
         touchMode = .blank
         carried = nil
         thread = nil
         hovered = nil
         guard accept else { changed(); return }
         switch mode {
-        case .mill:
-            if let breeze {
-                if !vm.isWeatherWashActivelyPlaying(breeze) { vm.toggleWashKind(breeze) }
-                weatherVisible = false
-            } else { toggleWeather() }
+        case .mill, .mie, .mou: break
+        case .water where !skimmed:
+            toggleFrame()
         case .lake:
             if let light { vm.scrubTidestoneRuler(to: light) }
-            else if weatherVisible { toggleWeather() }
-            else { toggleFrame() }
-        case .mie, .mou:
-            if joined {
-                if unframed { toggleFrame() }
-                callChoir &+= 1
-            } else if !travelled {
-                if mode == .mie { recall() } else { turnAround() }
+            else if !meadowDragged {
+                if weatherVisible { toggleWeather() } else { toggleFrame() }
             }
         case .visit(let scene):
             if landing == scene { visit(scene) }
-        case .play, .draw:
-            // Carry an edited score intact even when the departing finger brushes a second kite.
+        case .play, .draw, .water:
+            // Keep the whole selection intact on a drag across other notes.
             if let landing, let gift, pinned != nil {
                 visit(landing, carrying: gift)
                 return
@@ -425,10 +440,15 @@ final class StarPerformance: ObservableObject {
                 journal.hand = take
                 // The last strike must be allowed to decay when the finger lifts.
                 setSource(take)
-                if landing == nil, !blocked, let projected { echo(projected) }
+                if landing == nil, !blocked, let projected {
+                    if mode == .water, let response = take.acrossWater {
+                        answerLake(take, response)
+                    } else { echo(projected) }
+                }
             }
             if let landing, let clip = take ?? gift { visit(landing, carrying: clip) }
         case .blank:
+            guard !meadowDragged else { break }
             if unframed { toggleFrame() }
             else if weatherVisible { toggleWeather() }
         }
@@ -505,11 +525,9 @@ final class StarPerformance: ObservableObject {
         let audible = vm.isWeatherWashActivelyPlaying(vm.washKind)
         let day = vm.isTidestoneRulerLocked || vm.tidestoneEbbProgress > 0.01
             ? vm.tidestoneEbbProgress : 0.34
-        let previewWeather = turningWind.flatMap { TidestoneWashDescriptor(rawValue: $0.rawValue) }
         let gain = audible ? min(1, 0.42 + 0.58 * vm.noiseLevel) : 0
         return StarAtmosphere(style: amber ? .oledAmber : night ? .nightBasalt : .dayPaper, sun: sunlight ?? day,
-                              weather: previewWeather ?? vm.currentTidestoneWashDescriptor,
-                              intensity: previewWeather == nil ? gain : 0.89)
+                              weather: vm.currentTidestoneWashDescriptor, intensity: gain)
     }
 
     private var aspect: Double {
@@ -560,11 +578,15 @@ final class StarPerformance: ObservableObject {
             scenery(&plate, still: still)
             return plate
         }
-        let base: StarPiece = meadow && weatherVisible ? .meadow(StarScore()) : (preview ? composition : current)
+        let clearSky = meadow && (weatherVisible || unframed || vm.isTidestoneFullScreenPresented)
+        let base: StarPiece = clearSky ? .meadow(StarScore()) : (preview ? composition : current)
         var plate = StarPlate(piece: base, time: time, playhead: head,
                          touch: lastHit, age: now - lastStrike, tip: tip,
                          energy: vm.currentAudioEnergySnapshot(), still: still, atmosphere: sky,
                          destination: hovered, thread: thread, curtain: curtain, motif: variation?.score.staff ?? 0)
+        if meadow, !still, !weatherVisible, now - rippleAt < 2 {
+            plate.ripple = SIMD4(ripple.x, ripple.y, Float(max(0, now - rippleAt)), ripplePower)
+        }
         scenery(&plate, still: still)
         return plate
     }
@@ -725,6 +747,11 @@ final class StarPerformance: ObservableObject {
     private func ring(_ note: StarNote, direct: Bool, tone: StarTone? = nil) -> Bool {
         lastHit = note
         lastStrike = CACurrentMediaTime()
+        if meadow {
+            ripple = SIMD2(Float(note.x), Float(note.y >= 0.53 ? min(0.68, note.y) : 0.64 - 0.085 * note.y))
+            rippleAt = lastStrike
+            ripplePower = Float(note.strength)
+        }
         if conducting && room != .lake && (tone == nil || (direct && room == .house && tone == .porcelain)) {
             accents[room.rawValue] = note
             struckAt[room.rawValue] = lastStrike
@@ -877,6 +904,17 @@ final class StarPerformance: ObservableObject {
             else { start(from: started, direct: false, resume: true) }
         }
         if sketching { echo(score) }
+    }
+
+    private func answerLake(_ call: StarCut, _ response: StarCut) {
+        guard let last = call.score.notes.last else { return }
+        timeline = Task { [weak self] in
+            let epoch = CACurrentMediaTime()
+            for note in response.score.notes.dropFirst(call.score.notes.count) {
+                do { try await Self.wait(until: epoch + note.time - last.time) } catch { return }
+                guard self?.ring(note, direct: false, tone: .porcelain) == true else { return }
+            }
+        }
     }
 
     private func echo(_ score: StarScore) {
@@ -1456,6 +1494,7 @@ final class StarPerformance: ObservableObject {
     private func touchInstrument(_ point: SIMD2<Double>, aspect: Double, first: Bool) {
         guard let work else { return }
         if first {
+            meadowDragged = false
             touchOrigin = point
             focus = work.mix.hit(room, point: point, aspect: aspect, phase: suitePhase)
             shifted = false

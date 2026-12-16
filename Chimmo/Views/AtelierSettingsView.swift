@@ -326,13 +326,13 @@ struct AtelierSettingsView: View {
         )
     }
 
-    // MARK: - Offline Meadow Keepsake Gallery (`草甸留影 · 一段时光`)
+    // MARK: - Offline Meadow Keepsake Gallery (`湖景留影 · 一段时光`)
 
     private func postcardHerbariumSection(accent: Color) -> some View {
         let records = vm.stats.snapshot.savedPostcards
         return VStack(alignment: .leading, spacing: 12) {
             ChimmoSectionTitle(
-                title: String(localized: "ts_postcard_sheet_title", defaultValue: "草甸留影 · 一段时光"),
+                title: String(localized: "ts_postcard_sheet_title", defaultValue: "远汀留影"),
                 detail: "\(records.count)",
                 isNight: palette.isNight,
                 tint: accent
@@ -815,7 +815,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                         .scaledToFit()
                                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                         .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
-                                        .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "野序草甸留影卡片预览"))
+                                        .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "野序留影预览"))
                                         .accessibilityHint(String(localized: "ts_postcard_zoom_hint", defaultValue: "轻点卡片可全屏放大静观"))
                                         .onTapGesture {
                                             if hapticsEnabled { AcousticHapticsEngine.shared.playScrubTick() }
@@ -894,7 +894,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                                     Label(String(localized: "suite_reopen", defaultValue: "接着编写这版合奏"), systemImage: "music.quarternote.3")
                                 } else {
                                     Label(print?.melody != nil
-                                          ? String(localized: "sky_home", defaultValue: "把旋律带回草甸")
+                                          ? String(localized: "sky_home", defaultValue: "带回远汀")
                                           : String(localized: "sky_light", defaultValue: "找回天光与天气"), systemImage: "sunrise")
                                 }
                             }
@@ -1014,7 +1014,7 @@ private struct TidestonePostcardArchiveDetailSheet: View {
                         }
                         .buttonStyle(StorybookTactileButtonStyle(sinkY: 0.85))
                         .confirmationDialog(
-                            String(localized: "ts_postcard_delete_confirm_title", defaultValue: "要从草甸留影馆删除这张离线留影吗？"),
+                            String(localized: "ts_postcard_delete_confirm_title", defaultValue: "要从湖畔留影馆删除这张离线留影吗？"),
                             isPresented: $showDeleteConfirmation,
                             titleVisibility: .visible
                         ) {

@@ -52,26 +52,26 @@ SUPPORT_URL = "https://miemou.mostoworks.com/"
 PUBLIC_BETA_APP_DESCRIPTIONS = {
     "zh-Hans": (
         "野序 · Fieldscore 是磨石工坊的离线声音工作室。听一座正在共鸣的冰湖，给掠过浅滩的鹤群画一条飞行路线，或把一段室内乐改写成自己的合奏。"
-        "在风车里任选十二种近景中的六种，再添一层自然背景。实地录音与本机声学模型共同构成十八种声音。"
-        "在山谷里拨动七弦，写下旋律。从 40 首室内乐中截取乐句，编排声部，导出本机合成的立体声 WAV。"
+        "在十二种近景中任选六种，再添一层自然背景。实地录音与本机声学模型共同构成十八种声音。"
+        "划过水面，听对岸回应你的旋律。从 40 首室内乐中截取乐句，编排声部，导出本机合成的立体声 WAV。"
         "支持定时、桌面与锁屏小组件、灵动岛与夜间暗屏。无需账户，离线运行，无广告和追踪。"
     ),
     "en-US": (
         "Fieldscore by Mosto Works is an offline sound studio. Listen to a frozen lake resonate, draw a flight path "
         "for cranes over the shallows or turn a chamber phrase into your own arrangement. "
         "Mix up to six of twelve foreground sounds over an optional backdrop. Field recordings and local acoustic models "
-        "give each of the eighteen sounds a distinct voice. Sweep the seven strings, take a phrase from forty works "
+        "give each of the eighteen sounds a distinct voice. Play the water, take a phrase from forty works "
         "and export a stereo WAV. Includes timers, Home and Lock Screen widgets, Live Activities and a dark night view. "
         "No account, ads or tracking."
     ),
 }
 
 PUBLIC_BETA_REVIEW_NOTES_TEMPLATE = (
-    "Fieldscore (野序), v{version}, Mosto Works. The new display name and wind harp artwork retain the existing app identity and saved work.\n\n"
+    "Fieldscore (野序), v{version}, Mosto Works. Stillwater is a playable landscape. Earlier drawings and recordings remain on the device.\n\n"
     "The app is for music, listening and creative work. It has no medical purpose. No sign-in or internet access is needed. "
     "The microphone is used only for optional on-device hum pitch detection. Photos access is add-only when saving an image.\n\n"
-    "Tap the windmill, then Scenes to hear a preset. Tap a sound name to toggle it or hold to solo. Pure Ambient Wash plays natural sounds without a pulse. "
-    "Drag between the two harps to play seven strings. Tap the title to choose a piece. "
+    "Tap the wave icon at the top right, then Scenes to hear a preset. Tap a sound name to toggle it or hold to solo. Pure Ambient Wash plays natural sounds without a pulse. "
+    "Sweep slowly across the water near the boat. Lift to hear an answering phrase. Tap Answer to keep it or tap again to undo. Tap the title to choose a piece. "
     "The clock opens the timer. The top-left menu opens the album, full-screen landscape and night view. "
     "The background audio session supports listening with the screen locked. Widgets and Live Activities use shared local state."
 )
@@ -396,9 +396,9 @@ def build_zh_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "野序 · 山谷风弦。左琴找回手绘，右琴倒放旋律。从一座琴扫向另一座，展开七弦。点风车，打开「声景」，听「冰湖月引」与「泉边夜宿」。\n"
-        "戴上耳机，听「鹤过浅滩」里的鹤群掠过溪水，再去「林线以北」听夜鸮和狼群。十二种近景可以任选六种搭配，再加一个背景。点名字可关闭，长按可独听。\n"
-        "试试从留影册重听上一版存下的声景。欢迎反馈哪些声音容易听出重复、音量起伏和长听温度。"
+        "野序 · 远汀。在小舟两侧的水面横划演奏，向右音高上升，靠近芦苇低一个八度。松手听对岸回应。点「对岸」接上这一句，再点还原。\n"
+        "把乐句拖到星轨、行旅或潮汐，试着编进合奏。沿远岸横划移动天光，轻点水面静观。点右上角的波纹，在「声景」里听鹤群越过溪水。\n"
+        "雨、溪、风、浪和四种指尖音色已重新调校。请留意划奏的跟手程度、远近声场和长听时的设备温度。"
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 
@@ -408,9 +408,9 @@ def build_en_whats_new(version: str | None = None, build: str | None = None) -> 
     b = f" (Build {build})" if build else ""
     text = (
         f"v{ver}{b}\n"
-        "Fieldscore. The left harp recalls a drawing, the right reverses a phrase. Slide across both to open seven playable strings. Tap the windmill and try Moon over the frozen lake and Night by the springs in Scenes.\n"
-        "With headphones on, follow Cranes on the shallows across the stream. Try Beyond the timberline for owls and wolves. Mix up to six of twelve voices with an optional background. Tap a name to turn it off or hold to solo.\n"
-        "Reopen a picture from an earlier build. Tell us about audible repetition, changes in volume and device warmth after a long listen."
+        "Stillwater. Sweep slowly across the lake near the boat. Move right to rise in pitch or closer to the reeds for a lower octave. Lift to hear a reply. Tap Answer to keep it or tap again to undo.\n"
+        "Carry a phrase into Orbit, Passage or Tide. Slide along the far shore to shift the light. Tap the water for an unobstructed view. Open the wave icon and choose Scenes to hear cranes crossing the stream.\n"
+        "Listen for changes in the four instruments, rain, stream, wind and waves. Feedback on touch response, depth and device warmth during longer sessions is welcome."
     )
     return text[: MAX_WHATS_NEW_CHARS - 1] + "…" if len(text) > MAX_WHATS_NEW_CHARS else text
 

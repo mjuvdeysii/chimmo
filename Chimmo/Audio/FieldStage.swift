@@ -120,12 +120,12 @@ struct FieldStage: Sendable {
     /// Retargeting a path never changes a generator's clock or its envelope.
     mutating func place(_ pan: SIMD8<Double>, distance: SIMD8<Double>, sampleRate: Double) {
         let rate = sampleRate.isFinite ? min(384_000, max(8_000, sampleRate)) : 48_000
-        birds.move(pan[0], distance[0], rate)
-        insects.move(pan[1], distance[1], rate)
-        frogs.move(pan[2], distance[2], rate)
-        fire.move(pan[3], distance[3], rate)
-        bells.move(pan[4], distance[4], rate)
-        drops.move(pan[5], distance[5], rate)
+        birds.move(pan[0], distance[0], rate, sources[0])
+        insects.move(pan[1], distance[1], rate, sources[1])
+        frogs.move(pan[2], distance[2], rate, sources[2])
+        fire.move(pan[3], distance[3], rate, sources[3])
+        bells.move(pan[4], distance[4], rate, sources[4])
+        drops.move(pan[5], distance[5], rate, sources[5])
     }
 
     /// Maximum absolute channel sample since the previous read. Linear, 1 = 0 dBFS,
@@ -225,6 +225,7 @@ struct FieldStage: Sendable {
 private struct FieldSpace: Sendable {
     private var position = SIMD2<Double>.zero
     private var rate = 0.0
+    private var family: Int32 = -1
     private var current = SIMD8<Double>(1, 1, 0, 0, 0, 0, 0, 0)
     private var target = SIMD8<Double>(1, 1, 0, 0, 0, 0, 0, 0)
     private var increment = SIMD8<Double>.zero
@@ -232,34 +233,47 @@ private struct FieldSpace: Sendable {
     private var bypass = true
 
     private var filtered = SIMD2<Double>.zero
-    private var low = 0.0, air = 0.0
+    private var low = 0.0, air = 0.0, bankFilter = 0.0
+    private var shadowMix = 0.0, shadowStep = 0.0
     private var head = SIMD64<Float>.zero
-    private var cursor = 0, lag = 0
+    private var cursor = 0, inner = 0, outer = 0
     private var banks = SIMD64<Float>.zero
     private var writeIndex = 0
     private var clock = 0.0, interval = 0.0
     private var previous = SIMD2<Double>.zero, returnPath = SIMD2<Double>.zero
 
-    mutating func move(_ pan: Double, _ distance: Double, _ sampleRate: Double) {
+    mutating func move(_ pan: Double, _ distance: Double, _ sampleRate: Double, _ sound: Int32) {
         let x = pan.isFinite ? max(-1, min(1, pan)) : 0
         let depth = distance.isFinite ? max(0, min(1, distance)) : 0
         let next = SIMD2(x, depth)
-        guard position != next || rate != sampleRate else { return }
+        guard position != next || rate != sampleRate || family != sound else { return }
         if bypass || rate != sampleRate {
             if bypass && next == .zero { return }
             // Never play back reflections from a previous trip into the scene.
             self = FieldSpace()
             rate = sampleRate
             air = 1 - exp(-2 * Double.pi * 2_270 / rate)
-            lag = min(63, max(1, Int((rate * 0.000407).rounded())))
-            interval = 6_000 / rate
+            inner = min(31, max(1, Int((rate * 0.000173).rounded())))
+            outer = min(63, max(1, Int((rate * 0.000527).rounded())))
+            interval = 3_600 / rate
+            bankFilter = 1 - exp(-2 * Double.pi * 1_090 / rate)
         }
         position = next
+        family = sound
         let side = abs(x)
         let attenuation = 1 / (1 + depth * 1.32)
-        let width = (1 - 0.83 * side) * (1 - 0.64 * depth)
+        // A hearth or spring still has breadth across the valley. The
+        // point-like calls over water and the pack have stronger returns.
+        let diffuse = sound == 3 || sound == 11
+        let width = (1 - 0.83 * side) * (1 - (diffuse ? 0.28 : 0.51) * depth)
         let gain = 0.925 * x
-        let reflection = 0.225 * depth + 0.032 * side
+        let send: Double
+        switch sound {
+        case 2, 5, 8, 9, 10: send = 0.34
+        case 1, 3, 11: send = 0.19
+        default: send = 0.27
+        }
+        let reflection = send * depth + 0.034 * side
         // Keep some direct sound at the far ear. A mono speaker retains a
         // stable centre even when the short shadow delay is out of phase.
         target = SIMD8(
@@ -271,6 +285,7 @@ private struct FieldSpace: Sendable {
         )
         steps = Int(rate * 0.039)
         increment = (target - current) / Double(steps)
+        shadowStep = (side - shadowMix) / Double(steps)
         bypass = false
     }
 
@@ -279,8 +294,10 @@ private struct FieldSpace: Sendable {
         if steps > 0 {
             steps -= 1
             current += increment
+            shadowMix += shadowStep
             if steps == 0 {
                 current = target
+                shadowMix = abs(position.x)
                 if position == .zero {
                     bypass = true
                     return input
@@ -291,27 +308,30 @@ private struct FieldSpace: Sendable {
         let mid = 0.5 * (input.x + input.y)
         filtered += (input - filtered) * air
         let shadow = 0.5 * (filtered.x + filtered.y)
-        // Access a single slot in place. A dynamic SIMD64 subscript would
-        // otherwise spill the complete delay line to the stack on every frame.
+        // Blend two fixed arrival times as the source passes the listener.
+        // Reading in place avoids a complete SIMD64 spill on each frame.
         let through = withUnsafeMutableBytes(of: &head) { bytes -> Double in
-            let old = bytes.load(fromByteOffset: ((cursor - lag) & 63) * 4, as: Float.self)
+            let near = Double(bytes.load(fromByteOffset: ((cursor - inner) & 63) * 4, as: Float.self))
+            let far = Double(bytes.load(fromByteOffset: ((cursor - outer) & 63) * 4, as: Float.self))
             bytes.storeBytes(of: Float(shadow), toByteOffset: cursor * 4, as: Float.self)
-            return Double(old)
+            return near + (far - near) * shadowMix
         }
         cursor = (cursor + 1) & 63
 
-        // Reflections bounce off the nearer and opposite banks. Run the two
-        // dark taps at 6 kHz, with two low passes ahead of the decimator.
-        low += (shadow - low) * air
+        // Four noncoincident returns across 4.7 ... 16.9 ms, rolled off
+        // before decimation. No feedback or tail after the lane is muted.
+        low += (shadow - low) * bankFilter
         clock += interval
         if clock >= 1 {
             clock -= 1
             previous = returnPath
             returnPath = withUnsafeMutableBytes(of: &banks) { bytes in
-                let a = Double(bytes.load(fromByteOffset: ((writeIndex - 29) & 63) * 4, as: Float.self))
-                let b = Double(bytes.load(fromByteOffset: ((writeIndex - 53) & 63) * 4, as: Float.self))
+                let a = Double(bytes.load(fromByteOffset: ((writeIndex - 17) & 63) * 4, as: Float.self))
+                let b = Double(bytes.load(fromByteOffset: ((writeIndex - 29) & 63) * 4, as: Float.self))
+                let c = Double(bytes.load(fromByteOffset: ((writeIndex - 43) & 63) * 4, as: Float.self))
+                let d = Double(bytes.load(fromByteOffset: ((writeIndex - 61) & 63) * 4, as: Float.self))
                 bytes.storeBytes(of: Float(low), toByteOffset: writeIndex * 4, as: Float.self)
-                return SIMD2(a + b * 0.22, b + a * 0.25)
+                return SIMD2(0.76 * a + 0.48 * d, 0.72 * b + 0.52 * c)
             }
             writeIndex = (writeIndex + 1) & 63
         }

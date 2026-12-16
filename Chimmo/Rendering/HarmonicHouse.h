@@ -324,15 +324,15 @@ struct Glaze {
 
 static inline Glaze paint(int chord) {
     if (chord==0) {
-        return {float3(.441,.074,.177),float3(1.,.377,.357),float3(1.,.892,.717),5.,.94,.065};
+        return {float3(.291,.043,.062),float3(.826,.351,.284),float3(1.,.887,.674),5.,.89,.105};
     }
     if (chord==1) {
-        return {float3(.085,.086,.344),float3(.647,.519,.97),float3(1.,.808,.932),7.,.284,.0};
+        return {float3(.067,.068,.183),float3(.485,.421,.666),float3(.875,.806,.867),7.,.092,.0};
     }
     if (chord==2) {
-        return {float3(.022,.185,.327),float3(.081,.797,.779),float3(.879,1.,.921),6.,.048,.0};
+        return {float3(.027,.136,.157),float3(.248,.619,.596),float3(.897,.962,.844),6.,.13,.0};
     }
-    return {float3(.508,.133,.063),float3(1.,.611,.158),float3(1.,.977,.708),9.,.824,.0};
+    return {float3(.319,.111,.046),float3(.892,.533,.123),float3(1.,.96,.671),9.,.64,.029};
 }
 
 // Each cup is projected independently. Petals cross at their actual
@@ -348,7 +348,7 @@ static inline float3 petals(float3 col,float2 p,float rot,float px,Glaze glass,
         float along=dot(p,float2(cs,sn));
         if (along<.0 || along>1.193) continue;
         float sid=dot(p,float2(-sn,cs));
-        float rim=.975+.046*cos(3.*mid+.652)+.067*sin(2.*mid-.17);
+        float rim=.942+.072*cos(3.*mid+.652)+.078*sin(2.*mid-.17)+.038*cs;
         float u=along/rim;
         if (u>1.10) continue;
         float arch=4.*u*(1.-u);
@@ -357,7 +357,7 @@ static inline float3 petals(float3 col,float2 p,float rot,float px,Glaze glass,
         float notch=glass.notch*silk(x,.078);
         float tip=u+notch;
         float bell=1.-(1.-glass.bowl)*smoothstep(.61,1.172,tip);
-        float width=(3.11/n)*(.39+.69*u)*bell*(.89+.17*layer);
+        float width=(3.11/n)*(.32+.71*u)*bell*(.89+.17*layer);
         float v=x/max(.02,width);
         if (abs(v)>1.49) continue;
         float radial=length(float2(2.*tip-1.,v));
@@ -378,24 +378,23 @@ static inline float3 petals(float3 col,float2 p,float rot,float px,Glaze glass,
         // A shallow flute runs down each petal between two rounded wings.
         float curved=v-.093*sin(7.*u+mid);
         float wing=silk(curved+.396,.24);
-        tint+=glass.lip*(.231*wing*arch+.098*silk(across-.58,.32)+.087*caustic);
+        tint+=glass.lip*(.149*wing*arch+.074*silk(across-.58,.32)+.056*caustic);
         tint+=glass.tint*(.226*bevel+.17*silk(u-.42,.12)*intensity);
         float warp=abs(x)+.038*arch;
         float fork=abs(warp-.55*width*arch);
         float relief=silk(x,.007)+.47*silk(fork,.009);
         float etching=silk(x+.007,.005)*arch;
-        float vessel=abs(fract((u-abs(x)*.54)*9.+v*v*.254)-.5);
-        tint+=glass.lip*.087*silk(vessel,.056)*arch;
-        float eyelid=silk((v+.48)+.11*sin(21.*u+mid),.058);
-        tint+=ivory*.21*eyelid*silk(u-.735,.094);
-        tint=mix(tint,glass.root,.245*relief*arch);
-        tint+=ivory*(.29*relief+.36*etching)*arch;
-        float3 gilt=mix(brass*.64,ivory,day*.52+.25+intensity*.17);
-        tint=mix(tint,gilt,.90*filament(d,.006,px));
-        tint+=ivory*(.318*bevel*day+.13*silk(u-.886,.012)*wing);
-        float hilite=length(float2(across+.32,u-.723)*float2(.312,.97));
-        tint+=ivory*(.53*silk(hilite,.035)+.13*silk(hilite,.176))*day;
-        tint+=ivory*.101*intensity;
+        // Lateral veins branch from the rib and curve towards the tip.
+        // Let backlight through the thin lamina between successive veins.
+        float branches=(u-abs(v)*(.196-.064*u)+.036*v*v+.015*sn)*7.;
+        float vessel=abs(fract(branches+.5)-.5);
+        float flank=arch*smoothstep(.02,.18,abs(v))*(1.-smoothstep(.64,1.,abs(v)));
+        tint*=1.-flank*(.113*silk(vessel,.066)+.086*abs(v));
+        tint+=glass.lip*(.24*relief+.26*etching)*arch;
+        tint+=ivory*(.11*silk(vessel-.092,.081)*flank+.106*day*wing*arch);
+        float3 gilt=mix(glass.lip*.63,ivory,day*.42+.19+intensity*.17);
+        tint=mix(tint,gilt,.64*filament(d,.006,px));
+        tint+=ivory*(.145*bevel*day+.089*intensity);
         col=mix(col,tint,edge(d,px)*(.86+.083*layer));
     }
     return col;
@@ -447,7 +446,7 @@ static inline float3 flower(float3 col,float2 q,int i,float4 bud,float4 cycle,
     float spread=bud.w;
     float radius=scale*(.121+.063*spread+.009*glow);
     float2 p=q/radius;
-    p.x-=.034*sin(breeze+arm*4.);
+    p.x-=.044*sin(breeze+arm*4.)+.114*p.y*sin(3.1*arm+.6);
     p.y*=1.02+.24*(1.-spread);
     float r=length(p);
     float a=atan2(p.y,p.x+.00001);
@@ -460,7 +459,7 @@ static inline float3 flower(float3 col,float2 q,int i,float4 bud,float4 cycle,
     if (r<1.23) col=petals(col,p,rot,width,glass,glow,0.,breeze);
     col*=1.-.365*silk(r,.58);
     if (r<.984) col=petals(col,p/(.662+.105*spread),rot+pi/glass.lobes,width*1.33,glass,glow,1.,breeze);
-    col+=float3(1.,.617,.223)*(.295+.377*glow)*silk(r,.43);
+    col+=float3(1.,.617,.223)*(.158+.398*glow)*silk(r,.43);
     col=heart(col,p,a,r,width,glow,t+arm);
     if (glow>.035) {
         // A brocade of particles leaves the flower on the downbeat.

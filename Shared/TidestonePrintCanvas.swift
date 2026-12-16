@@ -1020,11 +1020,8 @@ private struct Valley {
         ridges()
         water()
         headland()
-        let scale = min(h * (compact ? 0.63 : 0.60), w * (compact ? 0.55 : 0.51))
-        let foot = point(0.63, 0.828)
-        let distant = CGPoint(x: foot.x + 0.40 * scale, y: foot.y - 0.042 * scale)
-        harp(at: distant, height: scale * 0.62, rear: true)
-        harp(at: foot, height: scale, rear: false)
+        woodedPoint()
+        skiff()
         grasses()
         if !compact {
             let fireflies = MeadowSkylightScene.fireflyIntensity(forProgress: progress, style: style)
@@ -1184,89 +1181,75 @@ private struct Valley {
             fill(stream, air.distantBay, air.midHillRim, point(0, 0.87), point(0, 1.025))
             line(stream, gold, max(0.45, 0.0017 * s), 0.52)
         }
-        let cast = CGMutablePath()
-        cast.move(to: point(0.52, 0.823))
-        cast.addQuadCurve(to: point(1.18, 0.938), control: point(0.82, 0.874))
-        cast.addQuadCurve(to: point(0.52, 0.823), control: point(0.86, 0.795))
-        context.addPath(cast)
-        context.setFillColor(shade(deep, 0.55))
-        context.fillPath()
     }
 
-    /// A folded brass spine over a hollow patinated sound box. The upper end
-    /// of every string lands on the same cubic that describes the inner lip.
-    private func harp(at foot: CGPoint, height: CGFloat, rear: Bool) {
-        context.saveGState()
-        defer { context.restoreGState() }
-        context.translateBy(x: foot.x, y: foot.y)
-        context.scaleBy(x: height, y: height)
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
-        let dark = Ink(hex: amber ? 0x281608 : 0x09262B)
-        let bronze = Ink(hex: amber ? 0x6F431A : 0x82512F)
-        let oxide = Ink(hex: amber ? 0x39220F : 0x31615D)
-        let y = rear ? 0.006 : 0.0
-        let lip = CGMutablePath()
-        lip.move(to: p(-0.31, -0.997))
-        lip.addCurve(to: p(0, 0), control1: p(0.23, -0.87), control2: p(0.378, -0.46))
-        guard let shell = lip.mutableCopy() else { return }
-        shell.addCurve(to: p(-0.31, -0.997), control1: p(0.25, -0.42), control2: p(0.15, -0.80))
-        shell.closeSubpath()
-        fill(shell, oxide, dark, p(0.06, -0.77), p(0.21, -0.54))
-        context.saveGState()
-        context.addPath(shell)
-        context.clip()
-        halo(p(0.165, -0.336), radius: 0.185, ink: gold, alpha: 0.34, aspect: 0.53)
-        let fillet = CGMutablePath()
-        fillet.move(to: p(-0.31, -0.997))
-        fillet.addCurve(to: p(0, 0), control1: p(0.21, -0.853), control2: p(0.345, -0.45))
-        line(fillet, gold, 0.0027, 0.69)
-        context.restoreGState()
-        line(lip, dark, compact ? 0.018 : 0.009)
-        line(lip, gold, compact ? 0.010 : 0.005)
-        let brim = CGMutablePath()
-        brim.move(to: p(-0.31, -0.997))
-        brim.addCurve(to: p(0, 0), control1: p(0.15, -0.80), control2: p(0.25, -0.42))
-        line(brim, bronze, 0.022)
-        line(brim, gold, 0.014)
-        line(brim, light, 0.005)
-        let count = compact ? (rear ? 4 : 6) : (rear ? 8 : 12)
-        let unit = max(compact ? 0.006 : 0.0024, 0.42 / height)
-        for i in 0..<count {
-            let t = 0.045 + Double(i) / Double(count - 1) * 0.44
-            let q = 1 - t
-            let top = p(-0.31 * q * q * q + 3 * q * q * t * 0.15 + 3 * q * t * t * 0.25,
-                        -0.997 * q * q * q - 3 * q * q * t * 0.8 - 3 * q * t * t * 0.42)
-            let end = p(top.x - 0.068, -0.030 - 0.70 * (top.x - 0.009) * (top.x - 0.009))
-            let shimmer = sin(Double(i) * 0.85 + time * 1.38)
-            let string = CGMutablePath()
-            string.move(to: top)
-            string.addQuadCurve(to: end, control: p((end.x + top.x) * 0.5 + shimmer * energy * 0.017, (top.y + end.y) * 0.5))
-            line(string, dark, unit * 1.7, night ? 0.24 : 0.50)
-            line(string, light, unit, 0.82 + 0.14 * shimmer)
-            if !compact {
-                dot(top, 0.0057, bronze)
-                dot(top, 0.0037, light)
-                let glint = 0.5 + 0.28 * sin(0.48 * Double(i) + time * 0.43)
-                let a = p(top.x + (end.x - top.x) * glint, top.y + (end.y - top.y) * glint)
-                if shimmer > 0.55 {
-                    halo(a, radius: 0.058 + 0.021 * energy, ink: gold, alpha: 0.48)
-                    dot(a, 0.0044 + energy * 0.004, light)
-                }
+    /// The same tree line is inverted under the water, broken up by a
+    /// narrower tide and a reflection that loses contrast towards the shore.
+    private func woodedPoint() {
+        let count = compact ? 31 : 87
+        for reflected in [true, false] {
+            let silhouette = CGMutablePath()
+            let direction: Double = reflected ? 0.51 : -1
+            let shore = 0.676
+            silhouette.move(to: point(0.555, shore))
+            for i in 0..<count {
+                let k = Double(i) / Double(count - 1)
+                let x = 0.555 + 0.45 * k
+                let head = 0.019 * sin(k * 7) + 0.061 * k + 0.017 * cos(k * 12) * k
+                let crown = (0.37 + k) * (0.012 + 0.031 * pow(abs(sin(Double(i)*13.117)), 6))
+                let canopy = (head + crown) * min(1, k * 10)
+                let spread = (compact ? 0.011 : 0.005) * (0.5 + k)
+                silhouette.addLine(to: point(x - spread, shore + direction * (canopy - crown * 0.52)))
+                silhouette.addLine(to: point(x, shore + direction * canopy))
+                silhouette.addLine(to: point(x + spread, shore + direction * (canopy - crown * 0.6)))
             }
+            silhouette.addLine(to: point(1.01, shore))
+            silhouette.closeSubpath()
+            let mist = Ink.lerp(deep, air.valleyMist, t: reflected ? 0.42 : 0.17)
+            fill(silhouette, mist, Ink.lerp(deep, air.valleyMist, t: reflected ? 0.52 : 0.26),
+                 point(0.68, shore), point(0.74, shore + direction * 0.068))
         }
-        let box = CGMutablePath()
-        box.move(to: p(-0.36, -0.098))
-        box.addQuadCurve(to: p(0.10, -0.044), control: p(-0.14, -0.032))
-        box.addQuadCurve(to: p(-0.36, -0.098), control: p(-0.01, 0.095))
-        fill(box, oxide, dark, p(-0.08, -0.074), p(-0.07, -0.009))
-        line(box, gold, compact ? 0.009 : 0.004)
-        let bridge = CGMutablePath()
-        bridge.move(to: p(-0.36, -0.098))
-        bridge.addQuadCurve(to: p(0.10, -0.044), control: p(-0.14, -0.032))
-        line(bridge, light, 0.008)
-        let plinth = CGPath(roundedRect: CGRect(x: -0.157, y: -0.014 + y, width: 0.263, height: 0.022),
-                             cornerWidth: 0.009, cornerHeight: 0.009, transform: nil)
-        fill(plinth, bronze, light, p(0, 0.008), p(0, -0.026))
+        for i in 0..<11 {
+            let n = Double(i)
+            let ripple = CGMutablePath()
+            let x = 0.738 + 0.17 * sin(n*32.4)
+            let y = 0.677 + 0.0022*n
+            ripple.move(to: point(x-0.071,y))
+            ripple.addLine(to: point(x+0.034,y))
+            line(ripple, air.valleyMist, max(0.4,s*0.0015),0.4)
+        }
+    }
+
+    private func skiff() {
+        let origin = point(0.40 + progress * 0.13, 0.748)
+        let length = min(w * 0.108, s * 0.163)
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: origin.x + x * length, y: origin.y + y * length)
+        }
+        let hull = CGMutablePath()
+        hull.move(to: pt(-0.53,-0.079))
+        hull.addQuadCurve(to: pt(0.52,-0.095), control: pt(0.12,-0.022))
+        hull.addLine(to: pt(0.36,0.014))
+        hull.addLine(to: pt(-0.37,0.014))
+        hull.closeSubpath()
+        fill(hull, air.farMountain, deep, pt(0,-0.10), pt(0,0))
+        let cabin = CGMutablePath()
+        cabin.move(to: pt(-0.27,-0.059))
+        cabin.addQuadCurve(to: pt(0.14,-0.059),control: pt(-0.06,-0.34))
+        cabin.closeSubpath()
+        fill(cabin, deep, air.farMountain, pt(0,-0.17), pt(0,-0.03))
+        let lantern = pt(0.19,-0.12)
+        halo(lantern,radius: length * 0.34,ink: gold,alpha: 0.64)
+        dot(lantern, max(0.69,length*0.029), light)
+        for i in 0...6 {
+            let n = Double(i)
+            let dx = 0.05*sin(7.61*n+time)
+            let width = 0.45 * exp(-n*0.35)
+            let wave = CGMutablePath()
+            wave.move(to: pt(dx-width,0.036+0.037*n))
+            wave.addLine(to: pt(dx+width,0.036+0.037*n))
+            line(wave, deep, max(0.42,s*0.0016), 0.52-n*0.054)
+        }
     }
 
     private func grasses() {
@@ -1468,7 +1451,7 @@ public struct TidestoneMountedPlateView: View {
 
             if showSignature {
                 HStack(alignment: .center, spacing: 8) {
-                    Text("\(String(localized: "ts_plate_title", defaultValue: "山谷风弦")) · \(wash.poeticMoodTag)")
+                    Text("\(String(localized: "ts_plate_title", defaultValue: "远汀")) · \(wash.poeticMoodTag)")
                         .font(.system(size: 12, weight: .medium, design: .serif))
                         .tracking(0.4)
                         .foregroundStyle(inkCol)
@@ -1493,7 +1476,7 @@ public struct TidestoneMountedPlateView: View {
     }
 }
 
-/// Three-stage wind harp (used in Dynamic Island, Lock Screen widgets, and reading headers).
+/// A low sun and its three reflections mark the stages of a listening session.
 public struct TidestoneThreeStonesGlyph: View {
     public let exposedCount: Int
     public let accent: Color
@@ -1511,27 +1494,19 @@ public struct TidestoneThreeStonesGlyph: View {
             let h = min(size.height, w * 1.02)
             ctx.translateBy(x: (size.width - w) / 2, y: (size.height - h) / 2)
             func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * w, y: y * h) }
-            let weight = max(1.08, h * 0.075)
-            let edge = StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round)
-            var spine = Path()
-            spine.move(to: p(0.31, 0.08))
-            spine.addCurve(to: p(0.56, 0.91), control1: p(0.67, 0.12), control2: p(0.79, 0.60))
-            spine.addQuadCurve(to: p(0.07, 0.76), control: p(0.30, 0.92))
-            spine.move(to: p(0.76, 0.34))
-            spine.addQuadCurve(to: p(0.72, 0.90), control: p(1.10, 0.57))
-            ctx.stroke(spine, with: .color(accent), style: edge)
-            let notes: [(CGFloat, CGFloat, CGFloat)] = [(0.33, 0.10, 0.86), (0.45, 0.13, 0.89), (0.56, 0.25, 0.88)]
-            for (i, note) in notes.enumerated() {
-                var string = Path()
-                string.move(to: p(note.0, note.1))
-                string.addLine(to: p(note.0 - 0.065, note.2))
-                ctx.stroke(string, with: .color(i < exposedCount ? accent : submergedColor),
-                           lineWidth: max(0.75, weight * 0.62))
+            let weight = max(0.85, h * 0.061)
+            let center = p(0.50,0.28)
+            let r = 0.20*h
+            ctx.fill(Path(ellipseIn: CGRect(x: center.x-r,y: center.y-r,width: 2*r,height: 2*r)),with: .color(accent))
+            for i in 0..<3 {
+                let n = CGFloat(i)
+                let y = 0.585 + n * 0.155
+                var wave = Path()
+                wave.move(to: p(0.065 + 0.123*n,y))
+                wave.addQuadCurve(to: p(0.935 - 0.123*n,y-0.035),control: p(0.5,y+0.055))
+                ctx.stroke(wave,with: .color(i < exposedCount ? accent : submergedColor),
+                           style: StrokeStyle(lineWidth: weight,lineCap: .round))
             }
-            let sun = p(0.135, 0.47)
-            let r = 0.093 * h
-            ctx.fill(Path(ellipseIn: CGRect(x: sun.x - r, y: sun.y - r, width: 2 * r, height: 2 * r)),
-                     with: .color(accent))
         }
         .accessibilityHidden(true)
     }

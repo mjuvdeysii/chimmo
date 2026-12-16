@@ -90,11 +90,11 @@ public enum TidestoneStage: String, CaseIterable, Codable, Sendable, Identifiabl
     public var readingCaption: String {
         switch self {
         case .flood:
-            return String(localized: "ts_stage_flood_caption", defaultValue: "晨光越过山谷，照亮第一根弦。")
+            return String(localized: "ts_stage_flood_caption", defaultValue: "晨光穿过山谷，水上渐渐有了倒影。")
         case .halfEbb:
             return String(localized: "ts_stage_half_caption", defaultValue: "流云轻轻掠过半坡，风声与琴音正温润。")
         case .lowStrand:
-            return String(localized: "ts_stage_strand_caption", defaultValue: "暮光柔和落在草甸尽头，初星微亮，等你抬眼。")
+            return String(localized: "ts_stage_strand_caption", defaultValue: "暮光柔和落在湖畔尽头，初星微亮，等你抬眼。")
         }
     }
 
@@ -528,7 +528,7 @@ public struct CalmAestheticPillar: Identifiable, Sendable {
             id: "humanistic",
             englishTitle: "Humanistic Minimalism",
             chineseTitle: String(localized: "calm_pillar_human_zh", defaultValue: "人文主义极简"),
-            essence: String(localized: "calm_pillar_human_desc", defaultValue: "远山的明暗与弦上的光，让人抬眼就能读出时间。")
+            essence: String(localized: "calm_pillar_human_desc", defaultValue: "雾在山间升起，水面光影记下时间。")
         ),
         CalmAestheticPillar(
             id: "editorial",

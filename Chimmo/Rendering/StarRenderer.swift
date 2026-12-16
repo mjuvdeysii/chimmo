@@ -25,6 +25,7 @@ struct StarPlate {
     var destination: StarMovement?
     var thread: SIMD2<Float>?
     var curtain: Float = 0
+    var ripple = SIMD4<Float>.zero
 
     var focus: Int?
     var pulses = SIMD4<Float>.zero
@@ -112,7 +113,7 @@ struct StarPlate {
         let scale = min(1.0, 10.0 / Double(max(1, score.notes.count)))
         var prior: StarNote?
         var previous: SIMD2<Float>?
-        for (i, note) in score.notes.enumerated() {
+        for note in score.notes {
             let position = note.point
             let age = clock - note.time
             let breeze = still ? 0 : 0.004 * sin(time * 1.54 + note.x * 7.2)
@@ -125,7 +126,7 @@ struct StarPlate {
                 lines.append(StarMark(ends: SIMD4(previous.x, previous.y, here.x, here.y),
                                       state: SIMD4(0, fraction, active, 0)))
             }
-            let hue = Float((note.midi + i % 2) % 7)
+            let hue = Float(note.midi % 12)
             let radius = Float((0.014 + 0.016 * scale) * (aspect > 1 ? 1.12 : 1))
             lights.append(StarMark(ends: SIMD4(here.x, here.y, here.x, here.y),
                                    state: SIMD4(3, hue, max(flash, struck), radius)))
@@ -327,10 +328,12 @@ final class StarRenderer: @unchecked Sendable {
                 isPlaying: !plate.still, compactDetail: false, audioEnergy: Double(frame.energy),
                 fullBleedSquare: false
             )
-            // Render the tether inside the landscape so the silk passes behind the porcelain.
-            var tether = SIMD4<Float>(repeating: 0)
-            if let start = plate.thread, let end = plate.tip {
-                tether = SIMD4(start.x, start.y, end.x, end.y)
+            // Touch energy reaches the water directly. No SwiftUI clock or
+            // per-frame position publication is needed to fade the rings.
+            var tether = plate.ripple
+            if tether.w == 0, let head = plate.playhead, !plate.still,
+               let note = score.notes.last(where: { $0.time <= head }), head - note.time < 2 {
+                tether = SIMD4(Float(note.x), Float(0.635 - 0.084 * note.y), Float(head - note.time), Float(note.strength * 0.66))
             }
             encoder.setFragmentBytes(&tether, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
             // A negative value fades the three destinations into the grass

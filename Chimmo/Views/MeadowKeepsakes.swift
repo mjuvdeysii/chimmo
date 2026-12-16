@@ -220,7 +220,7 @@ struct HumResonanceSheet: View {
     }
 }
 
-// MARK: - Meadow Keepsake Postcard Sheet (`草甸留影 · 一段时光` 1200x1540 PNG Export)
+// MARK: - Meadow Keepsake Postcard Sheet (`湖景留影 · 一段时光` 1200x1540 PNG Export)
 
 struct ResonanceCardShareSheet: View {
     @ObservedObject var vm: ResonanceViewModel
@@ -268,7 +268,7 @@ struct ResonanceCardShareSheet: View {
                                     .scaledToFit()
                                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                                     .shadow(color: palette.elevationShadow(dayOpacity: 0.14, nightOpacity: 0.36), radius: 14, y: 6)
-                                    .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "野序草甸留影卡片预览"))
+                                    .accessibilityLabel(String(localized: "ts_postcard_preview_vo", defaultValue: "野序留影预览"))
                             } else {
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                                     .fill(palette.cardSurface)
@@ -323,7 +323,7 @@ struct ResonanceCardShareSheet: View {
                     .padding(18)
                 }
             }
-            .navigationTitle(String(localized: "ts_postcard_sheet_title", defaultValue: "草甸留影 · 一段时光"))
+            .navigationTitle(String(localized: "ts_postcard_sheet_title", defaultValue: "远汀留影"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -451,7 +451,7 @@ extension StarImprint {
         case .rail: return StarMovement.apricot.worldName
         case .reef: return StarMovement.iris.worldName
         case .sketch(_, let sky): return sky.title
-        case .meadow: return String(localized: "wind_title", defaultValue: "风的乐谱")
+        case .meadow: return String(localized: "wind_title", defaultValue: "远汀")
         }
     }
 }

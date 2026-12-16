@@ -189,11 +189,11 @@ struct WindLibrary: View {
                 Spacer(minLength: 0)
                 SkyButton("backward.fill", String(localized: "action_prev_track", defaultValue: "上一首")) { vm.playPreviousTrack() }
                 SkyButton("forward.fill", String(localized: "action_next_track", defaultValue: "下一首")) { vm.playNextTrack() }
-                SkyButton("scissors", String(localized: "wind_keep", defaultValue: "摘下这句"), action: take)
+                SkyButton("scissors", String(localized: "wind_keep", defaultValue: "截取乐句"), action: take)
                     .foregroundStyle(accent)
             }
             if vm.isMusicLayerActive && !typing {
-                WindProgress(clock: vm.playbackClock, seek: vm.seekCurrentTrack)
+                WindProgress(clock: vm.playbackClock, song: vm.activeTrackDocument, seek: vm.seekCurrentTrack)
             }
         }
         .frame(maxWidth: wide ? 660 : 466)

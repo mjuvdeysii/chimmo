@@ -2,6 +2,14 @@
 
 ## 3.1.0 - 2026-12-16
 
+### Stillwater · 远汀 (Build 362)
+
+- Play the lake. A horizontal stroke follows the key of the current piece. Moving closer to the reeds lowers the register. A phrase from across the water answers the contour and rests. Tap Answer to keep it or tap again to recover the original.
+- Let the lake carry a phrase into Orbit, Passage or Tide. Slide along the far bank to shift the light. A tap on the water clears the controls and the score. Drawings, reverse playback and seven strings live in the Fieldscore menu.
+- Mountain folds, a pine promontory and a boat replace the two instruments on the bank. Ripples travel through the reflection. The same landscape appears in pictures, widgets and the night view. Reworked the astronomical dial, viaduct, ocean, conservatory and concert hall.
+- Trace a sound by its spectral profile. Rain, stream, wind and surf use separate stereo sources. Moving voices have distinct early reflections. Touch and export share the same four resonant instruments with individual partial decay times.
+- Scrub along a density map of the actual notes in a piece. Keep the playback clock separate from the landscape. Existing scores, pictures and the recording collection stay on the device.
+
 ### Fieldscore · 野序 (Build 361)
 
 - The new identity follows the curves of a wind harp from the app icon to the valley, widgets, keepsakes, night view and website. The application identifier, shared storage and existing musical works stay in place.

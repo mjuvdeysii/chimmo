@@ -153,7 +153,7 @@ struct TidestoneHomeWidget: Widget {
                     TidestoneWidgetPaperBackground(state: entry.state)
                 }
         }
-        .configurationDisplayName(String(localized: "ts_widget_home_name", defaultValue: "野序 · 山谷风弦"))
+        .configurationDisplayName(String(localized: "ts_widget_home_name", defaultValue: "野序 · 远汀"))
         .description(String(localized: "ts_widget_home_desc", defaultValue: "在主屏幕或待机显示里听自然声、切换声景，或开始一段专注。"))
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
@@ -541,8 +541,8 @@ struct TidestoneLockWidget: Widget {
             TidestoneLockWidgetView(entry: entry)
                 .containerBackground(for: .widget) { Color.clear }
         }
-        .configurationDisplayName(String(localized: "ts_widget_lock_name", defaultValue: "野序 · 风弦进度"))
-        .description(String(localized: "ts_widget_lock_desc", defaultValue: "三根弦依次亮起，记录专注进度。轻点进入满屏静观。"))
+        .configurationDisplayName(String(localized: "ts_widget_lock_name", defaultValue: "野序 · 湖光进度"))
+        .description(String(localized: "ts_widget_lock_desc", defaultValue: "三道水纹依次亮起，记录专注进度。轻点进入满屏静观。"))
         .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

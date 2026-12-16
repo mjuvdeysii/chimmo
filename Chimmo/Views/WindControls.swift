@@ -34,27 +34,72 @@ func concertTime(_ seconds: Double) -> String {
 /// Keep the only clock subscription below the scene and track title.
 struct WindProgress: View {
     @ObservedObject var clock: TrackPlaybackClock
+    let song: MelodyDocument
     let seek: (Double) -> Void
+    @State private var attacks: [Double] = []
+
+    // Engrave the density of actual note attacks once per piece. A slight
+    // overlap between bins keeps adjacent beats together when scrubbing.
+    static func density(_ song: MelodyDocument) -> [Double] {
+        let n = 68
+        let scale = Double(n - 1) / song.totalDuration
+        var values = [Double](repeating: 0, count: n)
+        for note in song.notes {
+            let onset = note.displayOnset(grooveStrength: song.grooveStrength) * scale
+            guard onset.isFinite else { continue }
+            let at = max(0, min(Double(n - 1), onset))
+            let i = Int(at)
+            let w = at - Double(i)
+            values[i] += 1 - w
+            if i + 1 < n { values[i + 1] += w }
+        }
+        let peak = max(1, values.max() ?? 0)
+        return values.map { pow($0 / peak, 0.78) }
+    }
     @State private var drag: Double?
     @GestureState private var touching = false
 
     var body: some View {
         let total = max(1, clock.totalDuration)
         let elapsed = min(total, drag ?? clock.elapsedSeconds)
+        let ticks = attacks.isEmpty ? Self.density(song) : attacks
+        let touchRadius = touching ? 6.0 : 3.45
         HStack(spacing: 11) {
             Text(concertTime(elapsed))
             GeometryReader { geo in
                 let width = max(1, geo.size.width)
                 let position = width * max(0, elapsed / total)
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.white.opacity(0.26)).frame(height: 2)
-                    Capsule().fill(.white.opacity(0.94)).frame(width: position, height: 2)
-                    Circle().fill(.white)
-                        .frame(width: 7, height: 7)
-                        .scaleEffect(touching ? 1.75 : 1)
-                        .offset(x: position - 3.5)
+                Canvas { context, size in
+                    let mid = size.height * 0.5
+                    let step = width / Double(max(1, ticks.count))
+                    let paper = Color(red: 1, green: 0.908, blue: 0.731)
+                    let bar = CGRect(x: 0, y: mid - 0.45, width: width, height: 0.9)
+                    context.fill(Path(bar), with: .color(paper.opacity(0.28)))
+                    context.fill(Path(CGRect(x: 0, y: mid - 0.52, width: position, height: 1.04)),
+                                 with: .color(paper.opacity(0.89)))
+                    var played = Path()
+                    var ahead = Path()
+                    for (index, density) in ticks.enumerated() {
+                        let x = (Double(index) + 0.5) * step
+                        let top = mid - 1 - density * 7.7
+                        let end = mid + 0.7 + density * 3.7
+                        if x < position {
+                            played.move(to: CGPoint(x: x, y: top))
+                            played.addLine(to: CGPoint(x: x, y: end))
+                        } else {
+                            ahead.move(to: CGPoint(x: x, y: top))
+                            ahead.addLine(to: CGPoint(x: x, y: end))
+                        }
+                    }
+                    let stroke = StrokeStyle(lineWidth: min(1.35, step * 0.48), lineCap: .round)
+                    context.stroke(ahead, with: .color(paper.opacity(0.39)), style: stroke)
+                    context.stroke(played, with: .color(paper), style: stroke)
+                    let r = touchRadius
+                    let disc = Path(ellipseIn: CGRect(x: position - r, y: mid - r, width: r * 2, height: r * 2))
+                    context.stroke(disc, with: .color(.black.opacity(0.7)), lineWidth: 2.6)
+                    context.fill(disc, with: .color(paper))
                 }
-                .frame(height: geo.size.height)
+                .frame(width: width, height: geo.size.height)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0)
                     .updating($touching) { _, state, _ in state = true }
@@ -69,6 +114,7 @@ struct WindProgress: View {
         .frame(height: 32)
         .font(.system(size: 11, weight: .medium, design: .rounded).monospacedDigit())
         .foregroundStyle(.white.opacity(0.84))
+        .onChange(of: song.id, initial: true) { _, _ in attacks = Self.density(song) }
         .onChange(of: touching) { _, down in if !down { drag = nil } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "wind_progress", defaultValue: "曲目进度"))
@@ -92,41 +138,40 @@ struct WindTransport: View {
         let music = vm.isMusicLayerActive
         let title = Button(action: browse) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(music ? doc.composerBadgeLabel : String(localized: "wind_title", defaultValue: "风的乐谱"))
+                Text(music ? doc.composerBadgeLabel : String(localized: "wind_title", defaultValue: "远汀"))
                     .font(.system(size: 12, weight: .medium, design: .serif)).tracking(1)
                     .foregroundStyle(Color(red: 0.67, green: 0.91, blue: 0.846))
-                HStack(spacing: 7) {
+                HStack(spacing: 4) {
                     Text(music ? doc.shortDisplayTitle : vm.activeMasterTitle)
                         .font(.system(size: 21, weight: .medium, design: .serif))
                     Image(systemName: "chevron.down").font(.system(size: 10, weight: .medium)).opacity(0.8)
                 }
-                .lineLimit(1).minimumScaleFactor(0.62)
+                .lineLimit(1).minimumScaleFactor(0.56)
             }
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .contentShape(Rectangle())
         }
         .accessibilityHint(String(localized: "tab_library", defaultValue: "曲库"))
-        let progress = WindProgress(clock: vm.playbackClock, seek: vm.seekCurrentTrack)
+        let progress = WindProgress(clock: vm.playbackClock, song: doc, seek: vm.seekCurrentTrack)
         let instruments = HStack(spacing: 0) {
             glyph("backward.fill", String(localized: "action_prev_track", defaultValue: "上一首"), { vm.playPreviousTrack() })
             Button(action: vm.togglePrimaryPlayback) {
                 ZStack {
-                    Circle().fill(RadialGradient(colors: [.white, Color(red: 1, green: 0.956, blue: 0.808),
-                                                          Color(red: 0.59, green: 0.875, blue: 0.816)],
-                                                 center: .topLeading, startRadius: 4, endRadius: 43))
+                    Circle().fill(Color(red: 1, green: 0.941, blue: 0.809))
+                    Circle().strokeBorder(Color.white.opacity(0.59), lineWidth: 0.8)
                     Image(systemName: vm.isAnyAudioPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundStyle(Color(red: 0.044, green: 0.165, blue: 0.185))
                         .offset(x: vm.isAnyAudioPlaying ? 0 : 1.2)
                 }
                 .frame(width: 44, height: 44)
-                .shadow(color: .mint.opacity(0.22), radius: 10)
+                .shadow(color: Color(red: 1, green: 0.78, blue: 0.49).opacity(0.19), radius: 11)
             }
             .accessibilityLabel(vm.isAnyAudioPlaying
                 ? String(localized: "action_pause_sound", defaultValue: "暂停播放")
                 : String(localized: "action_play_sound", defaultValue: "开始播放"))
             glyph("forward.fill", String(localized: "action_next_track", defaultValue: "下一首"), { vm.playNextTrack() })
-            glyph("scissors", String(localized: "wind_keep", defaultValue: "摘下这句"), collect)
+            glyph("scissors", String(localized: "wind_keep", defaultValue: "截取乐句"), collect)
         }
         VStack(spacing: 0) {
             HStack(spacing: wide ? 16 : 0) {
@@ -412,7 +457,7 @@ struct WindWeather: View {
         if vm.fieldMix.active.contains(where: { vm.fieldMap[$0].travels }) {
             return String(localized: "field_beads", defaultValue: "点亮路上的珠子，经过时会响，再点熄灭")
         }
-        return String(localized: "field_hint", defaultValue: "点画中景物听回应，左右移动，向上推远")
+        return String(localized: "field_hint", defaultValue: "拖动声纹调整方位，向上推远")
     }
 
     private var stemName: String {
@@ -458,7 +503,7 @@ struct WindEdit: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var fullRange: ClosedRange<Int> { 0...max(0, source.score.notes.count - 1) }
-    private var selected: ClosedRange<Int> { session.selection ?? fullRange }
+    private var selected: ClosedRange<Int> { session.answering ? fullRange : session.selection ?? fullRange }
     private var gold: Color { Color(red: 0.991, green: 0.831, blue: 0.571) }
 
     var body: some View {
@@ -466,6 +511,13 @@ struct WindEdit: View {
         layout {
             HStack(spacing: 8) {
                 Menu {
+                    Button(action: session.turnAround) {
+                        Label(String(localized: "pass_mou", defaultValue: "反向演奏"), systemImage: "arrow.left.arrow.right")
+                    }
+                    Button(action: film) {
+                        Label(String(localized: "wind_film", defaultValue: "导出乐句短片"), systemImage: "film")
+                    }
+                    Divider()
                     if let harvest = StarHarvest(session) {
                         ForEach(harvest.sources.indices, id: \.self) { i in
                             Button(harvest.sources[i].title) { session.hold(harvest.sources[i]) }
@@ -481,17 +533,26 @@ struct WindEdit: View {
                     .lineLimit(1).minimumScaleFactor(0.6)
                 }
                 if !wide { Spacer(minLength: 0) }
-                if session.selection != nil {
+                if session.selection != nil && !session.answering {
                     Button { session.trim(nil) } label: {
                         Image(systemName: "arrow.uturn.backward").frame(width: 36, height: 44)
                     }
                     .accessibilityLabel(String(localized: "wind_whole", defaultValue: "恢复整句"))
-                } else if !wide {
+                } else if !wide && !session.canAnswer {
                     Text(concertTime(clip.offset) + " – " + concertTime(clip.offset + (clip.score.notes.last?.time ?? 0)))
                         .font(.caption.monospacedDigit())
                 }
-                Button(action: film) { Image(systemName: "film").frame(width: 36, height: 44) }
-                    .accessibilityLabel(String(localized: "wind_film", defaultValue: "制作风筝短片"))
+                if session.canAnswer {
+                    Button(action: session.answerAcrossWater) {
+                        HStack(spacing: 4) {
+                            Image(systemName: session.answering ? "checkmark" : "water.waves")
+                            Text(String(localized: "lake_answer", defaultValue: "对岸"))
+                        }
+                        .font(.system(size: 14, weight: .medium, design: .serif))
+                        .lineLimit(1).minimumScaleFactor(0.72).frame(minWidth: 54, minHeight: 44)
+                    }
+                    .accessibilityAddTraits(session.answering ? .isSelected : [])
+                }
                 Button(action: session.returnToSong) { Image(systemName: "xmark").frame(width: 40, height: 44) }
                     .accessibilityLabel(String(localized: "pass_song", defaultValue: "回到原曲"))
             }
@@ -522,6 +583,7 @@ struct WindEdit: View {
                     .accessibilityRepresentation {
                         HStack { boundary(first: true); boundary(first: false) }
                     }
+                    .disabled(session.answering)
                 }
                 .frame(height: 44)
             }
@@ -557,7 +619,7 @@ struct WindEdit: View {
         let notes = source.score.notes
         let interval = selected
         let dye = gold
-        let reflected = session.reflected
+        let reflected = session.reflected && !session.answering
         return Canvas { context, size in
             guard !notes.isEmpty, notes.indices.contains(interval.upperBound) else { return }
             let last = max(0.01, notes.last?.time ?? 0)

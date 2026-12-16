@@ -151,7 +151,7 @@ public enum ResonanceCardExporter {
         }
     }
 
-    /// Deterministic offline 1200x1540 opaque PNG `草甸留影` Mint-Celadon Storybook Meadow Keepsake renderer.
+    /// Deterministic offline 1200x1540 opaque PNG `湖景留影` Mint-Celadon Storybook Meadow Keepsake renderer.
     nonisolated public static func buildTidestonePostcardImage(spec: TidestonePostcardSpec) -> UIImage {
         let size = CGSize(width: 1200, height: 1540)
         let format = UIGraphicsImageRendererFormat()
@@ -203,7 +203,7 @@ public enum ResonanceCardExporter {
             drawMosshiCeladonEmblem(in: cg, center: CGPoint(x: 132, y: 125), side: 38, isNight: night)
 
             let headerLeft = spec.scoreData == nil
-                ? String(localized: "ts_postcard_header", defaultValue: "野序 · 草甸留影")
+                ? String(localized: "ts_postcard_header", defaultValue: "野序 · 远汀留影")
                 : String(localized: "sky_print", defaultValue: "野序 · 星弦留影")
             drawText(
                 headerLeft,
@@ -265,7 +265,7 @@ public enum ResonanceCardExporter {
             plateOutline.stroke()
 
             drawText(
-                imprint?.title ?? String(localized: "ts_plate_title", defaultValue: "山谷风弦"),
+                imprint?.title ?? String(localized: "ts_plate_title", defaultValue: "远汀"),
                 font: serifFont(size: 22, weight: .medium),
                 color: inkSecondary,
                 in: CGRect(x: 116, y: 868, width: 380, height: 32),

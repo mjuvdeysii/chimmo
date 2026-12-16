@@ -499,7 +499,7 @@ public struct SetTidestoneFocusIntent: SetValueIntent, AudioPlaybackIntent, Live
 /// Launches the app directly into Full-Screen Tidestone Ambient Viewing Mode (`chimmo://fullscreen`).
 public struct OpenTidestoneFullScreenIntent: AppIntent {
     public static var title: LocalizedStringResource = "打开野序满屏静观"
-    public static var description = IntentDescription("打开满屏草甸，欣赏天光变化，聆听离线自然声。")
+    public static var description = IntentDescription("全屏观看湖上天光，聆听离线自然声。")
     public static var openAppWhenRun: Bool = true
 
     public init() {}

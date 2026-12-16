@@ -1,10 +1,10 @@
 // Lake Pavilion. Fold the sight line at the distant quay so a second
 // render pass is never needed for the reflection.
 namespace pavilion {
-constant float3 gilt = float3(1.,.708,.342);
-constant float3 milk = float3(1.,.931,.714);
-constant float3 dusk = float3(.026,.065,.16);
-constant float3 onyx = float3(.016,.031,.084);
+constant float3 gilt = float3(.921,.721,.429);
+constant float3 milk = float3(1.,.944,.779);
+constant float3 dusk = float3(.047,.108,.131);
+constant float3 onyx = float3(.014,.048,.067);
 
 static inline float edge(float d,float px) {
     return 1.-smoothstep(-.59*px,.66*px,d);
@@ -16,13 +16,13 @@ static inline float crossLight(float2 p,float arm,float px) {
 }
 
 static inline float3 vault(float x,float y,float h,float px,float t,scorelight::Air air) {
-    float3 horizon = float3(.996,.626,.484);
-    float3 blue = float3(.194,.467,.73);
+    float3 horizon = float3(.965,.652,.421);
+    float3 blue = float3(.276,.451,.493);
     float storm = .54*air.storm+.28*air.rain;
-    float3 col = mix(float3(.013,.037,.151),float3(.109,.216,.451),smoothstep(.094,.33,y));
+    float3 col = mix(float3(.018,.053,.082),float3(.063,.182,.233),smoothstep(.094,.33,y));
     col = mix(col,blue,smoothstep(.25,.51,y));
     col = mix(col,horizon,smoothstep(.406,.612,y+.016*sin(x*4.)));
-    col += float3(.114,.166,.143)*silk(y-.485,.05);
+    col += float3(.171,.121,.083)*silk(y-.485,.05);
     col = mix(col,col*float3(.72,.63,.79),storm);
 
     if (y<.547) {
@@ -34,29 +34,29 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
         float flicker=.62+.28*sin(seed.x*47.+t*(.52+seed.y));
         col += mix(milk,float3(.51,.81,1.),seed.y)*(lit*flicker*seed.x*(1.-smoothstep(.27,.466,y)));
         // Thin caustic aureole around a moon still lit by the earth.
-        float2 m = float2(x,(y-.236)*h);
+        float2 m = float2(x,(y-.253)*h);
         float r = length(m);
         float radius = mix(.038,.060,smoothstep(1.,2.,h));
-        float3 halo = float3(.351,.654,.873);
-        col += halo*(.175*silk(r,.223)+.218*silk(r,.08))*(1.-smoothstep(.467,.546,y));
+        float3 halo = float3(.669,.727,.612);
+        col += halo*(.121*silk(r,.262)+.192*silk(r,.097))*(1.-smoothstep(.467,.546,y));
         if(r<radius+.144) {
             float inner = length(m-float2(-.366,-.294)*radius);
             float phase = edge(r-radius,px);
             float crescent = edge(radius*.93-inner,px);
-            col = mix(col,mix(float3(.191,.298,.513),milk,crescent),phase);
-            col += halo*(.22*silk(r-radius,.009)*crescent+.218*silk(r-radius*1.42,.00052+.31*px));
+            col = mix(col,mix(float3(.176,.298,.339),milk,crescent),phase);
+            col += halo*(.22*silk(r-radius,.009)*crescent+.064*silk(r-radius*1.42,.00052+.31*px));
         }
     }
 
     if(y>.255 && y<.60) {
         // Ribbon clouds. Wind pulls the top of each sheet ahead of its base.
         float2 q = float2(x*3.-(.034+air.wind*.025)*t,y*18.+.45*sin(x*4.8));
-        float veil = fbm3(q);
+        float veil = fbm3(q*float2(1.,1.71));
         float lace = smoothstep(.52,.77,veil);
         float fold = silk(veil-.589,.048);
         float sunlit = silk(y-.445,.128)*smoothstep(.256,.323,y)*(1.-smoothstep(.511,.598,y));
-        float3 cloud = mix(float3(.441,.491,.754),float3(.99,.733,.654),sunlit);
-        col = mix(col,cloud,(.41*lace+.27*fold)*sunlit);
+        float3 cloud = mix(float3(.361,.476,.52),float3(.963,.738,.542),sunlit);
+        col = mix(col,cloud,(.368*lace+.147*fold)*sunlit);
         if (air.fog>0.) col = mix(col,float3(.764,.771,.867),air.fog*sunlit*.35);
     }
     if(y>.195 && y<.406) {
@@ -80,7 +80,7 @@ static inline float3 vault(float x,float y,float h,float px,float t,scorelight::
 static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) {
     if(y<.184) return col;
     float x0 = abs(x);
-    float3 mist = float3(.738,.491,.526);
+    float3 mist = float3(.779,.592,.442);
     for(int i=0;i<3;++i) {
         float j=float(i);
         float u=x*3.17+j*7.54;
@@ -88,18 +88,24 @@ static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) 
         float peak = .212*x0/(.38+x0);
         float v=y-.465-.074*j+peak*.49+.184*(n-.5)+.036*sin(9.*x+3.*j);
         if(v<-.042) continue;
-        float3 base = mix(float3(.365,.454,.701),dusk,j*.431);
+        float3 base = mix(float3(.326,.451,.486),dusk,j*.431);
         float facets=fbm2(float2(x*16.-1.24*y,4.76*y-2.2*abs(x)));
         float shade = .524+.22*sin(u*14.+7.*n+17.*y)+.31*facets;
-        float3 rock = mix(base*.62,base*1.17,shade);
+        float3 rock = mix(base*.51,base*1.03,shade);
+        float light=silk(x+.14*j-.28,.13+.087*j);
+        rock+=mist*.095*light*silk(v,.082);
+        float wisp=gradNoise2D(float2(u*.78+.021*t,y*46.+j));
+        float bank=silk(v-.056,.063)*(.48+.52*wisp)*(.51-.157*j);
+        rock=mix(rock,mist,bank*.74);
+        v+=.028*(gradNoise2D(float2(u*8.5,j))-.5);
         rock = mix(rock,mist,smoothstep(.007,.144,v)*(.63-.237*j));
         // Needles taper toward the ridgeline, with a scattering of dark
         // trees on the nearer bank. Keep the individual clumps in scale.
         if(i>0 && v<.057) {
-            float cell=x*(i==1?174.:93.);
+            float cell=x*(i==1?251.:167.);
             float seed=hash12(float2(floor(cell),j));
             float slope=1.-abs(fract(cell)-.5)*1.92;
-            float needles=slope*(.42+.58*seed)*(i==1?.019:.038);
+            float needles=slope*(.14+.86*seed)*(i==1?.0117:.023);
             float forest=edge(-v*h-needles,px);
             col=mix(col,rock*.874,forest);
         }
@@ -120,10 +126,10 @@ static inline float3 fjord(float3 col,float x,float y,float h,float px,float t) 
 // Keep the glass, its reflected patch of light and its bank of
 // windows in tune as the four instruments fade in or out.
 static inline float3 lampTint(int i) {
-    if(i==0) return float3(.143,.926,.937);
-    if(i==1) return float3(1.,.549,.127);
-    if(i==2) return float3(.511,.522,1.);
-    return float3(.992,.312,.363);
+    if(i==0) return float3(.366,.787,.681);
+    if(i==1) return float3(.952,.611,.236);
+    if(i==2) return float3(.492,.655,.873);
+    return float3(.873,.446,.352);
 }
 
 // The shell springs from a series of lit lancets. Distances here are
@@ -133,9 +139,9 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
     float x = abs(p.x), y = p.y;
     if(y>1.13) return col;
     float3 bronze = float3(.612,.317,.174);
-    float3 lapis = float3(.058,.164,.267);
-    float3 flint = float3(.13,.337,.411);
-    float signLight = p.x<0.?.78:1.;
+    float3 lapis = float3(.036,.151,.175);
+    float3 flint = float3(.174,.348,.335);
+    float signLight = .66+.39*smoothstep(-.79,.27,p.x);
     if(y<.184) {
         float u=fract(x*6.7)-.5;
         float arch = length(float2(u*1.08,y*6.28))-.354;
@@ -168,11 +174,11 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         int pane=p.x<0. ? int(x<.633) : 2+int(x>=.633);
         float4 part=board[pane+1];
         float3 tint=lampTint(pane);
-        float3 window=mix(float3(.946,.331,.135),milk,silk(amount-.36,.48));
+        float3 window=mix(float3(.734,.331,.147),milk,silk(amount-.36,.48));
         float response=(.24*part.z+.43*part.w)*(.35+.65*amount);
         window=mix(window,tint,response)+.16*tint*part.w;
         float glint = .64+.18*sin(center*52.+.3)+.23*silk(c,.239);
-        float3 walls=mix(lapis*.626,window*glint,edge(d,px*w));
+        float3 walls=mix(lapis*.626,window*glint*(.926-.37*amount),edge(d,px*w));
         walls*=1.-.27*filament(abs(c)-.224,.022,px*w);
         walls*=1.-.28*filament(fract(y*28.)-.5,.024,px*28.);
         walls+=gilt*(.76*filament(d-.031,.021,px*w)+.55*filament(y-.094,.005,px));
@@ -184,8 +190,18 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         float rib = x*(7.+v*2.)+v*.437;
         float u = fract(rib);
         float sheen = silk(u-.76,.138);
-        float3 enamel = mix(onyx,lapis,.59+v*.44);
-        enamel += flint*(.163+.57*sheen+.086*cos(v*54.))*signLight;
+        float3 enamel = mix(onyx,lapis,.49+v*.48);
+        // The lanterns leave warm grazing reflections on patinated ribs.
+        float3 reflection=float3(0.);
+        if(y>.17) {
+            int lamp=clamp(int(floor(2.+p.x*1.93)),0,3);
+            float4 f=board[lamp+1];
+            float x0=(float(lamp)-1.5)*.524;
+            float shine=silk(p.x-x0+.043*v,.096)*silk(v-.78,.41);
+            reflection=lampTint(lamp)*shine*(.076+.19*f.z+.17*f.w);
+        }
+        enamel+=reflection;
+        enamel += flint*(.081+.41*sheen+.047*cos(v*54.))*signLight;
         enamel += .422*gilt*filament(u-.063,.017,px*9.);
         col = mix(col,enamel,edge(y-roof,px*1.39));
         col += gilt*(.86*filament(y-roof,.004,px*1.39)+.41*filament(y-roof+.019,.002,px*1.39));
@@ -206,22 +222,22 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
         float heart=.062+.021*abs(sin(angle*8.));
         float key = fract(x*33.+.5)-.5;
         float shaft = smoothstep(.33,.46,abs(key));
-        float3 pipes = mix(float3(.981,.494,.196),milk,smoothstep(.28,.496,y)*.79);
-        float3 gold = mix(pipes,bronze,shaft*.78+.12);
+        float3 pipes = mix(float3(.708,.369,.169),milk,smoothstep(.28,.496,y)*.79);
+        float3 gold = mix(pipes,bronze,shaft*.62+.24)*(.767+.21*signLight);
         gold += .33*milk*silk(key-.198,.074);
         float fan=.707-.213*x-.116*cos(19.*x);
         wall=mix(wall,gold,edge(y-fan,px));
-        wall*=.83+.17*cos(42.*y);
+        wall*=.81+.11*cos(42.*y);
         wall*=.894+.106*cos(68.*x);
         wall=mix(wall,bronze*.49,filament(abs(key)-.24,.045,px*33.)*silk(y-.157,.045));
         wall+=gilt*.86*filament(y-.109,.006,px);
         wall+=gilt*.84*filament(y-.142,.0032,px);
         float beam=smoothstep(-.004,.061,y-.093)*silk(y-.23,.271);
-        wall+=float3(.299,.207,.156)*beam*silk(x-.125,.136);
+        wall+=float3(.146,.106,.081)*beam*silk(x-.125,.136);
         wall = mix(wall,onyx,edge(wheel-.032,px));
         if(radius<.23) {
-            float3 glass=mix(float3(.102,.496,.719),milk,.32+.465*rose);
-            float3 petals=mix(float3(.829,.342,.174),milk,.48+.528*sin(radius*28.-.725));
+            float3 glass=mix(float3(.075,.402,.462),milk,.32+.465*rose);
+            float3 petals=mix(float3(.632,.347,.189),milk,.48+.528*sin(radius*28.-.725));
             glass=mix(glass,petals,edge(radius-crownRim,px));
             float cut=min(abs(radius-crownRim),min(abs(wheel),rose*radius*.123));
             glass=mix(glass,dusk,edge(cut-.0043,px));
@@ -234,7 +250,7 @@ static inline float3 hall(float3 col,float2 p,float px,float vertical,constant f
             float elbow=dot(hand,float2(-axis.y,axis.x));
             float ray=filament(elbow,.0038,px)*smoothstep(-.017,.013,lead);
             glass+=milk*(.678*ray+.414*silk(elbow,.009)*smoothstep(.015,.067,lead));
-            glass+=milk*(silk(radius,.019)+.42*silk(radius,.042));
+            glass+=milk*(.71*silk(radius,.019)+.27*silk(radius,.042));
             float jewel=length(hand-axis*.173);
             glass+=gilt*(silk(jewel,.018)+.47*silk(jewel,.067));
             int voice=int(v.y<0.)*2+int(p.x>0.);
@@ -300,7 +316,7 @@ static inline float emblem(float2 q,int i,float px) {
 }
 
 static inline float3 brassWire(float x,float y) {
-    float3 wire=mix(float3(.22,.079,.039),gilt,.46+.31*sin(9.*x+2.6*y));
+    float3 wire=mix(float3(.195,.112,.061),gilt,.42+.42*sin(8.1*x+1.46*y));
     return wire+milk*(.57*silk(x+.195,.082)+.327*silk(x-.33,.039));
 }
 
@@ -330,7 +346,7 @@ static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float
     px/=.085;
     float r=length(q);
     col*=1.-.47*silk(r,1.22);
-    col+=light*(.06+.634*gleam)*silk(r,1.44)*(1.-smoothstep(1.61,2.47,r));
+    col+=light*(.051+.428*gleam)*silk(r,1.44)*(1.-smoothstep(1.61,2.47,r));
     if (touched) {
         float z=length(q*float2(1.,.746));
         col+=milk*(.52*filament(z-1.196,.009,px)+.14*silk(z-1.196,.071));
@@ -375,14 +391,18 @@ static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float
         float band=filament(rib,.037,px*2.);
         float bead=abs(fract((y+.073*z)*6.)-.5);
         float wire=filament(bead,.024,px*6.);
-        float porcelain=.37+.46*z+.094*sin(8.*u)+.132*cos(3.*y+u);
+        // Silk over ribs, lit from within. A translucent seam is
+        // picked up by the high window on the left, not a glossy spot.
+        float fold=abs(fract(3.85*u+.5)-.5);
+        float transmission=.41+.47*z+.041*cos(12.*u)+.076*cos(3.*y+u);
+        transmission*=1.-.073*silk(fold,.086)-.14*silk(v-.76,.106);
         float3 jewel=mix(dusk,color,.287+.507*gleam);
         float3 flame=mix(color,milk,.588+.252*gleam);
         float3 body=mix(jewel,flame,silk(u,.938)*(.413+.676*gleam));
-        body*=porcelain*(.968+.246*gleam);
+        body*=transmission*(.976+.228*gleam);
         body*=1.-.16*wire-.086*silk(y-.16,.24);
         body+=color*.192*silk(u+.696,.13);
-        body+=milk*.51*silk(u+.739,.053)*silk(y+.489,.241);
+        body+=milk*.209*silk(u+.76,.051)*silk(y+.29,.56);
         float petal=abs(fract(2.74*u+.5)-.5);
         float damask=filament(v-.854+.183*petal,.009,px)+filament(v-.887+.112*petal,.01,px);
         body+=gilt*.492*damask;
@@ -391,21 +411,21 @@ static inline float3 lantern(float3 col,float2 p,int i,float4 part,float t,float
         float3 metal=brassWire(q.x,y);
         body=mix(body,metal*.707,band*.82);
         float inset=length(q);
-        float3 gem=mix(color,milk,.319+.419*gleam);
+        float3 gem=mix(color,milk,.289+.386*gleam);
         gem=mix(gem,milk,.26*silk(inset,.323));
         gem=mix(gem*.174+dusk*.484,gem,.96*lit+.04);
-        body=mix(body,gem,edge(inset-.558,px)*.92);
-        float3 symbol=mix(color*.451+milk*.386,mix(onyx,color*.141,.367),lit);
+        body=mix(body,gem*(.98-.14*inset+.046*q.x-.079*q.y),edge(inset-.558,px)*.93);
+        float3 symbol=mix(color*.503+milk*.537,mix(onyx,color*.141,.367),lit);
         body=mix(body,symbol,emblem(q,i,px));
-        body+=milk*(.228+.14*pulse)*silk(length(q+float2(.274,.397)),.118);
+        body+=milk*(.124+.13*pulse)*silk(inset-.51,.033)*silk(y+.4,.19);
         body+=.57*light*pulse*silk(inset-.567,.063);
         body=mix(body,metal,filament(inset-.569,.022,px));
-        body+=milk*.47*filament(inset-.61,.009,px);
+        body+=milk*.27*filament(inset-.61,.009,px);
         // Bright edge on the left, cooler reflected edge on the right.
         body=mix(body,onyx,edge(-contour-.033,px));
         body+=mix(gilt,milk,.52)*filament(contour+.044,.014,px)*(.6-.31*u);
         body+=light*.54*filament(contour+.018,.013,px);
-        col=mix(col,body*(.593+.407*lit),edge(contour,px));
+        col=mix(col,body*(.687+.313*lit),edge(contour,px));
     }
     if(v>.833) {
         float z=v+.031*q.x*q.x;
@@ -477,10 +497,15 @@ static inline float3 surface(float3 col,float2 point,float waves,float px,float 
                              float2 metric,constant float4* board) {
     float x=point.x, z=point.y;
     float depth=smoothstep(0.,.393,z);
-    float3 velvet=mix(float3(.066,.211,.331),float3(.034,.064,.152),depth);
-    float haze=.124+.049*waves;
-    col=mix(velvet,col*float3(.926,.842,.92),.643-.42*depth)+haze*float3(.32,.63,.92);
-    float shimmer=.273+.561*smoothstep(.17,.657,abs(waves));
+    float3 velvet=mix(float3(.051,.169,.184),float3(.027,.076,.093),depth);
+    float haze=.083+.038*waves;
+    col=mix(velvet,col*float3(.926,.842,.92),.643-.42*depth)+haze*float3(.31,.527,.51);
+    float crest=waves+.11*sin(57.*z-3.1*x+.56*t);
+    float shimmer=.143+.631*smoothstep(.14,.49,abs(crest));
+    // Low-angle light breaks into narrow streaks toward the observer.
+    float facets=smoothstep(.32,.54,crest)*silk(x+.062*waves,.11+.29*z);
+    col+=milk*facets*(.236+.218*depth);
+    col+=milk*.063*silk(crest+.207,.041)*silk(z-.15,.104);
     col+=milk*silk(x+.103*waves*z,.059+.102*z)*shimmer*.33;
     // The four moving windows of light have broader reflections toward shore.
     float longWave=.051*sin(77.*z+4.*waves+t*.641);
@@ -517,10 +542,10 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
     float3 col=onyx;
     if(z>0.) {
         float inv=1./(.16+z);
-        float2 water=float2(x*inv*1.8,-inv*7.72+.691*t);
+        float2 water=float2(x*inv*1.53,-inv*9.12+.515*t);
         waves=gradNoise2D(water)*1.55+.53*gradNoise2D(water*2.43-float2(.23*t,.77*t))-1.04;
         waves+=.134*sin(673.*z+4.2*x+t+waves*6.);
-        float ripple=smoothstep(0.,.043,z)*(.009+.057*z+.015*air.sea);
+        float ripple=smoothstep(0.,.043,z)*(.015+.149*z+.019*air.sea);
         x+=waves*ripple;
         y=horizon-(z*.823+waves*ripple*.636)/h;
     }
@@ -549,7 +574,7 @@ fragment float4 lakePavilionFragment(MeadowVertexOut in [[stage_in]], constant L
     // The same eight inlays float just above the moon. They pass behind
     // the four suspension threads and remain clear of the touch targets.
     float2 stave=uv-float2(0.,.013);
-    float3 ice=float3(.636,.816,1.);
+    float3 ice=float3(.81,.812,.677);
     col=scorelight::cantabile(col,stave,metric.x/h,px,t,ice,milk,f.light,.91,f.edition.x);
     for(int i=0;i<4;i++) {
         float4 part=board[i+1];

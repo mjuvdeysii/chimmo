@@ -20,5 +20,6 @@
 
 ## 四、高能效实时绘制与离线导出
 
-- **按需时间轴**：主舞台 `TimelineView` 仅在激活「声场」页且音频播放/按压蓄力时开启高刷动画；后台、`Reduce Motion` 或非激活标签页均即时暂停渲染与触觉引擎。
-- **异步明信片渲染**：[`ResonanceCardExporter`](../Chimmo/Domain/ResonanceCardExporter.swift) 在后台线程离线绘制 `1080×1350` 不透明 sRGB PNG 图像，无主线程掉帧。
+- 远汀用 Metal 在本机绘制远岸、雾层、孤舟与近水。演奏时保留水面反馈，静观时减少重复绘制。
+- 官网将远汀移植到 WebGL。缩略图与无法使用 WebGL 的设备共用一套二维画布，保留水线、日月位置和孤舟尺度。
+- [卡片导出](../Chimmo/Domain/ResonanceCardExporter.swift)支持 1080×1350 共振卡片和 1200×1540 留影。网页独立合成 1200×1540 的 PNG 留影。

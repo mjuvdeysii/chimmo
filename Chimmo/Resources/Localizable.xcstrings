@@ -1,6 +1,40 @@
 {
   "sourceLanguage": "zh-Hans",
   "strings": {
+    "lake_answer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对岸"
+          }
+        }
+      }
+    },
+    "lake_added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reply added. Tap Answer again to undo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已接上回应，再点对岸还原"
+          }
+        }
+      }
+    },
     "action_cancel": {
       "extractionState": "manual",
       "localizations": {
@@ -1418,13 +1452,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read the passing hours in the light on the hills and strings."
+            "value": "Read the passing hours in the mist and the reflections on the lake."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "远山的明暗与弦上的光，让人抬眼就能读出时间。"
+            "value": "雾在山间升起，水面光影记下时间。"
           }
         }
       }
@@ -2914,13 +2948,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "山谷风弦"
+            "value": "远汀"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wind Harp Valley"
+            "value": "Stillwater"
           }
         }
       }
@@ -2954,7 +2988,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "七弦风琴"
+            "value": "七弦"
           }
         }
       }
@@ -3413,7 +3447,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. 麦克风仅在您主动开启「跟着轻哼调音高」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「保存留影」时将本地绘制的 1200×1540 静态 PNG 草甸留影卡片写入相册，绝不读取既有照片。\n3. 主应用与桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1（应用内偏好）、1C8F.1（主应用与本机 Widget 扩展共享进度状态）与 35F9.1（单调时钟运行时间片校准）三项本机必要 API。"
+            "value": "1. 麦克风仅在您主动开启「跟着轻哼调音高」时临时采样计算基频（Hz），纯内存瞬时处理后即刻释放，从不落盘、从不上传。\n2. 相册添加权限仅在您主动点击「保存留影」时将本地绘制的 1200×1540 静态 PNG 湖景留影卡片写入相册，绝不读取既有照片。\n3. 主应用与桌面小组件仅声明 Apple Privacy Manifest 所需的 CA92.1（应用内偏好）、1C8F.1（主应用与本机 Widget 扩展共享进度状态）与 35F9.1（单调时钟运行时间片校准）三项本机必要 API。"
           }
         }
       }
@@ -3583,7 +3617,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "您可自由导出保存本地生成的 1200×1540 静态 PNG 草甸留影卡片并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。"
+            "value": "您可自由导出保存本地生成的 1200×1540 静态 PNG 湖景留影卡片并与亲友分享，请勿将本应用曲目或声音生成物用于误导性医疗疗效宣传。"
           }
         }
       }
@@ -3991,7 +4025,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "七弦风琴"
+            "value": "七弦"
           }
         }
       }
@@ -9697,7 +9731,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep the meadow in view in either orientation. Tap to switch between nature sounds and Pomodoro."
+            "value": "Keep the lake in view in either orientation. Tap to switch between nature sounds and Pomodoro."
           }
         },
         "zh-Hans": {
@@ -9731,13 +9765,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Capture the live meadow skylight scene and a personal line into a 1200x1540 offline Meadow Keepsake"
+            "value": "Capture the live lakeside skylight scene and a personal line into a 1200x1540 offline Stillwater Keepsake"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "将眼前山坡天光绘本与一句话生成离线高清草甸留影卡片存入相册"
+            "value": "将眼前山水与一句话生成离线高清湖畔留影卡片存入相册"
           }
         }
       }
@@ -10037,7 +10071,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "展开满屏草原天光画幅"
+            "value": "展开满屏湖上天光"
           }
         },
         "en": {
@@ -10291,13 +10325,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In the meadow, choose Quiet viewing at the top left. Slide vertically to dim, or horizontally to move the light. Tap to reveal the controls. They fade after four seconds."
+            "value": "Open the full-screen view in Fieldscore. Swipe up or down for brightness, sideways for light, and tap to show the controls."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在草甸左上角选「静观天光」。上下滑调亮度，横划移动天光，轻点唤回控件。四秒后画面会自动隐去文字。"
+            "value": "从野序菜单打开「静观天光」。上下划调亮度，横划调整天光。轻点显示控件。"
           }
         }
       }
@@ -10427,13 +10461,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Capture this moment as a Meadow Keepsake"
+            "value": "Keep this moment"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "记下此刻草甸留影卡片"
+            "value": "留住此刻"
           }
         }
       }
@@ -10478,7 +10512,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Focus as skylight glides across the meadow; drop your shoulders and rest during the breeze breather."
+            "value": "Watch the light move across the lake as you focus. Rest when the breeze returns."
           }
         },
         "zh-Hans": {
@@ -10733,13 +10767,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wind Harp Valley"
+            "value": "Stillwater"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "山谷风弦"
+            "value": "远汀"
           }
         }
       }
@@ -10767,13 +10801,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fieldscore, Wind Harp Valley"
+            "value": "Fieldscore, Stillwater"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "野序，山谷风弦"
+            "value": "野序，远汀"
           }
         }
       }
@@ -10954,13 +10988,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove this offline keepsake from your Meadow Gallery?"
+            "value": "Remove this offline keepsake from your Stillwater Gallery?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "要从草甸留影馆删除这张离线留影吗？"
+            "value": "要从湖畔留影馆删除这张离线留影吗？"
           }
         }
       }
@@ -11005,13 +11039,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "FIELDSCORE · MEADOW KEEPSAKE"
+            "value": "FIELDSCORE · STILLWATER"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "野序 · 草甸留影"
+            "value": "野序 · 远汀留影"
           }
         }
       }
@@ -11124,13 +11158,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fieldscore Meadow Keepsake Preview"
+            "value": "Fieldscore picture preview"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "野序草甸留影卡片预览"
+            "value": "野序留影预览"
           }
         }
       }
@@ -11175,13 +11209,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meadow Keepsake · A Quiet Span"
+            "value": "Stillwater print"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "草甸留影 · 一段时光"
+            "value": "远汀留影"
           }
         }
       }
@@ -11379,13 +11413,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Morning light crosses the valley and catches the first string."
+            "value": "The first light crosses the valley and settles on the lake."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "晨光越过山谷，照亮第一根弦。"
+            "value": "晨光穿过山谷，水上渐渐有了倒影。"
           }
         }
       }
@@ -11481,13 +11515,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warm dusk settles gently across the meadow with the first quiet star, waiting for your gaze."
+            "value": "Warm dusk settles gently across the lakeside with the first quiet star, waiting for your gaze."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暮光柔和落在草甸尽头，初星微亮，等你抬眼。"
+            "value": "暮光柔和落在湖畔尽头，初星微亮，等你抬眼。"
           }
         }
       }
@@ -11849,13 +11883,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fieldscore · Wind Harp"
+            "value": "Fieldscore · Stillwater"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "野序 · 山谷风弦"
+            "value": "野序 · 远汀"
           }
         }
       }
@@ -11866,13 +11900,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Three strings light up as you focus. Tap to open the full-screen view."
+            "value": "Three reflections light up as you focus. Tap to open the full-screen view."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三根弦依次亮起，记录专注进度。轻点进入满屏静观。"
+            "value": "三道水纹依次亮起，记录专注进度。轻点进入满屏静观。"
           }
         }
       }
@@ -11883,13 +11917,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fieldscore · Wind Harp Progress"
+            "value": "Fieldscore · Reflections"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "野序 · 风弦进度"
+            "value": "野序 · 湖光进度"
           }
         }
       }
@@ -12971,13 +13005,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Celestial Atlas"
+            "value": "Orbit"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "天穹星盘"
+            "value": "星轨"
           }
         }
       }
@@ -13124,13 +13158,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How to play"
+            "value": "Playing guide"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "怎么玩"
+            "value": "演奏指引"
           }
         }
       }
@@ -13328,13 +13362,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cloud Railway"
+            "value": "Passage"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "云上铁道"
+            "value": "行旅"
           }
         }
       }
@@ -13362,13 +13396,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glass Tides"
+            "value": "Tide"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "玻璃潮汐"
+            "value": "潮汐"
           }
         }
       }
@@ -13651,13 +13685,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Score of the Wind"
+            "value": "Stillwater"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "风的乐谱"
+            "value": "远汀"
           }
         }
       }
@@ -13668,13 +13702,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Take this phrase"
+            "value": "Take a phrase"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "摘下这句"
+            "value": "截取乐句"
           }
         }
       }
@@ -13685,13 +13719,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The kites trace the current phrase. Tap one to hear its note or glide along the thread to play along. Press Play for the original work. The arrows switch scenes.\n\nTap Take this phrase to bring the music, your latest gesture or an earlier drawing into the atlas, railway or sea. Use the Star Loom menu to restore the original tune. Tap the weather icon to mix nature sounds, gentle waves and music."
+            "value": "A point of light is a note. Trace the line to play along or start in the open sky."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "风筝排成当前乐句。点一只听它的音，沿线滑动即可跟奏。按播放听原曲，左右箭头切换三幕。\n\n点「摘下这句」把原曲、刚才滑过的音或旧手绘带入星盘、铁道和海里。星弦菜单可以恢复原调。点云朵可以混合六种自然声、声波和乐曲。"
+            "value": "每一点光对应一个音。沿光迹滑动跟奏，或从空白处起笔。"
           }
         }
       }
@@ -13753,13 +13787,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glide across the kites"
+            "value": "Follow the light to play"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "滑过风筝跟奏"
+            "value": "沿光迹滑动跟奏"
           }
         }
       }
@@ -13940,13 +13974,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make a kite film"
+            "value": "Export a phrase film"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "制作风筝短片"
+            "value": "导出乐句短片"
           }
         }
       }
@@ -14093,13 +14127,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Left harp, recall a drawing"
+            "value": "Recall a drawing"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "左琴，找回手绘"
+            "value": "重听手绘"
           }
         }
       }
@@ -14110,13 +14144,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Right harp, reverse the phrase"
+            "value": "Play in reverse"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "右琴，倒放旋律"
+            "value": "反向演奏"
           }
         }
       }
@@ -14127,13 +14161,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each kite holds a note. Glide along the string or draw in the open sky. Release over the globe, train or jellyfish to take the music there. Tap one to resume a journey."
+            "value": "Draw a phrase in the sky. Higher strokes play higher notes. Trace the lights to play along, or drag a phrase to Orbit, Passage or Tide to arrange it."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一只风筝就是一个音。沿线滑过几只，或从空白的天空起笔。拖到星盘、火车或水母上松手，旋律就跟你走。也可以直接点它们，继续上次的旅程。"
+            "value": "在天空中写一段旋律，越高音越高。沿光迹滑动跟奏，拖向星轨、行旅或潮汐，用它改写这一声部。"
           }
         }
       }
@@ -14144,13 +14178,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the left harp for an earlier drawing. The right harp reverses a phrase. Tap it again to restore it. Open the windmill for sounds. Tap the lake to hide or show the controls, or slide across it to move the light."
+            "value": "Slide along the far shore to move the light. Play across the water towards the right to rise in pitch or move down for a lower register. Lift to hear the reply. Tap Answer to keep it, then tap again to undo. Tap the water to hide or show the controls."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点左琴重听手绘，点右琴倒放旋律。再点右琴还原。点风车选择声景。轻点湖面藏起或唤回控件，横划湖面推移天光。"
+            "value": "横划远岸移动天光。在近处水面划奏，向右音高上升，靠下进入低音。松手听对岸回应。点「对岸」把回应接入乐句，再点还原。轻点水面静观，再点回来。"
           }
         }
       }
@@ -14161,13 +14195,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide between the two harps to open seven strings. Pluck one or sweep across several, then tap the arrow to send the phrase into the sky. Tap the title to change music, the scissors to take a phrase or the clock for a timer. A picture saves the melody."
+            "value": "Open the wave button for nature sounds. Tap the title to change music or the scissors to take a phrase. Open Fieldscore for reverse playback, earlier drawings and seven strings. Save a picture to remember the music."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从一座琴划向另一座，展开七弦。轻点或扫过琴弦，点箭头把乐句送上天空。点曲名换曲，点剪刀截取一句。点时钟调整时长。留影能记住这一幕的旋律。"
+            "value": "点右上角的波纹调自然声。点曲名换曲，点剪刀截取一句。野序菜单中可以反向演奏、重听手绘或打开七弦。留影会记住此刻的旋律。"
           }
         }
       }
@@ -14195,13 +14229,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drag to select notes. Tap the stars, train or jellyfish."
+            "value": "Select a phrase, then choose Orbit, Passage or Tide"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "横滑选音，轻点草里的星盘、火车或水母"
+            "value": "划选乐句，带到星轨、行旅或潮汐中"
           }
         }
       }
@@ -14212,13 +14246,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide across both harps to open the strings"
+            "value": "Sweep the water to play"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "划过两座风琴，展开七弦"
+            "value": "横划水面演奏"
           }
         }
       }
@@ -14450,13 +14484,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carry the tune to the meadow"
+            "value": "Return to Stillwater"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把旋律带回草甸"
+            "value": "带回远汀"
           }
         }
       }
@@ -14790,13 +14824,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weather & sound mix"
+            "value": "Soundscapes and tuning"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "天气与调音"
+            "value": "自然声与调音"
           }
         }
       }
@@ -15589,13 +15623,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap the mill to layer nature sounds or Mix to compose."
+            "value": "Play across the water. Lift to hear a reply."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点风车叠加自然声，或点合奏把旋律谱成一曲"
+            "value": "横划水面演奏，松手听对岸回应"
           }
         }
       }
@@ -16218,13 +16252,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap a miniature to hear it. Drag up to move it away."
+            "value": "Drag a sound to place it. Move up for distance."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点画中景物听回应，左右移动，向上推远"
+            "value": "拖动声纹调整方位，向上推远"
           }
         }
       }
@@ -16331,19 +16365,19 @@
         }
       }
     },
-    "打开满屏草甸，欣赏天光变化，聆听离线自然声。": {
+    "全屏观看湖上天光，聆听离线自然声。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the full-screen meadow to watch the light change and listen to nature sounds offline."
+            "value": "Watch the light change over the lake in full screen and listen to nature sounds offline."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "打开满屏草甸，欣赏天光变化，聆听离线自然声。"
+            "value": "全屏观看湖上天光，聆听离线自然声。"
           }
         }
       }
